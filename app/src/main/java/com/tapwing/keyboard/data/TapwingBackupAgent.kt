@@ -56,6 +56,11 @@ class TapwingBackupAgent : BackupAgent() {
         }
     }
 
+    override fun onRestoreFinished() {
+        super.onRestoreFinished()
+        InstallIdentityGuard.markRestoreCompleted(this)
+    }
+
     companion object {
         private const val POLICY_PREFS_NAME = "tapwing_backup_policy"
         private const val KEY_SETTINGS_ONLY = "settings_only"

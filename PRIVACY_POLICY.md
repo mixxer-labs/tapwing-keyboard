@@ -1,6 +1,6 @@
 # Privacy Policy — Tapwing Keyboard (`com.tapwing.keyboard`)
 
-**Effective Date / Stand:** `2026-12-13` (Version `2.9.9`, `versionCode = 27`)
+**Effective Date / Stand:** `2026-12-26` (Version `2.11.1`, `versionCode = 31`)
 **Hosted Privacy Policy URL:** `https://tapwing.pages.dev/privacy`
 **Contact:** `mixxermannipropvp@gmail.com`
 
@@ -48,15 +48,20 @@ Tapwing declares only minimal permissions in `AndroidManifest.xml`:
   - `voiceCloudSendVocabulary` (sending learned words/profile names as hints to cloud dictation or cloud cleanup) also defaults to **Off (`false`)** and is a separate explicit opt-in. Neither is ever sent in private/incognito/no-personalized-learning editors.
 - **Local Transparency Log**: Tapwing keeps an encrypted 50-entry local log recording only timestamp, provider, and request type (never text, audio, or keys) whenever a cloud request runs. View or clear it anytime in **Settings -> Privacy**.
 - On-device speech engines including optional Gemma 4 LiteRT-LM Audio-LLM models and ML Kit GenAI Prompt execute locally without uploading audio. Temporary audio WAV files are deleted immediately after transcription (or on dismissal/cancellation if retained transiently for one-tap Retry after a network failure).
+- **Generic Android `SpeechRecognizer` fallback is Off by default** (`voiceAllowSystemSpeechFallback = false`). Without explicit opt-in in advanced dictation settings, Tapwing fails closed to an offline model notice rather than delegating to Android's default recognizer, which does not guarantee on-device processing. Even when opted in, this fallback is strictly disabled in Offline-only, private, incognito, and `IME_FLAG_NO_PERSONALIZED_LEARNING` fields, and displays a non-offline badge whenever active.
 
 ### 6. Android Auto Backup (Transparent & Settings-Only Option)
-- By default, Android Auto Backup (cloud backup to the user's Google Drive and device-to-device transfer) backs up your **settings** and your **Keystore-encrypted local files** (`AdaptiveDictionaryStore`, `TypingStatsStore`, `PersonalProfileStorage`) so they survive uninstalling and reinstalling on the same account/device.
+- Whether Android Auto Backup runs at all is controlled by your **Android OS and Google account backup settings**.
+- By default, Android Auto Backup (cloud backup to the user's Google Drive and device-to-device transfer) includes your **settings** and your **Keystore-encrypted local files** (`AdaptiveDictionaryStore`, `TypingStatsStore`, `PersonalProfileStorage`).
+- **Important Keystore portability limit:** Files encrypted with device-local `AndroidKeyStore` keys cannot reliably be decrypted after uninstall/reinstall or on a different device via OS Auto Backup alone. For portable migration, use the **passphrase-encrypted Full Backup** (and optional API-key escrow) below.
+- **Automatic consent reset on restore:** Cloud provider consents (`consentedCloudProviders`), cloud cursor context (`voiceCloudSendContext`), cloud vocabulary (`voiceCloudSendVocabulary`), and non-local Android system speech fallback (`voiceAllowSystemSpeechFallback`) are **automatically reset** after a reinstall or device transfer and must be re-confirmed.
 - In **Settings -> Privacy**, you can enable **Limit Android backup to settings only** (`TapwingBackupAgent`) so only keyboard preferences (`tapwing_preferences.preferences_pb`) are backed up, or jump directly to **Android Backup Settings** to disable Auto Backup completely.
 - **Never backed up:** downloaded local AI models (too large for the 25 MB quota), clipboard history and screenshots, transparency log, caches, and temporary audio.
 - **API keys** are protected by Android Keystore and deleted on uninstall. Only if you explicitly set a **backup passphrase (min. 12 characters)** in **Settings -> Privacy** are encrypted backup copies (`PBKDF2WithHmacSHA256` + `AES-256-GCM`) included in Auto Backup. Without a passphrase, no key copies are backed up.
 
-### 7. JSON Profile Export & One-Tap Full Data Wipe
-- JSON profile exports **strictly exclude** API keys, cloud provider consents, personal profile PII, clipboard history, and typed text.
+### 7. Settings-Only JSON Export, Encrypted Full Backup & Full Data Wipe
+- **Settings-only JSON export** (`SettingsBackupCodec`) strictly excludes API keys, cloud provider consents, non-local system speech fallback consent, personal profile PII, dictionary, snippets, clipboard history, and typed text.
+- **Encrypted Full Backup export** (`FullBackupArchiveCodec`) **requires passphrase encryption by default** (`PBKDF2WithHmacSHA256` + `AES-256-GCM`) before writing via Android's Storage Access Framework (which may target a cloud provider). It includes settings, custom dictionary, snippets, and non-sensitive pinned text clips, and **excludes** API keys, cloud consents, unpinned clipboard history, and sensitive/OTP clips. Input sizes are strictly bounded before parsing, and restore pre-validates and rolls back on failure.
 - In **Settings -> Privacy -> Delete all local data**, you can permanently wipe your profile, learned dictionary, clipboard history, typing stats, API keys, escrow backup copies, transparency log, and cloud consents in one step (or uninstall the app).
 For privacy questions: `mixxermannipropvp@gmail.com`
 
@@ -101,15 +106,20 @@ Tapwing verarbeitet sämtliche Kernfunktionen **100 % lokal auf deinem Gerät**:
   - `voiceCloudSendVocabulary` (Übertragung gelernter Wörter/Profilnamen an Cloud-Diktat oder Cloud-Glättung) ist ebenfalls standardmäßig **ausgeschaltet (`false`)** und ein eigenes Opt-in. In privaten oder Inkognito-Feldern werden weder Kontext noch Vokabeln übertragen.
 - **Lokales Transparenz-Protokoll**: Tapwing führt lokal ein verschlüsseltes 50-Einträge-Protokoll mit ausschließlich Zeitstempel, Anbieter und Anfragetyp (niemals Text, Audio oder Schlüssel). Es lässt sich unter **Einstellungen -> Datenschutz** einsehen und leeren.
 - Lokale Engines inklusive optionaler Gemma-4-Audio-LLMs (LiteRT-LM) und ML Kit GenAI Prompt arbeiten vollständig auf dem Gerät ohne Audio-Upload. Temporäre Audio-WAV-Dateien werden unmittelbar nach der Verarbeitung (bzw. bei vorübergehender Vorhaltung für einmaliges „Wiederholen" nach Netzwerkfehler beim Verwerfen oder Abbruch) gelöscht.
+- **Generischer Android-`SpeechRecognizer`-Fallback ist standardmäßig aus** (`voiceAllowSystemSpeechFallback = false`). Ohne separates Opt-in in den erweiterten Diktat-Einstellungen bricht Tapwing ohne lokales Modell mit einem Hinweis ab, statt still auf den Android-Systemdienst auszuweichen, der keine lokale Verarbeitung garantiert. Selbst bei Opt-in bleibt er in Nur-Lokal, privaten Feldern, Inkognito und bei `IME_FLAG_NO_PERSONALIZED_LEARNING` gesperrt und trägt ein sichtbares Nicht-Offline-Label.
 
 ### 6. Android Auto-Backup (Transparent & Nur-Einstellungen-Modus)
-- Standardmäßig sichert Android Auto-Backup deine **Einstellungen** sowie die **App-intern gespeicherten Dateien** (`AdaptiveDictionaryStore`, `TypingStatsStore`, `PersonalProfileStorage`) über Google Drive bzw. Gerät-zu-Gerät-Übertragung.
+- Ob Android Auto-Backup überhaupt läuft, bestimmen deine **Android-System- und Google-Konto-Einstellungen**.
+- Standardmäßig bezieht Android Auto-Backup deine **Einstellungen** sowie die **Keystore-verschlüsselten lokalen Dateien** (`AdaptiveDictionaryStore`, `TypingStatsStore`, `PersonalProfileStorage`) in Google Drive bzw. Gerät-zu-Gerät-Übertragung ein.
+- **Wichtige Grenze der Keystore-Portierbarkeit:** Dateien, die mit gerätelokalen `AndroidKeyStore`-Schlüsseln verschlüsselt sind, lassen sich nach Deinstallation/Neuinstallation oder auf einem neuen Gerät allein über das OS-Auto-Backup nicht zuverlässig entschlüsseln. Für einen portierbaren Umzug nutze das **passphrasenverschlüsselte Voll-Backup** (und optionales Key-Escrow).
+- **Automatisches Zurücksetzen von Einwilligungen:** Cloud-Freigaben (`consentedCloudProviders`), Cloud-Kontext (`voiceCloudSendContext`), Cloud-Vokabular (`voiceCloudSendVocabulary`) und der Android-System-Sprachfallback (`voiceAllowSystemSpeechFallback`) werden nach Neuinstallation oder Gerätewechsel **automatisch zurückgesetzt** und müssen neu bestätigt werden.
 - Unter **Einstellungen -> Datenschutz** kannst du **Android-Backup auf Einstellungen beschränken** aktivieren (`TapwingBackupAgent`), sodass nur noch die Tastatur-Einstellungen gesichert werden, oder direkt die **Android-Backup-Einstellungen** öffnen.
 - **Niemals im Backup:** heruntergeladene lokale KI-Modelle (über 25 MB), Zwischenablage-Verlauf, Screenshots, Transparenz-Protokoll, Caches und temporäre Audio-Dateien.
 - **API-Schlüssel** liegen im `AndroidKeyStore` und werden bei Deinstallation gelöscht. Nur wenn du eine **Backup-Passphrase (mind. 12 Zeichen)** festlegst, werden verschlüsselte Sicherungskopien (`PBKDF2WithHmacSHA256` + `AES-256-GCM`) gesichert. Ohne Passphrase landen keine Schlüsselkopien im Backup.
 
-### 7. JSON-Profil-Export
-- JSON-Profil-Exporte schließen **API-Schlüssel, Cloud-Einwilligungen, persönliche Profildaten (PII), Zwischenablage und getippte Texte** strikt aus.
+### 7. JSON-Einstellungsexport & verschlüsseltes Voll-Backup
+- **Nur-Einstellungen-JSON-Export** (`SettingsBackupCodec`) schließt API-Schlüssel, Cloud-Einwilligungen, System-Sprachfallback-Freigabe, persönliche Profildaten (PII), Wörterbuch, Snippets, Zwischenablage und getippte Texte strikt aus.
+- **Verschlüsseltes Voll-Backup** (`FullBackupArchiveCodec`) **erfordert standardmäßig eine Passphrase** (`PBKDF2WithHmacSHA256` + `AES-256-GCM`) vor dem Speichern über den Android-Dateidialog (der auch einen Cloud-Speicher ansprechen kann). Enthalten sind Einstellungen, eigenes Wörterbuch, Snippets und unkritische angepinnte Text-Clips; **ausgeschlossen** sind API-Schlüssel, Cloud-Einwilligungen, nicht angepinnter Verlauf und sensible/OTP-Clips. Dateigrößen sind vor dem Parsen begrenzt; die Wiederherstellung prüft vorab und rollt bei Fehlern zurück.
 
 ### 8. Zentrale Komplettlöschung & Kontakt
 Unter **Einstellungen -> Datenschutz -> Alle lokalen Daten löschen** lassen sich Profil, gelerntes Wörterbuch, Zwischenablage, Tippstatistik, API-Schlüssel, Backup-Kopien, Transparenz-Protokoll und Cloud-Freigaben zentral und unwiderruflich löschen (alternativ per Deinstallation).
