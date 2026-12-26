@@ -363,6 +363,19 @@ class ClipboardStore(
     }
 
     @Synchronized
+    fun snapshotAllClips(): List<ClipboardClip> = _items.value.toList()
+
+    @Synchronized
+    internal fun replaceSnapshot(
+        snapshot: List<ClipboardClip>,
+        retention: ClipboardRetention = ClipboardRetention.DAYS_7,
+        maxUnpinnedItems: Int = 100
+    ): Boolean {
+        syncClearGenerationIfNeeded()
+        return applyAndSave(snapshot.toList(), retention, maxUnpinnedItems, clockMs())
+    }
+
+    @Synchronized
     fun commitPendingDeletions() {
         flushPendingDeletedImages(_items.value)
     }
