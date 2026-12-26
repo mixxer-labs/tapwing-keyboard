@@ -16,14 +16,24 @@ import com.google.mlkit.vision.text.TextRecognition
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
 import com.llamatik.library.platform.LlamaBridge
 import com.llamatik.library.platform.WhisperBridge
+import com.tapwing.keyboard.data.FullBackupArchiveCodec
+import com.tapwing.keyboard.data.InstallIdentityGuard
+import com.tapwing.keyboard.data.TapwingBackupAgent
+import com.tapwing.keyboard.data.TapwingPrefs
+import com.tapwing.keyboard.data.VoiceDictationMode
+import com.tapwing.keyboard.data.VoiceProcessingMode
 import com.tapwing.keyboard.ime.TapwingInputMethodService
 import com.tapwing.keyboard.settings.SettingsActivity
 import com.tapwing.keyboard.ui.keyboard.KeyActionType
 import com.tapwing.keyboard.ui.keyboard.KeyboardLayoutPage
 import com.tapwing.keyboard.ui.keyboard.KeyboardLayouts
+import com.tapwing.keyboard.ui.keyboard.RichHapticsEngine
 import com.tapwing.keyboard.ui.keyboard.ShiftState
 import com.tapwing.keyboard.ui.keyboard.resolveShiftTap
+import com.tapwing.keyboard.voice.VoicePipelinePolicy
+import com.tapwing.keyboard.voice.VoicePolicyInput
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -161,6 +171,59 @@ class ReleaseSmokeTest {
             nowUptimeMs = once.lastManualTapUptimeMs + 100L
         )
         assertEquals(ShiftState.CAPS_LOCK, caps.nextState)
+    }
+
+    @Test
+    fun waveACoreContractsSurviveReleaseMinification() {
+        // A01: generic Android SpeechRecognizer fallback stays fail-closed by default under R8.
+        val voicePlan = VoicePipelinePolicy.createPlan(
+            VoicePolicyInput(
+                processingMode = VoiceProcessingMode.AUTOMATIC,
+                writingMode = VoiceDictationMode.NATURAL_CLEANUP,
+                androidOnDeviceAvailable = false,
+                androidSystemSpeechAvailable = true
+            )
+        )
+        assertFalse(
+            "Generic system speech fallback must stay off by default under R8",
+            voicePlan.allowSystemSpeechFallback
+        )
+
+        // A02: full backup refuses plaintext export and round-trips encrypted archives under R8.
+        val prefs = TapwingPrefs(activeLocale = "de")
+        assertTrue(
+            "FullBackupArchiveCodec must fail closed without passphrase under R8",
+            FullBackupArchiveCodec.exportArchive(prefs = prefs).isFailure
+        )
+        val encrypted = FullBackupArchiveCodec.exportArchive(
+            prefs = prefs,
+            passphrase = "smoke-test-passphrase"
+        ).getOrThrow()
+        val imported = FullBackupArchiveCodec.importArchive(
+            raw = encrypted,
+            passphrase = "smoke-test-passphrase"
+        ).getOrThrow()
+        assertTrue(imported.wasEncrypted)
+
+        // A03: BackupAgent survives R8 and restore consent reset contract holds.
+        assertClassLoads(TapwingBackupAgent::class.java.name)
+        assertTrue(
+            InstallIdentityGuard.shouldResetRestoredCloudConsents(
+                storedConsentInstallId = "install-a",
+                currentInstallId = "install-b",
+                pendingRestoreMarkerPresent = false
+            )
+        )
+
+        // A21: RichHapticsEngine defaults to system touch haptics and keeps distinct fallbacks under R8.
+        val hapticPlan = RichHapticsEngine.decide(
+            kind = RichHapticsEngine.Kind.SOFT,
+            intensityPercent = 80,
+            apiLevel = 35,
+            primitivesSupported = true
+        )
+        assertFalse(hapticPlan.useComposition)
+        assertEquals(RichHapticsEngine.FALLBACK_LONG_PRESS, hapticPlan.fallbackConstant)
     }
 
     private fun assertClassLoads(fqcn: String) {
