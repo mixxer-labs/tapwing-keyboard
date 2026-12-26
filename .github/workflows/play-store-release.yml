@@ -14,38 +14,44 @@ on:
           - beta
           - production
       version_bump:
-        description: 'Automatischer Versionssprung'
+        description: 'Automatischer Versionssprung (Standard: none für vorab committete Release-PRs)'
         type: choice
         required: true
-        default: 'patch'
+        default: 'none'
         options:
+          - none
           - patch
           - minor
           - major
-          - none
+      dry_run:
+        description: 'Build & Release-Identität prüfen ohne Play-Upload, Tag oder GitHub-Release'
+        type: boolean
+        required: false
+        default: false
       release_notes:
         description: 'Optionale Release-Notes (de-DE & en-US)'
         type: string
         required: false
         default: ''
 
+# A04: serialize release runs for com.tapwing.keyboard so concurrent runs
+# cannot compute colliding versionCodes or race on Play/tag/GitHub uploads.
+concurrency:
+  group: play-store-release-com.tapwing.keyboard
+  cancel-in-progress: false
+
 permissions:
-  contents: write
-  pull-requests: write
-  actions: write
+  contents: read
 
 jobs:
   build-and-publish:
     name: Build, Verify & Publish to Google Play
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    # Issue #369: job-scoped permissions. The workflow-level defaults stay
-    # for any future jobs; this job additionally gets id-token/attestations
-    # write for the SLSA build-provenance attestation below — nothing else.
+    # Issue #369 / A04: least-privilege job-scoped permissions (no actions: write).
     permissions:
       contents: write
       pull-requests: write
-      actions: write
       id-token: write
       attestations: write
 
@@ -77,8 +83,6 @@ jobs:
             exit 1
           fi
 
-          new_code=$((current_code + 1))
-
           bump="${{ inputs.version_bump }}"
           base_semver=$(printf '%s' "$current_name" | sed -E 's/^([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
           if [[ "$base_semver" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
@@ -92,15 +96,19 @@ jobs:
 
           case "$bump" in
             major)
+              new_code=$((current_code + 1))
               new_name="$((major + 1)).0.0"
               ;;
             minor)
+              new_code=$((current_code + 1))
               new_name="${major}.$((minor + 1)).0"
               ;;
             patch)
+              new_code=$((current_code + 1))
               new_name="${major}.${minor}.$((patch + 1))"
               ;;
             none)
+              new_code="$current_code"
               new_name="$current_name"
               ;;
             *)
@@ -109,11 +117,49 @@ jobs:
               ;;
           esac
 
-          printf 'versionCode=%s\nversionName=%s\n' "$new_code" "$new_name" > version.properties
-          echo "Prepared version: ${current_name} (${current_code}) -> ${new_name} (${new_code})"
+          if [ "$bump" != "none" ]; then
+            printf 'versionCode=%s\nversionName=%s\n' "$new_code" "$new_name" > version.properties
+            echo "Prepared version bump: ${current_name} (${current_code}) -> ${new_name} (${new_code})"
+          else
+            echo "Using committed version from main: ${new_name} (${new_code}) at $(git rev-parse HEAD)"
+          fi
 
           echo "version_code=${new_code}" >> "$GITHUB_OUTPUT"
           echo "version_name=${new_name}" >> "$GITHUB_OUTPUT"
+          echo "source_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Verify tag and GitHub release identity (fail on conflict)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW_NAME: ${{ steps.version.outputs.version_name }}
+          VERSION_BUMP: ${{ inputs.version_bump }}
+          SOURCE_SHA: ${{ steps.version.outputs.source_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag_name="v${NEW_NAME}"
+          remote_tag_line=$(git ls-remote --tags origin "refs/tags/${tag_name}^{}" "refs/tags/${tag_name}" | tail -n 1 || true)
+          if [ -n "$remote_tag_line" ]; then
+            remote_tag_sha=$(printf '%s' "$remote_tag_line" | awk '{print $1}')
+            if [ "$VERSION_BUMP" != "none" ]; then
+              echo "ERROR: Tag '${tag_name}' already exists (${remote_tag_sha}). Refusing to bump/reuse an existing version tag." >&2
+              exit 1
+            fi
+            if [ "$remote_tag_sha" != "$SOURCE_SHA" ]; then
+              echo "ERROR: Tag '${tag_name}' points to ${remote_tag_sha}, not HEAD (${SOURCE_SHA}). Refusing to release mismatched commit." >&2
+              exit 1
+            fi
+            echo "Tag '${tag_name}' already points to exact HEAD (${SOURCE_SHA})."
+          fi
+
+          if release_json=$(gh release view "$tag_name" --json isDraft 2>/dev/null); then
+            is_draft=$(printf '%s' "$release_json" | python3 -c 'import json,sys; print(str(json.load(sys.stdin).get("isDraft", False)).lower())')
+            if [ "$is_draft" != "true" ]; then
+              echo "ERROR: Published GitHub Release '${tag_name}' already exists. Refusing to overwrite release assets." >&2
+              exit 1
+            fi
+            echo "Existing GitHub Release '${tag_name}' is a draft; continuing."
+          fi
 
       - name: Set up JDK 21
         uses: actions/setup-java@v6
@@ -267,6 +313,8 @@ jobs:
           done
 
       - name: Publish verified AAB to Google Play
+        id: play_publish
+        if: ${{ !inputs.dry_run }}
         env:
           SIGNING_KEYSTORE_PATH: ${{ runner.temp }}/release-keystore.jks
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
@@ -279,45 +327,52 @@ jobs:
           ./gradlew :app:publishPlayReleaseBundle --no-daemon
 
       - name: Commit bumped version.properties and push release tag
+        id: git_tag
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
           NEW_CODE: ${{ steps.version.outputs.version_code }}
           NEW_NAME: ${{ steps.version.outputs.version_name }}
+          VERSION_BUMP: ${{ inputs.version_bump }}
         shell: bash
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add version.properties README.md docs/README.en.md CHANGELOG.md \
-            PLAY_STORE_GUIDE.md docs/play-store/DATA_SAFETY_AND_REVIEW.md \
-            site/public/js/site-config.js site/public/index.html site/public/en/index.html site/public/privacy.html \
-            "fastlane/metadata/android/de-DE/changelogs/${NEW_CODE}.txt" \
-            "fastlane/metadata/android/en-US/changelogs/${NEW_CODE}.txt"
-          git commit -s -m "chore(release): bump version to v${NEW_NAME} (code ${NEW_CODE})"
-          if ! git push origin HEAD:main; then
-            echo "Direct push to main blocked by branch protection; creating and merging release PR..."
-            release_branch="chore/release-v${NEW_NAME}-c${NEW_CODE}"
-            git push -f origin "HEAD:refs/heads/${release_branch}"
-            if pr_url=$(gh pr create --base main --head "${release_branch}" \
-              --title "chore(release): bump version to v${NEW_NAME} (code ${NEW_CODE})" \
-              --body "Automated version bump from Play Store Release workflow."); then
-              gh pr merge "$pr_url" --squash --delete-branch
-              git fetch origin main
-              git checkout -B main origin/main
-            else
-              echo "::warning::Could not create release PR automatically (branch '${release_branch}' was pushed; please open & merge it manually)."
+          if [ "$VERSION_BUMP" != "none" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add version.properties README.md docs/README.en.md CHANGELOG.md \
+              PLAY_STORE_GUIDE.md docs/play-store/DATA_SAFETY_AND_REVIEW.md \
+              site/public/js/site-config.js site/public/index.html site/public/en/index.html site/public/privacy.html \
+              "fastlane/metadata/android/de-DE/changelogs/${NEW_CODE}.txt" \
+              "fastlane/metadata/android/en-US/changelogs/${NEW_CODE}.txt"
+            git commit -s -m "chore(release): bump version to v${NEW_NAME} (code ${NEW_CODE})"
+            if ! git push origin HEAD:main; then
+              echo "Direct push to main blocked by branch protection; creating release PR without force-push..."
+              release_branch="chore/release-v${NEW_NAME}-c${NEW_CODE}"
+              git push origin "HEAD:refs/heads/${release_branch}"
+              if pr_url=$(gh pr create --base main --head "${release_branch}" \
+                --title "chore(release): bump version to v${NEW_NAME} (code ${NEW_CODE})" \
+                --body "Automated version bump from Play Store Release workflow."); then
+                gh pr merge "$pr_url" --squash --delete-branch
+                git fetch origin main
+                git checkout -B main origin/main
+              else
+                echo "::warning::Could not create release PR automatically (branch '${release_branch}' was pushed; please open & merge it manually)."
+              fi
             fi
           fi
 
           tag_name="v${NEW_NAME}"
-          if ! git rev-parse -q --verify "refs/tags/${tag_name}" >/dev/null; then
+          if ! git ls-remote --exit-code --tags origin "refs/tags/${tag_name}" >/dev/null 2>&1; then
             git tag -a "${tag_name}" -m "Release ${tag_name} (versionCode ${NEW_CODE})"
             git push origin "refs/tags/${tag_name}"
           else
-            echo "Tag ${tag_name} already exists; skipping tag creation."
+            echo "Tag ${tag_name} already exists on origin and was verified to match HEAD."
           fi
 
       - name: Publish GitHub Release with signed APK
+        id: github_release
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
           NEW_CODE: ${{ steps.version.outputs.version_code }}
@@ -332,12 +387,45 @@ jobs:
           sums_path="$RUNNER_TEMP/release-assets/SHA256SUMS.txt"
           notes_text="${INPUT_RELEASE_NOTES:-Release ${tag_name} (versionCode ${NEW_CODE})}"
           if gh release view "$tag_name" >/dev/null 2>&1; then
-            gh release upload "$tag_name" "$apk_path" "$foss_apk_path" "$sums_path" --clobber
+            gh release upload "$tag_name" "$apk_path" "$foss_apk_path" "$sums_path"
           else
             gh release create "$tag_name" "$apk_path" "$foss_apk_path" "$sums_path" \
               --title "Tapwing ${tag_name}" \
               --notes "$notes_text"
           fi
+
+      - name: Write Release Evidence Summary
+        if: ${{ !cancelled() }}
+        env:
+          NEW_CODE: ${{ steps.version.outputs.version_code }}
+          NEW_NAME: ${{ steps.version.outputs.version_name }}
+          SOURCE_SHA: ${{ steps.version.outputs.source_sha }}
+          TRACK: ${{ inputs.track }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          PLAY_OUTCOME: ${{ steps.play_publish.outcome }}
+          TAG_OUTCOME: ${{ steps.git_tag.outcome }}
+          GH_REL_OUTCOME: ${{ steps.github_release.outcome }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          aab_path="app/build/outputs/bundle/playRelease/app-play-release.aab"
+          apk_play="$RUNNER_TEMP/release-assets/Tapwing-v${NEW_NAME}-release.apk"
+          apk_foss="$RUNNER_TEMP/release-assets/Tapwing-v${NEW_NAME}-foss-release.apk"
+          aab_sha=$([ -f "$aab_path" ] && sha256sum "$aab_path" | awk '{print $1}' || echo "not-built")
+          play_apk_sha=$([ -f "$apk_play" ] && sha256sum "$apk_play" | awk '{print $1}' || echo "not-built")
+          foss_apk_sha=$([ -f "$apk_foss" ] && sha256sum "$apk_foss" | awk '{print $1}' || echo "not-built")
+          {
+            echo "### Release Evidence Summary"
+            echo "- **Source SHA:** \`${SOURCE_SHA:-unknown}\`"
+            echo "- **Version:** \`${NEW_NAME:-unknown}\` (\`versionCode=${NEW_CODE:-unknown}\`)"
+            echo "- **Track:** \`${TRACK}\` · **Dry run:** \`${DRY_RUN}\`"
+            echo "- **Play AAB SHA-256:** \`${aab_sha}\`"
+            echo "- **Play APK SHA-256:** \`${play_apk_sha}\`"
+            echo "- **FOSS APK SHA-256:** \`${foss_apk_sha}\`"
+            echo "- **Google Play publish:** \`${PLAY_OUTCOME:-skipped}\`"
+            echo "- **Git tag / bump:** \`${TAG_OUTCOME:-skipped}\`"
+            echo "- **GitHub Release:** \`${GH_REL_OUTCOME:-skipped}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Clean up temporary secrets
         if: always()
