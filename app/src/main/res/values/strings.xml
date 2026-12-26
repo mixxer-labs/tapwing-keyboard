@@ -325,13 +325,23 @@
     <string name="privacy_export_failed">Export failed.</string>
     <string name="privacy_restore_ok">Settings restored successfully.</string>
     <string name="privacy_restore_invalid">Invalid backup file.</string>
-    <string name="privacy_full_backup_export">Export full backup</string>
+    <string name="privacy_backup_too_large">Backup file is too large.</string>
+    <string name="privacy_full_backup_export">Export encrypted full backup</string>
     <string name="privacy_full_backup_import">Import full backup</string>
-    <string name="privacy_full_backup_ok">Full backup exported.</string>
+    <string name="privacy_full_backup_ok">Encrypted full backup exported.</string>
     <string name="privacy_full_backup_restored">Full backup restored (settings, dictionary, snippets, pinned clips).</string>
+    <string name="privacy_full_backup_restored_legacy">Legacy unencrypted full backup restored (settings, dictionary, snippets, pinned clips).</string>
+    <string name="privacy_full_backup_restore_rolled_back">Restore failed (%1$s) and was rolled back.</string>
+    <string name="privacy_full_backup_restore_partial">Partial restore failure (%1$s). Check dictionary, clips, and settings.</string>
+    <string name="privacy_full_backup_export_dialog_title">Export encrypted full backup</string>
+    <string name="privacy_full_backup_export_dialog_body">Includes: settings, custom dictionary, snippets, and non-sensitive pinned text clips.\nExcluded: API keys, cloud consents, unpinned clipboard history, and sensitive/OTP clips.\n\nChoose a passphrase (at least 8 characters) to encrypt this file with AES-256-GCM before saving. Note: the Android file picker may store files in a cloud provider. The passphrase is not saved by Tapwing.</string>
+    <string name="privacy_full_backup_export_confirm">Encrypt &amp; save</string>
     <string name="privacy_full_backup_passphrase_title">Encrypted backup</string>
     <string name="privacy_full_backup_passphrase_body">Enter the passphrase used to encrypt this backup.</string>
     <string name="privacy_full_backup_passphrase_label">Passphrase</string>
+    <string name="privacy_full_backup_passphrase_confirm_label">Confirm passphrase</string>
+    <string name="privacy_full_backup_passphrase_too_short">Use at least 8 characters.</string>
+    <string name="privacy_full_backup_passphrase_mismatch">Passphrases do not match.</string>
     <string name="privacy_protection_header">Protection &amp; Learning</string>
     <string name="privacy_incognito_toggle">Incognito mode (no learning, no clipboard)</string>
     <string name="privacy_learning_toggle">Learn word suggestions locally</string>
@@ -514,7 +524,10 @@
     <string name="basics_enter_footer">Off (Recommended): Adapts the bottom-right key automatically (Search, Go, or newline).</string>
     <string name="basics_keypress_header">Key press</string>
     <string name="basics_haptic">Haptic feedback on keypress</string>
+    <string name="basics_haptic_rich">Rich composition haptics (experimental)</string>
     <string name="basics_haptic_intensity">Haptic intensity</string>
+    <string name="basics_haptic_test">Test vibration</string>
+    <string name="basics_haptic_footer">Off (Recommended): Uses standard Android system touch haptics for reliable feedback across devices. Vibration strength follows your system settings unless rich composition haptics are enabled.</string>
     <string name="basics_sound">Sound on keypress</string>
     <string name="basics_popup">Popup on keypress</string>
     <string name="basics_longpress_delay">Key long press delay</string>
@@ -736,6 +749,8 @@
     <string name="voice_prefer_kb_lang">Prefer keyboard language</string>
     <string name="voice_minimize_button">Minimize button</string>
     <string name="voice_ai_polish">Additional AI cleanup pass</string>
+    <string name="voice_allow_system_speech_fallback_title">Allow Android system speech fallback</string>
+    <string name="voice_allow_system_speech_fallback_desc">Off (Recommended): Only on-device speech models are used unless you consent to a cloud provider. Enabling this lets Tapwing fall back to Android’s default SpeechRecognizer when no local model is installed; that system service may process audio off-device. Never active in Offline-only, private, incognito, or no-personalized-learning fields.</string>
     <string name="voice_lang_system_fmt">Language = System (%1$s)</string>
     <string name="voice_custom_prompt_label">Custom cleanup instructions (optional)</string>
     <string name="voice_save_prompt">Save prompt</string>

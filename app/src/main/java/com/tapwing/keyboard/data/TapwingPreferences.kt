@@ -167,6 +167,7 @@ data class TapwingPrefs(
     val floatingKeyboardOffsetYDp: Int = 0,
     val hapticFeedback: Boolean = true,
     val hapticIntensityPercent: Int = 100,
+    val hapticUseRichComposition: Boolean = false,
     val soundOnKeypress: Boolean = false,
 
     val themeMode: ThemeMode = ThemeMode.SLATE,
@@ -217,6 +218,7 @@ data class TapwingPrefs(
     val voiceStrictLanguageLock: Boolean = false,
     val voiceCloudSendContext: Boolean = false,
     val voiceCloudSendVocabulary: Boolean = false,
+    val voiceAllowSystemSpeechFallback: Boolean = false,
     val backupSettingsOnly: Boolean = false,
     val voiceMinimizeButton: Boolean = true,
     val voiceRotationGraceMs: Long = 1500L,
@@ -316,6 +318,7 @@ class TapwingPreferencesRepository private constructor(
         val FLOATING_KEYBOARD_OFFSET_Y_DP = intPreferencesKey("floating_keyboard_offset_y_dp")
         val HAPTIC_FEEDBACK = booleanPreferencesKey("haptic_feedback")
         val HAPTIC_INTENSITY_PERCENT = intPreferencesKey("haptic_intensity_percent")
+        val HAPTIC_USE_RICH_COMPOSITION = booleanPreferencesKey("haptic_use_rich_composition")
         val SOUND_ON_KEYPRESS = booleanPreferencesKey("sound_on_keypress")
 
         val THEME_MODE = stringPreferencesKey("theme_mode")
@@ -372,6 +375,7 @@ class TapwingPreferencesRepository private constructor(
         val VOICE_STRICT_LANGUAGE_LOCK = booleanPreferencesKey("voice_strict_language_lock")
         val VOICE_CLOUD_SEND_CONTEXT = booleanPreferencesKey("voice_cloud_send_context")
         val VOICE_CLOUD_SEND_VOCABULARY = booleanPreferencesKey("voice_cloud_send_vocabulary")
+        val VOICE_ALLOW_SYSTEM_SPEECH_FALLBACK = booleanPreferencesKey("voice_allow_system_speech_fallback")
         val BACKUP_SETTINGS_ONLY = booleanPreferencesKey("backup_settings_only")
         val VOICE_MINIMIZE_BUTTON = booleanPreferencesKey("voice_minimize_button")
         val VOICE_ROTATION_GRACE_MS = longPreferencesKey("voice_rotation_grace_ms")
@@ -643,6 +647,7 @@ class TapwingPreferencesRepository private constructor(
             floatingKeyboardOffsetYDp = (p[Keys.FLOATING_KEYBOARD_OFFSET_Y_DP] ?: 0).coerceIn(0, 480),
             hapticFeedback = p[Keys.HAPTIC_FEEDBACK] ?: true,
             hapticIntensityPercent = (p[Keys.HAPTIC_INTENSITY_PERCENT] ?: 100).coerceIn(10, 100),
+            hapticUseRichComposition = p[Keys.HAPTIC_USE_RICH_COMPOSITION] ?: false,
             soundOnKeypress = p[Keys.SOUND_ON_KEYPRESS] ?: false,
 
             themeMode = parseThemeMode(p[Keys.THEME_MODE]),
@@ -701,6 +706,7 @@ class TapwingPreferencesRepository private constructor(
             voiceStrictLanguageLock = p[Keys.VOICE_STRICT_LANGUAGE_LOCK] ?: false,
             voiceCloudSendContext = p[Keys.VOICE_CLOUD_SEND_CONTEXT] ?: false,
             voiceCloudSendVocabulary = p[Keys.VOICE_CLOUD_SEND_VOCABULARY] ?: false,
+            voiceAllowSystemSpeechFallback = p[Keys.VOICE_ALLOW_SYSTEM_SPEECH_FALLBACK] ?: false,
             backupSettingsOnly = p[Keys.BACKUP_SETTINGS_ONLY] ?: false,
             voiceMinimizeButton = p[Keys.VOICE_MINIMIZE_BUTTON] ?: true,
             voiceRotationGraceMs = (p[Keys.VOICE_ROTATION_GRACE_MS] ?: 1500L).coerceIn(500L, 4000L),
@@ -804,6 +810,7 @@ class TapwingPreferencesRepository private constructor(
         mutable[Keys.FLOATING_KEYBOARD_OFFSET_Y_DP] = next.floatingKeyboardOffsetYDp.coerceIn(0, 480)
         mutable[Keys.HAPTIC_FEEDBACK] = next.hapticFeedback
         mutable[Keys.HAPTIC_INTENSITY_PERCENT] = next.hapticIntensityPercent.coerceIn(10, 100)
+        mutable[Keys.HAPTIC_USE_RICH_COMPOSITION] = next.hapticUseRichComposition
         mutable[Keys.SOUND_ON_KEYPRESS] = next.soundOnKeypress
         mutable[Keys.THEME_MODE] = next.themeMode.name
         mutable[Keys.DARK_MODE] = next.darkMode.name
@@ -858,6 +865,7 @@ class TapwingPreferencesRepository private constructor(
         mutable[Keys.VOICE_STRICT_LANGUAGE_LOCK] = next.voiceStrictLanguageLock
         mutable[Keys.VOICE_CLOUD_SEND_CONTEXT] = next.voiceCloudSendContext
         mutable[Keys.VOICE_CLOUD_SEND_VOCABULARY] = next.voiceCloudSendVocabulary
+        mutable[Keys.VOICE_ALLOW_SYSTEM_SPEECH_FALLBACK] = next.voiceAllowSystemSpeechFallback
         mutable[Keys.BACKUP_SETTINGS_ONLY] = next.backupSettingsOnly
         mutable[Keys.VOICE_MINIMIZE_BUTTON] = next.voiceMinimizeButton
         mutable[Keys.VOICE_ROTATION_GRACE_MS] = next.voiceRotationGraceMs.coerceIn(500L, 4000L)
