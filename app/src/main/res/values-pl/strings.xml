@@ -313,10 +313,20 @@
     <string name="privacy_full_backup_export">Eksportuj pełną kopię zapasową (ustawienia, słownik, fragmenty, przypięte klipy)</string>
     <string name="privacy_full_backup_import">Importuj pełną kopię zapasową</string>
     <string name="privacy_full_backup_ok">Pełna kopia zapasowa wyeksportowana.</string>
+    <string name="privacy_backup_too_large">Plik kopii zapasowej jest za duży.</string>
     <string name="privacy_full_backup_restored">Pełna kopia zapasowa przywrócona (ustawienia, słownik, fragmenty, przypięte klipy).</string>
     <string name="privacy_full_backup_passphrase_title">Zaszyfrowana kopia zapasowa</string>
     <string name="privacy_full_backup_passphrase_body">Podaj hasło użyte do zaszyfrowania tej kopii zapasowej.</string>
     <string name="privacy_full_backup_passphrase_label">Hasło</string>
+    <string name="privacy_full_backup_restored_legacy">Przywrócono starszą nieszyfrowaną pełną kopię (ustawienia, słownik, snippety, przypięte wycinki).</string>
+    <string name="privacy_full_backup_restore_rolled_back">Przywracanie nie powiodło się (%1$s) i zostało cofnięte.</string>
+    <string name="privacy_full_backup_restore_partial">Częściowy błąd przywracania (%1$s). Sprawdź słownik, schowek i ustawienia.</string>
+    <string name="privacy_full_backup_export_dialog_title">Eksportuj zaszyfrowaną pełną kopię</string>
+    <string name="privacy_full_backup_export_dialog_body">Zawiera: ustawienia, własny słownik, snippety oraz niewrażliwe przypięte wycinki tekstowe.\nWyklucza: klucze API, zgody chmurowe, nieprzypiętą historię oraz wrażliwe/OTP wycinki.\n\nUstaw hasło (min. 8 znaków), aby zaszyfrować plik za pomocą AES-256-GCM przed zapisem. Uwaga: systemowy wybór plików Androida może zapisać plik w chmurze. Tapwing nie zapisuje hasła.</string>
+    <string name="privacy_full_backup_export_confirm">Zaszyfruj i zapisz</string>
+    <string name="privacy_full_backup_passphrase_confirm_label">Potwierdź hasło</string>
+    <string name="privacy_full_backup_passphrase_too_short">Użyj co najmniej 8 znaków.</string>
+    <string name="privacy_full_backup_passphrase_mismatch">Hasła nie są zgodne.</string>
     <string name="privacy_protection_header">Ochrona i uczenie się</string>
     <string name="privacy_incognito_toggle">Tryb incognito (bez nauki i schowka)</string>
     <string name="privacy_learning_toggle">Ucz się sugestii lokalnie</string>
@@ -500,6 +510,9 @@
     <string name="basics_keypress_header">Naciśnięcie klawisza</string>
     <string name="basics_haptic">Wibracje przy naciśnięciu</string>
     <string name="basics_haptic_intensity">Intensywność haptyki</string>
+    <string name="basics_haptic_rich">Zaawansowane efekty haptyczne (eksperymentalne)</string>
+    <string name="basics_haptic_test">Testuj wibrację</string>
+    <string name="basics_haptic_footer">Wyłączone (zalecane): używa standardowej haptyki systemowej Androida dla niezawodnego działania. Siła wibracji zależy od ustawień systemu, dopóki zaawansowane efekty są wyłączone.</string>
     <string name="basics_sound">Dźwięk przy naciśnięciu</string>
     <string name="basics_popup">Podgląd klawisza przy pisaniu</string>
     <string name="basics_longpress_delay">Opóźnienie długiego przytrzymania</string>
@@ -721,6 +734,8 @@
     <string name="voice_prefer_kb_lang">Preferuj język klawiatury</string>
     <string name="voice_minimize_button">Przycisk minimalizuj</string>
     <string name="voice_ai_polish">Dodatkowe oczyszczanie AI</string>
+    <string name="voice_allow_system_speech_fallback_title">Zezwól na rezerwowe rozpoznawanie mowy systemu Android</string>
+    <string name="voice_allow_system_speech_fallback_desc">Wyłączone (zalecane): bez zgody na chmurę używane są tylko lokalne modele mowy. Po włączeniu Tapwing może użyć domyślnego SpeechRecognizer Androida bez modelu lokalnego; usługa systemowa może przetwarzać audio poza urządzeniem. Nigdy nieaktywne w trybie Tylko offline, polach prywatnych, incognito lub bez spersonalizowanego uczenia.</string>
     <string name="voice_lang_system_fmt">Język = System (%1$s)</string>
     <string name="voice_custom_prompt_label">Własne instrukcje oczyszczania (opcjonalnie)</string>
     <string name="voice_save_prompt">Zapisz polecenie</string>

@@ -313,10 +313,20 @@
     <string name="privacy_full_backup_export">Tam yedek dışa aktar (ayarlar, sözlük, parçacıklar, sabitlenmiş panolar)</string>
     <string name="privacy_full_backup_import">Tam yedek içe aktar</string>
     <string name="privacy_full_backup_ok">Tam yedek dışa aktarıldı.</string>
+    <string name="privacy_backup_too_large">Yedek dosyası çok büyük.</string>
     <string name="privacy_full_backup_restored">Tam yedek geri yüklendi (ayarlar, sözlük, parçacıklar, sabitlenmiş panolar).</string>
     <string name="privacy_full_backup_passphrase_title">Şifreli yedek</string>
     <string name="privacy_full_backup_passphrase_body">Bu yedeği şifrelemek için kullanılan parolayı girin.</string>
     <string name="privacy_full_backup_passphrase_label">Parola</string>
+    <string name="privacy_full_backup_restored_legacy">Eski şifresiz tam yedek geri yüklendi (ayarlar, sözlük, parçacıklar, sabitlenen öğeler).</string>
+    <string name="privacy_full_backup_restore_rolled_back">Geri yükleme başarısız oldu (%1$s) ve geri alındı.</string>
+    <string name="privacy_full_backup_restore_partial">Kısmi geri yükleme hatası (%1$s). Sözlüğü, panoyu ve ayarları kontrol edin.</string>
+    <string name="privacy_full_backup_export_dialog_title">Şifreli tam yedek dışa aktar</string>
+    <string name="privacy_full_backup_export_dialog_body">Dahil: ayarlar, özel sözlük, parçacıklar ve hassas olmayan sabitlenmiş metinler.\nHariç: API anahtarları, bulut izinleri, sabitlenmemiş geçmiş ve hassas/OTP öğeleri.\n\nKaydetmeden önce bu dosyayı AES-256-GCM ile şifrelemek için bir parola (en az 8 karakter) seçin. Not: Android dosya seçici bulut sağlayıcıya kaydedebilir. Tapwing parolayı saklamaz.</string>
+    <string name="privacy_full_backup_export_confirm">Şifrele ve kaydet</string>
+    <string name="privacy_full_backup_passphrase_confirm_label">Parolayı onayla</string>
+    <string name="privacy_full_backup_passphrase_too_short">En az 8 karakter kullanın.</string>
+    <string name="privacy_full_backup_passphrase_mismatch">Parolalar eşleşmiyor.</string>
     <string name="privacy_protection_header">Koruma ve Öğrenme</string>
     <string name="privacy_incognito_toggle">Gizli mod (öğrenme yok, pano yok)</string>
     <string name="privacy_learning_toggle">Kelime önerilerini yerel öğren</string>
@@ -500,6 +510,9 @@
     <string name="basics_keypress_header">Tuş basımı</string>
     <string name="basics_haptic">Tuşa basmada dokunsal geri bildirim</string>
     <string name="basics_haptic_intensity">Dokunsal yoğunluk</string>
+    <string name="basics_haptic_rich">Gelişmiş bileşik dokunsal geri bildirim (deneysel)</string>
+    <string name="basics_haptic_test">Titreşimi test et</string>
+    <string name="basics_haptic_footer">Kapalı (önerilen): cihazlar arasında güvenilir geri bildirim için standart Android sistem titreşimini kullanır. Gelişmiş efektler kapalıyken güç sistem ayarlarını izler.</string>
     <string name="basics_sound">Tuşa basmada ses</string>
     <string name="basics_popup">Tuşa basmada açılır önizleme</string>
     <string name="basics_longpress_delay">Uzun basma gecikmesi</string>
@@ -721,6 +734,8 @@
     <string name="voice_prefer_kb_lang">Klavye dilini tercih et</string>
     <string name="voice_minimize_button">Küçültme düğmesi</string>
     <string name="voice_ai_polish">Ek Yapay Zeka temizleme adımı</string>
+    <string name="voice_allow_system_speech_fallback_title">Android sistem ses tanıma yedeğine izin ver</string>
+    <string name="voice_allow_system_speech_fallback_desc">Kapalı (önerilen): bulut izni olmadan yalnızca yerel modeller kullanılır. Açık olduğunda Tapwing, yerel model yoksa Android\'in varsayılan SpeechRecognizer hizmetine dönebilir; bu hizmet sesi cihaz dışında işleyebilir. Yalnızca çevrimdışı, özel, gizli veya kişiselleştirilmiş öğrenme kapalı alanlarda asla etkin değildir.</string>
     <string name="voice_lang_system_fmt">Dil = Sistem (%1$s)</string>
     <string name="voice_custom_prompt_label">Özel temizleme talimatları (isteğe bağlı)</string>
     <string name="voice_save_prompt">İstemi kaydet</string>
