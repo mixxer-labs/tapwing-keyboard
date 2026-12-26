@@ -1,6 +1,8 @@
 # Tapwing Dictation vs. Google Gboard Rambler (`docs/dictation-vs-rambler.md`)
 
-Comparison Date: **2026-12-06**
+Comparison Date: **2026-12-06** (provenance note added **2026-12-26**; historical baseline, not a release gate for current SHA)
+
+> **Provenance note (A22):** `scripts/dictation-eval/fleurs_baseline.json` and `scripts/dictation-eval/fleurs_after.json` are **byte-identical placeholders** (`SKIPPED_NO_API_KEY_OR_WAV_MANIFEST`). They do **not** represent a measured before/after acoustic delta. Do not cite them as evidence of an acoustic improvement.
 Primary Sources:
 - Google Gboard Help (Voice Typing / Rambler): https://support.google.com/gboard/answer/17468539
 - Google Gemini 3.5 Transcribe Announcement: https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-5-transcribe/

@@ -166,7 +166,7 @@
             "name": "Why is Tapwing not on F-Droid?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Tapwing integrates Google ML Kit for optional single-image text recognition and on-device GenAI Prompt support under the documented GPLv3 Section 7 exception, so it is distributed through Google Play testing and signed GitHub Release APKs rather than F-Droid."
+              "text": "Tapwing ships both a Google Play variant (with optional Google ML Kit for single-image OCR and on-device GenAI Prompt APIs under the documented GPLv3 Section 7 exception) and a separate network-permission-free FOSS release APK on GitHub Releases (Tapwing-v*-foss-release.apk). A FOSS build is not automatically an F-Droid listing; Tapwing is currently distributed via Google Play testing and signed GitHub Release APKs."
             }
           }
         ]
@@ -785,7 +785,7 @@
                 Every GitHub release attaches <code class="mono">Tapwing-v&lt;version&gt;-release.apk</code> alongside <code class="mono">SHA256SUMS.txt</code> for Android 10+ (<code class="mono">arm64-v8a</code>, 16 KB ELF aligned).
               </p>
               <p style="color:var(--ink-muted); font-size:0.94rem;">
-                <strong>F-Droid note:</strong> Because Tapwing includes Google ML Kit for optional single-photo OCR and GenAI Prompt APIs (under the documented GPLv3 Section 7 exception), it is distributed via Play testing and GitHub Releases, not F-Droid.
+                <strong>F-Droid &amp; FOSS note:</strong> Alongside the Google Play variant (with optional Google ML Kit under the GPLv3 Section 7 exception), Tapwing publishes a separate network-permission-free FOSS release APK on GitHub Releases. A FOSS build is not automatically an F-Droid listing; distribution currently runs via Play testing and GitHub Releases.
               </p>
               <p style="color:var(--ink-muted); font-size:0.94rem;">
                 Further reading (DE): <a href="/gboard-alternative">Gboard Alternative Comparison</a> · <a href="/offline-diktat">Offline Dictation Guide</a>
@@ -854,7 +854,7 @@
           <details class="faq-details">
             <summary>Why is Tapwing not on F-Droid?</summary>
             <div class="faq-body">
-              <p>Tapwing integrates Google ML Kit for optional single-photo text recognition and on-device GenAI Prompt support under the documented GPLv3 Section 7 exception, so it is distributed through Google Play testing and signed GitHub Release APKs rather than F-Droid.</p>
+              <p>Tapwing ships both a Google Play variant (with optional Google ML Kit for single-photo OCR and on-device GenAI Prompt APIs under the documented GPLv3 Section 7 exception) and a separate network-permission-free FOSS release APK on GitHub Releases (<code>Tapwing-v*-foss-release.apk</code>). A FOSS build is not automatically an F-Droid listing; Tapwing is currently distributed via Google Play testing and signed GitHub Release APKs.</p>
             </div>
           </details>
         </div>

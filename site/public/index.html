@@ -201,7 +201,7 @@
             "name": "Warum gibt es Tapwing nicht auf F-Droid?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Tapwing verwendet für die optionale Einzelbild-Texterkennung und System-GenAI-Prompt-Unterstützung Google ML Kit unter der dokumentierten GPLv3-Section-7-Ausnahme. Daher erscheint Tapwing im geschlossenen Google-Play-Test und über signierte GitHub-Release-APKs, nicht auf F-Droid."
+              "text": "Tapwing bietet sowohl eine Google-Play-Variante (mit optionalem Google ML Kit für Einzelbild-Texterkennung und GenAI-Prompt-APIs unter der GPLv3-Section-7-Ausnahme) als auch eine netzwerkberechtigungsfreie FOSS-Release-APK über GitHub Releases (Tapwing-v*-foss-release.apk). Ein FOSS-Build ist nicht automatisch eine F-Droid-Listung; aktuell erfolgt die Verteilung über den geschlossenen Google-Play-Test und signierte GitHub-Release-APKs."
             }
           }
         ]
@@ -384,7 +384,7 @@
                 <span class="tour-num">02 / OFFLINE-DIKTAT</span>
                 <h3>Drei Diktat-Stile, lokale Modelle und ehrlicher System-Hinweis</h3>
                 <p>
-                  Keine versteckten Modellgewichte in der APK: Nach dem einmaligen Download von Sherpa-ONNX, Whisper oder Gemma 4 LiteRT-LM diktierst du komplett offline — im Modus <em>Wortwörtlich</em>, <em>Intelligent bereinigt</em> oder <em>Prägnant</em>. Wenn kein lokales Modell installiert ist, zeigt Tapwing sichtbar <em>„System (evtl. Cloud)“</em>.
+                  Keine versteckten Modellgewichte in der APK: Nach dem einmaligen Download von Sherpa-ONNX, Whisper oder Gemma 4 LiteRT-LM diktierst du komplett offline — im Modus <em>Wortwörtlich</em>, <em>Intelligent bereinigt</em> oder <em>Prägnant</em>. Ohne lokales Modell bleibt Tapwing standardmäßig lokal; nur bei explizit aktiviertem Android-System-Fallback zeigt Tapwing sichtbar <em>„System (evtl. Cloud)“</em>.
                 </p>
               </button>
               <figure class="tour-inline-shot">
@@ -636,8 +636,8 @@
                 Zuschaltbares Bairisch-Vokabular schützt regionale Wörter beim Tippen; beim Diktat helfen fünf Profile (Bairisch, Österreichisch, Schweizerdeutsch, Schwäbisch, Fränkisch). Akustische Live-Werte hängen stets vom Gerät, Sprecher und Modell ab.
               </li>
               <li>
-                <strong>Ehrliche Fallback-Anzeige</strong>
-                Ohne heruntergeladenes Lokalmodell springt die Android-Systemerkennung ein — dann zeigt Tapwing transparent <em>„System (evtl. Cloud)“</em> statt fälschlich „Lokal“.
+                <strong>Fail-Closed-System-Fallback</strong>
+                Ohne heruntergeladenes Lokalmodell bleibt Tapwing standardmäßig lokal und verweist auf den Offline-Modell-Download. Der Android-System-Fallback ist standardmäßig aus (separates Opt-in) und zeigt dann transparent <em>„System (evtl. Cloud)“</em>.
               </li>
             </ul>
           </div>
@@ -825,7 +825,7 @@
                 Jedes Release auf GitHub enthält <code class="mono">Tapwing-v&lt;version&gt;-release.apk</code> und <code class="mono">SHA256SUMS.txt</code> für Android 10+ (<code class="mono">arm64-v8a</code>, 16-KB-ELF-ausgerichtet).
               </p>
               <p style="color:var(--ink-muted); font-size:0.94rem;">
-                <strong>Hinweis zu F-Droid:</strong> Da Tapwing für optionale Einzelbild-Texterkennung und GenAI-Prompt-APIs Google ML Kit einbindet (GPLv3-Section-7-Ausnahme), wird Tapwing nicht über F-Droid verteilt.
+                <strong>Hinweis zu F-Droid &amp; FOSS-Variante:</strong> Neben der Google-Play-Variante (mit optionalem Google ML Kit unter der GPLv3-Section-7-Ausnahme) gibt es eine separate netzwerkberechtigungsfreie FOSS-Release-APK über GitHub Releases. Ein FOSS-Build ist nicht automatisch eine F-Droid-Listung; aktuell erfolgt die Verteilung über Google Play und GitHub Releases.
               </p>
               <p style="color:var(--ink-muted); font-size:0.94rem;">
                 Weiterführend: <a href="/gboard-alternative">Ehrlicher Vergleich als Gboard Alternative</a> · <a href="/offline-diktat">Android Offline-Diktat im Detail</a>
@@ -901,7 +901,7 @@
           <details class="faq-details">
             <summary>Warum gibt es Tapwing nicht auf F-Droid?</summary>
             <div class="faq-body">
-              <p>Tapwing verwendet für die optionale Einzelbild-Texterkennung und System-GenAI-Prompt-Unterstützung Google ML Kit unter der dokumentierten GPLv3-Section-7-Ausnahme. Daher erscheint Tapwing im geschlossenen Google-Play-Test und über signierte GitHub-Release-APKs, nicht auf F-Droid.</p>
+              <p>Tapwing bietet sowohl eine Google-Play-Variante (mit optionalem Google ML Kit für Einzelbild-Texterkennung und GenAI-Prompt-APIs unter der GPLv3-Section-7-Ausnahme) als auch eine netzwerkberechtigungsfreie FOSS-Release-APK über GitHub Releases (<code>Tapwing-v*-foss-release.apk</code>). Ein FOSS-Build ist nicht automatisch eine F-Droid-Listung; aktuell erfolgt die Verteilung über den geschlossenen Google-Play-Test und signierte GitHub-Release-APKs.</p>
             </div>
           </details>
         </div>

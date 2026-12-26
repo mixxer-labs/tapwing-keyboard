@@ -28,9 +28,9 @@ Then run:
 ./scripts/check-docs-version.sh
 ```
 
-The `Sync Docs & Version` workflow keeps `main` up to date automatically.
-The `Deploy Website` workflow publishes `site/` to Cloudflare Workers after
-changes on `main` (see [docs/website-deploy.md](docs/website-deploy.md)).
+Docs and website metadata are checked in CI; there is no auto-push docs bot on
+`main`. Static website deployment runs through Cloudflare Pages (see
+[docs/website-deploy.md](docs/website-deploy.md)).
 
 ## Licensing & Developer Certificate of Origin (DCO)
 
