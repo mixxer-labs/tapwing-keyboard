@@ -2113,6 +2113,7 @@ internal class VoiceSessionCoordinator(
                 installedModels = VoicePipelinePolicy.resolveInstalledVoiceModels(modelManager, prefs),
                 androidOnDeviceAvailable = TapwingVoiceController.isOnDeviceSpeechAvailable(context),
                 androidSystemSpeechAvailable = android.speech.SpeechRecognizer.isRecognitionAvailable(context),
+                allowSystemSpeechFallbackConsent = prefs.voiceAllowSystemSpeechFallback,
                 geminiNanoAvailable = cachedNanoPromptAvailable,
                 consentedCloudProviders = prefs.consentedCloudProviders,
                 primaryCloudAudioProvider = effectivePrimaryCloudProvider,
@@ -2376,6 +2377,7 @@ internal class VoiceSessionCoordinator(
             sessionPlan = sessionPlan,
             missingModelNotice = honestyStatus.missingModelNotice,
             gesture = gesture,
+            allowSystemSpeechFallbackConsent = prefs.voiceAllowSystemSpeechFallback,
             allowRetryArtifact = !detached && VoiceCoordinatorCore.resolveAllowRetryArtifact(
                 privateEditor = snapshot.privateEditor,
                 incognitoMode = prefs.incognitoMode,

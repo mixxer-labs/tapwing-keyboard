@@ -516,5 +516,13 @@ private fun ExpertEngineAndFallbackBlock(
                 }
             }
         )
+        AppleHairlineDivider(startIndent = 16.dp)
+        MinimalToggleRow(
+            title = stringResource(R.string.voice_allow_system_speech_fallback_title),
+            checked = prefs.voiceAllowSystemSpeechFallback
+        ) { enabled ->
+            onUpdatePrefs { it.copy(voiceAllowSystemSpeechFallback = enabled) }
+        }
+        AppleSectionFooter(stringResource(R.string.voice_allow_system_speech_fallback_desc))
     }
 }
