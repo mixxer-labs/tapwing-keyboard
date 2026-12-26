@@ -17,6 +17,7 @@ on:
       - 'app/src/androidTest/**'
       - 'app/build.gradle.kts'
       - 'app/proguard-rules.pro'
+      - 'app/proguard-release-smoke.pro'
       - 'gradle/libs.versions.toml'
       - '.github/workflows/release-smoke.yml'
   workflow_dispatch:
@@ -60,6 +61,10 @@ jobs:
                   def androidExt = project.extensions.findByName("android")
                   if (androidExt != null && androidExt.hasProperty("testBuildType")) {
                       androidExt.testBuildType = "release"
+                      def smokeRules = project.file("proguard-release-smoke.pro")
+                      if (smokeRules.exists()) {
+                          androidExt.buildTypes.getByName("release").proguardFiles.add(smokeRules)
+                      }
                   }
               }
           }
@@ -89,6 +94,43 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-snapshot-load -no-snapshot-save
           emulator-boot-timeout: 900
           script: ./gradlew -I "$RUNNER_TEMP/release-test.init.gradle" :app:connectedPlayReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.tapwing.keyboard.ReleaseSmokeTest --no-daemon
+
+      - name: Verify ReleaseSmokeTest XML passed without crashes
+        run: |
+          python3 - <<'PY'
+          import glob
+          import sys
+          import xml.etree.ElementTree as ET
+
+          files = sorted(glob.glob("app/build/outputs/androidTest-results/connected/release/flavors/play/*.xml"))
+          if not files:
+              print("ERROR: No ReleaseSmokeTest XML results found", file=sys.stderr)
+              sys.exit(1)
+
+          total_tests = 0
+          total_failures = 0
+          total_errors = 0
+          run_failed = False
+
+          for path in files:
+              root = ET.parse(path).getroot()
+              suites = [root] if root.tag == "testsuite" else root.findall(".//testsuite")
+              for suite in suites:
+                  tests = int(suite.attrib.get("tests", "0"))
+                  failures = int(suite.attrib.get("failures", "0"))
+                  errors = int(suite.attrib.get("errors", "0"))
+                  total_tests += tests
+                  total_failures += failures
+                  total_errors += errors
+                  for tc in suite.findall("testcase"):
+                      if tc.attrib.get("name") == "testRunFailed":
+                          run_failed = True
+                          print(f"ERROR: testRunFailed in {path}", file=sys.stderr)
+
+          print(f"ReleaseSmokeTest XML summary: files={len(files)}, tests={total_tests}, failures={total_failures}, errors={total_errors}, run_failed={run_failed}")
+          if run_failed or total_failures > 0 or total_errors > 0 or total_tests < 5:
+              sys.exit(1)
+          PY
 
       - name: Upload instrumentation results
         if: ${{ !cancelled() }}
