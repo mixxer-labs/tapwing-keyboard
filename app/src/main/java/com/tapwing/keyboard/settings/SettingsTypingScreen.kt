@@ -35,7 +35,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import com.tapwing.keyboard.data.AutoCorrectStrength
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -473,8 +477,42 @@ internal fun CorrectionsScreen(
                         onUpdatePrefs { it.copy(autoCapitalize = v) }
                     }
                     AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalToggleRow(stringResource(R.string.corr_auto_correct), prefs.autoCorrect) { v ->
-                        onUpdatePrefs { it.copy(autoCorrect = v) }
+                    val strengthOptions = listOf(
+                        AutoCorrectStrength.OFF to stringResource(R.string.corr_auto_correct_off),
+                        AutoCorrectStrength.CONSERVATIVE to stringResource(R.string.corr_auto_correct_conservative),
+                        AutoCorrectStrength.NORMAL to stringResource(R.string.corr_auto_correct_normal)
+                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.corr_auto_correct),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                            strengthOptions.forEachIndexed { index, (strength, label) ->
+                                val selected = prefs.autoCorrectStrength == strength
+                                SegmentedButton(
+                                    selected = selected,
+                                    onClick = {
+                                        onUpdatePrefs {
+                                            it.copy(
+                                                autoCorrect = strength != AutoCorrectStrength.OFF,
+                                                autoCorrectStrength = strength
+                                            )
+                                        }
+                                    },
+                                    shape = SegmentedButtonDefaults.itemShape(
+                                        index = index,
+                                        count = strengthOptions.size
+                                    ),
+                                    label = { Text(label, maxLines = 1) }
+                                )
+                            }
+                        }
                     }
                     AppleHairlineDivider(startIndent = 16.dp)
                     MinimalToggleRow(

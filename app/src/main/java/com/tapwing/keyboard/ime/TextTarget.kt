@@ -4,9 +4,13 @@ package com.tapwing.keyboard.ime
 
 import android.inputmethodservice.InputMethodService
 import android.os.Build
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.SuggestionSpan
 import android.view.KeyEvent
 import android.view.inputmethod.InputConnection
 import com.tapwing.keyboard.undo.UndoAnchor
+import java.util.Locale
 
 /**
  * Lean abstraction over Android's [InputConnection] so IME editing logic can be
@@ -26,6 +30,17 @@ interface TextTarget {
     fun getSelectionStart(): Int?
     fun setSelection(start: Int, end: Int = start): Boolean
     fun replaceText(beforeLength: Int, afterLength: Int, original: String, replacement: String): Boolean
+    /**
+     * Replaces text like [replaceText] and attaches a subtle `SuggestionSpan(FLAG_AUTO_CORRECTION)`
+     * carrying [original] so tapping the corrected word in the editor offers the original back.
+     */
+    fun replaceTextWithSuggestionSpan(
+        beforeLength: Int,
+        afterLength: Int,
+        original: String,
+        replacement: String,
+        localeTag: String
+    ): Boolean = replaceText(beforeLength, afterLength, original, replacement)
     fun deleteLastGrapheme(): Boolean
     fun deleteBeforeText(expected: String): Boolean
     fun readUndoAnchor(): UndoAnchor?
@@ -82,6 +97,46 @@ internal class InputConnectionTextTarget(
 
     override fun replaceText(beforeLength: Int, afterLength: Int, original: String, replacement: String): Boolean =
         ic.replaceEditorText(beforeLength, afterLength, original, replacement)
+
+    override fun replaceTextWithSuggestionSpan(
+        beforeLength: Int,
+        afterLength: Int,
+        original: String,
+        replacement: String,
+        localeTag: String
+    ): Boolean {
+        if (replacement.isEmpty() || original.isEmpty() || original == replacement) {
+            return replaceText(beforeLength, afterLength, original, replacement)
+        }
+        val spannable = runCatching {
+            SpannableString(replacement).apply {
+                setSpan(
+                    SuggestionSpan(
+                        Locale.forLanguageTag(localeTag),
+                        arrayOf(original),
+                        SuggestionSpan.FLAG_AUTO_CORRECTION
+                    ),
+                    0,
+                    replacement.length,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+        }.getOrNull() ?: return replaceText(beforeLength, afterLength, original, replacement)
+
+        val actualBefore = if (beforeLength > 0) ic.safeGetTextBeforeCursor(beforeLength) else ""
+        if (actualBefore != original) {
+            return replaceText(beforeLength, afterLength, original, replacement)
+        }
+        var ok = false
+        ic.safeBatchEdit {
+            ic.safeFinishComposingText()
+            val deleted = beforeLength == 0 || ic.safeDeleteSurroundingCodePoints(beforeLength, afterLength)
+            if (deleted) {
+                ok = ic.safeCommitText(spannable, 1)
+            }
+        }
+        return if (ok) true else replaceText(beforeLength, afterLength, original, replacement)
+    }
 
     override fun deleteLastGrapheme(): Boolean = ic.safeDeleteLastGrapheme()
 

@@ -482,6 +482,9 @@
     <string name="corr_header">Corrections</string>
     <string name="corr_auto_caps">Auto-capitalization</string>
     <string name="corr_auto_correct">Auto-correction</string>
+    <string name="corr_auto_correct_off">Off</string>
+    <string name="corr_auto_correct_conservative">Conservative</string>
+    <string name="corr_auto_correct_normal">Normal</string>
     <string name="corr_undo_backspace">Undo auto-correct on backspace</string>
     <string name="corr_double_space_period">Double-space period</string>
     <string name="corr_spell_chips">Spell &amp; grammar chips</string>

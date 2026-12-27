@@ -467,6 +467,9 @@
     <string name="corr_header">Korekta</string>
     <string name="corr_auto_caps">Automatyczne wielkie litery</string>
     <string name="corr_auto_correct">Autokorekta</string>
+    <string name="corr_auto_correct_off">Wył.</string>
+    <string name="corr_auto_correct_conservative">Ostrożna</string>
+    <string name="corr_auto_correct_normal">Normalna</string>
     <string name="corr_undo_backspace">Cofnij autokorektę klawiszem Backspace</string>
     <string name="corr_double_space_period">Kropka po podwójnej spacji</string>
     <string name="corr_spell_chips">Podpowiedzi pisowni i gramatyki</string>

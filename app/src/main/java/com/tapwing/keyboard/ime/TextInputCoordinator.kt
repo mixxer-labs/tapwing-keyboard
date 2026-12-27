@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
+import com.tapwing.keyboard.data.AutoCorrectStrength
 import com.tapwing.keyboard.data.KeyboardLocales
 import com.tapwing.keyboard.data.SmartFieldType
 import com.tapwing.keyboard.data.TapwingPrefs
@@ -1359,7 +1360,8 @@ class TextInputCoordinator(
             editor.isPasswordField ||
             editor.isEmailField ||
             !editor.interactiveTypingAllowed ||
-            !prefs.autoCorrect
+            !prefs.autoCorrect ||
+            prefs.autoCorrectStrength == AutoCorrectStrength.OFF
         ) {
             return null
         }
@@ -1411,12 +1413,13 @@ class TextInputCoordinator(
             bavarianEnabled = prefs.bavarianTypingEnabled,
             staticNgramTable = staticNgramTableSnapshot,
             tapSamples = tapSnapshot,
-            personalTouchOffsets = offsetsSnapshot
+            personalTouchOffsets = offsetsSnapshot,
+            autoCorrectStrength = prefs.autoCorrectStrength
         )
         if (correction != null && correction != trailing &&
             (trailing.lowercase() to correction.lowercase()) !in sessionRejectedCorrections &&
             target.getSelectedText().isEmpty() &&
-            target.replaceText(trailing.length, 0, trailing, correction)
+            target.replaceTextWithSuggestionSpan(trailing.length, 0, trailing, correction, prefs.activeLocale)
         ) {
             host.statsStoreOrNull()?.recordAutocorrect(prefs.incognitoMode)
             lastAutoLearnedCorrection = AutoLearnedRecord(
@@ -1440,7 +1443,9 @@ class TextInputCoordinator(
             if (mergeFix != null &&
                 (originalSpan.lowercase() to mergeFix.replacement.lowercase()) !in sessionRejectedCorrections &&
                 target.getSelectedText().isEmpty() &&
-                target.replaceText(mergeFix.replaceCharCount, 0, originalSpan, mergeFix.replacement)
+                target.replaceTextWithSuggestionSpan(
+                    mergeFix.replaceCharCount, 0, originalSpan, mergeFix.replacement, prefs.activeLocale
+                )
             ) {
                 host.statsStoreOrNull()?.recordAutocorrect(prefs.incognitoMode)
                 lastAutoLearnedCorrection = AutoLearnedRecord(
@@ -2490,7 +2495,8 @@ class TextInputCoordinator(
                     isPowerSaveMode = isPowerSaveMode,
                     tapSamples = tapSnapshot,
                     liveKeyCenters = keyCentersSnapshot,
-                    personalTouchOffsets = offsetsSnapshot
+                    personalTouchOffsets = offsetsSnapshot,
+                    autoCorrectStrength = if (prefs.autoCorrect) prefs.autoCorrectStrength else AutoCorrectStrength.OFF
                 )
             }
             if (suggestionGeneration.get() == gen && host.editorSnapshot.generation == editorGen) {

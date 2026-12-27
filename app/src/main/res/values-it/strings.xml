@@ -467,6 +467,9 @@
     <string name="corr_header">Correzioni</string>
     <string name="corr_auto_caps">Maiuscole automatiche</string>
     <string name="corr_auto_correct">Correzione automatica</string>
+    <string name="corr_auto_correct_off">Disattiva</string>
+    <string name="corr_auto_correct_conservative">Prudente</string>
+    <string name="corr_auto_correct_normal">Normale</string>
     <string name="corr_undo_backspace">Annulla correzione con Backspace</string>
     <string name="corr_double_space_period">Punto con doppio spazio</string>
     <string name="corr_spell_chips">Chip ortografia e grammatica</string>

@@ -467,6 +467,9 @@
     <string name="corr_header">Düzeltmeler</string>
     <string name="corr_auto_caps">Otomatik büyük harf</string>
     <string name="corr_auto_correct">Otomatik düzeltme</string>
+    <string name="corr_auto_correct_off">Kapalı</string>
+    <string name="corr_auto_correct_conservative">Korumacı</string>
+    <string name="corr_auto_correct_normal">Normal</string>
     <string name="corr_undo_backspace">Geri tuşuyla otomatik düzeltmeyi geri al</string>
     <string name="corr_double_space_period">Çift boşlukla nokta</string>
     <string name="corr_spell_chips">Yazım ve dilbilgisi çipleri</string>
