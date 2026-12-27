@@ -27,7 +27,9 @@ data class UndoSnapshot(
     val anchor: UndoAnchor? = null,
     val originalCorrectionWord: String? = null,
     /** Raw (uncleaned) transcript for VOICE_INSERT swaps; "" when unavailable. */
-    val rawTranscript: String = ""
+    val rawTranscript: String = "",
+    /** True while the post-commit atomic swap currently displays the raw transcript. */
+    val showingRawTranscript: Boolean = false
 )
 
 class UndoManager(private val maxHistory: Int = 10) {
@@ -74,11 +76,11 @@ class UndoManager(private val maxHistory: Int = 10) {
      * recorded synchronously during commit, raw known only afterwards).
      * Returns true when a snapshot was updated (and the banner refreshed).
      */
-    fun attachRawTranscript(rawTranscript: String): Boolean {
+    fun attachRawTranscript(rawTranscript: String, showingRaw: Boolean = false): Boolean {
         if (rawTranscript.isBlank()) return false
         val top = stack.lastOrNull() ?: return false
-        if (top.rawTranscript == rawTranscript) return true
-        val updated = top.copy(rawTranscript = rawTranscript)
+        if (top.rawTranscript == rawTranscript && top.showingRawTranscript == showingRaw) return true
+        val updated = top.copy(rawTranscript = rawTranscript, showingRawTranscript = showingRaw)
         stack.removeLast()
         stack.addLast(updated)
         if (activeBannerSnapshot === top) {

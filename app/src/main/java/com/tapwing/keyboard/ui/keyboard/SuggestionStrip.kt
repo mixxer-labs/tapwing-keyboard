@@ -184,6 +184,9 @@ fun SuggestionStrip(
     pendingVoiceDraft: String? = null,
     onRestoreVoiceDraft: () -> Unit = {},
     onDismissVoiceDraft: () -> Unit = {},
+    pendingVoiceVocabOffer: Pair<String, String>? = null,
+    onAcceptVoiceVocabOffer: (String, String) -> Unit = { _, _ -> },
+    onDismissVoiceVocabOffer: () -> Unit = {},
     voiceStateFlow: StateFlow<VoiceUiState>,
     isTyping: Boolean,
     onOpenToolsHub: () -> Unit,
@@ -865,7 +868,7 @@ fun SuggestionStrip(
                                 }
                                 if (proactiveUndo.reason == UndoReason.VOICE_INSERT &&
                                     proactiveUndo.rawTranscript.isNotBlank() &&
-                                    proactiveUndo.rawTranscript != proactiveUndo.afterText
+                                    (proactiveUndo.rawTranscript != proactiveUndo.afterText || proactiveUndo.showingRawTranscript)
                                 ) {
                                     Surface(
                                         shape = RoundedCornerShape(18.dp),
@@ -876,7 +879,10 @@ fun SuggestionStrip(
                                         }
                                     ) {
                                         Text(
-                                            text = stringResource(R.string.btn_raw_transcript),
+                                            text = stringResource(
+                                                if (proactiveUndo.showingRawTranscript) R.string.btn_cleaned_transcript
+                                                else R.string.btn_raw_transcript
+                                            ),
                                             color = kbColors.stripChipText,
                                             fontSize = 11.5.sp,
                                             fontWeight = FontWeight.SemiBold,
@@ -893,6 +899,42 @@ fun SuggestionStrip(
                                     onPasteOcr = { onTapScreenshotOcr(recentScreenshot) },
                                     onDismiss = onDismissScreenshotChip
                                 )
+                            }
+                            if (pendingVoiceVocabOffer != null && !prefs.incognitoMode) {
+                                val (heardWord, correctedWord) = pendingVoiceVocabOffer
+                                Surface(
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = kbColors.stripChipSurface,
+                                    modifier = Modifier.clickable(role = Role.Button) {
+                                        view.tapHaptic(prefs.hapticFeedback)
+                                        onAcceptVoiceVocabOffer(heardWord, correctedWord)
+                                    }
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.voice_vocab_offer_fmt, correctedWord),
+                                            color = kbColors.stripChipText,
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1
+                                        )
+                                        Icon(
+                                            imageVector = Icons.Rounded.Close,
+                                            contentDescription = stringResource(R.string.cd_dismiss_undo),
+                                            tint = kbColors.keyHintText,
+                                            modifier = Modifier
+                                                .size(13.dp)
+                                                .clickable(role = Role.Button) {
+                                                    view.tapHaptic(prefs.hapticFeedback)
+                                                    onDismissVoiceVocabOffer()
+                                                }
+                                        )
+                                    }
+                                }
                             }
                         }
                         else -> QuickBarRow(

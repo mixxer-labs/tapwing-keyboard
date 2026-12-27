@@ -50,6 +50,9 @@
     <string name="btn_apply">Uygula</string>
     <string name="btn_undo">Geri al</string>
     <string name="btn_raw_transcript">Ham metin</string>
+    <string name="btn_cleaned_transcript">Düzenlenmiş</string>
+    <string name="voice_vocab_offer_fmt">"%1$s" kaydedilsin mi?</string>
+    <string name="voice_resume_download_fmt">İndirmeye devam et (~%1$d MB)</string>
     <string name="btn_rewriting">Yeniden yazılıyor…</string>
     <string name="action_proofread">Düzelt</string>
     <string name="action_professional">Profesyonel</string>

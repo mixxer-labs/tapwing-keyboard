@@ -50,6 +50,9 @@
     <string name="btn_apply">Aplicar</string>
     <string name="btn_undo">Desfazer</string>
     <string name="btn_raw_transcript">Texto bruto</string>
+    <string name="btn_cleaned_transcript">Limpo</string>
+    <string name="voice_vocab_offer_fmt">Salvar "%1$s"?</string>
+    <string name="voice_resume_download_fmt">Retomar download (~%1$d MB)</string>
     <string name="btn_rewriting">A reescrever…</string>
     <string name="action_proofread">Corrigir</string>
     <string name="action_professional">Profissional</string>

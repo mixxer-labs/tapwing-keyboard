@@ -58,6 +58,9 @@
     <string name="btn_apply">Übernehmen</string>
     <string name="btn_undo">Rückgängig</string>
     <string name="btn_raw_transcript">Rohtext</string>
+    <string name="btn_cleaned_transcript">Bereinigt</string>
+    <string name="voice_vocab_offer_fmt">„%1$s“ merken?</string>
+    <string name="voice_resume_download_fmt">Download fortsetzen (~%1$d MB)</string>
     <string name="btn_rewriting">Wird überarbeitet…</string>
 
     <string name="action_proofread">Korrigieren</string>

@@ -17,6 +17,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +33,7 @@ import com.tapwing.keyboard.R
 import com.tapwing.keyboard.ai.AiModelCatalog
 import com.tapwing.keyboard.ai.CloudProviderPolicy
 import com.tapwing.keyboard.ai.LocalModelSpec
+import com.tapwing.keyboard.ai.ModelInstallState
 import com.tapwing.keyboard.data.AiProviderType
 import com.tapwing.keyboard.data.TapwingPrefs
 import com.tapwing.keyboard.data.VoiceEngineMode
@@ -50,6 +52,7 @@ internal fun VoiceReadinessCard(
     usesCloudAudio: Boolean,
     bestInstalledSpec: LocalModelSpec?,
     recommendedForLocale: LocalModelSpec,
+    recommendedModelState: ModelInstallState = ModelInstallState.NotInstalled,
     onAllowMic: () -> Unit,
     onDownloadRecommended: () -> Unit
 ) {
@@ -114,12 +117,33 @@ internal fun VoiceReadinessCard(
             AppleHairlineDivider(startIndent = 16.dp)
             MinimalActionRow(stringResource(R.string.voice_allow_mic_now), MaterialTheme.colorScheme.primary, onClick = onAllowMic)
         } else if (bestInstalledSpec == null && !usesCloudAudio) {
-            AppleHairlineDivider(startIndent = 16.dp)
-            MinimalActionRow(
-                stringResource(R.string.voice_download_recommended_fmt, recommendedForLocale.approxSizeMb),
-                MaterialTheme.colorScheme.primary,
-                onClick = onDownloadRecommended
-            )
+            when (recommendedModelState) {
+                is ModelInstallState.Downloading -> {
+                    AppleHairlineDivider(startIndent = 16.dp)
+                    LinearProgressIndicator(
+                        progress = { recommendedModelState.progress.coerceIn(0f, 1f) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    )
+                }
+                is ModelInstallState.Error -> {
+                    AppleHairlineDivider(startIndent = 16.dp)
+                    MinimalActionRow(
+                        stringResource(R.string.voice_resume_download_fmt, recommendedForLocale.approxSizeMb),
+                        MaterialTheme.colorScheme.primary,
+                        onClick = onDownloadRecommended
+                    )
+                }
+                else -> {
+                    AppleHairlineDivider(startIndent = 16.dp)
+                    MinimalActionRow(
+                        stringResource(R.string.voice_download_recommended_fmt, recommendedForLocale.approxSizeMb),
+                        MaterialTheme.colorScheme.primary,
+                        onClick = onDownloadRecommended
+                    )
+                }
+            }
         }
     }
 }

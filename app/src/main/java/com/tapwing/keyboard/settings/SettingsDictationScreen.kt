@@ -376,6 +376,7 @@ internal fun VoiceSettingsScreen(
                 usesCloudAudio = prefs.voiceEngine.usesCloudAudio,
                 bestInstalledSpec = bestInstalled?.first,
                 recommendedForLocale = recommendedForLocale,
+                recommendedModelState = modelStates[recommendedForLocale.id] ?: ModelInstallState.NotInstalled,
                 onAllowMic = { micLauncher.launch(Manifest.permission.RECORD_AUDIO) },
                 onDownloadRecommended = {
                     onUpdatePrefs { it.copy(selectedWhisperModelId = recommendedForLocale.id) }

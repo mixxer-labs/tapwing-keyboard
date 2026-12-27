@@ -97,7 +97,9 @@ data class VoiceCallbacks(
     val onCancelVoiceModelDownload: (String) -> Unit = {},
     val onDismissVoiceBanner: (String) -> Unit = {},
     val onRestoreVoiceDraft: () -> Unit = {},
-    val onDismissVoiceDraft: () -> Unit = {}
+    val onDismissVoiceDraft: () -> Unit = {},
+    val onAcceptVoiceVocabOffer: (String, String) -> Unit = { _, _ -> },
+    val onDismissVoiceVocabOffer: () -> Unit = {}
 )
 
 /**

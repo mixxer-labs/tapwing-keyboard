@@ -90,15 +90,35 @@ object EditApplier {
 }
 
 /**
- * Safety policy for the post-commit "raw transcript" swap: the swap is only
- * offered/applied when the field block still equals the committed text
+ * Safety policy for the post-commit atomic "Raw ↔ Cleaned" swap: the swap is only
+ * offered/applied when the field block still equals the currently displayed text
  * exactly (the user has not edited inside it since).
  */
 object RawSwapPolicy {
+
+    data class ToggleResult(
+        val replacementText: String,
+        val nowShowingRaw: Boolean
+    )
 
     fun shouldSwap(committedText: String, currentTargetText: String, rawTranscript: String): Boolean =
         committedText.isNotBlank() &&
             committedText == currentTargetText &&
             rawTranscript.isNotBlank() &&
             rawTranscript.trim() != committedText
+
+    fun toggleTarget(
+        cleanedText: String,
+        rawTranscript: String,
+        currentlyShowingRaw: Boolean,
+        currentTargetText: String
+    ): ToggleResult? {
+        val cleaned = cleanedText.trim()
+        val raw = rawTranscript.trim()
+        if (cleaned.isEmpty() || raw.isEmpty() || cleaned == raw) return null
+        val expectedCurrent = if (currentlyShowingRaw) raw else cleaned
+        val nextText = if (currentlyShowingRaw) cleaned else raw
+        if (!shouldSwap(expectedCurrent, currentTargetText, nextText)) return null
+        return ToggleResult(replacementText = nextText, nowShowingRaw = !currentlyShowingRaw)
+    }
 }

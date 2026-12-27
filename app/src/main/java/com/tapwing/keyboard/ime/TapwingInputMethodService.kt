@@ -413,7 +413,15 @@ class TapwingInputMethodService :
             onPerformEnter = { target -> textCoordinator.performEditorEnterAction(textInputHost, target) },
             onRefreshContext = { textCoordinator.refreshContextAndSuggestions(textInputHost, currentTarget()) },
             onSavePendingVoiceDraft = { draft -> uiState = uiState.copy(pendingVoiceDraft = draft) },
-            onAttachRawTranscript = { raw -> textCoordinator.attachRawTranscript(textInputHost, raw) },
+            onAttachRawTranscript = { raw, showingRaw -> textCoordinator.attachRawTranscript(textInputHost, raw, showingRaw) },
+            onVoiceVocabOffer = { offer ->
+                val allowOffer = offer != null &&
+                    !editorController.snapshot.privateEditor &&
+                    !prefs.incognitoMode &&
+                    prefs.learningEnabled &&
+                    editorController.snapshot.languageToolsAllowed
+                uiState = uiState.copy(pendingVoiceVocabOffer = if (allowOffer) offer else null)
+            },
             onTranscriptReady = { raw, formatted ->
                 if (!voiceCoordinator.dispatchDetachedTranscript(raw)) {
                     voiceCoordinator.handleTranscript(raw, formatted)
@@ -665,11 +673,13 @@ class TapwingInputMethodService :
             resetWritingRequest()
             if (editorController.snapshot.privateEditor) clipboardController.recentScreenshot = null
             voiceCoordinator.cancel()
+            voiceCoordinator.clearPendingRetryAudio()
             voiceCoordinator.clearLastInsertedWords()
             textCoordinator.resetForNewEditor()
             autofillCoordinator.clearForEditorChange(currentEditorKey(info), restarting)
             uiState = uiState.copy(
                 proactiveUndo = null,
+                pendingVoiceVocabOffer = null,
                 suggestions = emptyList(),
                 isTyping = false,
                 shiftState = ShiftState.OFF,
@@ -702,6 +712,7 @@ class TapwingInputMethodService :
         editorController.reset()
         uiState = uiState.copy(
             proactiveUndo = null,
+            pendingVoiceVocabOffer = null,
             suggestions = emptyList(),
             isTyping = false,
             shiftState = ShiftState.OFF,
@@ -711,6 +722,7 @@ class TapwingInputMethodService :
         resetWritingRequest()
         autofillCoordinator.clear()
         voiceCoordinator.cancel()
+        voiceCoordinator.clearPendingRetryAudio()
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {

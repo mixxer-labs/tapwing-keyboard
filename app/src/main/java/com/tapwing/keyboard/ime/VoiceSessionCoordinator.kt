@@ -1483,7 +1483,8 @@ internal class VoiceSessionCoordinator(
     private val onPerformEnter: (TextTarget) -> Unit,
     private val onRefreshContext: () -> Unit,
     private val onSavePendingVoiceDraft: (String?) -> Unit = {},
-    private val onAttachRawTranscript: (String) -> Unit = {},
+    private val onAttachRawTranscript: (String, Boolean) -> Unit = { _, _ -> },
+    private val onVoiceVocabOffer: (Pair<String, String>?) -> Unit = {},
     private val onVoiceCommitDiff: (VoiceCommitDiffEvent) -> Unit = {},
     onTranscriptReady: (String, Boolean) -> Unit
 ) {
@@ -1515,6 +1516,8 @@ internal class VoiceSessionCoordinator(
     private var detachedErrorJob: Job? = null
 
     private var lastRawTranscriptForUndo: String = ""
+    private var lastCleanedTranscriptForSwap: String = ""
+    private var lastSwapIsShowingRaw: Boolean = false
     private var speechTranslationState: SpeechTranslationSessionState = SpeechTranslationSessionState()
 
     private var voicePrefs: TapwingPrefs? = null
@@ -1876,7 +1879,9 @@ internal class VoiceSessionCoordinator(
         )
         if (rawToAttach != null) {
             lastRawTranscriptForUndo = rawToAttach
-            onAttachRawTranscript(rawToAttach)
+            lastCleanedTranscriptForSwap = commitSnapshot.translatedText
+            lastSwapIsShowingRaw = false
+            onAttachRawTranscript(rawToAttach, false)
         }
         onRefreshContext()
         return true
@@ -1900,6 +1905,8 @@ internal class VoiceSessionCoordinator(
             speechTranslationState = next
             lastDictatedBlockText = ""
             lastRawTranscriptForUndo = ""
+            lastCleanedTranscriptForSwap = ""
+            lastSwapIsShowingRaw = false
             voiceCommitDiffTracker.clear()
             onRefreshContext()
         }
@@ -2402,6 +2409,9 @@ internal class VoiceSessionCoordinator(
     fun cancel(keepRotationResume: Boolean = false) {
         holdGestureTracker.cancel()
         lastRawTranscriptForUndo = ""
+        lastCleanedTranscriptForSwap = ""
+        lastSwapIsShowingRaw = false
+        onVoiceVocabOffer(null)
         clearLiveComposingText()
         detachedErrorJob?.cancel()
         detachedErrorJob = null
@@ -2731,28 +2741,35 @@ internal class VoiceSessionCoordinator(
     }
 
     /**
-     * Post-commit raw swap: replaces the just-inserted cleaned block with
-     * its raw transcript — only while the block is still untouched
-     * ([com.tapwing.keyboard.stt.RawSwapPolicy]). The swap itself is undoable.
+     * Post-commit atomic "Raw ↔ Cleaned" swap: toggles the just-inserted block
+     * between cleaned and raw transcript — only while the block still matches
+     * the currently displayed text exactly ([com.tapwing.keyboard.stt.RawSwapPolicy]).
+     * The swap itself is undoable and keeps both versions available for toggling back.
      */
     fun applyRawTranscriptSwap() {
         val raw = lastRawTranscriptForUndo.trim()
-        if (raw.isEmpty() || lastDictatedBlockText.isBlank()) return
+        val cleaned = lastCleanedTranscriptForSwap.trim().ifEmpty { lastDictatedBlockText.trim() }
+        if (raw.isEmpty() || cleaned.isEmpty() || raw == cleaned) return
         val connection = connectionProvider() ?: return
         val target = resolveEditTarget(useLastBlockFirst = true) ?: return
-        if (!com.tapwing.keyboard.stt.RawSwapPolicy.shouldSwap(lastDictatedBlockText, target.text, raw)) {
-            return
-        }
+        val toggle = com.tapwing.keyboard.stt.RawSwapPolicy.toggleTarget(
+            cleanedText = cleaned,
+            rawTranscript = raw,
+            currentlyShowingRaw = lastSwapIsShowingRaw,
+            currentTargetText = target.text
+        ) ?: return
         val de = voicePrefs?.let { KeyboardLocales.baseLang(it.activeLocale) == "de" } ?: true
-        if (target.replace(connection, raw)) {
+        if (target.replace(connection, toggle.replacementText)) {
             val previous = target.text
-            lastDictatedBlockText = raw
-            lastRawTranscriptForUndo = ""
+            lastDictatedBlockText = toggle.replacementText
+            lastCleanedTranscriptForSwap = cleaned
+            lastRawTranscriptForUndo = raw
+            lastSwapIsShowingRaw = toggle.nowShowingRaw
             val prefs = voicePrefs ?: prefsProvider()
             val snapshot = editorSnapshotProvider()
             voiceCommitDiffTracker.updateCommittedText(
                 expectedOriginal = previous,
-                updatedText = raw,
+                updatedText = toggle.replacementText,
                 editorGeneration = snapshot.generation,
                 learningEnabled = prefs.learningEnabled,
                 incognitoMode = prefs.incognitoMode,
@@ -2761,12 +2778,46 @@ internal class VoiceSessionCoordinator(
             )
             onRecordEditorUndo(
                 previous,
-                raw,
+                toggle.replacementText,
                 UndoReason.VOICE_INSERT,
-                if (de) "Rohtranskript" else "Raw transcript"
+                if (toggle.nowShowingRaw) {
+                    if (de) "Rohtranskript" else "Raw transcript"
+                } else {
+                    if (de) "Bereinigt" else "Cleaned"
+                }
             )
+            onAttachRawTranscript(raw, toggle.nowShowingRaw)
             onRefreshContext()
         }
+    }
+
+    /**
+     * Explicitly accepts the local-only offer to save a corrected dictated word.
+     * Fail-closed in private, incognito, no-personalized-learning, or learning-off modes.
+     */
+    fun acceptVoiceVocabOffer(heardWord: String, correctedWord: String): Boolean {
+        onVoiceVocabOffer(null)
+        val prefs = prefsProvider()
+        val snapshot = editorSnapshotProvider()
+        if (!prefs.learningEnabled || prefs.incognitoMode || snapshot.privateEditor || !snapshot.languageToolsAllowed) {
+            return false
+        }
+        val heard = heardWord.trim()
+        val corrected = correctedWord.trim()
+        if (heard.isEmpty() || corrected.isEmpty() || heard.equals(corrected, ignoreCase = true)) {
+            return false
+        }
+        dictionaryStoreProvider().recordVoiceCorrection(
+            heardWord = heard,
+            correctedWord = corrected,
+            learningEnabled = prefs.learningEnabled,
+            incognito = prefs.incognitoMode
+        )
+        return true
+    }
+
+    fun dismissVoiceVocabOffer() {
+        onVoiceVocabOffer(null)
     }
 
     private fun resolveEditTarget(useLastBlockFirst: Boolean, useSelection: Boolean = true): WritingTarget? {
@@ -2996,6 +3047,14 @@ internal class VoiceSessionCoordinator(
             languageToolsAllowed = snapshot.languageToolsAllowed,
             clearAfterEmit = true
         ) ?: return
+        val corrections = com.tapwing.keyboard.stt.AutoDiffLearner.correctionsFromEditedBlock(
+            committedBlock = diffEvent.committedText,
+            currentBeforeCursor = diffEvent.editedText
+        )
+        if (corrections.isNotEmpty()) {
+            val first = corrections.first()
+            onVoiceVocabOffer(first.heardWord to first.correctedWord)
+        }
         VoiceCoordinatorCore.learnFromVoiceCommitDiff(
             event = diffEvent,
             dictionaryStore = dictionaryStoreProvider(),
@@ -3059,9 +3118,13 @@ internal class VoiceSessionCoordinator(
         val rawToAttach = VoiceCoordinatorCore.resolveRawTranscriptToAttach(rawTranscript, committedText)
         if (rawToAttach != null) {
             lastRawTranscriptForUndo = rawToAttach
-            onAttachRawTranscript(rawToAttach)
+            lastCleanedTranscriptForSwap = committedText
+            lastSwapIsShowingRaw = false
+            onAttachRawTranscript(rawToAttach, false)
         } else {
             lastRawTranscriptForUndo = ""
+            lastCleanedTranscriptForSwap = ""
+            lastSwapIsShowingRaw = false
         }
         voiceController.recordInsertionTiming()
         val snapshot = editorSnapshotProvider()
