@@ -6,6 +6,9 @@ import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputConnectionWrapper
+import android.view.inputmethod.SurroundingText
 import android.widget.EditText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -178,5 +181,57 @@ class EverydayKeyboardMatrixInstrumentedTest {
         val p95 = sortedMs[((sortedMs.size - 1) * 0.95).toInt()]
         android.util.Log.i("ISSUE212_BENCH", "device_suggestions p50Ms=${"%.3f".format(p50)} p95Ms=${"%.3f".format(p95)} n=${sortedMs.size}")
         assertTrue("Expected device suggestion p95 < 25ms, got $p95", p95 < 25.0)
+    }
+
+    @Test
+    fun limitedInputConnectionDegradesGracefullyWithoutCrash() {
+        val failingConnection: InputConnection = object : InputConnectionWrapper(null, true) {
+            override fun getSurroundingText(beforeLength: Int, afterLength: Int, flags: Int): SurroundingText? {
+                throw RuntimeException("host refused getSurroundingText")
+            }
+
+            override fun getTextBeforeCursor(n: Int, flags: Int): CharSequence? = null
+
+            override fun getTextAfterCursor(n: Int, flags: Int): CharSequence? {
+                throw RuntimeException("host refused getTextAfterCursor")
+            }
+
+            override fun getSelectedText(flags: Int): CharSequence? = null
+
+            override fun commitText(text: CharSequence?, newCursorPosition: Int): Boolean = false
+
+            override fun deleteSurroundingText(beforeLength: Int, afterLength: Int): Boolean = false
+        }
+
+        val snap = failingConnection.safeGetSurroundingSnapshot(32, 32)
+        assertEquals("", snap.before)
+        assertEquals("", snap.selected)
+        assertEquals("", snap.after)
+        assertFalse(failingConnection.safeDeleteLastGrapheme())
+    }
+
+    @Test
+    fun rtlAndCombiningEmojiEditTextRoundTrip() {
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val ctx = appContext()
+        val rtl = "مرحبا بالعالم"
+        val combining = "e\u0301"
+        val zwj = "👨\u200D💻"
+
+        inst.runOnMainSync {
+            val edit = EditText(ctx)
+            val ic = edit.onCreateInputConnection(EditorInfo())
+            assertNotNull(ic)
+            val conn = requireNotNull(ic)
+
+            assertTrue(conn.commitText("$rtl $combining$zwj", 1))
+            assertEquals("$rtl $combining$zwj", edit.text.toString())
+
+            assertTrue(conn.safeDeleteLastGrapheme())
+            assertEquals("$rtl $combining", edit.text.toString())
+
+            assertTrue(conn.safeDeleteLastGrapheme())
+            assertEquals("$rtl ", edit.text.toString())
+        }
     }
 }

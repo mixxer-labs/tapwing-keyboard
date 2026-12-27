@@ -67,4 +67,30 @@ class SensitiveEditorInstrumentedTest {
         val noExtras = ClipData.newPlainText("dummy", "not a credential")
         assertFalse(noExtras.description.isMarkedSensitive())
     }
+
+    @Test
+    fun otpPasswordVisibleWebNumberAndEmailFieldClassification() {
+        val passwordVariants = listOf(
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD,
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
+            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+        )
+        for (type in passwordVariants) {
+            val info = EditorInfo().apply { inputType = type }
+            assertTrue("Expected password inputType=$type to be sensitive", SensitiveEditorGuard.isSensitiveEditor(info))
+        }
+
+        val otpHint = EditorInfo().apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            hintText = "One-time code (OTP)"
+        }
+        assertTrue(SensitiveEditorGuard.isSensitiveEditor(otpHint))
+
+        val emailInfo = EditorInfo().apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            hintText = "Email"
+        }
+        assertFalse(SensitiveEditorGuard.isSensitiveEditor(emailInfo))
+    }
 }

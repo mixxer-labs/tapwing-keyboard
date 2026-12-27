@@ -7,9 +7,14 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.UserManager
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.mlkit.vision.text.TextRecognition
@@ -62,10 +67,26 @@ class ReleaseSmokeTest {
 
     @Test
     fun settingsLaunchesAndNavigates() {
+        val skipLabel = composeRule.activity.getString(R.string.onboarding_skip_all)
+        val moreLabel = composeRule.activity.getString(R.string.settings_more_title)
         val privacyLabel = composeRule.activity.getString(R.string.nav_privacy)
+        composeRule.waitForIdle()
+        if (composeRule.onAllNodesWithText(skipLabel).fetchSemanticsNodes().isNotEmpty()) {
+            composeRule.onNodeWithText(skipLabel).performClick()
+            composeRule.waitForIdle()
+        }
+        val canScrollDirectly = runCatching {
+            composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(privacyLabel))
+        }.isSuccess
+        if (!canScrollDirectly) {
+            composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(moreLabel))
+            composeRule.onNodeWithText(moreLabel).performClick()
+            composeRule.waitForIdle()
+            composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(privacyLabel))
+        }
         composeRule.onNodeWithText(privacyLabel).assertIsDisplayed().performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(privacyLabel).assertIsDisplayed()
+        composeRule.onAllNodesWithText(privacyLabel).onFirst().assertIsDisplayed()
     }
 
     @Test
