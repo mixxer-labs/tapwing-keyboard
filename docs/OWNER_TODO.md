@@ -1,0 +1,64 @@
+# Eigentümer-Aufgaben (`docs/OWNER_TODO.md`)
+
+Stand: `2026-12-27` · Quelle: `TAPWING_AUDIT_2026-12-27.md` & `docs/AUDIT_STATUS_2026-12-26.md`
+
+Diese Liste sammelt alle Punkte, die **nicht autonom durch den Coding-Agenten** abgeschlossen werden dürfen oder Hardware-, Zugangs- bzw. Rechtsprüfungen durch den Eigentümer erfordern.
+
+---
+
+## 1. Offene Release- & Branch-Entscheidungen (T0.1)
+
+- **Offener Release-Branch / PR `#497` (`origin/chore/release-v2.11.2-c32`, Commit `2999b7e`):**
+  - Bump auf `v2.11.2` (`versionCode = 32`).
+  - Bewusst **nicht** autonom gemerged: Releases, Tags, Version-Bumps und Play-Uploads sind Sache des Eigentümers.
+  - Vor einem Release: Zustand des Draft-Release `v2.11.2` prüfen, keinen doppelten `versionCode`-Bump auslösen und `play-store-release.yml` zuerst mit `dry_run = true`, `version_bump = none` testen.
+- **Wave A / B / C / E / D / F:** Bereits auf `main` gemerged (`#498`, `#502`, `#500`, `#501`, Stand `eb76121`). Kein erneuter Merge erforderlich.
+
+---
+
+## 2. Physische Geräte-QA & Nutzer-Blindtest (Audit §7)
+
+1. **Alltags-QA auf mindestens zwei echten Geräten:**
+   - Tippen, Wischen, Diktat und Haptik auf mindestens zwei physischen Android-Geräten (unterschiedliche OEMs) prüfen.
+   - **Honor Magic 9 Pro Max (A21 Haptik-Abnahme):**
+     - Release-nahes Build mit unveränderter `proguard-rules.pro` installieren.
+     - Prüfen: App-Haptik **AN** + System-Tastenhaptik **AN** → Buchstaben, Space, Enter, Backspace, Layer und *Vibration testen* fühlbar.
+     - Prüfen: App-Haptik **AUS** → still; App-Haptik **AN** + System-Tastenhaptik **AUS** → still.
+     - Exakten Build/SHA, MagicOS-/Android-Version und Ergebnis je Tastentyp dokumentieren.
+2. **Blindtest gegen Gboard:**
+   - Mindestens 5 Testpersonen tippen dieselben Sätze mit Tapwing und Gboard.
+   - WPM und Fehlerquote vergleichen. Erst danach öffentlich „besser als“-Aussagen treffen.
+
+---
+
+## 3. Google Play Console & Rollout (A06 / A20)
+
+- Paket `com.tapwing.keyboard`: Track-Status, 12-Tester-/14-Tage-Gate, App Content, IARC, Privacy-URL (`https://tapwing.pages.dev/privacy`), sichtbares Launcher-Icon (`#225`) und DE/EN-Screenshots prüfen.
+- Data Safety gegen `docs/play-store/DATA_SAFETY_AND_REVIEW.md` und `docs/DATA_LIFECYCLE_MATRIX.md` abgleichen.
+- Android Vitals, ANR-/Crash-Monitoring und Rollback-Übung gemäß `docs/OPERATIONS_AND_ROLLBACK.md` prüfen.
+- Release `2.11.2` und folgende erst nach grüner Hardware- und Store-Prüfung freigeben.
+
+---
+
+## 4. Rechtliches / Lizenzen
+
+- **CleverKeys-Swipe-Modell (T1.5):** Nicht übernommen. Die GPL-3.0-Gewichte können mit Tapwings Google-ML-Kit-Ausnahme (`LICENSE-EXCEPTION.md`) im `play`-Flavor kollidieren. Falls das Modell jemals evaluiert werden soll, vorab juristisch klären.
+
+---
+
+## 5. Aus `docs/AUDIT_STATUS_2026-12-26.md` übernommene offene Hardware-/Store-Punkte
+
+| ID | Thema | Was auf Hardware / im Store offen ist |
+| --- | --- | --- |
+| **A01** | Android-Systemdiktat Fail-Closed | Echten IME-Lauf ohne geladenes Modell auf physischem Testgerät nachziehen. |
+| **A02** | Vollbackup verschlüsselt & Restore | Echten SAF-Dialog (inkl. Cloud-Dateianbieter) auf Gerät testen. |
+| **A03** | Android Auto Backup Consent-Reset | Echten Restore auf API 29/30 und 31+ Testinstallationen prüfen. |
+| **A05** | Release-Kandidat / 16-KB-Alignment | Physisches ARM64-Gerät mit 16-KB-Kernel und echte native Inferenz prüfen. |
+| **A07** | Diktat-Benchmark vs. Gboard/Rambler | Repräsentatives akustisches DE/EN-Testset auf Gerät nach `docs/dictation-benchmark.md` §9 ausführen. |
+| **A08** | Editorwechsel & private Felder | Reale Host-Apps (WebView, Browser, Messenger, Docs) auf OEM-Geräten abnehmen. |
+| **A12** | Play-Asset-Packs | Echte Play-Asset-Pack-Installation auf Gerät mit Store-Track prüfen. |
+| **A13** | Energie & Latenz (IME + `:ai`) | PSS, CPU, Akku und Thermik gegen Gboard/Vorversion auf Mittelklasse/Low-RAM sowie Pixel/Samsung messen; Baseline Profiles auf Zielgerät generieren. |
+| **A14** | Material 3 & Barrierefreiheit | TalkBack, Switch Access, 200-%-Schrift, Querformat, Foldable/Tablet und Pseudo-Locale/RTL visuell auf Gerät prüfen. |
+| **A16** | Sensible Daten über Lebenszyklus | Crash-Recovery-Test für temporäre Dateien auf Gerät ergänzen. |
+| **A18** | Spezialhardware & Fallbacks | Stylus-Handwriting, 60/120 Hz und Geräte ohne AICore auf Hardware abnehmen. |
+| **A19** | Reproduzierbarkeit | Zweiten unabhängigen Build-Host-Vergleich im Release-Prozess prüfen. |
