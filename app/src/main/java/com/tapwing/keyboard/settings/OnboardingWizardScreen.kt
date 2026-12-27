@@ -356,6 +356,7 @@ internal fun OnboardingWizardScreen(
     onOpenImeSystemSettings: () -> Unit,
     onShowImePicker: () -> Unit,
     onUpdatePrefs: ((TapwingPrefs) -> TapwingPrefs) -> Unit,
+    onOpenDictionaryImport: () -> Unit = {},
     onFinish: () -> Unit
 ) {
     var step by rememberSaveable {
@@ -466,7 +467,8 @@ internal fun OnboardingWizardScreen(
                             playgroundState = playgroundState,
                             monotonicClockMs = monotonicClockMs,
                             onPlaygroundStateChange = { playgroundState = it },
-                            onUpdatePrefs = onUpdatePrefs
+                            onUpdatePrefs = onUpdatePrefs,
+                            onOpenDictionaryImport = onOpenDictionaryImport
                         )
                     }
                 }
@@ -793,7 +795,8 @@ private fun WizardReadyStep(
     playgroundState: PlaygroundState,
     monotonicClockMs: () -> Long,
     onPlaygroundStateChange: (PlaygroundState) -> Unit,
-    onUpdatePrefs: ((TapwingPrefs) -> TapwingPrefs) -> Unit
+    onUpdatePrefs: ((TapwingPrefs) -> TapwingPrefs) -> Unit,
+    onOpenDictionaryImport: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val totalRamGb = remember(context) { queryDeviceTotalRamGb(context) }
@@ -949,6 +952,61 @@ private fun WizardReadyStep(
                             Text(stringResource(R.string.onboarding_model_download_fmt, recommended.approxSizeMb))
                         }
                     }
+                }
+            }
+        }
+    }
+
+    // Compact switching helper inside step 3 (keeps TOTAL_STEPS == 3: Import, Sprachen, Testfeld).
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf("de" to "DE", "en" to "EN", "es" to "ES", "fr" to "FR").forEach { (code, label) ->
+                    val active = KeyboardLocales.baseLang(prefs.activeLocale) == code
+                    if (active) {
+                        Button(
+                            onClick = { onUpdatePrefs { it.copy(activeLocale = code) } },
+                            shape = RoundedCornerShape(999.dp),
+                            modifier = Modifier.weight(1f)
+                        ) { Text(label, maxLines = 1) }
+                    } else {
+                        OutlinedButton(
+                            onClick = {
+                                onUpdatePrefs { p ->
+                                    val nextEnabled = if (code in p.enabledLocales) p.enabledLocales else p.enabledLocales + code
+                                    p.copy(activeLocale = code, enabledLocales = nextEnabled)
+                                }
+                            },
+                            shape = RoundedCornerShape(999.dp),
+                            modifier = Modifier.weight(1f)
+                        ) { Text(label, maxLines = 1) }
+                    }
+                }
+            }
+            OutlinedButton(
+                onClick = onOpenDictionaryImport,
+                shape = RoundedCornerShape(999.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(stringResource(R.string.onboarding_import_dict_btn), fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(
+                        stringResource(R.string.onboarding_import_dict_desc),
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }

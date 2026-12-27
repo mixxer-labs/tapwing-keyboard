@@ -987,6 +987,8 @@
     <string name="onboarding_skip_step">Skip step</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_finish">Finish &amp; start</string>
+    <string name="onboarding_import_dict_btn">Import personal dictionary</string>
+    <string name="onboarding_import_dict_desc">Gboard, HeliBoard &amp; open SwiftKey exports</string>
     <string name="onboarding_select_title">Select Tapwing as keyboard</string>
     <string name="onboarding_ready_title">Ready to go!</string>
     <string name="onboarding_step1_title">Enable Tapwing Keyboard</string>
