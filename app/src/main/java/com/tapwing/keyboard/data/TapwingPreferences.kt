@@ -168,6 +168,7 @@ data class TapwingPrefs(
     val showSpacebarLanguageLabel: Boolean = false,
     val enterKeyAlwaysNewline: Boolean = false,
     val roundedExpressiveKeys: Boolean = true,
+    val classicRectKeys: Boolean = false,
     val showKeyBorders: Boolean = false,
     val showKeyPopupPreview: Boolean = true,
     val keyboardHeight: KeyboardHeightMode = KeyboardHeightMode.NORMAL,
@@ -340,6 +341,7 @@ class TapwingPreferencesRepository private constructor(
         val SHOW_SPACEBAR_LABEL = booleanPreferencesKey("show_spacebar_label")
         val ENTER_KEY_ALWAYS_NEWLINE = booleanPreferencesKey("enter_key_always_newline")
         val ROUNDED_EXPRESSIVE_KEYS = booleanPreferencesKey("rounded_expressive_keys")
+        val CLASSIC_RECT_KEYS = booleanPreferencesKey("classic_rect_keys")
         val SHOW_KEY_BORDERS = booleanPreferencesKey("show_key_borders")
         val SHOW_KEY_POPUP_PREVIEW = booleanPreferencesKey("show_key_popup_preview")
         val KEYBOARD_HEIGHT = stringPreferencesKey("keyboard_height")
@@ -726,6 +728,7 @@ class TapwingPreferencesRepository private constructor(
             showSpacebarLanguageLabel = p[Keys.SHOW_SPACEBAR_LABEL] ?: false,
             enterKeyAlwaysNewline = p[Keys.ENTER_KEY_ALWAYS_NEWLINE] ?: false,
             roundedExpressiveKeys = p[Keys.ROUNDED_EXPRESSIVE_KEYS] ?: true,
+            classicRectKeys = p[Keys.CLASSIC_RECT_KEYS] ?: false,
             showKeyBorders = p[Keys.SHOW_KEY_BORDERS] ?: false,
             showKeyPopupPreview = p[Keys.SHOW_KEY_POPUP_PREVIEW] ?: true,
             keyboardHeight = parseEnum(p[Keys.KEYBOARD_HEIGHT], KeyboardHeightMode.NORMAL),
@@ -894,6 +897,7 @@ class TapwingPreferencesRepository private constructor(
         mutable[Keys.SHOW_SPACEBAR_LABEL] = next.showSpacebarLanguageLabel
         mutable[Keys.ENTER_KEY_ALWAYS_NEWLINE] = next.enterKeyAlwaysNewline
         mutable[Keys.ROUNDED_EXPRESSIVE_KEYS] = next.roundedExpressiveKeys
+        mutable[Keys.CLASSIC_RECT_KEYS] = next.classicRectKeys
         mutable[Keys.SHOW_KEY_BORDERS] = next.showKeyBorders
         mutable[Keys.SHOW_KEY_POPUP_PREVIEW] = next.showKeyPopupPreview
         mutable[Keys.KEYBOARD_HEIGHT] = next.keyboardHeight.name

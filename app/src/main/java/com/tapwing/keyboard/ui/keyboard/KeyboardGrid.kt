@@ -285,7 +285,8 @@ fun KeyboardGrid(
         roundedExpressiveKeys = prefs.roundedExpressiveKeys,
         activeRowCount = rows.size,
         screenWidthDp = config.screenWidthDp,
-        screenHeightDp = config.screenHeightDp
+        screenHeightDp = config.screenHeightDp,
+        classicRectKeys = prefs.classicRectKeys
     )
 
     val isSplitActive = shouldUseSplitKeyboard(
@@ -368,7 +369,7 @@ fun KeyboardGrid(
                                             modifier = Modifier
                                                 .weight(effectiveKeyWeight)
                                                 .height(gridMetrics.rowSlotHeightDp.dp),
-                                            innerPaddingHorizontal = 2.dp,
+                                            innerPaddingHorizontal = if (prefs.classicRectKeys) 0.5.dp else 2.dp,
                                             innerPaddingVertical = gridMetrics.keyInnerPaddingVerticalDp.dp,
                                             extraStartPadding = if (isLeftIndentedEdge) 16.dp else 0.dp,
                                             extraEndPadding = if (isRightIndentedEdge) 16.dp else 0.dp,

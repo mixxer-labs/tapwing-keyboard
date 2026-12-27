@@ -285,6 +285,10 @@
     <string name="appearance_key_style">Styl klawiszy i kontrast</string>
     <string name="appearance_key_borders">Obramowanie klawiszy</string>
     <string name="appearance_pill_keys">Zaokrąglone klawisze</string>
+    <string name="appearance_classic_rect_keys">Klasyczne prostokątne klawisze</string>
+    <string name="suggestion_action_never">Nigdy nie sugeruj</string>
+    <string name="suggestion_action_forget">Zapomnij</string>
+    <string name="suggestion_action_why">Dlaczego?</string>
     <string name="appearance_high_contrast">Wysoki kontrast (WCAG AAA)</string>
     <string name="appearance_large_labels">Duże etykiety klawiszy</string>
     <string name="appearance_footer">Tryb Szkła włącza półprzezroczyste klawisze. Wysoki kontrast i duże etykiety poprawiają czytelność.</string>

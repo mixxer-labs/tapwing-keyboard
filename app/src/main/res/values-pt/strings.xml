@@ -285,6 +285,10 @@
     <string name="appearance_key_style">Estilo das teclas e contraste</string>
     <string name="appearance_key_borders">Bordas das teclas</string>
     <string name="appearance_pill_keys">Teclas arredondadas</string>
+    <string name="appearance_classic_rect_keys">Teclas retangulares clássicas</string>
+    <string name="suggestion_action_never">Nunca sugerir</string>
+    <string name="suggestion_action_forget">Esquecer</string>
+    <string name="suggestion_action_why">Por quê?</string>
     <string name="appearance_high_contrast">Alto contraste (WCAG AAA)</string>
     <string name="appearance_large_labels">Etiquetas grandes</string>
     <string name="appearance_footer">O modo Vidro ativa teclas translúcidas. Alto contraste e etiquetas grandes melhoram a legibilidade.</string>

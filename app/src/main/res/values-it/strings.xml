@@ -285,6 +285,10 @@
     <string name="appearance_key_style">Stile tasti e contrasto</string>
     <string name="appearance_key_borders">Bordi dei tasti</string>
     <string name="appearance_pill_keys">Tasti arrotondati</string>
+    <string name="appearance_classic_rect_keys">Tasti rettangolari classici</string>
+    <string name="suggestion_action_never">Non suggerire mai</string>
+    <string name="suggestion_action_forget">Dimentica</string>
+    <string name="suggestion_action_why">Perché?</string>
     <string name="appearance_high_contrast">Alto contrasto (WCAG AAA)</string>
     <string name="appearance_large_labels">Etichette grandi</string>
     <string name="appearance_footer">La modalità Vetro attiva tasti traslucidi. Alto contrasto ed etichette grandi migliorano la leggibilità.</string>

@@ -300,6 +300,10 @@
     <string name="appearance_key_style">Key style &amp; contrast</string>
     <string name="appearance_key_borders">Key borders</string>
     <string name="appearance_pill_keys">Expressive pill keycaps</string>
+    <string name="appearance_classic_rect_keys">Classic rectangular keys</string>
+    <string name="suggestion_action_never">Never suggest</string>
+    <string name="suggestion_action_forget">Forget</string>
+    <string name="suggestion_action_why">Why?</string>
     <string name="appearance_high_contrast">High-contrast keys</string>
     <string name="appearance_large_labels">Large key labels</string>
     <string name="appearance_footer">Glass mode enables translucent glass keycaps. High contrast &amp; large labels improve outdoor and low-vision readability.</string>

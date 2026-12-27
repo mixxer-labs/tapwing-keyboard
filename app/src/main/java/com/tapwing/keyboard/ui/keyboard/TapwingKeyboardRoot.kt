@@ -745,6 +745,7 @@ fun TapwingKeyboardRoot(
                                         onLongPressQuickBar = panelCallbacks.onOpenCustomizeBar,
                                         onSelectSuggestion = inputCallbacks.onSelectSuggestion,
                                         onLongPressSuggestion = inputCallbacks.onLongPressSuggestion,
+                                        onForgetSuggestion = inputCallbacks.onForgetSuggestion,
                                         onTriggerUndo = inputCallbacks.onTriggerUndo,
                                         onDismissUndo = inputCallbacks.onDismissUndo,
                                         onTapScreenshotChip = clipboardCallbacks.onTapScreenshotChip,

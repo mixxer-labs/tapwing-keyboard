@@ -353,13 +353,15 @@ internal fun ExpressiveKeyCap(
         pressed = false,
         isNumpadKey = isNumpadKey,
         roundedExpressiveKeys = prefs.roundedExpressiveKeys,
-        appleLiquidGlass = kbColors.appleLiquidGlass
+        appleLiquidGlass = kbColors.appleLiquidGlass,
+        classicRectKeys = prefs.classicRectKeys
     )
     val pressedCornerRadiusDp = computeKeyCornerRadiusDp(
         pressed = true,
         isNumpadKey = isNumpadKey,
         roundedExpressiveKeys = prefs.roundedExpressiveKeys,
-        appleLiquidGlass = kbColors.appleLiquidGlass
+        appleLiquidGlass = kbColors.appleLiquidGlass,
+        classicRectKeys = prefs.classicRectKeys
     )
     val restingBgColor = when {
         isActionKey -> kbColors.enterKeySurface

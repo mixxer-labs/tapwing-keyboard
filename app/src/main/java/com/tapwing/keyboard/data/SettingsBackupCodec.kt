@@ -98,6 +98,7 @@ object SettingsBackupCodec {
             put("showSpacebarLanguageLabel", prefs.showSpacebarLanguageLabel)
             put("enterKeyAlwaysNewline", prefs.enterKeyAlwaysNewline)
             put("roundedExpressiveKeys", prefs.roundedExpressiveKeys)
+            put("classicRectKeys", prefs.classicRectKeys)
             put("showKeyBorders", prefs.showKeyBorders)
             put("showKeyPopupPreview", prefs.showKeyPopupPreview)
             put("keyboardHeight", prefs.keyboardHeight.name)
@@ -302,6 +303,7 @@ object SettingsBackupCodec {
             showSpacebarLanguageLabel = obj.optBoolean("showSpacebarLanguageLabel", base.showSpacebarLanguageLabel),
             enterKeyAlwaysNewline = obj.optBoolean("enterKeyAlwaysNewline", base.enterKeyAlwaysNewline),
             roundedExpressiveKeys = obj.optBoolean("roundedExpressiveKeys", base.roundedExpressiveKeys),
+            classicRectKeys = obj.optBoolean("classicRectKeys", base.classicRectKeys),
             showKeyBorders = obj.optBoolean("showKeyBorders", base.showKeyBorders),
             showKeyPopupPreview = obj.optBoolean("showKeyPopupPreview", base.showKeyPopupPreview),
             keyboardHeight = parseEnum(obj.optString("keyboardHeight"), base.keyboardHeight),

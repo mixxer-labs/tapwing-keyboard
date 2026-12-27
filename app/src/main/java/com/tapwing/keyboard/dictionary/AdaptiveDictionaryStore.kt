@@ -985,6 +985,34 @@ class AdaptiveDictionaryStore(
         saveToDisk()
     }
 
+    /**
+     * Forgets learned usage/stats/n-grams for [word] without permanently adding it to
+     * [blockedWords], allowing stock dictionary suggestions again.
+     */
+    fun forgetLearnedWordOnly(word: String) = rwLock.write {
+        val clean = word.trim()
+        val lower = clean.lowercase()
+        if (lower.isEmpty()) return@write
+        val existingKey = learnedUnigramsLower.remove(lower)
+        if (existingKey != null) {
+            learnedUnigrams.remove(existingKey)
+            if (!customWords.containsKey(existingKey)) unindexWord(existingKey)
+        }
+        learnedUnigrams.remove(clean)
+        if (!customWords.containsKey(clean)) unindexWord(clean)
+        midSentenceCaseCounts.remove(lower)
+        wordRecency.remove(lower)
+        learnedWordLocales.remove(lower)
+        learnedBigrams.remove(lower)
+        learnedBigrams.values.forEach { followers ->
+            followers.entries.removeIf { it.key.equals(lower, ignoreCase = true) }
+        }
+        learnedTrigrams.entries.removeIf { (ctx, _) ->
+            ctx.split(' ').any { it.equals(lower, ignoreCase = true) }
+        }
+        saveToDisk()
+    }
+
     fun isBlockedWord(word: String): Boolean = rwLock.read {
         word.trim().lowercase() in blockedWords
     }

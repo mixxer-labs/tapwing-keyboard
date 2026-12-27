@@ -885,6 +885,23 @@ fun ClipboardPanel(
                             }
 
                             if (!selectionMode && !clip.isImage && onPasteRawText != null) {
+                                val expiryLabel = remember(clip.id, clip.pinned, clip.timestampMs, prefs.clipboardRetention, prefs.activeLocale) {
+                                    ClipboardClassifier.formatExpiryLabel(
+                                        clip = clip,
+                                        retention = prefs.clipboardRetention,
+                                        nowMs = System.currentTimeMillis(),
+                                        de = com.tapwing.keyboard.data.KeyboardLocales.baseLang(prefs.activeLocale) == "de"
+                                    )
+                                }
+                                if (expiryLabel != null) {
+                                    Text(
+                                        text = expiryLabel,
+                                        color = kbColors.keyHintText,
+                                        fontSize = 9.5.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                                 val entities = remember(clip.id, clip.text) {
                                     ClipboardClassifier.extractEntities(clip.text, maxEntities = 2)
                                 }

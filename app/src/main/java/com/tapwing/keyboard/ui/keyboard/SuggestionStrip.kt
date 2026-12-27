@@ -87,11 +87,13 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
@@ -194,6 +196,7 @@ fun SuggestionStrip(
     onLongPressQuickBar: () -> Unit,
     onSelectSuggestion: (SuggestionChip) -> Unit,
     onLongPressSuggestion: (SuggestionChip) -> Unit = {},
+    onForgetSuggestion: (SuggestionChip) -> Unit = {},
     onTriggerUndo: () -> Unit,
     onDismissUndo: () -> Unit,
     onTapScreenshotChip: (RecentScreenshot) -> Unit,
@@ -597,8 +600,10 @@ fun SuggestionStrip(
                                 SuggestionCells(
                                     suggestions = suggestions.take(3),
                                     hapticEnabled = prefs.hapticFeedback,
+                                    isGerman = com.tapwing.keyboard.data.KeyboardLocales.baseLang(prefs.activeLocale) == "de",
                                     onSelect = onSelectSuggestion,
-                                    onLongPress = onLongPressSuggestion
+                                    onLongPress = onLongPressSuggestion,
+                                    onForget = onForgetSuggestion
                                 )
                             }
                             if (showNextWords && undoAvailable) {
@@ -1397,11 +1402,105 @@ private fun SmartFillKind.icon() = when (this) {
 private fun SuggestionCells(
     suggestions: List<SuggestionChip>,
     hapticEnabled: Boolean,
+    isGerman: Boolean = false,
     onSelect: (SuggestionChip) -> Unit,
-    onLongPress: (SuggestionChip) -> Unit = {}
+    onLongPress: (SuggestionChip) -> Unit = {},
+    onForget: (SuggestionChip) -> Unit = {}
 ) {
     val kbColors = LocalTapwingKeyboardColors.current
     val view = LocalView.current
+    var actionTarget by remember(suggestions) { mutableStateOf<SuggestionChip?>(null) }
+    var explanationText by remember(suggestions) { mutableStateOf<String?>(null) }
+
+    val activeChip = actionTarget
+    if (activeChip != null) {
+        val explain = explanationText
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(44.dp)
+                .padding(horizontal = 4.dp, vertical = 4.dp)
+                .horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            if (explain != null) {
+                Text(
+                    text = explain,
+                    color = kbColors.keyText,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 6.dp)
+                )
+            } else {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = kbColors.stripChipSurface,
+                    modifier = Modifier.clickable(role = Role.Button) {
+                        view.tapHaptic(hapticEnabled)
+                        onLongPress(activeChip)
+                        actionTarget = null
+                    }
+                ) {
+                    Text(
+                        text = stringResource(R.string.suggestion_action_never),
+                        color = kbColors.stripChipText,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
+                }
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = kbColors.stripChipSurface,
+                    modifier = Modifier.clickable(role = Role.Button) {
+                        view.tapHaptic(hapticEnabled)
+                        onForget(activeChip)
+                        actionTarget = null
+                    }
+                ) {
+                    Text(
+                        text = stringResource(R.string.suggestion_action_forget),
+                        color = kbColors.stripChipText,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
+                }
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = kbColors.stripChipSurface,
+                    modifier = Modifier.clickable(role = Role.Button) {
+                        view.tapHaptic(hapticEnabled)
+                        explanationText = com.tapwing.keyboard.dictionary.explainSuggestionPlainText(activeChip, isGerman)
+                    }
+                ) {
+                    Text(
+                        text = stringResource(R.string.suggestion_action_why),
+                        color = kbColors.stripChipText,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
+                }
+            }
+            FlatStripButton(
+                icon = Icons.Rounded.Close,
+                contentDescription = stringResource(R.string.cd_dismiss_undo),
+                hapticEnabled = hapticEnabled,
+                onClick = {
+                    explanationText = null
+                    actionTarget = null
+                }
+            )
+        }
+        return
+    }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1449,7 +1548,8 @@ private fun SuggestionCells(
                         onLongClick = {
                             if (!chip.isSmartFill && !chip.isMath && !chip.isEmoji && !chip.isShortcut) {
                                 if (hapticEnabled) view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                                onLongPress(chip)
+                                explanationText = null
+                                actionTarget = chip
                             }
                         }
                     ),

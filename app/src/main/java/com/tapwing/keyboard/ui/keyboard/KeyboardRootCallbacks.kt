@@ -35,6 +35,7 @@ data class KeyboardInputCallbacks(
     val onSwitchLanguage: () -> Unit,
     val onSelectSuggestion: (SuggestionChip) -> Unit,
     val onLongPressSuggestion: (SuggestionChip) -> Unit = {},
+    val onForgetSuggestion: (SuggestionChip) -> Unit = {},
     val onTriggerUndo: () -> Unit,
     val onEditorUndo: () -> Unit,
     val onDismissUndo: () -> Unit,

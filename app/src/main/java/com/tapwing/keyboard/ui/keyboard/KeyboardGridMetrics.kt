@@ -30,7 +30,8 @@ internal fun computeKeyboardGridMetrics(
     roundedExpressiveKeys: Boolean,
     activeRowCount: Int,
     screenWidthDp: Int = 400,
-    screenHeightDp: Int = 800
+    screenHeightDp: Int = 800,
+    classicRectKeys: Boolean = false
 ): KeyboardGridMetrics {
     val referenceRowCount = if (showNumberRow) 5 else 4
     val referenceRowGapDp = if (showNumberRow) 5f else 6f
@@ -48,7 +49,11 @@ internal fun computeKeyboardGridMetrics(
     val totalGridHeightDp = referenceRowCount * referenceSlotHeightDp
     val safeActiveRows = activeRowCount.coerceAtLeast(1)
     val rowSlotHeightDp = totalGridHeightDp / safeActiveRows
-    val baseInnerPaddingVerticalDp = if (roundedExpressiveKeys) 2.5f else referenceRowGapDp / 2f
+    val baseInnerPaddingVerticalDp = when {
+        classicRectKeys -> 1f
+        roundedExpressiveKeys -> 2.5f
+        else -> referenceRowGapDp / 2f
+    }
     val extraSlotPerRowDp = (rowSlotHeightDp - referenceSlotHeightDp).coerceAtLeast(0f)
     // Keep total height identical when switching from 5-row LETTERS
     // to 4-row ?123 / =\< / NUMPAD by turning ~85% of the extra slot height into
@@ -67,8 +72,10 @@ internal fun computeKeyCornerRadiusDp(
     pressed: Boolean,
     isNumpadKey: Boolean,
     roundedExpressiveKeys: Boolean,
-    appleLiquidGlass: Boolean
+    appleLiquidGlass: Boolean,
+    classicRectKeys: Boolean = false
 ): Float = when {
+    classicRectKeys -> 0f
     appleLiquidGlass -> if (pressed) 12f else 22f
     // Material 3 Expressive: every key is a full stadium/pill at rest,
     // easing smoothly to 14dp on press.
