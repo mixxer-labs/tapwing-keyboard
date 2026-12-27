@@ -478,6 +478,9 @@
     <string name="corr_header">Korrekturen</string>
     <string name="corr_auto_caps">Automatische Großschreibung</string>
     <string name="corr_auto_correct">Autokorrektur</string>
+    <string name="corr_auto_correct_off">Aus</string>
+    <string name="corr_auto_correct_conservative">Vorsichtig</string>
+    <string name="corr_auto_correct_normal">Normal</string>
     <string name="corr_undo_backspace">Autokorrektur mit ⌫ rückgängig</string>
     <string name="corr_double_space_period">Doppeltipp-Punkt</string>
     <string name="corr_spell_chips">Rechtschreib- &amp; Grammatik-Chips</string>

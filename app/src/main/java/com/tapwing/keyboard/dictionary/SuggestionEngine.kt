@@ -3,6 +3,7 @@
 package com.tapwing.keyboard.dictionary
 
 import androidx.compose.runtime.Immutable
+import com.tapwing.keyboard.data.AutoCorrectStrength
 import com.tapwing.keyboard.data.KeyboardLocales
 import com.tapwing.keyboard.data.PersonalProfile
 import com.tapwing.keyboard.data.SmartFieldType
@@ -72,8 +73,10 @@ object SuggestionEngine {
         isPowerSaveMode: Boolean = false,
         tapSamples: List<TapSample> = emptyList(),
         liveKeyCenters: List<KeyCenter> = emptyList(),
-        personalTouchOffsets: Map<Char, Pair<Float, Float>> = emptyMap()
+        personalTouchOffsets: Map<Char, Pair<Float, Float>> = emptyMap(),
+        autoCorrectStrength: AutoCorrectStrength = AutoCorrectStrength.NORMAL
     ): List<SuggestionChip> {
+        val allowAutoCorrect = autoCorrectStrength != AutoCorrectStrength.OFF
         val results = ArrayList<SuggestionChip>(4)
         val baseLocale = KeyboardLocales.baseLang(locale)
         val trailingToken = extractTrailingToken(textBeforeCursor)
@@ -425,13 +428,15 @@ object SuggestionEngine {
         }
 
         val lower = currentWord.lowercase()
+        val skipAutoCorrect = AutoCorrectAndGrammarRules.shouldSkipAutoCorrectToken(currentWord, primaryLang)
+        val allowCorrectionHere = allowAutoCorrect && !skipAutoCorrect
         val knownBavarian = bavarianEnabled && primaryBase == "de" && BavarianVocabulary.contains(currentWord)
         val knownByUser = dictionaryStore?.isKnownWord(currentWord) == true || knownBavarian
         val originByText = if (rerankActive) HashMap<String, RerankCandidateOrigin>(candidateLimit * 2) else null
         fun recordOrigin(text: String, origin: RerankCandidateOrigin) {
             originByText?.putIfAbsent(text, origin)
         }
-        val personalFix = dictionaryStore?.preferredCorrectionFor(currentWord)
+        val personalFix = if (allowCorrectionHere) dictionaryStore?.preferredCorrectionFor(currentWord) else null
         if (personalFix != null && personalFix != currentWord && results.size < candidateLimit) {
             val cased = CandidateRanker.preserveLeadingCase(currentWord, personalFix)
             results += SuggestionChip(
@@ -442,7 +447,7 @@ object SuggestionEngine {
             recordOrigin(cased, RerankCandidateOrigin.PERSONAL_HISTORY)
         }
         val typoMap = LanguageVocabularies.typoMapFor(primaryLang)
-        val exactTypo = if (knownByUser) null else typoMap[lower]
+        val exactTypo = if (knownByUser || !allowCorrectionHere) null else typoMap[lower]
         if (exactTypo != null && exactTypo != currentWord && results.size < candidateLimit &&
             results.none { it.text.equals(exactTypo, ignoreCase = false) }
         ) {
@@ -456,8 +461,12 @@ object SuggestionEngine {
         }
 
         // Real-word bigram context correction (e.g. das/dass, seid/seit, their/there, its/it's)
-        if (!knownByUser &&
+        // Guard: never overwrite German subordinating conjunction "dass" -> "das" solely on prev-word bigram.
+        if (allowCorrectionHere &&
+            !knownByUser &&
+            autoCorrectStrength == AutoCorrectStrength.NORMAL &&
             prevWord.isNotEmpty() &&
+            !(primaryBase == "de" && lower == "dass") &&
             results.size < candidateLimit &&
             results.none { it.isGrammarFix } &&
             CandidateRanker.realWordConfusionPartner(currentWord, primaryBase) != null
@@ -497,7 +506,7 @@ object SuggestionEngine {
         }
 
         // German noun capitalization (stock nouns + morphological suffix nouns like -ung, -heit, -keit, -schaft, -tion)
-        if (!knownByUser && primaryBase == "de" &&
+        if (allowAutoCorrect && !knownByUser && primaryBase == "de" &&
             currentWord.first().isLowerCase() &&
             !LanguageVocabularies.isNeverAutoCapitalizeMidSentence(lower, primaryLang) &&
             (lower in LanguageVocabularies.germanCapitalNouns || LanguageVocabularies.isLikelyGermanNounBySuffix(lower))
@@ -514,7 +523,7 @@ object SuggestionEngine {
         }
 
         // Canonical casing from case-preserving offline pack (e.g. DE "fenster" -> "Fenster", EN "monday" -> "Monday")
-        if (!knownByUser &&
+        if (allowAutoCorrect && !knownByUser &&
             results.size < candidateLimit &&
             currentWord.first().isLowerCase() &&
             activeOfflinePack != null &&
@@ -719,7 +728,8 @@ object SuggestionEngine {
         }
 
         // Spatial Noisy Channel correction for short/unknown or strongly off-center Gaussian tap typos
-        if (tapSamples.size == currentWord.length &&
+        if (allowCorrectionHere &&
+            tapSamples.size == currentWord.length &&
             liveKeyCenters.isNotEmpty() &&
             !knownByUser &&
             currentWord.length >= 2 &&
@@ -782,7 +792,7 @@ object SuggestionEngine {
 
         // Missing-space / missed-spacebar repair & accidental-space merge (T1.2 SpaceRepair)
         // Runs after spatial TouchModel so off-center single-word typos are not prematurely split.
-        if (!knownByUser && !isKnownInVocab && currentWord.length in 4..26 &&
+        if (allowCorrectionHere && !knownByUser && !isKnownInVocab && currentWord.length in 4..26 &&
             results.none { it.isCorrection }
         ) {
             val activeStatic = resolveStaticNgramTable(
@@ -813,7 +823,7 @@ object SuggestionEngine {
                 }
             }
         }
-        if (!knownByUser && prevWord.isNotEmpty() && currentWord.isNotEmpty() &&
+        if (allowCorrectionHere && !knownByUser && prevWord.isNotEmpty() && currentWord.isNotEmpty() &&
             results.none { it.isCorrection }
         ) {
             val activeStatic = resolveStaticNgramTable(
@@ -948,7 +958,7 @@ object SuggestionEngine {
                 if (adjusted != currentWord && results.none { it.text == adjusted }) {
                     results += SuggestionChip(
                         text = adjusted,
-                        isCorrection = true,
+                        isCorrection = allowCorrectionHere,
                         replaceCharCount = currentWord.length
                     )
                     recordOrigin(adjusted, RerankCandidateOrigin.AUTOCORRECT)
@@ -1198,8 +1208,10 @@ object SuggestionEngine {
         staticNgramTable: StaticNgramTable? = null,
         nextWord: String? = null,
         tapSamples: List<TapSample> = emptyList(),
-        personalTouchOffsets: Map<Char, Pair<Float, Float>> = emptyMap()
+        personalTouchOffsets: Map<Char, Pair<Float, Float>> = emptyMap(),
+        autoCorrectStrength: AutoCorrectStrength = AutoCorrectStrength.NORMAL
     ): String? {
+        if (autoCorrectStrength == AutoCorrectStrength.OFF) return null
         val baseResult = AutoCorrectAndGrammarRules.autoCorrectionFor(
             word = word,
             locale = locale,
@@ -1217,7 +1229,8 @@ object SuggestionEngine {
             staticNgramTable = staticNgramTable,
             nextWord = nextWord,
             tapSamples = tapSamples,
-            personalTouchOffsets = personalTouchOffsets
+            personalTouchOffsets = personalTouchOffsets,
+            autoCorrectStrength = autoCorrectStrength
         )
         if (baseResult != null) return baseResult
         return canonicalPackAutoCorrection(

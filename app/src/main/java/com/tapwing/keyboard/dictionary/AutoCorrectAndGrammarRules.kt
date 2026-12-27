@@ -2,6 +2,7 @@
 
 package com.tapwing.keyboard.dictionary
 
+import com.tapwing.keyboard.data.AutoCorrectStrength
 import com.tapwing.keyboard.data.KeyboardLocales
 import kotlin.math.abs
 
@@ -450,9 +451,20 @@ internal object AutoCorrectAndGrammarRules {
 
     fun shouldSkipAutoCorrectToken(word: String, locale: String = ""): Boolean {
         if (word.length < 2) return true
+        val lower = word.lowercase()
+        if (lower.startsWith("http://") || lower.startsWith("https://") || lower.startsWith("www.")) {
+            return true
+        }
+        if (lower.contains("::") || lower.contains("->") || lower.contains("=>")) return true
         for (i in word.indices) {
             val ch = word[i]
-            if (ch == '_' || ch == '/' || ch == '@' || ch == ':' || ch == '#' || ch == '+' || ch.isDigit()) return true
+            if (ch == '_' || ch == '/' || ch == '@' || ch == ':' || ch == '#' || ch == '+' ||
+                ch == '$' || ch == '=' || ch == '<' || ch == '>' || ch == '{' || ch == '}' ||
+                ch == '[' || ch == ']' || ch == '|' || ch == '~' || ch == '`' || ch == '\\' ||
+                ch.isDigit()
+            ) {
+                return true
+            }
             if (ch == '.' && i > 0 && i < word.lastIndex) return true
         }
         if (word.length >= 2 && word.all { !it.isLetter() || it.isUpperCase() } && word.any { it.isLetter() }) {
@@ -489,8 +501,11 @@ internal object AutoCorrectAndGrammarRules {
         staticNgramTable: StaticNgramTable? = null,
         nextWord: String? = null,
         tapSamples: List<TapSample> = emptyList(),
-        personalTouchOffsets: Map<Char, Pair<Float, Float>> = emptyMap()
+        personalTouchOffsets: Map<Char, Pair<Float, Float>> = emptyMap(),
+        autoCorrectStrength: AutoCorrectStrength = AutoCorrectStrength.NORMAL
     ): String? {
+        if (autoCorrectStrength == AutoCorrectStrength.OFF) return null
+        val isConservative = autoCorrectStrength == AutoCorrectStrength.CONSERVATIVE
         val baseLocale = KeyboardLocales.baseLang(locale)
         val hasEnglishSecondary = secondaryLocales.any { KeyboardLocales.baseLang(it) == "en" }
         val hasGermanLocale = baseLocale == "de" || secondaryLocales.any { KeyboardLocales.baseLang(it) == "de" }
@@ -800,12 +815,14 @@ internal object AutoCorrectAndGrammarRules {
             var bestWord: String? = null
             var bestScore = 99.0
             var secondScore = 99.0
-            val maxAllowed = when {
+            val baseMaxAllowed = when {
                 word.length == 3 -> 0.50
                 word.length == 4 -> 0.68
                 else -> 0.78
             }
-            val minMargin = if (word.length >= 5) 0.12 else 0.18
+            val maxAllowed = if (isConservative) baseMaxAllowed * 0.75 else baseMaxAllowed
+            val baseMinMargin = if (word.length >= 5) 0.12 else 0.18
+            val minMargin = if (isConservative) baseMinMargin + 0.08 else baseMinMargin
             val candidates = LinkedHashSet<String>(96).apply {
                 addAll(primaryIndex.symSpellCandidates(lower))
                 dictionaryStore?.symSpellCandidates(lower, limit = 24)

@@ -76,6 +76,22 @@ enum class SilenceAutoStop(val timeoutMs: Long) {
  * Legacy technical keys ([VoiceEngineMode], [VoiceEngineTierPreference], [AiProviderType])
  * remain intact for backward compatibility and instant rollback.
  */
+enum class AutoCorrectStrength {
+    OFF,
+    CONSERVATIVE,
+    NORMAL;
+
+    companion object {
+        fun fromLegacy(raw: String?, legacyEnabled: Boolean): AutoCorrectStrength =
+            when (raw?.uppercase()) {
+                "OFF" -> OFF
+                "CONSERVATIVE" -> CONSERVATIVE
+                "NORMAL" -> NORMAL
+                else -> if (legacyEnabled) NORMAL else OFF
+            }
+    }
+}
+
 enum class VoiceProcessingMode {
     AUTOMATIC,
     OFFLINE_ONLY,
@@ -178,6 +194,7 @@ data class TapwingPrefs(
     val initialOnboardingCompleted: Boolean = false,
 
     val autoCorrect: Boolean = true,
+    val autoCorrectStrength: AutoCorrectStrength = AutoCorrectStrength.NORMAL,
     val autoCapitalize: Boolean = true,
     val blockOffensiveWords: Boolean = true,
     val spellGrammarChips: Boolean = true,
@@ -351,6 +368,7 @@ class TapwingPreferencesRepository private constructor(
         val LARGE_KEY_LABELS = booleanPreferencesKey("large_key_labels")
 
         val AUTO_CORRECT = booleanPreferencesKey("auto_correct")
+        val AUTO_CORRECT_STRENGTH = stringPreferencesKey("auto_correct_strength")
         val AUTO_CAPITALIZE = booleanPreferencesKey("auto_capitalize")
         val BLOCK_OFFENSIVE_WORDS = booleanPreferencesKey("block_offensive_words")
         val SPELL_GRAMMAR_CHIPS = booleanPreferencesKey("spell_grammar_chips")
@@ -733,7 +751,12 @@ class TapwingPreferencesRepository private constructor(
             customBackgroundDimPercent = (p[Keys.CUSTOM_BACKGROUND_DIM_PERCENT] ?: 55).coerceIn(30, 85),
             initialOnboardingCompleted = p[Keys.INITIAL_ONBOARDING_COMPLETED] ?: false,
 
-            autoCorrect = p[Keys.AUTO_CORRECT] ?: true,
+            autoCorrect = (p[Keys.AUTO_CORRECT] ?: true) &&
+                AutoCorrectStrength.fromLegacy(p[Keys.AUTO_CORRECT_STRENGTH], p[Keys.AUTO_CORRECT] ?: true) != AutoCorrectStrength.OFF,
+            autoCorrectStrength = AutoCorrectStrength.fromLegacy(
+                p[Keys.AUTO_CORRECT_STRENGTH],
+                p[Keys.AUTO_CORRECT] ?: true
+            ),
             autoCapitalize = p[Keys.AUTO_CAPITALIZE] ?: true,
             blockOffensiveWords = p[Keys.BLOCK_OFFENSIVE_WORDS] ?: true,
             spellGrammarChips = p[Keys.SPELL_GRAMMAR_CHIPS] ?: true,
@@ -896,7 +919,15 @@ class TapwingPreferencesRepository private constructor(
         mutable[Keys.INITIAL_ONBOARDING_COMPLETED] = next.initialOnboardingCompleted
         mutable[Keys.HIGH_CONTRAST_KEYS] = next.highContrastKeys
         mutable[Keys.LARGE_KEY_LABELS] = next.largeKeyLabels
-        mutable[Keys.AUTO_CORRECT] = next.autoCorrect
+        val effectiveStrength = if (!next.autoCorrect && next.autoCorrectStrength != AutoCorrectStrength.OFF &&
+            mutable[Keys.AUTO_CORRECT_STRENGTH] == next.autoCorrectStrength.name
+        ) {
+            AutoCorrectStrength.OFF
+        } else {
+            next.autoCorrectStrength
+        }
+        mutable[Keys.AUTO_CORRECT_STRENGTH] = effectiveStrength.name
+        mutable[Keys.AUTO_CORRECT] = effectiveStrength != AutoCorrectStrength.OFF
         mutable[Keys.AUTO_CAPITALIZE] = next.autoCapitalize
         mutable[Keys.BLOCK_OFFENSIVE_WORDS] = next.blockOffensiveWords
         mutable[Keys.SPELL_GRAMMAR_CHIPS] = next.spellGrammarChips
