@@ -16,6 +16,7 @@ import com.tapwing.keyboard.dictionary.KeyCenter
 import com.tapwing.keyboard.dictionary.LanguageVocabularies
 import com.tapwing.keyboard.dictionary.LoadedDictionaryPack
 import com.tapwing.keyboard.dictionary.PersonalTouchOffsetStore
+import com.tapwing.keyboard.dictionary.SpaceRepair
 import com.tapwing.keyboard.dictionary.TapSample
 import com.tapwing.keyboard.dictionary.MicroNeuralReranker
 import com.tapwing.keyboard.dictionary.StaticNgramTable
@@ -1425,6 +1426,31 @@ class TextInputCoordinator(
                 appPackage = if (prefs.perAppLearningEnabled) editor.packageName else null
             )
             return trailing to correction
+        }
+        if (correction == null && prev1.isNotEmpty() && before.endsWith("$prev1 $trailing")) {
+            val mergeFix = SpaceRepair.findAccidentalSpaceMerge(
+                previousWord = prev1,
+                currentWord = trailing,
+                locale = prefs.activeLocale,
+                offlinePack = host.offlinePack(prefs.activeLocale),
+                dictionaryStore = host.dictionaryStoreOrNull()?.takeUnless { prefs.incognitoMode },
+                staticNgramTable = staticNgramTableSnapshot
+            )
+            val originalSpan = "$prev1 $trailing"
+            if (mergeFix != null &&
+                (originalSpan.lowercase() to mergeFix.replacement.lowercase()) !in sessionRejectedCorrections &&
+                target.getSelectedText().isEmpty() &&
+                target.replaceText(mergeFix.replaceCharCount, 0, originalSpan, mergeFix.replacement)
+            ) {
+                host.statsStoreOrNull()?.recordAutocorrect(prefs.incognitoMode)
+                lastAutoLearnedCorrection = AutoLearnedRecord(
+                    targetWord = mergeFix.replacement,
+                    previousWord = prev2.takeIf { it.isNotEmpty() },
+                    previousTwoWord = null,
+                    appPackage = if (prefs.perAppLearningEnabled) editor.packageName else null
+                )
+                return originalSpan to mergeFix.replacement
+            }
         }
         return null
     }

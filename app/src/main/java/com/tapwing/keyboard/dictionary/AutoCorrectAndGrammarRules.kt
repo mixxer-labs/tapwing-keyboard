@@ -352,67 +352,16 @@ internal object AutoCorrectAndGrammarRules {
         locale: String,
         primaryIndex: LanguageVocabularies.VocabIndex = LanguageVocabularies.indexFor(locale),
         offlinePack: LoadedDictionaryPack? = null,
-        dictionaryStore: AdaptiveDictionaryStore? = null
-    ): String? {
-        if (lower.length !in 4..22) return null
-        // Technical tokens (e-mail, URL, @handle, path, camelCase already
-        // lowercased here) never get split (Issue #313).
-        if (lower.any { it == '_' || it == '/' || it == '@' || it == ':' || it == '#' || it == '+' || it.isDigit() }) {
-            return null
-        }
-        if (primaryIndex.lowerToCanonical.containsKey(lower)) return null
-        if (LanguageVocabularies.isKnownBilingualLoanword(lower)) return null
-        if (offlinePack?.contains(lower) == true) return null
-        if (dictionaryStore?.isKnownWord(lower) == true) return null
-
-        val baseLang = KeyboardLocales.baseLang(locale)
-        if (isLikelyValidCompoundOrInflection(lower, locale, primaryIndex, offlinePack, dictionaryStore)) {
-            return null
-        }
-
-        var bestSplit: String? = null
-        var bestScore = Double.NEGATIVE_INFINITY
-
-        for (i in 1 until lower.length) {
-            val left = lower.substring(0, i)
-            val right = lower.substring(i)
-            if (left.length == 1 && !(baseLang == "en" && (left == "i" || left == "a"))) continue
-            if (right.length < 2) continue
-
-            val leftCanon = primaryIndex.lowerToCanonical[left]
-            val rightCanon = primaryIndex.lowerToCanonical[right]
-            val leftRank = primaryIndex.frequencyRank[left]
-            val rightRank = primaryIndex.frequencyRank[right]
-
-            if (leftCanon == null || rightCanon == null || leftRank == null || rightRank == null) continue
-            val nextWords = LanguageVocabularies.commonNextWords(locale, left)
-            val isCommonBigram = nextWords.any { it.equals(right, ignoreCase = true) }
-            if (lower.length <= 4 && !isCommonBigram) continue
-            if (!isCommonBigram && (leftRank > 160 || rightRank > 160)) continue
-            if (!isCommonBigram && (leftRank >= 350 || rightRank >= 350)) continue
-
-            if (baseLang == "de" && leftCanon[0].isUpperCase() && rightCanon[0].isUpperCase()) continue
-
-            val freqScore = (400 - leftRank) + (400 - rightRank) + (if (isCommonBigram) 500 else 0)
-            if (freqScore > bestScore) {
-                bestScore = freqScore.toDouble()
-                val leftOut = if (baseLang == "en" && left == "i") "I" else leftCanon
-                val shouldCapGermanNoun = baseLang == "de" && (
-                    (left in LanguageVocabularies.germanGreetingPrecursors &&
-                        right in LanguageVocabularies.germanGreetingTimeNouns) ||
-                        (left in LanguageVocabularies.germanNounPrecursors &&
-                            (right in LanguageVocabularies.germanCapitalNouns || rightCanon[0].isUpperCase()))
-                    )
-                val rightOut = if (shouldCapGermanNoun) {
-                    rightCanon.replaceFirstChar { it.uppercaseChar() }
-                } else {
-                    rightCanon
-                }
-                bestSplit = "$leftOut $rightOut"
-            }
-        }
-        return bestSplit
-    }
+        dictionaryStore: AdaptiveDictionaryStore? = null,
+        staticNgramTable: StaticNgramTable? = null
+    ): String? = SpaceRepair.findSplitOrMissedSpacebar(
+        word = lower,
+        locale = locale,
+        primaryIndex = primaryIndex,
+        offlinePack = offlinePack,
+        dictionaryStore = dictionaryStore,
+        staticNgramTable = staticNgramTable
+    )?.replacement
 
     fun collapseRepeatedLetters(s: String): String {
         if (s.length < 3) return s
@@ -776,8 +725,15 @@ internal object AutoCorrectAndGrammarRules {
             }
         }
 
-        if (lower.length in 5..20) {
-            val split = findWordSplitCorrection(lower, locale, primaryIndex, offlinePack, dictionaryStore)
+        if (lower.length in 4..26) {
+            val split = findWordSplitCorrection(
+                lower = lower,
+                locale = locale,
+                primaryIndex = primaryIndex,
+                offlinePack = offlinePack,
+                dictionaryStore = dictionaryStore,
+                staticNgramTable = if (staticTableMatchesSentence) staticNgramTable else null
+            )
             if (split != null) {
                 return finalizeCandidate(CandidateRanker.preserveLeadingCase(word, split))
             }
