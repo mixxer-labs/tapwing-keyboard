@@ -35,6 +35,9 @@ object SpaceRepair {
     private const val BIGRAM_BONUS_MAX = 4.0
     private const val STOCK_COMMON_BONUS = 2.0
     private const val MAX_SPLIT_LEN = 26
+    // OpenSubtitles 150k tails contain literal typos/glued words (e.g. "howare"=47, "goodmorning"=111,
+    // "mor"=77). Words below this threshold remain valid for lookup/completions but do not block repair.
+    private const val MIN_BLOCKING_PACK_FREQ = 250
 
     private val COMMON_DE_SPLIT_STARTS = setOf(
         "ich", "du", "er", "sie", "es", "wir", "ihr", "man", "mir", "dir", "ihm", "uns",
@@ -111,14 +114,13 @@ object SpaceRepair {
         // Never split known words, loanwords, or likely valid compounds/inflections.
         if (primaryIndex.lowerToCanonical.containsKey(lower)) return null
         if (LanguageVocabularies.isKnownBilingualLoanword(lower)) return null
-        if (offlinePack?.contains(lower) == true) return null
+        val packFreq = offlinePack?.frequencyOf(lower) ?: 0
+        if (packFreq >= MIN_BLOCKING_PACK_FREQ) return null
+        val inRarePackTail = packFreq in 1 until MIN_BLOCKING_PACK_FREQ
         if (dictionaryStore?.isKnownWord(lower) == true) return null
-        if (AutoCorrectAndGrammarRules.isLikelyValidCompoundOrInflection(
-                lower, locale, primaryIndex, offlinePack, dictionaryStore
-            )
-        ) {
-            return null
-        }
+        val isLikelyCompound = AutoCorrectAndGrammarRules.isLikelyValidCompoundOrInflection(
+            lower, locale, primaryIndex, offlinePack, dictionaryStore
+        )
 
         val baseLang = KeyboardLocales.baseLang(locale)
         val hasNgram = staticNgramTable != null &&
@@ -152,6 +154,22 @@ object SpaceRepair {
             val staticBigram = if (hasNgram) staticNgramTable.bigramScore(left, right) else 0
             val hasBigram = isStockBigram || staticBigram > 0
 
+            // Rare valid words in the 150k dictionary tail (e.g. "chairperson"=161, "rereading"=121)
+            // may only be split when strong bigram evidence shows a glued pair ("howare", "goodmorning").
+            if (inRarePackTail && !isStockBigram && staticBigram < 60) return
+
+            // Protect real German/Dutch/etc. compounds: only split a compound-shaped token when
+            // strong bigram evidence supports a missing space or a high-confidence missed spacebar.
+            if (isLikelyCompound) {
+                if (kind == SpaceRepairKind.SPLIT) {
+                    val bothUpper = leftCanon.firstOrNull()?.isUpperCase() == true &&
+                        rightCanon.firstOrNull()?.isUpperCase() == true
+                    if (bothUpper || (!isStockBigram && staticBigram < 40)) return
+                } else {
+                    if (!hasBigram && leftScore + rightScore < 18.0) return
+                }
+            }
+
             // German safety: never split two capitalized nouns (e.g. an unlisted German compound)
             // unless they are clearly separated by a missed spacebar or backed by a strong bigram.
             if (baseLang == "de" &&
@@ -171,7 +189,7 @@ object SpaceRepair {
             ) {
                 return
             }
-            if (kind == SpaceRepairKind.MISSED_SPACEBAR && !hasBigram && (leftScore + rightScore < 10.5)) {
+            if (kind == SpaceRepairKind.MISSED_SPACEBAR && !hasBigram && (leftScore + rightScore < 12.5)) {
                 return
             }
             if (!hasBigram && leftScore + rightScore < 9.5) return
@@ -269,8 +287,14 @@ object SpaceRepair {
             return null
         }
 
-        val prevKnown = wordScore(prevLower, primaryIndex, offlinePack, dictionaryStore) != null
-        val curKnown = wordScore(curLower, primaryIndex, offlinePack, dictionaryStore) != null
+        val prevFreq = offlinePack?.frequencyOf(prevLower) ?: 0
+        val curFreq = offlinePack?.frequencyOf(curLower) ?: 0
+        val prevKnown = primaryIndex.lowerToCanonical.containsKey(prevLower) ||
+            dictionaryStore?.isKnownWord(prevLower) == true ||
+            prevFreq >= MIN_BLOCKING_PACK_FREQ
+        val curKnown = primaryIndex.lowerToCanonical.containsKey(curLower) ||
+            dictionaryStore?.isKnownWord(curLower) == true ||
+            curFreq >= MIN_BLOCKING_PACK_FREQ
         // At least one fragment must be unknown (or a non-word short fragment like "ha" / "mor").
         if (prevKnown && curKnown) return null
 

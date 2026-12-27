@@ -182,9 +182,7 @@ internal object CandidateRanker {
     private const val BIGRAM_REAL_WORD_MIN_MARGIN = 25
     private const val BIGRAM_REAL_WORD_MIN_RATIO = 2.0
 
-    internal const val MAX_RERANK_CANDIDATES = MicroRerankerSpec.DEFAULT_MAX_CANDIDATES
-    internal const val MIN_RERANK_CONTEXT_WORDS = 8
-    internal const val MAX_RERANK_CONTEXT_WORDS = MicroRerankerSpec.DEFAULT_MAX_CONTEXT_WORDS
+    internal const val MAX_RERANK_CONTEXT_WORDS = 32
 
     private val REAL_WORD_CONFUSION_PARTNERS: Map<String, Map<String, String>> = mapOf(
         "de" to mapOf(
@@ -302,56 +300,21 @@ internal object CandidateRanker {
         contextual: List<String>,
         staticBigrams: List<BigramScore> = emptyList(),
         personalCounts: Map<String, Int> = emptyMap(),
-        confirmedPersonalKeys: Set<String>? = null,
-        microReranker: MicroNeuralReranker? = null,
-        precedingWords: List<String> = emptyList(),
-        locale: String = "",
-        atSentenceStart: Boolean = false
+        confirmedPersonalKeys: Set<String>? = null
     ): List<String> {
-        val rerankEnabled = shouldInvokeReranker(microReranker, precedingWords)
         if (staticBigrams.isEmpty() && personalCounts.isEmpty() && confirmedPersonalKeys == null) {
             if (learnedScored.isEmpty()) {
-                return if (!rerankEnabled) contextual else {
-                    maybeRerankWordList(
-                        words = contextual,
-                        scoreByKey = emptyMap(),
-                        learnedKeys = emptySet(),
-                        staticKeys = emptySet(),
-                        precedingWords = precedingWords,
-                        locale = locale,
-                        atSentenceStart = atSentenceStart,
-                        microReranker = microReranker
-                    )
-                }
+                return contextual
             }
             if (contextual.isEmpty()) {
-                val words = learnedScored.map { it.first }
-                return if (!rerankEnabled) words else {
-                    val scores = HashMap<String, Double>(learnedScored.size)
-                    for ((word, score) in learnedScored) {
-                        val k = word.lowercase()
-                        scores[k] = (scores[k] ?: 0.0) + score
-                    }
-                    maybeRerankWordList(
-                        words = words,
-                        scoreByKey = scores,
-                        learnedKeys = scores.keys,
-                        staticKeys = emptySet(),
-                        precedingWords = precedingWords,
-                        locale = locale,
-                        atSentenceStart = atSentenceStart,
-                        microReranker = microReranker
-                    )
-                }
+                return learnedScored.map { it.first }
             }
             val combined = linkedMapOf<String, Double>()
             val forms = linkedMapOf<String, String>()
-            val learnedKeys = if (rerankEnabled) HashSet<String>(learnedScored.size) else emptySet()
             for ((word, score) in learnedScored) {
                 val k = word.lowercase()
                 forms.putIfAbsent(k, word)
                 combined[k] = (combined[k] ?: 0.0) + score * LEARNED_SCORE_WEIGHT
-                if (rerankEnabled) (learnedKeys as HashSet<String>).add(k)
             }
             contextual.forEachIndexed { idx, word ->
                 val k = word.lowercase()
@@ -359,21 +322,9 @@ internal object CandidateRanker {
                 val backoffScore = HANDWRITTEN_CONTEXT_WEIGHT / (idx + 1)
                 combined[k] = (combined[k] ?: 0.0) + backoffScore
             }
-            val ordered = combined.entries
+            return combined.entries
                 .sortedByDescending { it.value }
                 .map { forms.getValue(it.key) }
-            return if (!rerankEnabled) ordered else {
-                maybeRerankWordList(
-                    words = ordered,
-                    scoreByKey = combined,
-                    learnedKeys = learnedKeys,
-                    staticKeys = emptySet(),
-                    precedingWords = precedingWords,
-                    locale = locale,
-                    atSentenceStart = atSentenceStart,
-                    microReranker = microReranker
-                )
-            }
         }
 
         val forms = linkedMapOf<String, String>()
@@ -465,130 +416,12 @@ internal object CandidateRanker {
             }
         }
 
-        val ordered = combined.entries
+        return combined.entries
             .sortedWith(
                 compareByDescending<Map.Entry<String, Double>> { it.value }
                     .thenBy { it.key }
             )
             .map { forms.getValue(it.key) }
-        return if (!rerankEnabled) ordered else {
-            maybeRerankWordList(
-                words = ordered,
-                scoreByKey = combined,
-                learnedKeys = learnedByKey.keys,
-                staticKeys = staticByKey.keys,
-                precedingWords = precedingWords,
-                locale = locale,
-                atSentenceStart = atSentenceStart,
-                microReranker = microReranker
-            )
-        }
-    }
-
-    /**
-     * Returns true only when [microReranker] is active and [precedingWords] contains at least
-     * [MIN_RERANK_CONTEXT_WORDS] non-blank words.
-     */
-    internal fun shouldInvokeReranker(
-        microReranker: MicroNeuralReranker?,
-        precedingWords: List<String>
-    ): Boolean {
-        if (microReranker == null || !microReranker.isActive) return false
-        return countNonBlankWords(precedingWords) >= MIN_RERANK_CONTEXT_WORDS
-    }
-
-    /**
-     * Reorders ONLY up to the top [MAX_RERANK_CANDIDATES] (8) candidates using [microReranker]
-     * when active and at least [MIN_RERANK_CONTEXT_WORDS] (8) non-blank context words exist.
-     *
-     * Strictly preserves the full candidate set and keeps any tail entries (index >= 8) unchanged.
-     * Falls back to returning [candidates] verbatim when disabled, inactive, or under threshold.
-     */
-    internal fun rerankTopCandidates(
-        candidates: List<RerankCandidate>,
-        precedingWords: List<String>,
-        locale: String,
-        microReranker: MicroNeuralReranker?,
-        currentPrefix: String = "",
-        atSentenceStart: Boolean = false
-    ): List<RerankCandidate> {
-        if (microReranker == null || !microReranker.isActive || candidates.size <= 1) {
-            return candidates
-        }
-        val nonBlankContext = if (precedingWords.any { it.isBlank() }) {
-            precedingWords.filter { it.isNotBlank() }
-        } else {
-            precedingWords
-        }
-        if (nonBlankContext.size < MIN_RERANK_CONTEXT_WORDS) {
-            return candidates
-        }
-        val context = RerankContext(
-            precedingWords = nonBlankContext,
-            locale = locale,
-            currentPrefix = currentPrefix,
-            atSentenceStart = atSentenceStart
-        )
-        val topCount = min(candidates.size, MAX_RERANK_CANDIDATES)
-        return if (candidates.size > topCount) {
-            val head = ArrayList(candidates.subList(0, topCount))
-            val reorderedHead = microReranker.rerank(head, context)
-            if (reorderedHead === head) {
-                candidates
-            } else {
-                val merged = ArrayList<RerankCandidate>(candidates.size)
-                merged.addAll(reorderedHead)
-                merged.addAll(candidates.subList(topCount, candidates.size))
-                merged
-            }
-        } else {
-            microReranker.rerank(candidates, context)
-        }
-    }
-
-    private fun countNonBlankWords(words: List<String>): Int {
-        var count = 0
-        for (word in words) {
-            if (word.isNotBlank()) {
-                count++
-                if (count >= MIN_RERANK_CONTEXT_WORDS) return count
-            }
-        }
-        return count
-    }
-
-    private fun maybeRerankWordList(
-        words: List<String>,
-        scoreByKey: Map<String, Double>,
-        learnedKeys: Set<String>,
-        staticKeys: Set<String>,
-        precedingWords: List<String>,
-        locale: String,
-        atSentenceStart: Boolean,
-        microReranker: MicroNeuralReranker?
-    ): List<String> {
-        if (words.size <= 1 || microReranker == null || !microReranker.isActive) return words
-        val rerankInputs = ArrayList<RerankCandidate>(words.size)
-        for (i in words.indices) {
-            val word = words[i]
-            val key = word.lowercase()
-            val baseScore = scoreByKey[key]?.takeIf { it.isFinite() } ?: (words.size - i).toDouble()
-            val origin = when {
-                key in learnedKeys -> RerankCandidateOrigin.PERSONAL_HISTORY
-                key in staticKeys -> RerankCandidateOrigin.NGRAM_BIGRAM
-                else -> RerankCandidateOrigin.OTHER
-            }
-            rerankInputs += RerankCandidate(text = word, baseScore = baseScore, origin = origin)
-        }
-        val reranked = rerankTopCandidates(
-            candidates = rerankInputs,
-            precedingWords = precedingWords,
-            locale = locale,
-            microReranker = microReranker,
-            atSentenceStart = atSentenceStart
-        )
-        if (reranked === rerankInputs) return words
-        return reranked.map { it.text }
     }
 
     fun isAtSentenceStart(textBeforeCursor: String, currentWord: String = extractTrailingWord(textBeforeCursor)): Boolean {

@@ -78,6 +78,8 @@ import com.tapwing.keyboard.dictionary.AdaptiveDictionaryStore
 import com.tapwing.keyboard.dictionary.LoadedDictionaryPack
 import com.tapwing.keyboard.dictionary.OfflineDictionaryPackManager
 import com.tapwing.keyboard.dictionary.PersonalTouchOffsetStore
+import com.tapwing.keyboard.dictionary.TrigramModel
+import com.tapwing.keyboard.dictionary.TrigramTable
 import com.tapwing.keyboard.dictionary.StaticNgramStore
 import com.tapwing.keyboard.ui.keyboard.HardwareKeyboardCompanionBar
 import com.tapwing.keyboard.ui.keyboard.KeyboardPanelMode
@@ -138,6 +140,9 @@ class TapwingInputMethodService :
             statsStore ?: TypingStatsStore.createForContext(this).also { statsStore = it }
         }
 
+    private val trigramCache = object : LinkedHashMap<String, TrigramTable>(4, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, TrigramTable>?): Boolean = size > 2
+    }
     private val editorController = EditorSessionController()
     private val textCoordinator = TextInputCoordinator(
         onVoiceCommitDiff = { event ->
@@ -151,6 +156,14 @@ class TapwingInputMethodService :
             } else {
                 null
             }
+        },
+        trigramTableProvider = { locale ->
+            val base = KeyboardLocales.baseLang(locale)
+            synchronized(trigramCache) {
+                trigramCache[base] ?: TrigramModel.loadFromAsset(this@TapwingInputMethodService, base).also {
+                    trigramCache[base] = it
+                }
+            }.takeUnless { it.isEmpty }
         }
     ).also { coordinator ->
         coordinator.touchOffsetStoreProvider = {

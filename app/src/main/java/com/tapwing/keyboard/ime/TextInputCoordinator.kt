@@ -19,7 +19,8 @@ import com.tapwing.keyboard.dictionary.LoadedDictionaryPack
 import com.tapwing.keyboard.dictionary.PersonalTouchOffsetStore
 import com.tapwing.keyboard.dictionary.SpaceRepair
 import com.tapwing.keyboard.dictionary.TapSample
-import com.tapwing.keyboard.dictionary.MicroNeuralReranker
+import com.tapwing.keyboard.dictionary.TrigramModel
+import com.tapwing.keyboard.dictionary.TrigramTable
 import com.tapwing.keyboard.dictionary.StaticNgramTable
 import com.tapwing.keyboard.dictionary.SuggestionChip
 import com.tapwing.keyboard.dictionary.SuggestionEngine
@@ -134,7 +135,7 @@ class TextInputCoordinator(
     private val swipeDecodeDispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val onVoiceCommitDiff: ((VoiceCommitDiffEvent) -> Unit)? = null,
     private val staticNgramTableProvider: ((String) -> StaticNgramTable?)? = null,
-    private val microRerankerProvider: (() -> MicroNeuralReranker?)? = null
+    private val trigramTableProvider: ((String) -> TrigramTable?)? = null
 ) {
     private val wordDeleteRegex = Regex("""[\p{Zs}\t]*[^\s]+[\p{Zs}\t]*$""")
     private val trailingHorizontalWsRegex = Regex("""[\p{Zs}\t]+$""")
@@ -1181,11 +1182,72 @@ class TextInputCoordinator(
             recordAutocorrection(host, target, finalCorrected, if (committed) " " else "")
             pendingSmartUndoPair = finalCorrected.takeIf { committed }
         } else {
-            pendingSmartUndoPair = null
-            undoManager.notifyUnrelatedTyping()
-            host.updateUiState { it.copy(proactiveUndo = undoManager.activeBanner()) }
+            val retroCorrection = if (committed && !hasSelection && !hasTrailingWord && !skipFromPaste) {
+                maybeRetroactiveCorrectPreviousWord(host, target, before)
+            } else {
+                null
+            }
+            if (retroCorrection != null) {
+                recordAutocorrection(host, target, retroCorrection, " ")
+                pendingSmartUndoPair = retroCorrection
+            } else {
+                pendingSmartUndoPair = null
+                undoManager.notifyUnrelatedTyping()
+                host.updateUiState { it.copy(proactiveUndo = undoManager.activeBanner()) }
+            }
         }
         refreshContextAndSuggestions(host, target)
+    }
+
+    private fun maybeRetroactiveCorrectPreviousWord(
+        host: TextInputHost,
+        target: TextTarget,
+        beforeSpace: String
+    ): Pair<String, String>? {
+        val prefs = host.currentPrefs
+        val editor = host.editorSnapshot
+        if (editor.privateEditor ||
+            editor.isPasswordField ||
+            editor.isEmailField ||
+            editor.isUrlField ||
+            !editor.interactiveTypingAllowed ||
+            !prefs.autoCorrect ||
+            prefs.autoCorrectStrength != AutoCorrectStrength.NORMAL
+        ) {
+            return null
+        }
+        val committedWord = SuggestionEngine.extractTrailingWord(beforeSpace)
+        if (committedWord.isBlank()) return null
+        val prefixBeforeCommitted = beforeSpace.dropLast(committedWord.length)
+        val (prev1, prev2) = SuggestionEngine.extractPreviousTwoWords(prefixBeforeCommitted)
+        if (prev1.isBlank()) return null
+        val expectedSpan = "$prev1 $committedWord"
+        if (!beforeSpace.endsWith(expectedSpan)) return null
+        val replacement = TrigramModel.retroactivePreviousWordCorrection(
+            prevTwoWord = prev2,
+            previousWord = prev1,
+            committedWord = committedWord,
+            locale = prefs.activeLocale,
+            trigramTable = trigramTableProvider?.invoke(prefs.activeLocale),
+            bigramTable = staticNgramTableProvider?.invoke(prefs.activeLocale)
+        ) ?: return null
+        if ((prev1.lowercase() to replacement.lowercase()) in sessionRejectedCorrections) return null
+        val fullOriginal = "$expectedSpan "
+        val fullReplacement = "$replacement $committedWord "
+        if (target.getSelectedText().isNotEmpty()) return null
+        return if (target.replaceTextWithSuggestionSpan(
+                beforeLength = fullOriginal.length,
+                afterLength = 0,
+                original = fullOriginal,
+                replacement = fullReplacement,
+                localeTag = prefs.activeLocale
+            )
+        ) {
+            host.statsStoreOrNull()?.recordAutocorrect(prefs.incognitoMode)
+            expectedSpan to "$replacement $committedWord"
+        } else {
+            null
+        }
     }
 
     private fun recordAutocorrection(
@@ -2446,7 +2508,6 @@ class TextInputCoordinator(
         val appPkgSnapshot = if (prefs.perAppLearningEnabled) editor.packageName else null
         val latestClipText = host.latestClipboardText()
         val staticNgramTableSnapshot = staticNgramTableProvider?.invoke(prefs.activeLocale)
-        val microRerankerSnapshot = microRerankerProvider?.invoke()
         val tapSnapshot = if (trailing.isNotEmpty() && currentWordTaps.size == trailing.length && lastLiveKeyCenters.isNotEmpty()) {
             ArrayList(currentWordTaps)
         } else {
@@ -2487,7 +2548,6 @@ class TextInputCoordinator(
                     secondaryOfflinePacks = secondaryOfflinePacksSnapshot,
                     staticNgramTable = staticNgramTableSnapshot,
                     staticNgramProvider = staticNgramTableProvider,
-                    microReranker = microRerankerSnapshot,
                     privateEditor = editor.privateEditor,
                     incognitoMode = prefs.incognitoMode,
                     isPasswordField = editor.isPasswordField,

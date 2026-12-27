@@ -54,8 +54,8 @@ object BundledDictionaryLoader {
     const val ASSETS_DIR = "dictionaries"
     const val FILE_EXTENSION = ".tsv.gz"
 
-    private const val MAX_DECOMPRESSED_BYTES = 16L * 1024L * 1024L
-    private const val MAX_ENTRIES = 100_000
+    private const val MAX_DECOMPRESSED_BYTES = 24L * 1024L * 1024L
+    private const val MAX_ENTRIES = 200_000
     private const val MAX_LINE_LENGTH = 256
     private val TURKISH_LOCALE = Locale.forLanguageTag("tr")
 

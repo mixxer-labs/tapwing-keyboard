@@ -107,6 +107,17 @@ internal object AutoCorrectAndGrammarRules {
             candidate.contains('.')
     }
 
+    private val GERMAN_NON_COMPOUND_STARTS = setOf(
+        "ich", "du", "er", "sie", "es", "wir", "ihr", "man", "mir", "dir", "ihm", "uns", "euch",
+        "der", "die", "das", "den", "dem", "des",
+        "ein", "eine", "einen", "einem", "einer", "eines",
+        "mein", "meine", "meinen", "meinem", "meiner", "dein", "deine", "sein", "seine", "kein", "keine",
+        "und", "oder", "aber", "weil", "dass", "wenn", "wie", "wo", "wer", "was",
+        "nicht", "noch", "schon", "auch", "nur", "sehr",
+        "hallo", "danke", "bitte",
+        "bin", "bist", "ist", "sind", "war", "hat", "habe", "hast", "haben", "wird", "kann", "muss", "will"
+    )
+
     fun isLikelyValidGermanCompoundOrInflection(
         lower: String,
         primaryIndex: LanguageVocabularies.VocabIndex,
@@ -141,6 +152,7 @@ internal object AutoCorrectAndGrammarRules {
         for (i in 3..maxSplit) {
             val left = lower.substring(0, i)
             val right = lower.substring(i)
+            if (left in GERMAN_NON_COMPOUND_STARTS) continue
             if (right in LanguageVocabularies.germanNeverAutoCapMidSentence) continue
             if (!isKnownStem(right)) continue
             val rightIsNoun = primaryIndex.lowerToCanonical[right]?.firstOrNull()?.isUpperCase() == true ||
