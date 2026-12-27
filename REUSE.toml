@@ -26,3 +26,27 @@ path = ["gradlew", "gradlew.bat", "gradle/wrapper/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "Gradle Inc."
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "LICENSES/MIT.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "MIT License"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "LICENSES/CC-BY-2.0.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "Creative Commons Corporation"
+SPDX-License-Identifier = "CC-BY-2.0"
+
+[[annotations]]
+path = "app/src/test/resources/quality/tatoeba_*.tsv.gz"
+precedence = "override"
+SPDX-FileCopyrightText = "Tatoeba contributors"
+SPDX-License-Identifier = "CC-BY-2.0"
+
+[[annotations]]
+path = "app/src/test/resources/quality/futo_swipe_*.jsonl.gz"
+precedence = "override"
+SPDX-FileCopyrightText = "Copyright (c) 2025 FUTO"
+SPDX-License-Identifier = "MIT"
