@@ -285,6 +285,10 @@
     <string name="appearance_key_style">Style des touches et contraste</string>
     <string name="appearance_key_borders">Bordures des touches</string>
     <string name="appearance_pill_keys">Touches arrondies</string>
+    <string name="appearance_classic_rect_keys">Touches rectangulaires classiques</string>
+    <string name="suggestion_action_never">Ne jamais suggérer</string>
+    <string name="suggestion_action_forget">Oublier</string>
+    <string name="suggestion_action_why">Pourquoi ?</string>
     <string name="appearance_high_contrast">Contraste élevé (WCAG AAA)</string>
     <string name="appearance_large_labels">Grandes étiquettes</string>
     <string name="appearance_footer">Le mode Verre active des touches translucides. Le contraste élevé et les grandes étiquettes améliorent la lisibilité.</string>

@@ -204,4 +204,30 @@ object ClipboardClassifier {
         val hasPostalCity = POSTAL_CITY_REGEX.containsMatchIn(trimmed)
         return hasStreetAndNumber || hasPostalCity
     }
+
+    /**
+     * Formats the visible expiry status for a clipboard entry.
+     * Pinned clips never expire and always return a dedicated pinned label.
+     */
+    fun formatExpiryLabel(
+        clip: ClipboardClip,
+        retention: com.tapwing.keyboard.data.ClipboardRetention,
+        nowMs: Long,
+        de: Boolean
+    ): String? {
+        if (clip.pinned) {
+            return if (de) "Angepinnt · läuft nie ab" else "Pinned · never expires"
+        }
+        if (retention.durationMs <= 0L) return null
+        val remainingMs = (clip.timestampMs + retention.durationMs - nowMs).coerceAtLeast(0L)
+        val totalMinutes = (remainingMs / 60_000L).coerceAtLeast(1L)
+        val totalHours = totalMinutes / 60L
+        val totalDays = totalHours / 24L
+        return when {
+            remainingMs == 0L -> if (de) "Läuft gleich ab" else "Expiring now"
+            totalDays >= 1L -> if (de) "Läuft in ${totalDays} T. ab" else "Expires in ${totalDays}d"
+            totalHours >= 1L -> if (de) "Läuft in ${totalHours} Std. ab" else "Expires in ${totalHours}h"
+            else -> if (de) "Läuft in ${totalMinutes} Min. ab" else "Expires in ${totalMinutes}m"
+        }
+    }
 }

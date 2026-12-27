@@ -2287,6 +2287,19 @@ class TextInputCoordinator(
         refreshContextAndSuggestions(host, target, force = true)
     }
 
+    internal fun handleForgetSuggestion(host: TextInputHost, target: TextTarget?, chip: SuggestionChip) {
+        val prefs = host.currentPrefs
+        if (host.editorSnapshot.privateEditor || prefs.incognitoMode) return
+        if (chip.isEmoji || chip.isMath || chip.isShortcut || chip.isGrammarFix) return
+        val dict = host.dictionaryStoreOrNull() ?: return
+        if (chip.isSmartFill && chip.smartFieldType != null) {
+            dict.removeLearnedProfileValue(chip.smartFieldType, chip.text)
+        } else {
+            dict.forgetLearnedWordOnly(chip.text)
+        }
+        refreshContextAndSuggestions(host, target, force = true)
+    }
+
     /**
      * Replaces the trailing line before the cursor with [translatedText] (or commits it when
      * the current line is empty), always closing any active or external composing span, using

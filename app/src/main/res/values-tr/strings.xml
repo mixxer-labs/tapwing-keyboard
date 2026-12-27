@@ -285,6 +285,10 @@
     <string name="appearance_key_style">Tuş stili ve kontrast</string>
     <string name="appearance_key_borders">Tuş kenarlıkları</string>
     <string name="appearance_pill_keys">Yuvarlatılmış tuşlar</string>
+    <string name="appearance_classic_rect_keys">Klasik dikdörtgen tuşlar</string>
+    <string name="suggestion_action_never">Asla önerme</string>
+    <string name="suggestion_action_forget">Unut</string>
+    <string name="suggestion_action_why">Neden?</string>
     <string name="appearance_high_contrast">Yüksek kontrast (WCAG AAA)</string>
     <string name="appearance_large_labels">Büyük tuş etiketleri</string>
     <string name="appearance_footer">Cam modu yarı saydam tuşları etkinleştirir. Yüksek kontrast ve büyük etiketler okunabilirliği artırır.</string>

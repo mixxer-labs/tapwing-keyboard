@@ -435,6 +435,9 @@ internal fun createKeyboardComposeView(
                 onLongPressSuggestion = { chip ->
                     bridge.textCoordinator.handleLongPressSuggestion(bridge.textInputHost, bridge.currentTarget(), chip)
                 },
+                onForgetSuggestion = { chip ->
+                    bridge.textCoordinator.handleForgetSuggestion(bridge.textInputHost, bridge.currentTarget(), chip)
+                },
                 onTriggerUndo = {
                     bridge.textCoordinator.performUndoWithSideEffects(bridge.textInputHost, bridge.currentTarget())
                     bumpInlineTranslateRevisionIfActive()

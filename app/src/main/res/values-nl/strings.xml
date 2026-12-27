@@ -285,6 +285,10 @@
     <string name="appearance_key_style">Toetsstijl &amp; contrast</string>
     <string name="appearance_key_borders">Toetsranden</string>
     <string name="appearance_pill_keys">Afgeronde toetsen</string>
+    <string name="appearance_classic_rect_keys">Klassiek rechthoekig</string>
+    <string name="suggestion_action_never">Nooit voorstellen</string>
+    <string name="suggestion_action_forget">Vergeten</string>
+    <string name="suggestion_action_why">Waarom?</string>
     <string name="appearance_high_contrast">Hoog contrast (WCAG AAA)</string>
     <string name="appearance_large_labels">Grote toetslabels</string>
     <string name="appearance_footer">Glasmodus activeert doorschijnende toetsen. Hoog contrast en grote labels verbeteren de leesbaarheid.</string>

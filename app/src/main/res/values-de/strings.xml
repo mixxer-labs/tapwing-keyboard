@@ -296,6 +296,10 @@
     <string name="appearance_key_style">Tasten, Stil &amp; Kontrast</string>
     <string name="appearance_key_borders">Tastenumrandung</string>
     <string name="appearance_pill_keys">Abgerundete Pill-Tasten</string>
+    <string name="appearance_classic_rect_keys">Klassisch rechteckig</string>
+    <string name="suggestion_action_never">Nie vorschlagen</string>
+    <string name="suggestion_action_forget">Vergessen</string>
+    <string name="suggestion_action_why">Warum?</string>
     <string name="appearance_high_contrast">Hoher Kontrast</string>
     <string name="appearance_large_labels">Große Tastenbeschriftung</string>
     <string name="appearance_footer">Der Glas-Modus aktiviert durchscheinende Tasten. Hoher Kontrast &amp; große Beschriftung verbessern die Lesbarkeit bei Sonne und Sehschwäche.</string>

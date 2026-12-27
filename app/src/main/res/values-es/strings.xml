@@ -285,6 +285,10 @@
     <string name="appearance_key_style">Estilo de teclas y contraste</string>
     <string name="appearance_key_borders">Bordes de teclas</string>
     <string name="appearance_pill_keys">Teclas redondeadas</string>
+    <string name="appearance_classic_rect_keys">Teclas rectangulares clásicas</string>
+    <string name="suggestion_action_never">No sugerir nunca</string>
+    <string name="suggestion_action_forget">Olvidar</string>
+    <string name="suggestion_action_why">¿Por qué?</string>
     <string name="appearance_high_contrast">Alto contraste (WCAG AAA)</string>
     <string name="appearance_large_labels">Etiquetas grandes</string>
     <string name="appearance_footer">El modo Cristal activa teclas translúcidas. El alto contraste y las etiquetas grandes mejoran la legibilidad.</string>
