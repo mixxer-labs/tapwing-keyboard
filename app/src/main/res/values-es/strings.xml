@@ -454,6 +454,7 @@
 
     <string name="glide_header">Escritura gestual</string>
     <string name="glide_enable">Activar escritura gestual</string>
+    <string name="glide_multiword_enable">Deslizar varias palabras (pausa en espacio)</string>
     <string name="glide_gesture_delete">Activar borrado gestual</string>
     <string name="glide_footer">Escribe palabras deslizando el dedo por las letras o desliza hacia la izquierda desde la tecla borrar para eliminar palabras enteras.</string>
     <string name="glide_cursor_header">Control gestual del cursor (Trackpad 2D)</string>

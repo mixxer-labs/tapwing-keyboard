@@ -465,6 +465,7 @@
 
     <string name="glide_header">Glide Typing</string>
     <string name="glide_enable">Glide Typing aktivieren</string>
+    <string name="glide_multiword_enable">Mehrwort-Wischen (Pause auf Leertaste)</string>
     <string name="glide_gesture_delete">Wisch-Löschen aktivieren (⌫)</string>
     <string name="glide_footer">Ziehe deinen Finger über die Buchstaben, um Wörter zu schreiben, oder wische auf der Löschtaste nach links, um ganze Wörter zu entfernen.</string>
     <string name="glide_cursor_header">Cursor-Steuerung</string>

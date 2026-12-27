@@ -202,6 +202,7 @@ data class TapwingPrefs(
     val proactiveUndo: Boolean = true,
     val smartBackspaceUndo: Boolean = true,
     val glideTypingEnabled: Boolean = true,
+    val multiWordSwipeEnabled: Boolean = false,
     val doubleSpacePeriod: Boolean = true,
     val learningEnabled: Boolean = true,
     val perAppLearningEnabled: Boolean = true,
@@ -377,6 +378,7 @@ class TapwingPreferencesRepository private constructor(
         val PROACTIVE_UNDO = booleanPreferencesKey("proactive_undo")
         val SMART_BACKSPACE_UNDO = booleanPreferencesKey("smart_backspace_undo")
         val GLIDE_TYPING_ENABLED = booleanPreferencesKey("glide_typing_enabled")
+        val MULTI_WORD_SWIPE_ENABLED = booleanPreferencesKey("multi_word_swipe_enabled")
         val DOUBLE_SPACE_PERIOD = booleanPreferencesKey("double_space_period")
         val LEARNING_ENABLED = booleanPreferencesKey("learning_enabled")
         val PER_APP_LEARNING_ENABLED = booleanPreferencesKey("per_app_learning_enabled")
@@ -766,6 +768,7 @@ class TapwingPreferencesRepository private constructor(
             proactiveUndo = p[Keys.PROACTIVE_UNDO] ?: true,
             smartBackspaceUndo = p[Keys.SMART_BACKSPACE_UNDO] ?: true,
             glideTypingEnabled = p[Keys.GLIDE_TYPING_ENABLED] ?: true,
+            multiWordSwipeEnabled = p[Keys.MULTI_WORD_SWIPE_ENABLED] ?: false,
             doubleSpacePeriod = p[Keys.DOUBLE_SPACE_PERIOD] ?: true,
             learningEnabled = p[Keys.LEARNING_ENABLED] ?: true,
             perAppLearningEnabled = p[Keys.PER_APP_LEARNING_ENABLED] ?: true,
@@ -938,6 +941,7 @@ class TapwingPreferencesRepository private constructor(
         mutable[Keys.PROACTIVE_UNDO] = next.proactiveUndo
         mutable[Keys.SMART_BACKSPACE_UNDO] = next.smartBackspaceUndo
         mutable[Keys.GLIDE_TYPING_ENABLED] = next.glideTypingEnabled
+        mutable[Keys.MULTI_WORD_SWIPE_ENABLED] = next.multiWordSwipeEnabled
         mutable[Keys.DOUBLE_SPACE_PERIOD] = next.doubleSpacePeriod
         mutable[Keys.LEARNING_ENABLED] = next.learningEnabled
         mutable[Keys.PER_APP_LEARNING_ENABLED] = next.perAppLearningEnabled

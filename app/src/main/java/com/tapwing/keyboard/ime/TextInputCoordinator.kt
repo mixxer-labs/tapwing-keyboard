@@ -16,6 +16,7 @@ import com.tapwing.keyboard.dictionary.CandidateRanker
 import com.tapwing.keyboard.dictionary.KeyCenter
 import com.tapwing.keyboard.dictionary.LanguageVocabularies
 import com.tapwing.keyboard.dictionary.LoadedDictionaryPack
+import com.tapwing.keyboard.dictionary.MultiWordSwipeSplitter
 import com.tapwing.keyboard.dictionary.NeuralSwipeEngineManager
 import com.tapwing.keyboard.dictionary.PersonalTouchOffsetStore
 import com.tapwing.keyboard.dictionary.SpaceRepair
@@ -1043,9 +1044,14 @@ class TextInputCoordinator(
         // 0 ms fast path (Issue #235): the live preview already decoded this
         // exact gesture/context and the finger barely moved since. The cache
         // is single-use — consumed whether it matches or not.
+        val swipeSegments = if (prefs.multiWordSwipeEnabled) {
+            MultiWordSwipeSplitter.splitBySpacebarDwell(points, keyCenters)
+        } else {
+            listOf(points)
+        }
         val cache = lastSwipePreviewCache
         lastSwipePreviewCache = null
-        if (cache != null && swipePreviewCacheMatches(
+        if (swipeSegments.size == 1 && cache != null && swipePreviewCacheMatches(
                 cache = cache,
                 fingerUpPoints = points,
                 beforeText = before,
@@ -1077,6 +1083,63 @@ class TextInputCoordinator(
         val dictSnapshot = host.dictionaryStoreOrNull()?.takeUnless { prefs.incognitoMode }
         val secondarySnapshot = secondaryLocales(prefs)
         val offlinePackSnapshot = host.offlinePack(prefs.activeLocale)
+        if (swipeSegments.size > 1) {
+            swipeCommitJob = host.scope.launch {
+                val decodedList = runCatchingCancellable {
+                    withContext(swipeDecodeDispatcher) {
+                        var curP1 = p1
+                        var curP2 = p2
+                        var curAtStart = atStart
+                        val results = mutableListOf<Triple<List<String>, String, String>>()
+                        for (segment in swipeSegments) {
+                            val cands = decodeSwipeCandidates(
+                                points = segment,
+                                keyCenters = keyCenters,
+                                locale = prefs.activeLocale,
+                                previousWord = curP1,
+                                previousTwoWord = curP2,
+                                dictionaryStore = dictSnapshot,
+                                secondaryLocales = secondarySnapshot,
+                                atSentenceStart = curAtStart,
+                                offlinePack = offlinePackSnapshot,
+                                appPackage = appPkg,
+                                blockOffensiveWords = prefs.blockOffensiveWords
+                            )
+                            val top = cands.firstOrNull() ?: continue
+                            results.add(Triple(cands, curP1, curP2))
+                            curP2 = curP1
+                            curP1 = top
+                            curAtStart = false
+                        }
+                        results
+                    }
+                }.getOrDefault(emptyList())
+                if (swipeCommitGeneration.get() != commitGen) return@launch
+                if (suggestionGeneration.get() != suggestionGenAtStart) return@launch
+                if (target.getTextBeforeCursor(80) != before) return@launch
+                var runningBefore = before
+                var runningAtStart = atStart
+                for ((cands, segP1, segP2) in decodedList) {
+                    val top = cands.firstOrNull() ?: continue
+                    commitSwipeWord(
+                        host = host,
+                        target = target,
+                        candidates = cands,
+                        before = runningBefore,
+                        p1 = segP1,
+                        p2 = segP2,
+                        atStart = runningAtStart,
+                        appPkg = appPkg,
+                        prefs = prefs,
+                        editor = editor
+                    )
+                    val needsSpace = runningBefore.isNotEmpty() && !runningBefore.last().isWhitespace()
+                    runningBefore = (runningBefore + (if (needsSpace) " " else "") + top + " ").takeLast(80)
+                    runningAtStart = false
+                }
+            }
+            return
+        }
         swipeCommitJob = host.scope.launch {
             val candidates = runCatchingCancellable {
                 withContext(swipeDecodeDispatcher) {

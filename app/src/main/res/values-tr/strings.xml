@@ -454,6 +454,7 @@
 
     <string name="glide_header">Kaydırarak yazma</string>
     <string name="glide_enable">Kaydırarak yazmayı etkinleştir</string>
+    <string name="glide_multiword_enable">Çoklu kelime kaydırma (boşlukta bekle)</string>
     <string name="glide_gesture_delete">Jestle silmeyi etkinleştir</string>
     <string name="glide_footer">Harflerin üzerinden kaydırarak kelime yazın veya tüm kelimeleri silmek için silme tuşundan sola kaydırın.</string>
     <string name="glide_cursor_header">Hareketli imleç kontrolü (2D İzleme Dörtgeni)</string>
