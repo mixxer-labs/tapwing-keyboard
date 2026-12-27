@@ -120,6 +120,20 @@ Note: Minor contributor-specific proper nouns remain in the Tatoeba sentence exp
 
 ---
 
+## 7. Test-Only Quality Harness Corpora (T0.2)
+
+Used strictly under `app/src/test/resources/quality/` for deterministic JVM quality evaluation and CI regression gating (never bundled in APK/AAB). Built offline via `scripts/build-quality-corpus.py` (`gzip` level 9, `mtime=0`, `filename=""`, downloaded `2026-12-27`).
+
+| Asset | Source URL | License | Entries | Gzip Bytes | Output SHA-256 | Input SHA-256 |
+| --- | --- | --- | ---: | ---: | --- | --- |
+| `app/src/test/resources/quality/tatoeba_de_2000.tsv.gz` | `https://downloads.tatoeba.org/exports/per_language/deu/deu_sentences.tsv.bz2` | `CC-BY-2.0-FR` (SPDX `CC-BY-2.0`) | 2,000 sentences (`id % 10 == 9`) | 39,687 | `909924d4e0fbd5dfc6dc5590badf46d44801a73773c211e9988043181d5563a8` | `dc56c411041fed2d56e3e98e203818da32906f76e1bb102c7236acc1bcd2c294` |
+| `app/src/test/resources/quality/tatoeba_en_2000.tsv.gz` | `https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences.tsv.bz2` | `CC-BY-2.0-FR` (SPDX `CC-BY-2.0`) | 2,000 sentences (`id % 10 == 9`) | 37,797 | `5e8b819bd7bde08635fd8bb8dafaa9f4e8e57fdf3d6b61694098f7ecfe3395b3` | `97eeb4cdb9ea60c4c90501fbf50b39896e2effa99bf44690da876e5b74f83ebf` |
+| `app/src/test/resources/quality/futo_swipe_en_300.jsonl.gz` | `https://huggingface.co/datasets/futo-org/swipe.futo.org/resolve/main/test.jsonl` (first 20 MiB slice) | `MIT` (`Copyright (c) 2025 FUTO`) | 300 real human EN swipes | 144,607 | `f6b07ccf1d75da5d5205716cde0622d7d192e6d5a2a19e11336e3d1dacead94c` | first 20 MiB HTTP Range slice |
+
+Held-out contract (`D0.2`): All future N-gram and dictionary rebuilds (starting in T1.4) must exclude the exact Tatoeba sentence IDs stored in `tatoeba_{de,en}_2000.tsv.gz`.
+
+---
+
 ## 7. Moonshine v2 Streaming ASR Models (#341)
 
 Starting with Issue #341 (part 1/3 of #259), Tapwing pins all 13 official, first-party **MIT-licensed** Moonshine v2 streaming speech-recognition packs from `https://huggingface.co/moonshine-ai/moonshine-voice-assets` at pinned commit `e318117203f245fda2ca0142db6b8c057d86671c` (`quantized_26_11_07`) in `LocalModelCatalog.moonshineModels`. No model weights are bundled inside the APK/AAB; runtime integration and multi-file downloading follow in #342/#343.

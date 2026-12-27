@@ -1,0 +1,28 @@
+{
+  "typingDe": {
+    "werAfterAutocorrect": 0.16493707220136897,
+    "falseCorrectionRate": 0.004783984691248988,
+    "top1Accuracy": 0.2784628186700961,
+    "top3Accuracy": 0.29003706785687267,
+    "keystrokeSavings": 0.3657510988400692
+  },
+  "typingEn": {
+    "werAfterAutocorrect": 0.1389763021000578,
+    "falseCorrectionRate": 0.0033395414552694113,
+    "top1Accuracy": 0.24161384046487058,
+    "top3Accuracy": 0.2523771790808241,
+    "keystrokeSavings": 0.3635727262121035
+  },
+  "swipeRealFutoEn": {
+    "top1Accuracy": 0.54,
+    "top3Accuracy": 0.6466666666666666
+  },
+  "swipeSyntheticDe": {
+    "top1Accuracy": 1.0,
+    "top3Accuracy": 1.0
+  },
+  "swipeSyntheticEn": {
+    "top1Accuracy": 1.0,
+    "top3Accuracy": 1.0
+  }
+}
