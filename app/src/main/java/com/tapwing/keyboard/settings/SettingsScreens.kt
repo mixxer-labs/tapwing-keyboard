@@ -104,6 +104,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -879,11 +880,11 @@ private fun HomeSettingsScreen(
     onShowImePicker: () -> Unit,
     onNavigate: (SettingsRoute) -> Unit
 ) {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val search = searchQuery.trim()
-    val searchMatches = remember(search, prefs.appUiLocale) {
+    val searchMatches = remember(search, prefs.appUiLocale, resources) {
         if (search.isEmpty()) emptyList()
-        else SettingsCatalog.search(search) { r -> context.getString(r.label()) }
+        else SettingsCatalog.search(search) { r -> resources.getString(r.label()) }
     }
     var showMoreSettings by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()

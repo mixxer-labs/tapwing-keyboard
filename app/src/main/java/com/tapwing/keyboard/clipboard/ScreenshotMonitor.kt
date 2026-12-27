@@ -7,6 +7,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import androidx.core.graphics.scale
 import android.net.Uri
 import android.os.Build
 import androidx.core.content.FileProvider
@@ -123,11 +124,10 @@ object ScreenshotMonitor {
         val longest = maxOf(w, h)
         if (longest <= maxDimension) return bmp
         val ratio = maxDimension.toFloat() / longest.toFloat()
-        return Bitmap.createScaledBitmap(
-            bmp,
+        return bmp.scale(
             (w * ratio).toInt().coerceAtLeast(1),
             (h * ratio).toInt().coerceAtLeast(1),
-            true
+            filter = true
         )
     }
 }
