@@ -780,6 +780,69 @@ object SuggestionEngine {
             }
         }
 
+        // Missing-space / missed-spacebar repair & accidental-space merge (T1.2 SpaceRepair)
+        // Runs after spatial TouchModel so off-center single-word typos are not prematurely split.
+        if (!knownByUser && !isKnownInVocab && currentWord.length in 4..26 &&
+            results.none { it.isCorrection }
+        ) {
+            val activeStatic = resolveStaticNgramTable(
+                language = primaryLang,
+                staticNgramTable = staticNgramTable,
+                staticNgramProvider = staticNgramProvider
+            )
+            val spaceFix = SpaceRepair.findSplitOrMissedSpacebar(
+                word = currentWord,
+                locale = primaryLang,
+                primaryIndex = primaryIndex,
+                offlinePack = activeOfflinePack,
+                dictionaryStore = dictionaryStore,
+                staticNgramTable = activeStatic
+            )
+            if (spaceFix != null) {
+                val cased = CandidateRanker.preserveLeadingCase(currentWord, spaceFix.replacement)
+                if (results.none { it.text.equals(cased, ignoreCase = true) }) {
+                    results.add(
+                        0,
+                        SuggestionChip(
+                            text = cased,
+                            isCorrection = true,
+                            replaceCharCount = spaceFix.replaceCharCount
+                        )
+                    )
+                    recordOrigin(cased, RerankCandidateOrigin.AUTOCORRECT)
+                }
+            }
+        }
+        if (!knownByUser && prevWord.isNotEmpty() && currentWord.isNotEmpty() &&
+            results.none { it.isCorrection }
+        ) {
+            val activeStatic = resolveStaticNgramTable(
+                language = primaryLang,
+                staticNgramTable = staticNgramTable,
+                staticNgramProvider = staticNgramProvider
+            )
+            val mergeFix = SpaceRepair.findAccidentalSpaceMerge(
+                previousWord = prevWord,
+                currentWord = currentWord,
+                locale = primaryLang,
+                primaryIndex = primaryIndex,
+                offlinePack = activeOfflinePack,
+                dictionaryStore = dictionaryStore,
+                staticNgramTable = activeStatic
+            )
+            if (mergeFix != null && textBeforeCursor.endsWith("$prevWord $currentWord")) {
+                results.add(
+                    0,
+                    SuggestionChip(
+                        text = mergeFix.replacement,
+                        isCorrection = true,
+                        replaceCharCount = mergeFix.replaceCharCount
+                    )
+                )
+                recordOrigin(mergeFix.replacement, RerankCandidateOrigin.AUTOCORRECT)
+            }
+        }
+
         // Ultra-fast SymSpell 1-delete + Keyboard-Proximity weighted Damerau-Levenshtein fuzzy matching
         if (results.size < candidateLimit && lower.length >= 3 && !isKnownInVocab) {
             val seen = HashSet<String>(128)

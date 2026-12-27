@@ -14,6 +14,8 @@ Stand: `2026-12-27` · Harness: [`QualityHarnessTest.kt`](../app/src/test/java/c
 | T0.2 Baseline | **EN** | 13,90 % | — | 0,33 % | 24,16 % | 25,24 % | 36,36 % | 0,022 / 0,165 ms | Baseline |
 | **T1.1 Touch-Modell** | **DE** | **10,74 %** | **−34,9 %** | **0,48 %** | 33,78 % | 34,22 % | 36,62 % | 0,036 / 0,343 ms | **PASS** (≥ 30 %, FC nicht höher) |
 | **T1.1 Touch-Modell** | **EN** | **9,26 %** | **−33,4 %** | **0,33 %** | 28,94 % | 29,28 % | 36,40 % | 0,030 / 0,206 ms | **PASS** (≥ 30 %, FC nicht höher) |
+| **T1.2 SpaceRepair** | **DE** | **8,53 %** | **−48,3 %** | 0,52 % | 35,04 % | 36,13 % | 36,50 % | 0,037 / 0,340 ms | **PASS** (80,60 % rep., 0,090 % falseSplit) |
+| **T1.2 SpaceRepair** | **EN** | **7,23 %** | **−48,0 %** | 0,42 % | 30,08 % | 31,61 % | 36,31 % | 0,031 / 0,205 ms | **PASS** (94,60 % rep., 0,182 % falseSplit) |
 
 Fehleraufschlüsselung `GAUSSIAN_TAP` nach T1.1:
 - **DE:** `1.160 / 2.878` → **`438 / 2.878`** (−62,2 %)
