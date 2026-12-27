@@ -1,6 +1,6 @@
 # Tapwing Architecture Guide
 
-Verbindlicher Architektur-Überblick für Entwickler und Coding-Agenten in `/home/manuelblasaditsch/Documents/Codex/Tapwing`.
+Verbindlicher Architektur-Überblick für Entwickler und Coding-Agenten in diesem Repository (`.`).
 
 ---
 

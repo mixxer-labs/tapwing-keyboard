@@ -5,7 +5,7 @@ name: CodeQL Security Scan
 # 2.4.30"), so autobuild fails before analysis. No supported combination exists
 # without downgrading AGP/Kotlin, which we do not do for a scanner. Re-run this
 # workflow after CodeQL bundle updates; coverage returns automatically once the
-# kotlin-version-too-new diagnostic disappears. See docs/CODE_REVIEW.md §3.
+# kotlin-version-too-new diagnostic disappears. See docs/OWNER_TODO.md §6.
 
 on:
   workflow_dispatch:

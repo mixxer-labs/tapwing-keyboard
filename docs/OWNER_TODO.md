@@ -1,6 +1,6 @@
 # Eigentümer-Aufgaben (`docs/OWNER_TODO.md`)
 
-Stand: `2026-12-27` · Quelle: `TAPWING_AUDIT_2026-12-27.md` & `docs/AUDIT_STATUS_2026-12-26.md`
+Stand: `2026-12-27` · Konsolidiert aus `TAPWING_AUDIT_2026-12-27.md` sowie den archivierten/bereinigten Berichten (`AUDIT_STATUS_2026-12-26.md`, `CODE_REVIEW.md`, `QA_REPORT_2026-12-26*.md`)
 
 Diese Liste sammelt alle Punkte, die **nicht autonom durch den Coding-Agenten** abgeschlossen werden dürfen oder Hardware-, Zugangs- bzw. Rechtsprüfungen durch den Eigentümer erfordern.
 
@@ -46,7 +46,7 @@ Diese Liste sammelt alle Punkte, die **nicht autonom durch den Coding-Agenten** 
 
 ---
 
-## 5. Aus `docs/AUDIT_STATUS_2026-12-26.md` übernommene offene Hardware-/Store-Punkte
+## 5. Übernommene offene Hardware-/Store-Punkte (früher A01–A22)
 
 | ID | Thema | Was auf Hardware / im Store offen ist |
 | --- | --- | --- |
@@ -62,3 +62,10 @@ Diese Liste sammelt alle Punkte, die **nicht autonom durch den Coding-Agenten** 
 | **A16** | Sensible Daten über Lebenszyklus | Crash-Recovery-Test für temporäre Dateien auf Gerät ergänzen. |
 | **A18** | Spezialhardware & Fallbacks | Stylus-Handwriting, 60/120 Hz und Geräte ohne AICore auf Hardware abnehmen. |
 | **A19** | Reproduzierbarkeit | Zweiten unabhängigen Build-Host-Vergleich im Release-Prozess prüfen. |
+
+---
+
+## 6. Offene GitHub-CI-/Scanner-Konfiguration (früher `CODE_REVIEW.md` §3)
+
+- **`CodeQL Security Scan` (`.github/workflows/codeql.yml`):** Autobuild schlug bisher mit `KotlinVersionTooRecentError` fehl, da CodeQL Kotlin `2.5.0` noch nicht unterstützt. Nach CodeQL-Bundle-Update erneut testen; kein Toolchain-Downgrade. Übergangsweise sichern Android Lint (`abortOnError = true`), Unit-Tests und Dependabot-Alerts ab.
+- **`Dependency Review` (`.github/workflows/dependency-review.yml`):** GitHub *Dependency graph* unter **Settings → Code security and analysis** aktivieren (Owner-Einstellung).

@@ -9,7 +9,7 @@ set -euo pipefail
 
 ADB="${ADB:-adb}"
 if ! command -v "$ADB" >/dev/null 2>&1; then
-    ADB="/home/manuelblasaditsch/Android/sdk/platform-tools/adb"
+    ADB="${ANDROID_HOME:-$HOME/Android/sdk}/platform-tools/adb"
 fi
 
 DEVICE="${1:-}"
