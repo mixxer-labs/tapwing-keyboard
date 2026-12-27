@@ -469,6 +469,7 @@
 
     <string name="glide_header">Glide typing</string>
     <string name="glide_enable">Enable glide typing</string>
+    <string name="glide_multiword_enable">Multi-word swipe (pause on space)</string>
     <string name="glide_gesture_delete">Enable gesture delete</string>
     <string name="glide_footer">Input words by sliding through letters, or slide left from the delete key to erase whole words.</string>
     <string name="glide_cursor_header">Gesture cursor control</string>

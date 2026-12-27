@@ -88,6 +88,13 @@ internal fun GlideTypingScreen(
                         title = stringResource(R.string.glide_enable),
                         checked = prefs.glideTypingEnabled
                     ) { v -> onUpdatePrefs { it.copy(glideTypingEnabled = v) } }
+                    if (prefs.glideTypingEnabled) {
+                        AppleHairlineDivider(startIndent = 16.dp)
+                        MinimalToggleRow(
+                            title = stringResource(R.string.glide_multiword_enable),
+                            checked = prefs.multiWordSwipeEnabled
+                        ) { v -> onUpdatePrefs { it.copy(multiWordSwipeEnabled = v) } }
+                    }
                     AppleHairlineDivider(startIndent = 16.dp)
                     MinimalToggleRow(
                         title = stringResource(R.string.glide_gesture_delete),

@@ -128,6 +128,7 @@ object SettingsBackupCodec {
             put("proactiveUndo", prefs.proactiveUndo)
             put("smartBackspaceUndo", prefs.smartBackspaceUndo)
             put("glideTypingEnabled", prefs.glideTypingEnabled)
+            put("multiWordSwipeEnabled", prefs.multiWordSwipeEnabled)
             put("doubleSpacePeriod", prefs.doubleSpacePeriod)
             put("learningEnabled", prefs.learningEnabled)
             put("perAppLearningEnabled", prefs.perAppLearningEnabled)
@@ -333,6 +334,7 @@ object SettingsBackupCodec {
             proactiveUndo = obj.optBoolean("proactiveUndo", base.proactiveUndo),
             smartBackspaceUndo = obj.optBoolean("smartBackspaceUndo", base.smartBackspaceUndo),
             glideTypingEnabled = obj.optBoolean("glideTypingEnabled", base.glideTypingEnabled),
+            multiWordSwipeEnabled = obj.optBoolean("multiWordSwipeEnabled", base.multiWordSwipeEnabled),
             doubleSpacePeriod = obj.optBoolean("doubleSpacePeriod", base.doubleSpacePeriod),
             learningEnabled = obj.optBoolean("learningEnabled", base.learningEnabled),
             perAppLearningEnabled = obj.optBoolean("perAppLearningEnabled", base.perAppLearningEnabled),

@@ -454,6 +454,7 @@
 
     <string name="glide_header">Veegtypen</string>
     <string name="glide_enable">Veegtypen inschakelen</string>
+    <string name="glide_multiword_enable">Meerdere woorden vegen (pauze op spatie)</string>
     <string name="glide_gesture_delete">Veeg-verwijderen inschakelen</string>
     <string name="glide_footer">Voer woorden in door over letters te vegen, of veeg naar links vanaf de wistoets om hele woorden te wissen.</string>
     <string name="glide_cursor_header">Cursorbesturing via gebaren (2D-trackpad)</string>

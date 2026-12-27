@@ -454,6 +454,7 @@
 
     <string name="glide_header">Saisie gestuelle</string>
     <string name="glide_enable">Activer la saisie gestuelle</string>
+    <string name="glide_multiword_enable">Glisser plusieurs mots (pause sur espace)</string>
     <string name="glide_gesture_delete">Activer la suppression gestuelle</string>
     <string name="glide_footer">Saisissez des mots en glissant sur les lettres, ou glissez vers la gauche depuis la touche Retour arrière pour effacer des mots entiers.</string>
     <string name="glide_cursor_header">Contrôle gestuel du curseur (Trackpad 2D)</string>

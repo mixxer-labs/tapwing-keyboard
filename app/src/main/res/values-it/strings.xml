@@ -454,6 +454,7 @@
 
     <string name="glide_header">Digitazione a scorrimento</string>
     <string name="glide_enable">Attiva digitazione a scorrimento</string>
+    <string name="glide_multiword_enable">Scorrimento multi-parola (pausa su spazio)</string>
     <string name="glide_gesture_delete">Attiva eliminazione gestuale</string>
     <string name="glide_footer">Inserisci le parole scorrendo sulle lettere, oppure scorri verso sinistra dal tasto Elimina per cancellare intere parole.</string>
     <string name="glide_cursor_header">Controllo gestuale cursore (Trackpad 2D)</string>

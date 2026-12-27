@@ -454,6 +454,7 @@
 
     <string name="glide_header">Pisanie gestami</string>
     <string name="glide_enable">Włącz pisanie gestami</string>
+    <string name="glide_multiword_enable">Przesuwanie wielu słów (pauza na spacji)</string>
     <string name="glide_gesture_delete">Włącz usuwanie gestem</string>
     <string name="glide_footer">Wpisuj słowa, przesuwając palcem po literach, lub przesuń w lewo z klawisza usuwania, aby usunąć całe słowa.</string>
     <string name="glide_cursor_header">Sterowanie kursorem gestami (trackpad 2D)</string>

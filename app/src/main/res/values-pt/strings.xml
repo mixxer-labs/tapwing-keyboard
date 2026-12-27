@@ -454,6 +454,7 @@
 
     <string name="glide_header">Digitação por deslize</string>
     <string name="glide_enable">Ativar digitação por deslize</string>
+    <string name="glide_multiword_enable">Deslizar várias palavras (pausa no espaço)</string>
     <string name="glide_gesture_delete">Ativar exclusão por gesto</string>
     <string name="glide_footer">Digite palavras deslizando pelas letras ou deslize para a esquerda a partir da tecla apagar para apagar palavras inteiras.</string>
     <string name="glide_cursor_header">Controle gestual do cursor (Trackpad 2D)</string>
