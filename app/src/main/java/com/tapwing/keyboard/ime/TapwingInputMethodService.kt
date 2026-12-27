@@ -76,6 +76,7 @@ import com.tapwing.keyboard.data.ThemeMode
 import com.tapwing.keyboard.data.TypingStatsStore
 import com.tapwing.keyboard.dictionary.AdaptiveDictionaryStore
 import com.tapwing.keyboard.dictionary.LoadedDictionaryPack
+import com.tapwing.keyboard.dictionary.NeuralSwipeEngineManager
 import com.tapwing.keyboard.dictionary.OfflineDictionaryPackManager
 import com.tapwing.keyboard.dictionary.PersonalTouchOffsetStore
 import com.tapwing.keyboard.dictionary.TrigramModel
@@ -140,6 +141,13 @@ class TapwingInputMethodService :
             statsStore ?: TypingStatsStore.createForContext(this).also { statsStore = it }
         }
 
+    private var neuralSwipeManager: NeuralSwipeEngineManager? = null
+
+    private fun getOrCreateNeuralSwipeManager(): NeuralSwipeEngineManager =
+        neuralSwipeManager ?: synchronized(storeInitLock) {
+            neuralSwipeManager ?: NeuralSwipeEngineManager.fromContext(this).also { neuralSwipeManager = it }
+        }
+
     private val trigramCache = object : LinkedHashMap<String, TrigramTable>(4, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, TrigramTable>?): Boolean = size > 2
     }
@@ -168,6 +176,9 @@ class TapwingInputMethodService :
     ).also { coordinator ->
         coordinator.touchOffsetStoreProvider = {
             PersonalTouchOffsetStore.getInstance(this@TapwingInputMethodService)
+        }
+        coordinator.neuralSwipeManagerProvider = {
+            getOrCreateNeuralSwipeManager()
         }
     }
     private val clipboardController = ClipboardSessionController()
@@ -546,6 +557,7 @@ class TapwingInputMethodService :
                         LocalLlmEngine.unloadAll()
                         LocalAudioLlmEngine.unloadAll()
                         SherpaOnnxEngine.unloadAll()
+                        neuralSwipeManager?.unload()
                     }
                 )
             }
