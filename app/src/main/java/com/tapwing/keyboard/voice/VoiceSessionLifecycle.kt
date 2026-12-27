@@ -6,29 +6,36 @@ import java.io.File
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Metadata for a failed final-pass capture that may be safely retried while its
- * session generation, audio file, and TTL remain valid.
+ * In-memory metadata + bounded audio payload for a failed final-pass capture
+ * that may be safely retried while its session generation and 2-minute TTL
+ * remain valid. Never retained on disk; bytes are zeroed on discard/expiry.
  */
-internal data class VoiceRetryArtifact(
+internal class VoiceRetryArtifact(
     val sessionId: Long,
-    val wavFile: File,
+    val audioBytes: ByteArray,
     val createdAtMs: Long,
     val maxAgeMs: Long = DEFAULT_RETRY_TTL_MS
 ) {
     fun isValid(nowMs: Long): Boolean {
         if (nowMs - createdAtMs > maxAgeMs) return false
-        return wavFile.isFile && wavFile.length() > WavHeaderUtil.HEADER_BYTES
+        return audioBytes.size > WavHeaderUtil.HEADER_BYTES &&
+            audioBytes.size <= MAX_RETRY_AUDIO_BYTES
+    }
+
+    fun wipe() {
+        audioBytes.fill(0)
     }
 
     companion object {
-        const val DEFAULT_RETRY_TTL_MS: Long = 5 * 60_000L
+        const val DEFAULT_RETRY_TTL_MS: Long = 2 * 60_000L
+        const val MAX_RETRY_AUDIO_BYTES: Int = 8 * 1024 * 1024
     }
 }
 
 /**
  * Pure session-generation and single-commit guard for dictation sessions.
  * Prevents stale jobs/callbacks from older sessions from mutating UI state or
- * committing text twice, and enforces deterministic cleanup of temporary WAV files.
+ * committing text twice, and enforces deterministic RAM-only retry cleanup.
  */
 internal class VoiceSessionLifecycleGuard(
     private val clockMs: () -> Long = { System.currentTimeMillis() }
@@ -72,23 +79,32 @@ internal class VoiceSessionLifecycleGuard(
     }
 
     @Synchronized
-    fun registerRetryArtifact(sessionId: Long, wavFile: File, maxAgeMs: Long = VoiceRetryArtifact.DEFAULT_RETRY_TTL_MS): Boolean {
+    fun registerRetryAudioBytes(
+        sessionId: Long,
+        audioBytes: ByteArray,
+        maxAgeMs: Long = VoiceRetryArtifact.DEFAULT_RETRY_TTL_MS
+    ): Boolean {
         if (!isCurrent(sessionId)) {
-            runCatching { wavFile.delete() }
+            audioBytes.fill(0)
+            return false
+        }
+        val cappedTtl = maxAgeMs.coerceIn(1L, VoiceRetryArtifact.DEFAULT_RETRY_TTL_MS)
+        if (audioBytes.size <= WavHeaderUtil.HEADER_BYTES || audioBytes.size > VoiceRetryArtifact.MAX_RETRY_AUDIO_BYTES) {
+            audioBytes.fill(0)
             return false
         }
         val existing = activeRetry
-        if (existing != null && existing.wavFile != wavFile) {
-            runCatching { existing.wavFile.delete() }
+        if (existing != null && existing.audioBytes !== audioBytes) {
+            existing.wipe()
         }
         val artifact = VoiceRetryArtifact(
             sessionId = sessionId,
-            wavFile = wavFile,
+            audioBytes = audioBytes,
             createdAtMs = clockMs(),
-            maxAgeMs = maxAgeMs
+            maxAgeMs = cappedTtl
         )
         if (!artifact.isValid(clockMs())) {
-            runCatching { wavFile.delete() }
+            artifact.wipe()
             activeRetry = null
             return false
         }
@@ -101,7 +117,7 @@ internal class VoiceSessionLifecycleGuard(
         val artifact = activeRetry ?: return null
         activeRetry = null
         if (!artifact.isValid(clockMs())) {
-            runCatching { artifact.wavFile.delete() }
+            artifact.wipe()
             return null
         }
         return artifact
@@ -112,7 +128,7 @@ internal class VoiceSessionLifecycleGuard(
         val artifact = activeRetry ?: return false
         if (!artifact.isValid(clockMs())) {
             activeRetry = null
-            runCatching { artifact.wavFile.delete() }
+            artifact.wipe()
             return false
         }
         return true
@@ -122,7 +138,7 @@ internal class VoiceSessionLifecycleGuard(
     fun clearRetryArtifact() {
         val artifact = activeRetry ?: return
         activeRetry = null
-        runCatching { artifact.wavFile.delete() }
+        artifact.wipe()
     }
 }
 

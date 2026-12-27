@@ -408,7 +408,6 @@ internal class TapwingVoiceController(
     private var activeAllowRetryArtifact: Boolean = true
 
     private data class PendingCloudRetry(
-        val wavFile: File,
         val cloud: CloudDictation?,
         val fallbackCloud: CloudDictation?,
         val fallbackLocal: Pair<LocalModelSpec, File>?,
@@ -587,9 +586,7 @@ internal class TapwingVoiceController(
 
     private fun clearPendingRetry() {
         lifecycleGuard.clearRetryArtifact()
-        val pending = pendingCloudRetry ?: return
         pendingCloudRetry = null
-        runCatching { pending.wavFile.delete() }
     }
 
     fun retryLastFailedCloud(): Boolean {
@@ -597,12 +594,17 @@ internal class TapwingVoiceController(
         pendingCloudRetry = null
         sttStateMachine.onRetry()
         val artifact = lifecycleGuard.consumeValidRetryArtifact()
-        if (!VoiceControllerCore.canConsumeRetryArtifact(artifact?.sessionId, pending.sessionId, artifact?.wavFile?.isFile == true)) {
-            runCatching { pending.wavFile.delete() }
+        if (!VoiceControllerCore.canConsumeRetryArtifact(
+                artifact?.sessionId,
+                pending.sessionId,
+                artifact != null && artifact.audioBytes.size > WavHeaderUtil.HEADER_BYTES
+            )
+        ) {
+            artifact?.wipe()
             _state.value = _state.value.copy(errorMessage = null, canRetry = false)
             return false
         }
-        val retryFile = artifact?.wavFile ?: return false
+        val retryBytes = artifact?.audioBytes ?: return false
         val de = KeyboardLocales.baseLang(pending.locale) == "de"
         val generation = ++sessionGeneration
         activeSessionId = lifecycleGuard.beginSession()
@@ -612,10 +614,23 @@ internal class TapwingVoiceController(
         _state.value = VoiceControllerCore.buildRetryingUiState(pending.locale, de)
         transcriptionJob = controllerScope.launch {
             var outputFormatted = false
-            val keepForAnotherRetry = false
+            val tempWav = runCatching {
+                File.createTempFile("tapwing_retry_", ".wav", context.cacheDir).also { file ->
+                    file.writeBytes(retryBytes)
+                }
+            }.getOrNull()
+            retryBytes.fill(0)
+            if (tempWav == null) {
+                if (generation != sessionGeneration || !sessionActive) return@launch
+                finishSession()
+                showError(
+                    if (de) "Wiederholen fehlgeschlagen." else "Retry failed."
+                )
+                return@launch
+            }
             val result: Result<String> = try {
                 val (chainResult, fmt) = VoiceCaptureTranscriber.transcribeWithCloudFallbackChain(
-                    wavFile = retryFile,
+                    wavFile = tempWav,
                     cloud = pending.cloud,
                     fallbackCloud = pending.fallbackCloud,
                     fallbackLocal = pending.fallbackLocal,
@@ -625,9 +640,7 @@ internal class TapwingVoiceController(
                 outputFormatted = fmt
                 chainResult
             } finally {
-                if (!keepForAnotherRetry) {
-                    runCatching { retryFile.delete() }
-                }
+                runCatching { tempWav.delete() }
             }
             if (generation != sessionGeneration || !sessionActive) return@launch
             finishSession()
@@ -1277,26 +1290,35 @@ internal class TapwingVoiceController(
                         isFailureOrBlank = finalResult.isFailure || finalResult.getOrNull().isNullOrBlank(),
                         allowRetryArtifact = activeAllowRetryArtifact,
                         hasRetryEngine = cloud != null || fallbackCloud != null || fallbackLocal != null
-                    ) && lifecycleGuard.registerRetryArtifact(sessionId, recording.file)
+                    ) &&
+                    recording.file.length() in (WavHeaderUtil.HEADER_BYTES + 1L)..VoiceRetryArtifact.MAX_RETRY_AUDIO_BYTES.toLong()
                 ) {
-                    keepWavForRetry = true
+                    val ramBytes = runCatching { recording.file.inputStream().use { it.readBytes() } }.getOrNull()
+                    if (ramBytes != null && lifecycleGuard.registerRetryAudioBytes(sessionId, ramBytes)) {
+                        keepWavForRetry = true
+                    }
                 }
             } finally {
-                if (!keepWavForRetry) {
-                    runCatching { recording.file.delete() }
-                }
+                // Disk WAV is always deleted immediately; optional retry audio lives in RAM only (<= 2 min).
+                runCatching { recording.file.delete() }
             }
 
             if (generation != sessionGeneration || !lifecycleGuard.isCurrent(sessionId) || !sessionActive) {
                 if (keepWavForRetry) {
                     lifecycleGuard.clearRetryArtifact()
-                    runCatching { recording.file.delete() }
                 }
                 return@launch
             }
 
             val text = finalResult.getOrNull().orEmpty().trim()
-            when (val outcome = VoiceControllerCore.resolveTwoPassCaptureOutcome(text, keepWavForRetry, recording.file.isFile, de)) {
+            when (
+                val outcome = VoiceControllerCore.resolveTwoPassCaptureOutcome(
+                    text = text,
+                    keepWavForRetry = keepWavForRetry,
+                    retryFileExists = lifecycleGuard.hasValidRetryArtifact(),
+                    de = de
+                )
+            ) {
                 is VoiceControllerCore.CaptureOutcome.Commit -> {
                     Log.i(
                         "TapwingVoice",
@@ -1315,7 +1337,6 @@ internal class TapwingVoiceController(
                 is VoiceControllerCore.CaptureOutcome.RetryableError -> {
                     finishSession(clearComposing = true)
                     pendingCloudRetry = PendingCloudRetry(
-                        wavFile = recording.file,
                         cloud = cloud,
                         fallbackCloud = fallbackCloud,
                         fallbackLocal = fallbackLocal,

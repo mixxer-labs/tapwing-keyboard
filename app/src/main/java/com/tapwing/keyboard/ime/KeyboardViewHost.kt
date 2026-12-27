@@ -778,6 +778,12 @@ internal fun createKeyboardComposeView(
                 },
                 onDismissVoiceDraft = {
                     bridge.updateUiState { it.copy(pendingVoiceDraft = null) }
+                },
+                onAcceptVoiceVocabOffer = { heard, corrected ->
+                    bridge.voiceCoordinator.acceptVoiceVocabOffer(heard, corrected)
+                },
+                onDismissVoiceVocabOffer = {
+                    bridge.voiceCoordinator.dismissVoiceVocabOffer()
                 }
             )
         }
@@ -1116,6 +1122,7 @@ internal fun createKeyboardComposeView(
             textEditSelectionActive = ui.textEditSelectionActive,
             reduceAnimations = ui.isPowerSaveMode,
             pendingVoiceDraft = ui.pendingVoiceDraft,
+            pendingVoiceVocabOffer = ui.pendingVoiceVocabOffer,
             modelInstallStatesFlow = bridge.modelManager.states,
             bannerTrackedModelId = trackedBannerModelId,
             bannerDismissedModelId = dismissedBannerModelId,

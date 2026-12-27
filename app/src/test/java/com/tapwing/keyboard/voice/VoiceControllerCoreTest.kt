@@ -1058,7 +1058,7 @@ class VoiceControllerCoreTest {
             onPerformEnter = { enterCalls++ },
             onRefreshContext = { refreshes++ },
             onSavePendingVoiceDraft = { drafts += it },
-            onAttachRawTranscript = { rawAttached += it },
+            onAttachRawTranscript = { raw, _ -> rawAttached += raw },
             onTranscriptReady = { _, _ -> }
         )
 

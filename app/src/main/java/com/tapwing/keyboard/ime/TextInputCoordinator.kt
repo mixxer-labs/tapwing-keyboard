@@ -2150,8 +2150,8 @@ class TextInputCoordinator(
      * snapshot so the strip can offer the 1-tap raw-text swap. Privacy: the
      * undo snapshot itself is already blocked in private/incognito editors.
      */
-    internal fun attachRawTranscript(host: TextInputHost, rawTranscript: String) {
-        if (undoManager.attachRawTranscript(rawTranscript)) {
+    internal fun attachRawTranscript(host: TextInputHost, rawTranscript: String, showingRaw: Boolean = false) {
+        if (undoManager.attachRawTranscript(rawTranscript, showingRaw)) {
             host.updateUiState { it.copy(proactiveUndo = undoManager.activeBanner()) }
         }
     }

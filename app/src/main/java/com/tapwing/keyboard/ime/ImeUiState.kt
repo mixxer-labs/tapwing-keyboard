@@ -51,5 +51,7 @@ data class ImeUiState(
     val inlineTranslateTargetLocale: String = "en",
     val inlineTranslatePreview: String = "",
     val inlineTranslateLoading: Boolean = false,
-    val editorGeneration: Long = 0L
+    val editorGeneration: Long = 0L,
+    /** Local-only 1-tap offer to remember a user-corrected dictated word (`heard to corrected`). */
+    val pendingVoiceVocabOffer: Pair<String, String>? = null
 )

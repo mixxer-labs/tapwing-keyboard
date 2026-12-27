@@ -61,33 +61,32 @@ class VoiceTwoPassLifecycleAndStabilizerTest {
         assertFalse(guard.isCurrent(s1))
         assertFalse(guard.tryMarkCommitted(s1))
 
-        val tempWav = File.createTempFile("tapwing_retry_test_", ".wav")
-        tempWav.writeBytes(ByteArray(WavHeaderUtil.HEADER_BYTES + 640) { 1 })
-        assertTrue(guard.registerRetryArtifact(s2, tempWav, maxAgeMs = 5_000L))
+        val retryBytes = ByteArray(WavHeaderUtil.HEADER_BYTES + 640) { 1 }
+        assertTrue(guard.registerRetryAudioBytes(s2, retryBytes, maxAgeMs = 5_000L))
         assertTrue(guard.hasValidRetryArtifact())
 
-        val staleWav = File.createTempFile("tapwing_stale_test_", ".wav")
-        staleWav.writeBytes(ByteArray(WavHeaderUtil.HEADER_BYTES + 640) { 1 })
-        assertFalse(guard.registerRetryArtifact(s1, staleWav, maxAgeMs = 5_000L))
-        assertFalse(staleWav.exists())
+        val staleBytes = ByteArray(WavHeaderUtil.HEADER_BYTES + 640) { 2 }
+        assertFalse(guard.registerRetryAudioBytes(s1, staleBytes, maxAgeMs = 5_000L))
+        assertTrue(staleBytes.all { it == 0.toByte() })
 
         val consumed = guard.consumeValidRetryArtifact()
         assertNotNull(consumed)
         assertEquals(s2, consumed?.sessionId)
+        consumed?.wipe()
         assertFalse(guard.hasValidRetryArtifact())
 
-        assertTrue(guard.registerRetryArtifact(s2, tempWav, maxAgeMs = 2_000L))
+        val expiringBytes = ByteArray(WavHeaderUtil.HEADER_BYTES + 640) { 3 }
+        assertTrue(guard.registerRetryAudioBytes(s2, expiringBytes, maxAgeMs = 2_000L))
         nowMs += 3_000L
         assertFalse(guard.hasValidRetryArtifact())
-        assertFalse(tempWav.exists())
+        assertTrue(expiringBytes.all { it == 0.toByte() })
 
         val s3 = guard.beginSession()
-        val cancelWav = File.createTempFile("tapwing_cancel_test_", ".wav")
-        cancelWav.writeBytes(ByteArray(WavHeaderUtil.HEADER_BYTES + 640) { 1 })
-        assertTrue(guard.registerRetryArtifact(s3, cancelWav, maxAgeMs = 60_000L))
+        val cancelBytes = ByteArray(WavHeaderUtil.HEADER_BYTES + 640) { 4 }
+        assertTrue(guard.registerRetryAudioBytes(s3, cancelBytes, maxAgeMs = 60_000L))
         guard.invalidateActiveSession()
         assertFalse(guard.isCurrent(s3))
-        assertFalse(cancelWav.exists())
+        assertTrue(cancelBytes.all { it == 0.toByte() })
         assertNull(guard.consumeValidRetryArtifact())
     }
 
