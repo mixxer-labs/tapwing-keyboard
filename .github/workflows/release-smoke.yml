@@ -70,8 +70,11 @@ jobs:
           }
           EOF
 
+      # Pass -PtapwingTestBuild=true so the R8-minified APK is signed with the
+      # debug keystore and actually installs on the emulator (an unsigned APK
+      # fails adb install with INSTALL_PARSE_FAILED_NO_CERTIFICATES and runs 0 tests).
       - name: Build release APK and release AndroidTest APK
-        run: ./gradlew -I "$RUNNER_TEMP/release-test.init.gradle" :app:assemblePlayRelease :app:assemblePlayReleaseAndroidTest --no-daemon
+        run: ./gradlew -I "$RUNNER_TEMP/release-test.init.gradle" -PtapwingTestBuild=true :app:assemblePlayRelease :app:assemblePlayReleaseAndroidTest --no-daemon
 
       # GitHub ubuntu runners expose /dev/kvm but the runner user is not in
       # the kvm group, so the emulator action otherwise falls back to
@@ -93,7 +96,7 @@ jobs:
           enable-hardware-acceleration: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-snapshot-load -no-snapshot-save
           emulator-boot-timeout: 900
-          script: ./gradlew -I "$RUNNER_TEMP/release-test.init.gradle" :app:connectedPlayReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.tapwing.keyboard.ReleaseSmokeTest --no-daemon
+          script: ./gradlew -I "$RUNNER_TEMP/release-test.init.gradle" -PtapwingTestBuild=true :app:connectedPlayReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.tapwing.keyboard.ReleaseSmokeTest --no-daemon
 
       - name: Verify ReleaseSmokeTest XML passed without crashes
         run: |
