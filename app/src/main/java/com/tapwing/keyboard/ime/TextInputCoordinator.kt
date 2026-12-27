@@ -15,6 +15,8 @@ import com.tapwing.keyboard.dictionary.CandidateRanker
 import com.tapwing.keyboard.dictionary.KeyCenter
 import com.tapwing.keyboard.dictionary.LanguageVocabularies
 import com.tapwing.keyboard.dictionary.LoadedDictionaryPack
+import com.tapwing.keyboard.dictionary.PersonalTouchOffsetStore
+import com.tapwing.keyboard.dictionary.TapSample
 import com.tapwing.keyboard.dictionary.MicroNeuralReranker
 import com.tapwing.keyboard.dictionary.StaticNgramTable
 import com.tapwing.keyboard.dictionary.SuggestionChip
@@ -162,6 +164,9 @@ class TextInputCoordinator(
     private val profileLearningController = ImeProfileLearningController()
     private val composingWord = StringBuilder()
     private var composingActive: Boolean = false
+    private val currentWordTaps = ArrayList<TapSample>(16)
+    private var lastLiveKeyCenters: List<KeyCenter> = emptyList()
+    var touchOffsetStoreProvider: (() -> PersonalTouchOffsetStore?)? = null
     // Tracks the most recently deleted single word so manual backspace-and-retype edits
     // automatically teach personal typing corrections & voice corrections ("Remember Corrected Words").
     private var pendingDeletedWord: String? = null
@@ -353,6 +358,7 @@ class TextInputCoordinator(
         sessionRejectedCorrections.clear()
         composingWord.clear()
         composingActive = false
+        currentWordTaps.clear()
         undoManager.clear()
         lastSuggestionKey = ""
         lastWordBeforeEmoji = ""
@@ -368,6 +374,7 @@ class TextInputCoordinator(
         clearTransientState()
         composingWord.clear()
         composingActive = false
+        currentWordTaps.clear()
         lastSuggestionKey = ""
         manualShiftActive = false
         shiftActivatedByAutoCap = false
@@ -387,6 +394,7 @@ class TextInputCoordinator(
             composingWord.clear()
             composingActive = false
         }
+        currentWordTaps.clear()
     }
 
     private fun shouldUseComposing(editor: EditorSessionSnapshot): Boolean =
@@ -601,7 +609,57 @@ class TextInputCoordinator(
             emptyList()
         }
 
-    internal fun handleKeyPress(host: TextInputHost, target: TextTarget, key: KeySpec, output: String) {
+    internal fun handleKeyPress(
+        host: TextInputHost,
+        target: TextTarget,
+        key: KeySpec,
+        output: String,
+        tapX: Float = Float.NaN,
+        tapY: Float = Float.NaN,
+        liveKeyCenters: List<KeyCenter> = emptyList()
+    ) {
+        if (liveKeyCenters.isNotEmpty()) {
+            lastLiveKeyCenters = liveKeyCenters
+        }
+        if (key.type == KeyActionType.CHAR && output.length == 1 && output[0].isLetter()) {
+            val ch = output[0]
+            if (tapX.isFinite() && tapY.isFinite()) {
+                currentWordTaps += TapSample(tapX, tapY, ch)
+                if (currentWordTaps.size > 48) {
+                    currentWordTaps.removeAt(0)
+                }
+                val editor = host.editorSnapshot
+                val prefs = host.currentPrefs
+                val noPersonalized =
+                    (editor.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
+                val allowOffsetLearning = !editor.privateEditor &&
+                    !editor.isPasswordField &&
+                    !prefs.incognitoMode &&
+                    !noPersonalized &&
+                    prefs.learningEnabled
+                if (allowOffsetLearning) {
+                    val kc = lastLiveKeyCenters.firstOrNull {
+                        it.char.equals(ch, ignoreCase = true)
+                    }
+                    if (kc != null) {
+                        touchOffsetStoreProvider?.invoke()?.recordTapOffset(
+                            key = ch,
+                            dx = tapX - kc.x,
+                            dy = tapY - kc.y,
+                            allowed = true
+                        )
+                    }
+                }
+            } else {
+                currentWordTaps.clear()
+            }
+        } else if (key.type == KeyActionType.BACKSPACE) {
+            if (currentWordTaps.isNotEmpty()) {
+                currentWordTaps.removeAt(currentWordTaps.lastIndex)
+            }
+        } else if (key.type != KeyActionType.SHIFT) {
+            currentWordTaps.clear()
+        }
         host.onClearVoiceError()
         if (key.type in PASTE_DISMISS_KEYS) {
             host.onDismissRegularPasteChip()
@@ -1322,6 +1380,20 @@ class TextInputCoordinator(
             }
         }
         val staticNgramTableSnapshot = staticNgramTableProvider?.invoke(prefs.activeLocale)
+        val allowPersonalizedOffsets = !editor.privateEditor &&
+            !editor.isPasswordField &&
+            !prefs.incognitoMode &&
+            (editor.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0
+        val tapSnapshot = if (currentWordTaps.size == trailing.length && lastLiveKeyCenters.isNotEmpty()) {
+            ArrayList(currentWordTaps)
+        } else {
+            emptyList()
+        }
+        val offsetsSnapshot = if (allowPersonalizedOffsets && tapSnapshot.isNotEmpty()) {
+            touchOffsetStoreProvider?.invoke()?.offsetsSnapshot().orEmpty()
+        } else {
+            emptyMap()
+        }
         val correction = SuggestionEngine.autoCorrectionFor(
             word = trailing,
             locale = prefs.activeLocale,
@@ -1334,8 +1406,11 @@ class TextInputCoordinator(
             appPackage = if (prefs.perAppLearningEnabled) editor.packageName else null,
             secondaryOfflinePacks = secondaryPacks,
             blockOffensiveWords = prefs.blockOffensiveWords,
+            liveKeyCenters = lastLiveKeyCenters,
             bavarianEnabled = prefs.bavarianTypingEnabled,
-            staticNgramTable = staticNgramTableSnapshot
+            staticNgramTable = staticNgramTableSnapshot,
+            tapSamples = tapSnapshot,
+            personalTouchOffsets = offsetsSnapshot
         )
         if (correction != null && correction != trailing &&
             (trailing.lowercase() to correction.lowercase()) !in sessionRejectedCorrections &&
@@ -2341,6 +2416,19 @@ class TextInputCoordinator(
         val latestClipText = host.latestClipboardText()
         val staticNgramTableSnapshot = staticNgramTableProvider?.invoke(prefs.activeLocale)
         val microRerankerSnapshot = microRerankerProvider?.invoke()
+        val tapSnapshot = if (trailing.isNotEmpty() && currentWordTaps.size == trailing.length && lastLiveKeyCenters.isNotEmpty()) {
+            ArrayList(currentWordTaps)
+        } else {
+            emptyList()
+        }
+        val keyCentersSnapshot = if (tapSnapshot.isNotEmpty()) lastLiveKeyCenters else emptyList()
+        val offsetsSnapshot = if (tapSnapshot.isNotEmpty() && !editor.privateEditor && !editor.isPasswordField &&
+            !prefs.incognitoMode && !noPersonalizedLearning
+        ) {
+            touchOffsetStoreProvider?.invoke()?.offsetsSnapshot().orEmpty()
+        } else {
+            emptyMap()
+        }
 
         host.scope.launch {
             val nextSuggestions = withContext(Dispatchers.Default) {
@@ -2373,7 +2461,10 @@ class TextInputCoordinator(
                     incognitoMode = prefs.incognitoMode,
                     isPasswordField = editor.isPasswordField,
                     noPersonalizedLearning = noPersonalizedLearning,
-                    isPowerSaveMode = isPowerSaveMode
+                    isPowerSaveMode = isPowerSaveMode,
+                    tapSamples = tapSnapshot,
+                    liveKeyCenters = keyCentersSnapshot,
+                    personalTouchOffsets = offsetsSnapshot
                 )
             }
             if (suggestionGeneration.get() == gen && host.editorSnapshot.generation == editorGen) {

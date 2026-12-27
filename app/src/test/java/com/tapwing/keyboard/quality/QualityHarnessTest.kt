@@ -5,6 +5,7 @@ package com.tapwing.keyboard.quality
 import com.tapwing.keyboard.dictionary.KeyCenter
 import com.tapwing.keyboard.dictionary.SuggestionEngine
 import com.tapwing.keyboard.dictionary.SwipeGestureDecoder
+import com.tapwing.keyboard.dictionary.TapSample
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -163,6 +164,8 @@ class QualityHarnessTest {
         var targetChars = 0
         var typedChars = 0
         val latenciesMs = ArrayList<Double>(sentences.size * 6)
+        val kindTotal = IntArray(NoiseKind.entries.size)
+        val kindWrong = IntArray(NoiseKind.entries.size)
 
         for (sentence in sentences) {
             // 1. Clean-word false correction measurement (uncorrupted input)
@@ -194,6 +197,7 @@ class QualityHarnessTest {
 
             for (token in noisyTokens) {
                 val query = "$typedContext${token.typedText}"
+                val taps = token.taps.map { TapSample(it.x, it.y, it.key) }
                 val t0 = System.nanoTime()
                 val chips = SuggestionEngine.suggestionsFor(
                     textBeforeCursor = query,
@@ -202,7 +206,9 @@ class QualityHarnessTest {
                     includeGrammarChips = false,
                     includeMath = false,
                     offlinePack = pack,
-                    staticNgramTable = ngram
+                    staticNgramTable = ngram,
+                    tapSamples = taps,
+                    liveKeyCenters = if (taps.isNotEmpty()) grid else emptyList()
                 )
                 latenciesMs += (System.nanoTime() - t0) / 1_000_000.0
 
@@ -210,6 +216,9 @@ class QualityHarnessTest {
                 val autoChip = chips.firstOrNull { it.isCorrection }
                 val committed = autoChip?.text ?: token.typedText
                 hypWords.addAll(committed.split(' ').filter(String::isNotEmpty))
+                val kIdx = token.noiseKind.ordinal
+                kindTotal[kIdx]++
+                if (!committed.equals(expectedJoined, ignoreCase = true)) kindWrong[kIdx]++
 
                 evaluatedTokens++
                 val topCandidates = chips.map { it.text }
@@ -252,6 +261,11 @@ class QualityHarnessTest {
             refWordsTotal += refWords.size
             wordErrorsTotal += QualityMetrics.wordEditDistance(refWords, hypWords)
         }
+
+        val breakdown = NoiseKind.entries.joinToString(" ") { k ->
+            "${k.name}=${kindWrong[k.ordinal]}/${kindTotal[k.ordinal]}"
+        }
+        println("QUALITY_BREAKDOWN_$locale $breakdown")
 
         return TypingQualityReport(
             locale = locale,

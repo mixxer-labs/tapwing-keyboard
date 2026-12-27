@@ -37,7 +37,9 @@ data class KeyHitbox(
 sealed interface BoardTouchAction {
     data class CommitKey(
         val key: KeySpec,
-        val forceShifted: Boolean = false
+        val forceShifted: Boolean = false,
+        val tapX: Float = Float.NaN,
+        val tapY: Float = Float.NaN
     ) : BoardTouchAction
 
     data class ModifierChordStarted(val key: KeySpec) : BoardTouchAction
@@ -254,7 +256,9 @@ class BoardTouchCoordinator(
                 if (symbolsHeld) markModifierChordUsed(KeyActionType.SYMBOLS_TOGGLE)
                 actions += BoardTouchAction.CommitKey(
                     key = other.key,
-                    forceShifted = shiftHeld && other.key.type == KeyActionType.CHAR
+                    forceShifted = shiftHeld && other.key.type == KeyActionType.CHAR,
+                    tapX = other.downX,
+                    tapY = other.downY
                 )
                 actions += BoardTouchAction.HidePreview(other.pointerId)
             }
@@ -357,7 +361,9 @@ class BoardTouchCoordinator(
                 ) {
                     actions += BoardTouchAction.CommitKey(
                         key = target.key,
-                        forceShifted = touch.key.type == KeyActionType.SHIFT && target.key.type == KeyActionType.CHAR
+                        forceShifted = touch.key.type == KeyActionType.SHIFT && target.key.type == KeyActionType.CHAR,
+                        tapX = x,
+                        tapY = y
                     )
                     actions += BoardTouchAction.ModifierChordEnded(touch.key)
                 } else {
@@ -379,7 +385,9 @@ class BoardTouchCoordinator(
         if (symbolsHeld) markModifierChordUsed(KeyActionType.SYMBOLS_TOGGLE)
         actions += BoardTouchAction.CommitKey(
             key = touch.key,
-            forceShifted = shiftHeld && touch.key.type == KeyActionType.CHAR
+            forceShifted = shiftHeld && touch.key.type == KeyActionType.CHAR,
+            tapX = touch.downX,
+            tapY = touch.downY
         )
         return actions
     }

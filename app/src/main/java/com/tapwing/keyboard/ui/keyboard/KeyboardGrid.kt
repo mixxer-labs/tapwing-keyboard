@@ -80,6 +80,7 @@ fun KeyboardGrid(
     isPasswordField: Boolean = false,
     reduceAnimations: Boolean = false,
     onKeyPress: (KeySpec, String) -> Unit,
+    onKeyPressWithTap: ((KeySpec, String, Float, Float, List<KeyCenter>) -> Unit)? = null,
     onSwipeWord: (List<SwipePoint>, List<KeyCenter>) -> Unit = { _, _ -> },
     onSwipePreview: ((List<SwipePoint>, List<KeyCenter>) -> Unit)? = null,
     onCursorMove: (Int, Int) -> Unit,
@@ -157,6 +158,7 @@ fun KeyboardGrid(
     val currentOnSwipeWord by rememberUpdatedState(onSwipeWord)
     val currentOnSwipePreview by rememberUpdatedState(onSwipePreview)
     val currentOnKeyPress by rememberUpdatedState(onKeyPress)
+    val currentOnKeyPressWithTap by rememberUpdatedState(onKeyPressWithTap)
     val currentRawLayoutPage by rememberUpdatedState(layoutPage)
     val currentOnAltPopupVisibilityChanged by rememberUpdatedState(onAltPopupVisibilityChanged)
     val lastSwipePreviewMsHolder = remember { longArrayOf(0L) }
@@ -201,7 +203,20 @@ fun KeyboardGrid(
                             action.key.output
                         }
                         altPopupState.value = null
-                        currentOnKeyPress(action.key, output)
+                        val withTap = currentOnKeyPressWithTap
+                        if (withTap != null && action.tapX.isFinite() && action.tapY.isFinite() &&
+                            action.key.type == KeyActionType.CHAR
+                        ) {
+                            withTap(
+                                action.key,
+                                output,
+                                action.tapX - gridGeometry.leftRoot,
+                                action.tapY - gridGeometry.topRoot,
+                                keyCenterMap.values.toList()
+                            )
+                        } else {
+                            currentOnKeyPress(action.key, output)
+                        }
                     }
                     is BoardTouchAction.ModifierChordStarted -> {
                         when (action.key.type) {

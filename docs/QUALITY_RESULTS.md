@@ -1,0 +1,34 @@
+# Qualitätsergebnisse: Vorher / Nachher (`docs/QUALITY_RESULTS.md`)
+
+Stand: `2026-12-27` · Harness: [`QualityHarnessTest.kt`](../app/src/test/java/com/tapwing/keyboard/quality/QualityHarnessTest.kt) · Baseline: [`QUALITY_BASELINE.md`](QUALITY_BASELINE.md)
+
+> **Transparenzhinweis:** Tipp-Metriken basieren auf deterministisch verrauschten Held-Out-Tatoeba-Sätzen (`2.000` DE, `2.000` EN, `id % 10 == 9`). Swipe-Metriken trennen strikt zwischen **echten menschlichen Spuren** (`futo-org/swipe.futo.org`, EN, 300 Spuren) und **synthetischen Spuren** (DE/EN, je 20 Spuren). Keine Behauptungen über Gboard-Parität vor echtem Blindtest (`docs/OWNER_TODO.md`).
+
+---
+
+## 1. Tippqualität (Simulierte Touch-Fehler auf Held-Out Tatoeba 2k DE/EN)
+
+| Stand / Aufgabe | Sprache | WER (↓) | Rel. vs. Baseline | Fehlkorrekturrate (↓) | Top-1 (↑) | Top-3 (↑) | Keystroke Savings (↑) | p50 / p95 Latenz | Gate |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| T0.2 Baseline | **DE** | 16,49 % | — | 0,48 % | 27,85 % | 29,00 % | 36,58 % | 0,025 / 0,297 ms | Baseline |
+| T0.2 Baseline | **EN** | 13,90 % | — | 0,33 % | 24,16 % | 25,24 % | 36,36 % | 0,022 / 0,165 ms | Baseline |
+| **T1.1 Touch-Modell** | **DE** | **10,74 %** | **−34,9 %** | **0,48 %** | 33,78 % | 34,22 % | 36,62 % | 0,036 / 0,343 ms | **PASS** (≥ 30 %, FC nicht höher) |
+| **T1.1 Touch-Modell** | **EN** | **9,26 %** | **−33,4 %** | **0,33 %** | 28,94 % | 29,28 % | 36,40 % | 0,030 / 0,206 ms | **PASS** (≥ 30 %, FC nicht höher) |
+
+Fehleraufschlüsselung `GAUSSIAN_TAP` nach T1.1:
+- **DE:** `1.160 / 2.878` → **`438 / 2.878`** (−62,2 %)
+- **EN:** `1.065 / 2.831` → **`424 / 2.831`** (−60,2 %)
+
+Verbleibende Hauptfehlerquellen vor T1.2:
+- DE: `MISSING_SPACE=186/220`, `ACCIDENTAL_SPACE=104/112`, `MISSED_SPACEBAR=148/148`
+- EN: `MISSING_SPACE=213/260`, `ACCIDENTAL_SPACE=73/79`, `MISSED_SPACEBAR=167/167`
+
+---
+
+## 2. Wischqualität (Echt vs. Synthetisch getrennt)
+
+| Stand / Aufgabe | Sprache | Datensatzart | Spuren | Top-1 | Top-3 | p50 / p95 Latenz | Gate |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| T0.2 Baseline | **EN** | **Echt (FUTO)** | 300 | 54,00 % | 64,67 % | 0,858 / 2,719 ms | Baseline |
+| T0.2 Baseline | **DE** | Synthetisch | 20 | 100,00 % | 100,00 % | 0,908 / 2,205 ms | Baseline |
+| T0.2 Baseline | **EN** | Synthetisch | 20 | 100,00 % | 100,00 % | 0,735 / 1,523 ms | Baseline |
