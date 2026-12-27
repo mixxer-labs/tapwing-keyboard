@@ -673,7 +673,8 @@ internal class TapwingVoiceController(
         sessionPlan: VoiceSessionPlan? = null,
         missingModelNotice: MissingLocalModelNotice? = null,
         gesture: SttGesture = SttGesture.TAP,
-        allowRetryArtifact: Boolean = true
+        allowRetryArtifact: Boolean = true,
+        allowSystemSpeechFallbackConsent: Boolean = false
     ) {
         if (!VoiceControllerCore.canStartListening(sessionActive, _state.value.isProcessing)) return
         clearPendingRetry()
@@ -720,6 +721,7 @@ internal class TapwingVoiceController(
                 ),
                 androidOnDeviceAvailable = isOnDeviceSpeechAvailable(context),
                 androidSystemSpeechAvailable = !offlineOnly && SpeechRecognizer.isRecognitionAvailable(context),
+                allowSystemSpeechFallbackConsent = allowSystemSpeechFallbackConsent && !offlineOnly,
                 sessionEngineFailures = engineFailureSnapshot()
             )
         )

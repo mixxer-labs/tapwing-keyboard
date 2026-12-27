@@ -167,6 +167,7 @@ data class TapwingPrefs(
     val floatingKeyboardOffsetYDp: Int = 0,
     val hapticFeedback: Boolean = true,
     val hapticIntensityPercent: Int = 100,
+    val hapticUseRichComposition: Boolean = false,
     val soundOnKeypress: Boolean = false,
 
     val themeMode: ThemeMode = ThemeMode.SLATE,
@@ -217,6 +218,7 @@ data class TapwingPrefs(
     val voiceStrictLanguageLock: Boolean = false,
     val voiceCloudSendContext: Boolean = false,
     val voiceCloudSendVocabulary: Boolean = false,
+    val voiceAllowSystemSpeechFallback: Boolean = false,
     val backupSettingsOnly: Boolean = false,
     val voiceMinimizeButton: Boolean = true,
     val voiceRotationGraceMs: Long = 1500L,
@@ -268,7 +270,10 @@ class TapwingPreferencesRepository private constructor(
     private val dataStore: DataStore<Preferences>,
     private val profileStorage: PersonalProfileStorage,
     private val isUserUnlockedProvider: () -> Boolean,
-    private val onBackupPolicyChanged: (Boolean) -> Unit = {}
+    private val onBackupPolicyChanged: (Boolean) -> Unit = {},
+    private val installIdProvider: () -> String = { "default-install" },
+    private val restoreMarkerPresentProvider: () -> Boolean = { false },
+    private val clearRestoreMarker: () -> Unit = {}
 ) {
 
     constructor(context: Context) : this(
@@ -278,18 +283,35 @@ class TapwingPreferencesRepository private constructor(
         isUserUnlockedProvider = { isUserUnlocked(context.applicationContext) },
         onBackupPolicyChanged = { settingsOnly ->
             TapwingBackupAgent.setSettingsOnlyMode(context.applicationContext, settingsOnly)
-        }
+        },
+        installIdProvider = { InstallIdentityGuard.getOrCreateInstallId(context.applicationContext) },
+        restoreMarkerPresentProvider = { InstallIdentityGuard.isRestoreMarkerPresent(context.applicationContext) },
+        clearRestoreMarker = { InstallIdentityGuard.clearRestoreMarker(context.applicationContext) }
     )
 
     internal constructor(
         dataStore: DataStore<Preferences>,
         profileStorage: PersonalProfileStorage,
         isUserUnlockedProvider: () -> Boolean,
-        @Suppress("UNUSED_PARAMETER") forTesting: Unit = Unit
-    ) : this(dataStore, profileStorage, isUserUnlockedProvider, onBackupPolicyChanged = {})
+        @Suppress("UNUSED_PARAMETER") forTesting: Unit = Unit,
+        installIdProvider: () -> String = { "default-install" },
+        restoreMarkerPresentProvider: () -> Boolean = { false },
+        clearRestoreMarker: () -> Unit = {}
+    ) : this(
+        dataStore = dataStore,
+        profileStorage = profileStorage,
+        isUserUnlockedProvider = isUserUnlockedProvider,
+        onBackupPolicyChanged = {},
+        installIdProvider = installIdProvider,
+        restoreMarkerPresentProvider = restoreMarkerPresentProvider,
+        clearRestoreMarker = clearRestoreMarker
+    )
 
     @Volatile
     private var legacyDeCleanedUp = false
+
+    @Volatile
+    private var lastResetInstallId: String? = null
 
     internal object Keys {
         val ACTIVE_LOCALE = stringPreferencesKey("active_locale")
@@ -316,6 +338,7 @@ class TapwingPreferencesRepository private constructor(
         val FLOATING_KEYBOARD_OFFSET_Y_DP = intPreferencesKey("floating_keyboard_offset_y_dp")
         val HAPTIC_FEEDBACK = booleanPreferencesKey("haptic_feedback")
         val HAPTIC_INTENSITY_PERCENT = intPreferencesKey("haptic_intensity_percent")
+        val HAPTIC_USE_RICH_COMPOSITION = booleanPreferencesKey("haptic_use_rich_composition")
         val SOUND_ON_KEYPRESS = booleanPreferencesKey("sound_on_keypress")
 
         val THEME_MODE = stringPreferencesKey("theme_mode")
@@ -372,6 +395,7 @@ class TapwingPreferencesRepository private constructor(
         val VOICE_STRICT_LANGUAGE_LOCK = booleanPreferencesKey("voice_strict_language_lock")
         val VOICE_CLOUD_SEND_CONTEXT = booleanPreferencesKey("voice_cloud_send_context")
         val VOICE_CLOUD_SEND_VOCABULARY = booleanPreferencesKey("voice_cloud_send_vocabulary")
+        val VOICE_ALLOW_SYSTEM_SPEECH_FALLBACK = booleanPreferencesKey("voice_allow_system_speech_fallback")
         val BACKUP_SETTINGS_ONLY = booleanPreferencesKey("backup_settings_only")
         val VOICE_MINIMIZE_BUTTON = booleanPreferencesKey("voice_minimize_button")
         val VOICE_ROTATION_GRACE_MS = longPreferencesKey("voice_rotation_grace_ms")
@@ -398,6 +422,7 @@ class TapwingPreferencesRepository private constructor(
         val CLEANUP_FALLBACK_PROVIDER = stringPreferencesKey("cleanup_fallback_provider")
         val CLEANUP_FALLBACK_MODEL = stringPreferencesKey("cleanup_fallback_model")
         val CLOUD_CONSENTED_PROVIDERS = stringPreferencesKey("cloud_consented_providers")
+        val CONSENT_INSTALL_ID = stringPreferencesKey("consent_install_id")
         val AI_ONBOARDING_SEEN = booleanPreferencesKey("ai_onboarding_seen")
 
         val CLIPBOARD_ENABLED = booleanPreferencesKey("clipboard_enabled")
@@ -425,11 +450,29 @@ class TapwingPreferencesRepository private constructor(
                 }
             }
             .onEach { p ->
+                val currentInstallId = installIdProvider()
+                val storedInstallId = p[Keys.CONSENT_INSTALL_ID]
+                val restoreMarkerPresent = restoreMarkerPresentProvider()
+                val needsConsentReset = InstallIdentityGuard.shouldResetRestoredCloudConsents(
+                    storedConsentInstallId = storedInstallId,
+                    currentInstallId = currentInstallId,
+                    pendingRestoreMarkerPresent = restoreMarkerPresent
+                )
+                val needsInstallIdStamp = storedInstallId.isNullOrBlank() && !needsConsentReset
                 val needsPersonalMigration = !legacyDeCleanedUp && isUserUnlockedProvider() && hasLegacyPersonalKeys(p)
                 val needsVoiceMigration = needsVoicePrefsMigration(p)
                 val needsModelMigration = hasDeprecatedModels(p)
-                if (needsPersonalMigration || needsVoiceMigration || needsModelMigration) {
+                if (needsConsentReset || needsInstallIdStamp || needsPersonalMigration || needsVoiceMigration || needsModelMigration) {
                     dataStore.edit { mutable ->
+                        if (needsConsentReset) {
+                            mutable[Keys.CLOUD_CONSENTED_PROVIDERS] = ""
+                            mutable[Keys.VOICE_CLOUD_SEND_CONTEXT] = false
+                            mutable[Keys.VOICE_CLOUD_SEND_VOCABULARY] = false
+                            mutable[Keys.VOICE_ALLOW_SYSTEM_SPEECH_FALLBACK] = false
+                            mutable[Keys.CONSENT_INSTALL_ID] = currentInstallId
+                        } else if (needsInstallIdStamp) {
+                            mutable[Keys.CONSENT_INSTALL_ID] = currentInstallId
+                        }
                         if (needsPersonalMigration) {
                             migrateAndStripLegacyPersonalKeys(mutable)
                         }
@@ -439,6 +482,10 @@ class TapwingPreferencesRepository private constructor(
                             migrateDeprecatedModels(mutable)
                         }
                     }
+                    if (needsConsentReset) {
+                        lastResetInstallId = currentInstallId
+                        clearRestoreMarker()
+                    }
                     if (needsPersonalMigration) {
                         legacyDeCleanedUp = true
                     }
@@ -447,16 +494,44 @@ class TapwingPreferencesRepository private constructor(
         profileStorage.profileFlow
     ) { prefs, ceProfile ->
         val resolvedProfile = if (isUserUnlockedProvider()) ceProfile else PersonalProfile()
-        fromPreferences(prefs, resolvedProfile)
+        val parsed = fromPreferences(prefs, resolvedProfile)
+        val resetNow = InstallIdentityGuard.shouldResetRestoredCloudConsents(
+            storedConsentInstallId = prefs[Keys.CONSENT_INSTALL_ID],
+            currentInstallId = installIdProvider(),
+            pendingRestoreMarkerPresent = restoreMarkerPresentProvider()
+        )
+        // Fail closed even during the single emission right after dataStore.edit clears the
+        // marker but before the updated DataStore snapshot arrives in combine().
+        val clearedInProgress = prefs[Keys.CONSENT_INSTALL_ID].isNullOrBlank() && lastResetInstallId == installIdProvider()
+        if (resetNow || clearedInProgress) {
+            InstallIdentityGuard.sanitizeRestoredCloudConsents(parsed)
+        } else {
+            parsed
+        }
     }
 
     suspend fun update(transform: (TapwingPrefs) -> TapwingPrefs) {
+        var didResetRestoreConsent = false
+        val currentInstallId = installIdProvider()
         dataStore.edit { mutable ->
             val unlocked = isUserUnlockedProvider()
             if (unlocked) {
                 migrateAndStripLegacyPersonalKeys(mutable)
             }
             migrateLegacyVoicePreferences(mutable)
+            val needsConsentReset = InstallIdentityGuard.shouldResetRestoredCloudConsents(
+                storedConsentInstallId = mutable[Keys.CONSENT_INSTALL_ID],
+                currentInstallId = currentInstallId,
+                pendingRestoreMarkerPresent = restoreMarkerPresentProvider()
+            )
+            if (needsConsentReset) {
+                mutable[Keys.CLOUD_CONSENTED_PROVIDERS] = ""
+                mutable[Keys.VOICE_CLOUD_SEND_CONTEXT] = false
+                mutable[Keys.VOICE_CLOUD_SEND_VOCABULARY] = false
+                mutable[Keys.VOICE_ALLOW_SYSTEM_SPEECH_FALLBACK] = false
+                mutable[Keys.CONSENT_INSTALL_ID] = currentInstallId
+                didResetRestoreConsent = true
+            }
             val activeProfile = if (unlocked) profileStorage.load() else PersonalProfile()
             val current = fromPreferences(mutable, activeProfile)
             val next = transform(current)
@@ -464,7 +539,12 @@ class TapwingPreferencesRepository private constructor(
                 profileStorage.save(next.personalProfile)
             }
             writePreferences(mutable, next, stripLegacyPersonalKeys = unlocked)
+            mutable[Keys.CONSENT_INSTALL_ID] = currentInstallId
             onBackupPolicyChanged(next.backupSettingsOnly)
+        }
+        if (didResetRestoreConsent) {
+            lastResetInstallId = currentInstallId
+            clearRestoreMarker()
         }
     }
 
@@ -643,6 +723,7 @@ class TapwingPreferencesRepository private constructor(
             floatingKeyboardOffsetYDp = (p[Keys.FLOATING_KEYBOARD_OFFSET_Y_DP] ?: 0).coerceIn(0, 480),
             hapticFeedback = p[Keys.HAPTIC_FEEDBACK] ?: true,
             hapticIntensityPercent = (p[Keys.HAPTIC_INTENSITY_PERCENT] ?: 100).coerceIn(10, 100),
+            hapticUseRichComposition = p[Keys.HAPTIC_USE_RICH_COMPOSITION] ?: false,
             soundOnKeypress = p[Keys.SOUND_ON_KEYPRESS] ?: false,
 
             themeMode = parseThemeMode(p[Keys.THEME_MODE]),
@@ -701,6 +782,7 @@ class TapwingPreferencesRepository private constructor(
             voiceStrictLanguageLock = p[Keys.VOICE_STRICT_LANGUAGE_LOCK] ?: false,
             voiceCloudSendContext = p[Keys.VOICE_CLOUD_SEND_CONTEXT] ?: false,
             voiceCloudSendVocabulary = p[Keys.VOICE_CLOUD_SEND_VOCABULARY] ?: false,
+            voiceAllowSystemSpeechFallback = p[Keys.VOICE_ALLOW_SYSTEM_SPEECH_FALLBACK] ?: false,
             backupSettingsOnly = p[Keys.BACKUP_SETTINGS_ONLY] ?: false,
             voiceMinimizeButton = p[Keys.VOICE_MINIMIZE_BUTTON] ?: true,
             voiceRotationGraceMs = (p[Keys.VOICE_ROTATION_GRACE_MS] ?: 1500L).coerceIn(500L, 4000L),
@@ -804,6 +886,7 @@ class TapwingPreferencesRepository private constructor(
         mutable[Keys.FLOATING_KEYBOARD_OFFSET_Y_DP] = next.floatingKeyboardOffsetYDp.coerceIn(0, 480)
         mutable[Keys.HAPTIC_FEEDBACK] = next.hapticFeedback
         mutable[Keys.HAPTIC_INTENSITY_PERCENT] = next.hapticIntensityPercent.coerceIn(10, 100)
+        mutable[Keys.HAPTIC_USE_RICH_COMPOSITION] = next.hapticUseRichComposition
         mutable[Keys.SOUND_ON_KEYPRESS] = next.soundOnKeypress
         mutable[Keys.THEME_MODE] = next.themeMode.name
         mutable[Keys.DARK_MODE] = next.darkMode.name
@@ -858,6 +941,7 @@ class TapwingPreferencesRepository private constructor(
         mutable[Keys.VOICE_STRICT_LANGUAGE_LOCK] = next.voiceStrictLanguageLock
         mutable[Keys.VOICE_CLOUD_SEND_CONTEXT] = next.voiceCloudSendContext
         mutable[Keys.VOICE_CLOUD_SEND_VOCABULARY] = next.voiceCloudSendVocabulary
+        mutable[Keys.VOICE_ALLOW_SYSTEM_SPEECH_FALLBACK] = next.voiceAllowSystemSpeechFallback
         mutable[Keys.BACKUP_SETTINGS_ONLY] = next.backupSettingsOnly
         mutable[Keys.VOICE_MINIMIZE_BUTTON] = next.voiceMinimizeButton
         mutable[Keys.VOICE_ROTATION_GRACE_MS] = next.voiceRotationGraceMs.coerceIn(500L, 4000L)

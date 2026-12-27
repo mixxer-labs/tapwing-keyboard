@@ -321,13 +321,23 @@
     <string name="privacy_export_failed">Export fehlgeschlagen.</string>
     <string name="privacy_restore_ok">Einstellungen erfolgreich wiederhergestellt.</string>
     <string name="privacy_restore_invalid">Ungültige Backup-Datei.</string>
-    <string name="privacy_full_backup_export">Voll-Backup exportieren</string>
+    <string name="privacy_backup_too_large">Backup-Datei ist zu groß.</string>
+    <string name="privacy_full_backup_export">Verschlüsseltes Voll-Backup exportieren</string>
     <string name="privacy_full_backup_import">Voll-Backup importieren</string>
-    <string name="privacy_full_backup_ok">Voll-Backup exportiert.</string>
+    <string name="privacy_full_backup_ok">Verschlüsseltes Voll-Backup exportiert.</string>
     <string name="privacy_full_backup_restored">Voll-Backup wiederhergestellt (Einstellungen, Wörterbuch, Snippets, angepinnte Clips).</string>
+    <string name="privacy_full_backup_restored_legacy">Älteres unverschlüsseltes Voll-Backup wiederhergestellt (Einstellungen, Wörterbuch, Snippets, angepinnte Clips).</string>
+    <string name="privacy_full_backup_restore_rolled_back">Wiederherstellung fehlgeschlagen (%1$s) und zurückgerollt.</string>
+    <string name="privacy_full_backup_restore_partial">Teilfehler bei der Wiederherstellung (%1$s). Prüfe Wörterbuch, Clips und Einstellungen.</string>
+    <string name="privacy_full_backup_export_dialog_title">Verschlüsseltes Voll-Backup exportieren</string>
+    <string name="privacy_full_backup_export_dialog_body">Enthalten: Einstellungen, eigenes Wörterbuch, Snippets und unkritische angepinnte Text-Clips.\nAusgeschlossen: API-Schlüssel, Cloud-Einwilligungen, nicht angepinnter Verlauf und sensible/OTP-Clips.\n\nLege eine Passphrase (mind. 8 Zeichen) für AES-256-GCM-Verschlüsselung fest. Hinweis: Der Android-Dateidialog kann auch einen Cloud-Speicher wählen. Die Passphrase wird von Tapwing nicht gespeichert.</string>
+    <string name="privacy_full_backup_export_confirm">Verschlüsseln &amp; speichern</string>
     <string name="privacy_full_backup_passphrase_title">Verschlüsseltes Backup</string>
     <string name="privacy_full_backup_passphrase_body">Passphrase eingeben, mit der dieses Backup verschlüsselt wurde.</string>
     <string name="privacy_full_backup_passphrase_label">Passphrase</string>
+    <string name="privacy_full_backup_passphrase_confirm_label">Passphrase bestätigen</string>
+    <string name="privacy_full_backup_passphrase_too_short">Mindestens 8 Zeichen verwenden.</string>
+    <string name="privacy_full_backup_passphrase_mismatch">Passphrasen stimmen nicht überein.</string>
     <string name="privacy_protection_header">Schutz &amp; Lernmodus</string>
     <string name="privacy_incognito_toggle">Inkognito-Modus (kein Lernen, keine Zwischenablage)</string>
     <string name="privacy_learning_toggle">Wortvorschläge lokal lernen</string>
@@ -510,7 +520,10 @@
     <string name="basics_enter_footer">Aus (Empfohlen): Passt die Enter-Taste automatisch an (Suchen, Go oder Zeilenumbruch).</string>
     <string name="basics_keypress_header">Tastendruck</string>
     <string name="basics_haptic">Haptisches Feedback bei Tastendruck</string>
+    <string name="basics_haptic_rich">Feinere Haptik-Effekte (experimentell)</string>
     <string name="basics_haptic_intensity">Haptikstärke</string>
+    <string name="basics_haptic_test">Vibration testen</string>
+    <string name="basics_haptic_footer">Aus (Empfohlen): Nutzt die Standard-Systemhaptik von Android für zuverlässiges Feedback auf allen Geräten. Die Stärke richtet sich nach den Systemeinstellungen, solange feinere Haptik-Effekte aus sind.</string>
     <string name="basics_sound">Ton bei Tastendruck</string>
     <string name="basics_popup">Tasten-Vorschau beim Tippen</string>
     <string name="basics_longpress_delay">Verzögerung bei Gedrückthalten</string>
@@ -732,6 +745,8 @@
     <string name="voice_prefer_kb_lang">Tastatursprache bevorzugen</string>
     <string name="voice_minimize_button">Minimieren-Taste</string>
     <string name="voice_ai_polish">Zusätzliche Text-KI-Bereinigung</string>
+    <string name="voice_allow_system_speech_fallback_title">Android-System-Spracherkennung als Fallback erlauben</string>
+    <string name="voice_allow_system_speech_fallback_desc">Aus (Empfohlen): Ohne Cloud-Freigabe werden nur lokale Sprachmodelle genutzt. Aktiviert darf Tapwing ohne lokales Modell auf den Android-System-SpeechRecognizer ausweichen; dieser kann Audio außerhalb des Geräts verarbeiten. Niemals aktiv in Nur-Lokal, privaten Feldern, Inkognito oder ohne personalisiertes Lernen.</string>
     <string name="voice_lang_system_fmt">Sprache = Systemsprache (%1$s)</string>
     <string name="voice_custom_prompt_label">Eigene Bereinigungs-Anweisung (optional)</string>
     <string name="voice_save_prompt">Prompt speichern</string>

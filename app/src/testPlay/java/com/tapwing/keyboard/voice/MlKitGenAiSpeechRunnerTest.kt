@@ -390,6 +390,7 @@ class MlKitGenAiSpeechRunnerTest {
                 writingMode = VoiceDictationMode.NATURAL_CLEANUP,
                 androidOnDeviceAvailable = false,
                 androidSystemSpeechAvailable = true,
+                allowSystemSpeechFallbackConsent = true,
                 mlKitGenAiSpeechAvailable = true,
                 sessionEngineFailures = mapOf(VoicePipelinePolicy.ENGINE_KEY_MLKIT_GENAI_SPEECH to 2)
             )

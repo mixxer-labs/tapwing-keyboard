@@ -1422,6 +1422,28 @@ class AdaptiveDictionaryStore(
         DictionaryPersistenceCodec.exportJson(persistenceState)
     }
 
+    /** Captures a full in-memory snapshot (including snippets & learned maps) for atomic backup rollback. */
+    internal fun exportFullSnapshotJson(): String = rwLock.read {
+        DictionaryPersistenceCodec.serializeState(persistenceState, recencyClock)
+    }
+
+    /** Replaces dictionary state completely from a snapshot created by [exportFullSnapshotJson]. */
+    internal fun replaceFromFullSnapshotJson(rawJson: String): Boolean = rwLock.write {
+        val root = runCatching { org.json.JSONObject(rawJson) }.getOrNull() ?: return@write false
+        runCatching {
+            recencyClock = DictionaryPersistenceCodec.loadFromJson(
+                root = root,
+                state = persistenceState,
+                mergeWithExisting = false,
+                seedDefaultShortcuts = ::seedDefaultShortcutsIfEmpty,
+                seedDefaultSnippets = ::seedDefaultSnippetsIfEmpty
+            )
+            rebuildPrefixIndex()
+            saveToDisk()
+            true
+        }.getOrDefault(false)
+    }
+
     /** Restores a dictionary exported via [exportJson] (e.g. from a full backup), merging with existing data. */
     fun restoreFromExportJson(rawJson: String): Boolean = rwLock.write {
         val root = runCatching { org.json.JSONObject(rawJson) }.getOrNull() ?: return@write false

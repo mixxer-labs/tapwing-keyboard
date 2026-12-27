@@ -41,13 +41,17 @@ import com.tapwing.keyboard.data.CloudTransparencyLog
 import com.tapwing.keyboard.data.LocalDataWiper
 import com.tapwing.keyboard.data.PassphraseStrength
 import com.tapwing.keyboard.data.SecureKeyStorage
+import com.tapwing.keyboard.clipboard.ClipboardClip
 import com.tapwing.keyboard.clipboard.ClipboardStore
+import com.tapwing.keyboard.data.BackupFileTooLargeException
 import com.tapwing.keyboard.data.FullBackupArchiveCodec
 import com.tapwing.keyboard.data.FullBackupPinnedClip
+import com.tapwing.keyboard.data.FullBackupRestoreCoordinator
 import com.tapwing.keyboard.data.FullBackupSnippet
 import com.tapwing.keyboard.data.ProfileEncryptionCodec
 import com.tapwing.keyboard.data.SettingsBackupCodec
 import com.tapwing.keyboard.data.TapwingPrefs
+import com.tapwing.keyboard.util.runCatchingCancellable
 import com.tapwing.keyboard.data.TypingStatsStore
 import com.tapwing.keyboard.dictionary.AdaptiveDictionaryStore
 import kotlinx.coroutines.Dispatchers
@@ -104,15 +108,28 @@ internal fun PrivacySettingsScreen(
         if (uri != null) {
             val basePrefs = prefs
             scope.launch {
-                val restored = withContext(Dispatchers.IO) {
-                    runCatching {
-                        val raw = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-                        if (!raw.isNullOrBlank()) SettingsBackupCodec.importFromJson(raw, basePrefs) else null
-                    }.getOrNull()
+                val readResult = withContext(Dispatchers.IO) {
+                    runCatchingCancellable {
+                        context.contentResolver.openInputStream(uri)?.use { stream ->
+                            FullBackupArchiveCodec.readUtf8Bounded(
+                                stream,
+                                FullBackupArchiveCodec.MAX_SETTINGS_BACKUP_BYTES
+                            ).getOrThrow()
+                        } ?: error("Unreadable backup file")
+                    }
+                }
+                val tooLarge = readResult.exceptionOrNull() is BackupFileTooLargeException
+                val raw = readResult.getOrNull()
+                val restored = if (!raw.isNullOrBlank()) {
+                    runCatchingCancellable { SettingsBackupCodec.importFromJson(raw, basePrefs) }.getOrNull()
+                } else {
+                    null
                 }
                 if (restored != null) {
                     onUpdatePrefs { restored }
                     backupStatus = resources.getString(R.string.privacy_restore_ok)
+                } else if (tooLarge) {
+                    backupStatus = resources.getString(R.string.privacy_backup_too_large)
                 } else {
                     backupStatus = resources.getString(R.string.privacy_restore_invalid)
                 }
@@ -121,46 +138,85 @@ internal fun PrivacySettingsScreen(
     }
     var pendingEncryptedBackup by remember { mutableStateOf<String?>(null) }
     var fullBackupPassphrase by remember { mutableStateOf("") }
+    var showFullExportDialog by remember { mutableStateOf(false) }
+    var exportPassphrase by remember { mutableStateOf("") }
+    var exportPassphraseConfirm by remember { mutableStateOf("") }
+    var pendingExportPassphrase by remember { mutableStateOf<String?>(null) }
 
     fun applyFullBackup(raw: String, passphrase: String?) {
         val basePrefs = prefs
+        val store = dictionaryStore
         scope.launch {
-            val imported = withContext(Dispatchers.IO) {
-                runCatching { FullBackupArchiveCodec.importArchive(raw, passphrase).getOrThrow() }.getOrNull()
-            }
-            if (imported == null) {
-                backupStatus = resources.getString(R.string.privacy_restore_invalid)
-                return@launch
-            }
-            val restoredPrefs = runCatching {
-                SettingsBackupCodec.importFromJson(imported.settingsJson, basePrefs)
-            }.getOrNull()
-            val store = dictionaryStore
-            withContext(Dispatchers.IO) {
-                runCatching {
-                    imported.dictionaryJson?.let { store?.restoreFromExportJson(it) }
-                    imported.snippets.forEach { s ->
-                        store?.addOrUpdateSnippet(s.trigger, s.title, s.body, existingId = s.id)
+            val restoreResult = withContext(Dispatchers.IO) {
+                val dictAdapter = store?.let { s ->
+                    object : FullBackupRestoreCoordinator.DictionaryRestoreAdapter {
+                        override fun exportFullSnapshotJson(): String = s.exportFullSnapshotJson()
+                        override fun replaceFromFullSnapshotJson(rawJson: String): Boolean =
+                            s.replaceFromFullSnapshotJson(rawJson)
+                        override fun restoreFromExportJson(rawJson: String): Boolean =
+                            s.restoreFromExportJson(rawJson)
+                        override fun addOrUpdateSnippet(snippet: FullBackupSnippet): Boolean =
+                            runCatching {
+                                s.addOrUpdateSnippet(snippet.trigger, snippet.title, snippet.body, existingId = snippet.id)
+                            }.isSuccess
                     }
-                    val clipStore = ClipboardStore.createForContext(context)
-                    imported.pinnedClips.forEach { clipStore.addManualClip(it.text, pinned = true) }
+                }
+                val clipStore = ClipboardStore.createForContext(context)
+                val clipAdapter = object : FullBackupRestoreCoordinator.ClipboardRestoreAdapter {
+                    override fun snapshotClips(): List<ClipboardClip> = clipStore.snapshotAllClips()
+                    override fun replaceSnapshot(clips: List<ClipboardClip>): Boolean = clipStore.replaceSnapshot(clips)
+                    override fun addPinnedClip(text: String): Boolean =
+                        clipStore.addManualClip(text, pinned = true) != null
+                }
+                FullBackupRestoreCoordinator.restore(
+                    raw = raw,
+                    passphrase = passphrase,
+                    basePrefs = basePrefs,
+                    dictionaryAdapter = dictAdapter,
+                    clipboardAdapter = clipAdapter,
+                    applyPrefs = { next ->
+                        onUpdatePrefs { next }
+                        true
+                    }
+                )
+            }
+            fullBackupPassphrase = ""
+            backupStatus = when (restoreResult) {
+                is FullBackupRestoreCoordinator.Result.Success -> {
+                    if (restoreResult.wasLegacyUnencrypted) {
+                        resources.getString(R.string.privacy_full_backup_restored_legacy)
+                    } else {
+                        resources.getString(R.string.privacy_full_backup_restored)
+                    }
+                }
+                is FullBackupRestoreCoordinator.Result.Failed -> {
+                    if (restoreResult.stage == FullBackupRestoreCoordinator.RestoreStage.ARCHIVE ||
+                        restoreResult.stage == FullBackupRestoreCoordinator.RestoreStage.SETTINGS_VALIDATION ||
+                        restoreResult.stage == FullBackupRestoreCoordinator.RestoreStage.DICTIONARY_VALIDATION
+                    ) {
+                        resources.getString(R.string.privacy_restore_invalid)
+                    } else {
+                        resources.getString(R.string.privacy_full_backup_restore_rolled_back, restoreResult.stage.name)
+                    }
+                }
+                is FullBackupRestoreCoordinator.Result.PartialFailure -> {
+                    resources.getString(R.string.privacy_full_backup_restore_partial, restoreResult.failedStage.name)
                 }
             }
-            if (restoredPrefs != null) onUpdatePrefs { restoredPrefs }
-            backupStatus = resources.getString(R.string.privacy_full_backup_restored)
         }
     }
-
 
     val fullExportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
-        if (uri != null) {
+        val passphrase = pendingExportPassphrase
+        pendingExportPassphrase = null
+        if (uri != null && !passphrase.isNullOrBlank()) {
             val snapshotPrefs = prefs
             val store = dictionaryStore
             scope.launch {
                 val ok = withContext(Dispatchers.IO) {
-                    runCatching {
+                    runCatchingCancellable {
                         val pinned = ClipboardStore.createForContext(context).items.value
                             .filter { it.pinned && !it.isImage }
                             .map { FullBackupPinnedClip(it.text, it.timestampMs) }
@@ -170,11 +226,13 @@ internal fun PrivacySettingsScreen(
                             snippets = store?.listSnippets().orEmpty().map {
                                 FullBackupSnippet(it.id, it.trigger, it.title, it.body)
                             },
-                            pinnedClips = pinned
+                            pinnedClips = pinned,
+                            passphrase = passphrase,
+                            requireEncryption = true
                         ).getOrThrow()
                         context.contentResolver.openOutputStream(uri)?.use { out ->
                             out.write(result.toByteArray(Charsets.UTF_8))
-                        } ?: return@runCatching false
+                        } ?: return@runCatchingCancellable false
                         true
                     }.getOrDefault(false)
                 }
@@ -191,12 +249,20 @@ internal fun PrivacySettingsScreen(
     ) { uri ->
         if (uri != null) {
             scope.launch {
-                val raw = withContext(Dispatchers.IO) {
-                    runCatching {
-                        context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-                    }.getOrNull()
+                val readResult = withContext(Dispatchers.IO) {
+                    runCatchingCancellable {
+                        context.contentResolver.openInputStream(uri)?.use { stream ->
+                            FullBackupArchiveCodec.readUtf8Bounded(
+                                stream,
+                                FullBackupArchiveCodec.MAX_FULL_BACKUP_BYTES
+                            ).getOrThrow()
+                        } ?: error("Unreadable backup file")
+                    }
                 }
-                if (raw.isNullOrBlank()) {
+                val raw = readResult.getOrNull()
+                if (readResult.exceptionOrNull() is BackupFileTooLargeException) {
+                    backupStatus = resources.getString(R.string.privacy_backup_too_large)
+                } else if (raw.isNullOrBlank()) {
                     backupStatus = resources.getString(R.string.privacy_restore_invalid)
                 } else if (ProfileEncryptionCodec.isEncryptedProfile(raw)) {
                     pendingEncryptedBackup = raw
@@ -208,9 +274,77 @@ internal fun PrivacySettingsScreen(
         }
     }
 
+    if (showFullExportDialog) {
+        val trimmedPass = exportPassphrase.trim()
+        val canExport = trimmedPass.length >= FullBackupArchiveCodec.MIN_PASSPHRASE_LENGTH &&
+            exportPassphrase == exportPassphraseConfirm
+        AlertDialog(
+            onDismissRequest = {
+                showFullExportDialog = false
+                exportPassphrase = ""
+                exportPassphraseConfirm = ""
+            },
+            title = { Text(stringResource(R.string.privacy_full_backup_export_dialog_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(stringResource(R.string.privacy_full_backup_export_dialog_body))
+                    AppleInlineField(
+                        value = exportPassphrase,
+                        onValueChange = { exportPassphrase = it },
+                        placeholder = stringResource(R.string.privacy_full_backup_passphrase_label),
+                        isPassword = true
+                    )
+                    AppleInlineField(
+                        value = exportPassphraseConfirm,
+                        onValueChange = { exportPassphraseConfirm = it },
+                        placeholder = stringResource(R.string.privacy_full_backup_passphrase_confirm_label),
+                        isPassword = true
+                    )
+                    if (exportPassphrase.isNotEmpty() && trimmedPass.length < FullBackupArchiveCodec.MIN_PASSPHRASE_LENGTH) {
+                        Text(
+                            text = stringResource(R.string.privacy_full_backup_passphrase_too_short),
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    } else if (exportPassphraseConfirm.isNotEmpty() && exportPassphrase != exportPassphraseConfirm) {
+                        Text(
+                            text = stringResource(R.string.privacy_full_backup_passphrase_mismatch),
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = canExport,
+                    onClick = {
+                        pendingExportPassphrase = trimmedPass
+                        showFullExportDialog = false
+                        exportPassphrase = ""
+                        exportPassphraseConfirm = ""
+                        fullExportLauncher.launch("tapwing-full-backup.json")
+                    }
+                ) { Text(stringResource(R.string.privacy_full_backup_export_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showFullExportDialog = false
+                    exportPassphrase = ""
+                    exportPassphraseConfirm = ""
+                }) {
+                    Text(stringResource(R.string.btn_cancel))
+                }
+            }
+        )
+    }
+
     if (pendingEncryptedBackup != null) {
         AlertDialog(
-            onDismissRequest = { pendingEncryptedBackup = null },
+            onDismissRequest = {
+                pendingEncryptedBackup = null
+                fullBackupPassphrase = ""
+            },
             title = { Text(stringResource(R.string.privacy_full_backup_passphrase_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -226,12 +360,17 @@ internal fun PrivacySettingsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     val raw = pendingEncryptedBackup
+                    val pass = fullBackupPassphrase
                     pendingEncryptedBackup = null
-                    if (raw != null) applyFullBackup(raw, fullBackupPassphrase)
+                    fullBackupPassphrase = ""
+                    if (raw != null) applyFullBackup(raw, pass)
                 }) { Text(stringResource(R.string.btn_done)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingEncryptedBackup = null }) {
+                TextButton(onClick = {
+                    pendingEncryptedBackup = null
+                    fullBackupPassphrase = ""
+                }) {
                     Text(stringResource(R.string.btn_cancel))
                 }
             }
@@ -353,7 +492,9 @@ internal fun PrivacySettingsScreen(
                         title = stringResource(R.string.privacy_full_backup_export),
                         textColor = MaterialTheme.colorScheme.primary
                     ) {
-                        fullExportLauncher.launch("tapwing-full-backup.json")
+                        exportPassphrase = ""
+                        exportPassphraseConfirm = ""
+                        showFullExportDialog = true
                     }
                     AppleHairlineDivider(startIndent = 16.dp)
                     MinimalActionRow(

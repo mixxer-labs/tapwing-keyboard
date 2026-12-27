@@ -164,6 +164,7 @@ data class VoicePolicyInput(
     val installedModels: InstalledVoiceModels = InstalledVoiceModels(),
     val androidOnDeviceAvailable: Boolean = false,
     val androidSystemSpeechAvailable: Boolean = false,
+    val allowSystemSpeechFallbackConsent: Boolean = false,
     val mlKitGenAiSpeechAvailable: Boolean = false,
     val geminiNanoAvailable: Boolean = false,
     val geminiNanoCooldownActive: Boolean = false,
@@ -480,7 +481,8 @@ object VoicePipelinePolicy {
             previewEngine == VoicePreviewEngine.NONE &&
             !preferMlKitGenAiSpeech &&
             !isOfflineMode &&
-            !isPrivate &&
+            !contextBlocked &&
+            input.allowSystemSpeechFallbackConsent &&
             input.androidSystemSpeechAvailable
         if (allowSystemSpeechFallback) {
             reasons += "system_speech_fallback"

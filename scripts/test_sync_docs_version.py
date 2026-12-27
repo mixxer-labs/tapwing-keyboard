@@ -56,7 +56,14 @@ class SyncDocsVersionTest(unittest.TestCase):
             (tmp_root / "CHANGELOG.md").write_text(changelog, encoding="utf-8")
 
             privacy = (tmp_root / "PRIVACY_POLICY.md").read_text(encoding="utf-8")
-            privacy = privacy.replace("`2026-12-13`", "`2027-01-15`", 1)
+            import re
+            privacy, count = re.subn(
+                r"(Effective Date / Stand:\*\*\s*`)\d{4}-\d{2}-\d{2}(`)",
+                r"\g<1>2027-01-15\g<2>",
+                privacy,
+                count=1,
+            )
+            self.assertEqual(count, 1, "Expected effective date in PRIVACY_POLICY.md")
             (tmp_root / "PRIVACY_POLICY.md").write_text(privacy, encoding="utf-8")
 
             stale_check = subprocess.run(

@@ -313,10 +313,20 @@
     <string name="privacy_full_backup_export">Volledige back-up exporteren (instellingen, woordenboek, snippets, vastgezette clips)</string>
     <string name="privacy_full_backup_import">Volledige back-up importeren</string>
     <string name="privacy_full_backup_ok">Volledige back-up geëxporteerd.</string>
+    <string name="privacy_backup_too_large">Back-upbestand is te groot.</string>
     <string name="privacy_full_backup_restored">Volledige back-up hersteld (instellingen, woordenboek, snippets, vastgezette clips).</string>
     <string name="privacy_full_backup_passphrase_title">Versleutelde back-up</string>
     <string name="privacy_full_backup_passphrase_body">Voer de passphrase in waarmee deze back-up is versleuteld.</string>
     <string name="privacy_full_backup_passphrase_label">Passphrase</string>
+    <string name="privacy_full_backup_restored_legacy">Oudere onversleutelde volledige back-up hersteld (instellingen, woordenboek, snippets, vastgezette clips).</string>
+    <string name="privacy_full_backup_restore_rolled_back">Herstel mislukt (%1$s) en teruggedraaid.</string>
+    <string name="privacy_full_backup_restore_partial">Gedeeltelijke herstelfout (%1$s). Controleer woordenboek, clips en instellingen.</string>
+    <string name="privacy_full_backup_export_dialog_title">Versleutelde volledige back-up exporteren</string>
+    <string name="privacy_full_backup_export_dialog_body">Inclusief: instellingen, eigen woordenboek, snippets en niet-gevoelige vastgezette tekstclips.\nUitgesloten: API-sleutels, cloudtoestemmingen, niet-vastgezette geschiedenis en gevoelige/OTP-clips.\n\nKies een passphrase (min. 8 tekens) om dit bestand met AES-256-GCM te versleutelen vóór opslaan. Let op: de Android-bestandskiezer kan naar een cloudprovider opslaan. Tapwing bewaart de passphrase niet.</string>
+    <string name="privacy_full_backup_export_confirm">Versleutelen en opslaan</string>
+    <string name="privacy_full_backup_passphrase_confirm_label">Passphrase bevestigen</string>
+    <string name="privacy_full_backup_passphrase_too_short">Gebruik minstens 8 tekens.</string>
+    <string name="privacy_full_backup_passphrase_mismatch">Passphrases komen niet overeen.</string>
     <string name="privacy_protection_header">Bescherming &amp; leren</string>
     <string name="privacy_incognito_toggle">Incognitomodus (niet leren, geen klembord)</string>
     <string name="privacy_learning_toggle">Woordsuggesties lokaal leren</string>
@@ -500,6 +510,9 @@
     <string name="basics_keypress_header">Toetsaanslag</string>
     <string name="basics_haptic">Haptische feedback bij toetsaanslag</string>
     <string name="basics_haptic_intensity">Haptische intensiteit</string>
+    <string name="basics_haptic_rich">Uitgebreide compositie-haptiek (experimenteel)</string>
+    <string name="basics_haptic_test">Trilling testen</string>
+    <string name="basics_haptic_footer">Uit (aanbevolen): gebruikt de standaard Android-systeemhaptiek voor betrouwbare feedback. De sterkte volgt je systeeminstellingen zolang uitgebreide effecten uitstaan.</string>
     <string name="basics_sound">Geluid bij toetsaanslag</string>
     <string name="basics_popup">Toetsvoorbeeld bij typen</string>
     <string name="basics_longpress_delay">Vertraging bij lang indrukken</string>
@@ -721,6 +734,8 @@
     <string name="voice_prefer_kb_lang">Voorkeur voor toetsenbordtaal</string>
     <string name="voice_minimize_button">Minimaliseerknop</string>
     <string name="voice_ai_polish">Extra AI-opschoning</string>
+    <string name="voice_allow_system_speech_fallback_title">Android-systeemspraakherkenning als terugval toestaan</string>
+    <string name="voice_allow_system_speech_fallback_desc">Uit (aanbevolen): alleen lokale spraakmodellen worden gebruikt zonder cloudtoestemming. Indien aan, mag Tapwing zonder lokaal model terugvallen op de standaard SpeechRecognizer van Android; die dienst kan audio buiten het apparaat verwerken. Nooit actief in Alleen offline, privé, incognito of zonder gepersonaliseerd leren.</string>
     <string name="voice_lang_system_fmt">Taal = Systeem (%1$s)</string>
     <string name="voice_custom_prompt_label">Aangepaste opschooninstructies (optioneel)</string>
     <string name="voice_save_prompt">Prompt opslaan</string>

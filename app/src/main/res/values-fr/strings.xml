@@ -313,10 +313,20 @@
     <string name="privacy_full_backup_export">Exporter la sauvegarde complète (paramètres, dictionnaire, extraits, presse-papiers épinglés)</string>
     <string name="privacy_full_backup_import">Importer une sauvegarde complète</string>
     <string name="privacy_full_backup_ok">Sauvegarde complète exportée.</string>
+    <string name="privacy_backup_too_large">Le fichier de sauvegarde est trop volumineux.</string>
     <string name="privacy_full_backup_restored">Sauvegarde complète restaurée (paramètres, dictionnaire, extraits, presse-papiers épinglés).</string>
     <string name="privacy_full_backup_passphrase_title">Sauvegarde chiffrée</string>
     <string name="privacy_full_backup_passphrase_body">Saisissez la phrase de passe utilisée pour chiffrer cette sauvegarde.</string>
     <string name="privacy_full_backup_passphrase_label">Phrase de passe</string>
+    <string name="privacy_full_backup_restored_legacy">Ancienne sauvegarde complète non chiffrée restaurée (paramètres, dictionnaire, extraits, clips épinglés).</string>
+    <string name="privacy_full_backup_restore_rolled_back">Échec de la restauration (%1$s), modifications annulées.</string>
+    <string name="privacy_full_backup_restore_partial">Échec partiel de la restauration (%1$s). Vérifiez le dictionnaire, les clips et les paramètres.</string>
+    <string name="privacy_full_backup_export_dialog_title">Exporter une sauvegarde complète chiffrée</string>
+    <string name="privacy_full_backup_export_dialog_body">Inclus : paramètres, dictionnaire personnalisé, extraits et clips texte épinglés non sensibles.\nExclus : clés API, consentements cloud, historique non épinglé et clips sensibles/OTP.\n\nChoisissez une phrase de passe (min. 8 caractères) pour chiffrer ce fichier en AES-256-GCM avant l\'enregistrement. Remarque : le sélecteur Android peut enregistrer vers un fournisseur cloud. Tapwing ne conserve pas la phrase.</string>
+    <string name="privacy_full_backup_export_confirm">Chiffrer et enregistrer</string>
+    <string name="privacy_full_backup_passphrase_confirm_label">Confirmer la phrase de passe</string>
+    <string name="privacy_full_backup_passphrase_too_short">Utilisez au moins 8 caractères.</string>
+    <string name="privacy_full_backup_passphrase_mismatch">Les phrases de passe ne correspondent pas.</string>
     <string name="privacy_protection_header">Protection et apprentissage</string>
     <string name="privacy_incognito_toggle">Mode incognito (sans apprentissage ni presse-papiers)</string>
     <string name="privacy_learning_toggle">Apprendre les suggestions localement</string>
@@ -500,6 +510,9 @@
     <string name="basics_keypress_header">Frappe</string>
     <string name="basics_haptic">Retour haptique à la frappe</string>
     <string name="basics_haptic_intensity">Intensité haptique</string>
+    <string name="basics_haptic_rich">Haptique de composition enrichie (expérimental)</string>
+    <string name="basics_haptic_test">Tester la vibration</string>
+    <string name="basics_haptic_footer">Désactivé (recommandé) : utilise le retour haptique standard d\'Android pour une compatibilité fiable. L\'intensité suit les réglages système sauf si les effets enrichis sont activés.</string>
     <string name="basics_sound">Son à la frappe</string>
     <string name="basics_popup">Aperçu de touche à la frappe</string>
     <string name="basics_longpress_delay">Délai d\'appui long</string>
@@ -721,6 +734,8 @@
     <string name="voice_prefer_kb_lang">Préférer la langue du clavier</string>
     <string name="voice_minimize_button">Bouton réduire</string>
     <string name="voice_ai_polish">Nettoyage IA supplémentaire</string>
+    <string name="voice_allow_system_speech_fallback_title">Autoriser la reconnaissance vocale système Android en secours</string>
+    <string name="voice_allow_system_speech_fallback_desc">Désactivé (recommandé) : seuls les modèles locaux sont utilisés sans consentement cloud. Activé, Tapwing peut se replier sur le SpeechRecognizer par défaut d\'Android sans modèle local ; ce service peut traiter l\'audio hors appareil. Jamais actif en mode Hors ligne, privé, navigation privée ou sans apprentissage personnalisé.</string>
     <string name="voice_lang_system_fmt">Langue = Système (%1$s)</string>
     <string name="voice_custom_prompt_label">Instructions de nettoyage personnalisées (optionnel)</string>
     <string name="voice_save_prompt">Enregistrer l\'invite</string>

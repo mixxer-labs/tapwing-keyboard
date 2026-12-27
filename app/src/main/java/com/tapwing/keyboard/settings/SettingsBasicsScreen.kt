@@ -155,31 +155,55 @@ internal fun PreferencesScreen(
                         checked = prefs.hapticFeedback
                     ) { v -> onUpdatePrefs { it.copy(hapticFeedback = v) } }
                     if (prefs.hapticFeedback) {
-                        AppleHairlineDivider(startIndent = 16.dp)
-                        var intensitySlider by remember(prefs.hapticIntensityPercent) {
-                            mutableFloatStateOf(prefs.hapticIntensityPercent.toFloat())
+                        val view = androidx.compose.ui.platform.LocalView.current
+                        val context = androidx.compose.ui.platform.LocalContext.current
+                        val richSupported = remember(context) {
+                            com.tapwing.keyboard.ui.keyboard.RichHapticsPlayer.supportsAnyRichPrimitive(context)
                         }
-                        Column(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(stringResource(R.string.basics_haptic_intensity), fontSize = 15.sp)
-                                Text("${intensitySlider.roundToInt()}%", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp)
+                        AppleHairlineDivider(startIndent = 16.dp)
+                        MinimalToggleRow(
+                            title = stringResource(R.string.basics_haptic_rich),
+                            checked = prefs.hapticUseRichComposition && richSupported,
+                            enabled = richSupported
+                        ) { v -> onUpdatePrefs { it.copy(hapticUseRichComposition = v) } }
+                        if (prefs.hapticUseRichComposition && richSupported) {
+                            AppleHairlineDivider(startIndent = 16.dp)
+                            var intensitySlider by remember(prefs.hapticIntensityPercent) {
+                                mutableFloatStateOf(prefs.hapticIntensityPercent.toFloat())
                             }
-                            Slider(
-                                value = intensitySlider,
-                                onValueChange = { intensitySlider = it.coerceIn(10f, 100f) },
-                                onValueChangeFinished = {
-                                    val next = intensitySlider.roundToInt().coerceIn(10, 100)
-                                    if (next != prefs.hapticIntensityPercent) {
-                                        onUpdatePrefs { it.copy(hapticIntensityPercent = next) }
-                                    }
-                                },
-                                valueRange = 10f..100f
+                            Column(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(stringResource(R.string.basics_haptic_intensity), fontSize = 15.sp)
+                                    Text("${intensitySlider.roundToInt()}%", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp)
+                                }
+                                Slider(
+                                    value = intensitySlider,
+                                    onValueChange = { intensitySlider = it.coerceIn(10f, 100f) },
+                                    onValueChangeFinished = {
+                                        val next = intensitySlider.roundToInt().coerceIn(10, 100)
+                                        if (next != prefs.hapticIntensityPercent) {
+                                            onUpdatePrefs { it.copy(hapticIntensityPercent = next) }
+                                        }
+                                    },
+                                    valueRange = 10f..100f
+                                )
+                            }
+                        }
+                        AppleHairlineDivider(startIndent = 16.dp)
+                        MinimalActionRow(
+                            title = stringResource(R.string.basics_haptic_test),
+                            textColor = MaterialTheme.colorScheme.primary
+                        ) {
+                            com.tapwing.keyboard.ui.keyboard.RichHapticsPlayer.play(
+                                view = view,
+                                kind = com.tapwing.keyboard.ui.keyboard.RichHapticsEngine.Kind.LETTER,
+                                prefs = prefs
                             )
                         }
                     }
@@ -193,6 +217,9 @@ internal fun PreferencesScreen(
                         title = stringResource(R.string.basics_popup),
                         checked = prefs.showKeyPopupPreview
                     ) { v -> onUpdatePrefs { it.copy(showKeyPopupPreview = v) } }
+                }
+                if (prefs.hapticFeedback) {
+                    AppleSectionFooter(stringResource(R.string.basics_haptic_footer))
                 }
             }
         }

@@ -249,13 +249,25 @@ class VoicePipelinePolicyTest {
     }
 
     @Test
-    fun systemSpeechFallbackOnlyEnabledWhenNoOtherEngineExistsAndNotPrivateOrOffline() {
-        val allowed = VoicePipelinePolicy.createPlan(
+    fun systemSpeechFallbackOnlyEnabledWhenConsentedNoOtherEngineExistsAndNotPrivateOrOffline() {
+        val defaultBlocked = VoicePipelinePolicy.createPlan(
             VoicePolicyInput(
                 processingMode = VoiceProcessingMode.AUTOMATIC,
                 writingMode = VoiceDictationMode.NATURAL_CLEANUP,
                 androidOnDeviceAvailable = false,
                 androidSystemSpeechAvailable = true
+            )
+        )
+        assertEquals(VoiceFinalEngine.NONE, defaultBlocked.finalEngine)
+        assertFalse(defaultBlocked.allowSystemSpeechFallback)
+
+        val allowed = VoicePipelinePolicy.createPlan(
+            VoicePolicyInput(
+                processingMode = VoiceProcessingMode.AUTOMATIC,
+                writingMode = VoiceDictationMode.NATURAL_CLEANUP,
+                androidOnDeviceAvailable = false,
+                androidSystemSpeechAvailable = true,
+                allowSystemSpeechFallbackConsent = true
             )
         )
         assertEquals(VoiceFinalEngine.NONE, allowed.finalEngine)
@@ -266,7 +278,8 @@ class VoicePipelinePolicyTest {
                 processingMode = VoiceProcessingMode.OFFLINE_ONLY,
                 writingMode = VoiceDictationMode.NATURAL_CLEANUP,
                 androidOnDeviceAvailable = false,
-                androidSystemSpeechAvailable = true
+                androidSystemSpeechAvailable = true,
+                allowSystemSpeechFallbackConsent = true
             )
         )
         assertFalse(blockedOffline.allowSystemSpeechFallback)
@@ -277,7 +290,8 @@ class VoicePipelinePolicyTest {
                 writingMode = VoiceDictationMode.NATURAL_CLEANUP,
                 isPrivateEditor = true,
                 androidOnDeviceAvailable = false,
-                androidSystemSpeechAvailable = true
+                androidSystemSpeechAvailable = true,
+                allowSystemSpeechFallbackConsent = true
             )
         )
         assertFalse(blockedPrivate.allowSystemSpeechFallback)

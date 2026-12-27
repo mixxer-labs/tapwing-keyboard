@@ -313,10 +313,20 @@
     <string name="privacy_full_backup_export">Exportar copia completa (ajustes, diccionario, fragmentos, clips anclados)</string>
     <string name="privacy_full_backup_import">Importar copia completa</string>
     <string name="privacy_full_backup_ok">Copia completa exportada.</string>
+    <string name="privacy_backup_too_large">El archivo de copia de seguridad es demasiado grande.</string>
     <string name="privacy_full_backup_restored">Copia completa restaurada (ajustes, diccionario, fragmentos, clips anclados).</string>
     <string name="privacy_full_backup_passphrase_title">Copia cifrada</string>
     <string name="privacy_full_backup_passphrase_body">Introduce la frase de contraseña usada para cifrar esta copia.</string>
     <string name="privacy_full_backup_passphrase_label">Frase de contraseña</string>
+    <string name="privacy_full_backup_restored_legacy">Copia completa antigua sin cifrar restaurada (ajustes, diccionario, fragmentos, clips fijados).</string>
+    <string name="privacy_full_backup_restore_rolled_back">La restauración falló (%1$s) y se revirtió.</string>
+    <string name="privacy_full_backup_restore_partial">Fallo parcial de restauración (%1$s). Revisa el diccionario, los clips y los ajustes.</string>
+    <string name="privacy_full_backup_export_dialog_title">Exportar copia completa cifrada</string>
+    <string name="privacy_full_backup_export_dialog_body">Incluye: ajustes, diccionario personalizado, fragmentos y clips de texto fijados no sensibles.\nExcluye: claves API, consentimientos en la nube, historial no fijado y clips sensibles/OTP.\n\nElige una frase de contraseña (mín. 8 caracteres) para cifrar este archivo con AES-256-GCM antes de guardarlo. Nota: el selector de archivos de Android puede guardar en un proveedor en la nube. Tapwing no guarda la frase.</string>
+    <string name="privacy_full_backup_export_confirm">Cifrar y guardar</string>
+    <string name="privacy_full_backup_passphrase_confirm_label">Confirmar frase de contraseña</string>
+    <string name="privacy_full_backup_passphrase_too_short">Usa al menos 8 caracteres.</string>
+    <string name="privacy_full_backup_passphrase_mismatch">Las frases de contraseña no coinciden.</string>
     <string name="privacy_protection_header">Protección y aprendizaje</string>
     <string name="privacy_incognito_toggle">Modo incógnito (sin aprendizaje ni portapapeles)</string>
     <string name="privacy_learning_toggle">Aprender sugerencias localmente</string>
@@ -500,6 +510,9 @@
     <string name="basics_keypress_header">Pulsación de teclas</string>
     <string name="basics_haptic">Vibración al pulsar teclas</string>
     <string name="basics_haptic_intensity">Intensidad háptica</string>
+    <string name="basics_haptic_rich">Háptica de composición enriquecida (experimental)</string>
+    <string name="basics_haptic_test">Probar vibración</string>
+    <string name="basics_haptic_footer">Desactivado (recomendado): usa la háptica táctil estándar de Android para una respuesta fiable en todos los dispositivos. La intensidad sigue los ajustes del sistema salvo que se activen los efectos enriquecidos.</string>
     <string name="basics_sound">Sonido al pulsar teclas</string>
     <string name="basics_popup">Vista previa al pulsar teclas</string>
     <string name="basics_longpress_delay">Retardo de pulsación larga</string>
@@ -721,6 +734,8 @@
     <string name="voice_prefer_kb_lang">Preferir idioma del teclado</string>
     <string name="voice_minimize_button">Botón minimizar</string>
     <string name="voice_ai_polish">Limpieza adicional con IA</string>
+    <string name="voice_allow_system_speech_fallback_title">Permitir respaldo de voz del sistema Android</string>
+    <string name="voice_allow_system_speech_fallback_desc">Desactivado (recomendado): solo se usan modelos locales salvo que autorices un proveedor en la nube. Si lo activas, Tapwing puede usar el SpeechRecognizer predeterminado de Android cuando no haya modelo local; ese servicio puede procesar audio fuera del dispositivo. Nunca activo en modo Solo local, campos privados, incógnito o sin aprendizaje personalizado.</string>
     <string name="voice_lang_system_fmt">Idioma = Sistema (%1$s)</string>
     <string name="voice_custom_prompt_label">Instrucciones de limpieza personalizadas (opcional)</string>
     <string name="voice_save_prompt">Guardar instrucción</string>
