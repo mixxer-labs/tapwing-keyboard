@@ -21,6 +21,7 @@ import com.tapwing.keyboard.emoji.LocalSticker
 @Immutable
 data class KeyboardInputCallbacks(
     val onKeyPress: (KeySpec, String) -> Unit,
+    val onKeyPressWithTap: ((KeySpec, String, Float, Float, List<KeyCenter>) -> Unit)? = null,
     val onSwipeWord: (List<SwipePoint>, List<KeyCenter>) -> Unit,
     val onSwipePreview: ((List<SwipePoint>, List<KeyCenter>) -> Unit)? = null,
     val onCursorMove: (Int, Int) -> Unit,

@@ -788,6 +788,7 @@ fun TapwingKeyboardRoot(
                                             isPasswordField = isPasswordField,
                                             reduceAnimations = reduceAnimations,
                                             onKeyPress = inputCallbacks.onKeyPress,
+                                            onKeyPressWithTap = inputCallbacks.onKeyPressWithTap,
                                             onSwipeWord = inputCallbacks.onSwipeWord,
                                             onSwipePreview = inputCallbacks.onSwipePreview,
                                             onCursorMove = inputCallbacks.onCursorMove,

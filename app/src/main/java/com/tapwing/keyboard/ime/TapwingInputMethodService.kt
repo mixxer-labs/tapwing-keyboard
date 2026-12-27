@@ -77,6 +77,7 @@ import com.tapwing.keyboard.data.TypingStatsStore
 import com.tapwing.keyboard.dictionary.AdaptiveDictionaryStore
 import com.tapwing.keyboard.dictionary.LoadedDictionaryPack
 import com.tapwing.keyboard.dictionary.OfflineDictionaryPackManager
+import com.tapwing.keyboard.dictionary.PersonalTouchOffsetStore
 import com.tapwing.keyboard.dictionary.StaticNgramStore
 import com.tapwing.keyboard.ui.keyboard.HardwareKeyboardCompanionBar
 import com.tapwing.keyboard.ui.keyboard.KeyboardPanelMode
@@ -151,7 +152,11 @@ class TapwingInputMethodService :
                 null
             }
         }
-    )
+    ).also { coordinator ->
+        coordinator.touchOffsetStoreProvider = {
+            PersonalTouchOffsetStore.getInstance(this@TapwingInputMethodService)
+        }
+    }
     private val clipboardController = ClipboardSessionController()
     private val writingCoordinator = WritingToolsCoordinator()
     private val autofillCoordinator = InlineAutofillCoordinator()

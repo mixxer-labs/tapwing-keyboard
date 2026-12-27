@@ -69,7 +69,10 @@ object SuggestionEngine {
         incognitoMode: Boolean = false,
         isPasswordField: Boolean = false,
         noPersonalizedLearning: Boolean = false,
-        isPowerSaveMode: Boolean = false
+        isPowerSaveMode: Boolean = false,
+        tapSamples: List<TapSample> = emptyList(),
+        liveKeyCenters: List<KeyCenter> = emptyList(),
+        personalTouchOffsets: Map<Char, Pair<Float, Float>> = emptyMap()
     ): List<SuggestionChip> {
         val results = ArrayList<SuggestionChip>(4)
         val baseLocale = KeyboardLocales.baseLang(locale)
@@ -715,11 +718,79 @@ object SuggestionEngine {
             }
         }
 
+        // Spatial Noisy Channel correction for short/unknown or strongly off-center Gaussian tap typos
+        if (tapSamples.size == currentWord.length &&
+            liveKeyCenters.isNotEmpty() &&
+            !knownByUser &&
+            currentWord.length >= 2 &&
+            results.none { it.isCorrection }
+        ) {
+            val typedLL = TouchModel.logLikelihood(tapSamples, lower, liveKeyCenters, personalTouchOffsets)
+            val typedKnown = isKnownInVocab
+            // Only consider replacing a known word if the tap coordinates clearly favor a higher-probability neighbor.
+            if (!typedKnown || typedLL < -1.8) {
+                val spatialCands = TouchModel.spatialNeighborWords(
+                    taps = tapSamples,
+                    keyCenters = liveKeyCenters,
+                    personalOffsets = personalTouchOffsets,
+                    isKnownWord = { w ->
+                        primaryIndex.lowerToCanonical.containsKey(w) ||
+                            activeOfflinePack?.contains(w) == true ||
+                            dictionaryStore?.isKnownWord(w) == true
+                    }
+                )
+                val typedFreq = activeOfflinePack?.frequencyOf(lower)?.coerceAtLeast(1) ?: 1
+                val typedPrior = kotlin.math.ln(typedFreq.toDouble())
+                val typedScore = typedLL + 0.55 * typedPrior
+
+                var bestWord: String? = null
+                var bestScore = if (typedKnown) typedScore + 1.8 else Double.NEGATIVE_INFINITY
+                for (cand in spatialCands) {
+                    if (cand == lower) continue
+                    if (dictionaryStore?.isBlockedWord(cand) == true) continue
+                    if (blockOffensiveWords && LanguageVocabularies.isOffensiveWord(cand)) continue
+                    val candLL = TouchModel.logLikelihood(tapSamples, cand, liveKeyCenters, personalTouchOffsets)
+                    val candFreq = activeOfflinePack?.frequencyOf(cand)?.coerceAtLeast(1)
+                        ?: if (primaryIndex.lowerToCanonical.containsKey(cand)) 50 else 1
+                    val bigramBoost = if (cand in contextualBoostWords) 2.2 else 0.0
+                    val score = candLL + 0.55 * kotlin.math.ln(candFreq.toDouble()) + bigramBoost
+                    if (score > bestScore) {
+                        bestScore = score
+                        bestWord = activeOfflinePack?.canonicalOf(cand)
+                            ?: primaryIndex.lowerToCanonical[cand]
+                            ?: cand
+                    }
+                }
+                if (bestWord != null) {
+                    val adjusted = CandidateRanker.adjustCandidateCase(
+                        currentWord, bestWord, primaryLang, atSentenceStart, dictionaryStore
+                    )
+                    if (adjusted != currentWord) {
+                        results.add(
+                            0,
+                            SuggestionChip(
+                                text = adjusted,
+                                isCorrection = true,
+                                replaceCharCount = currentWord.length
+                            )
+                        )
+                        recordOrigin(adjusted, RerankCandidateOrigin.AUTOCORRECT)
+                    }
+                }
+            }
+        }
+
         // Ultra-fast SymSpell 1-delete + Keyboard-Proximity weighted Damerau-Levenshtein fuzzy matching
         if (results.size < candidateLimit && lower.length >= 3 && !isKnownInVocab) {
             val seen = HashSet<String>(128)
             val fuzzy = ArrayList<Triple<String, Double, Int>>(24)
             val maxDist = 2.15
+            val useTouchModel = tapSamples.size == currentWord.length && liveKeyCenters.isNotEmpty()
+            val typedTouchLL = if (useTouchModel) {
+                TouchModel.logLikelihood(tapSamples, lower, liveKeyCenters, personalTouchOffsets)
+            } else {
+                0.0
+            }
 
             fun considerCandidate(word: String, rankBonus: Int) {
                 if (abs(word.length - lower.length) > 2) return
@@ -728,9 +799,20 @@ object SuggestionEngine {
                 if (!seen.add(wl)) return
                 val dist = weightedKeyboardDistance(lower, wl, primaryLang, maxDistance = maxDist)
                 if (dist > 0.0 && dist <= maxDist) {
+                    val deltaLL = if (useTouchModel) {
+                        TouchModel.logLikelihood(tapSamples, wl, liveKeyCenters, personalTouchOffsets) - typedTouchLL
+                    } else {
+                        0.0
+                    }
+                    val touchBoost = if (useTouchModel) (deltaLL * 12.0).coerceIn(-60.0, 60.0).toInt() else 0
+                    val adjustedDist = if (useTouchModel) {
+                        (dist - (deltaLL * 0.12).coerceIn(-0.6, 0.6)).coerceAtLeast(0.01)
+                    } else {
+                        dist
+                    }
                     val contextBonus = if (wl in contextualBoostWords) 95 else 0
-                    val personalBoost = (dictionaryStore?.wordScore(word) ?: 0) + contextBonus + rankBonus
-                    fuzzy += Triple(word, dist, personalBoost)
+                    val personalBoost = (dictionaryStore?.wordScore(word) ?: 0) + contextBonus + rankBonus + touchBoost
+                    fuzzy += Triple(word, adjustedDist, personalBoost)
                 }
             }
 
@@ -743,6 +825,27 @@ object SuggestionEngine {
                 for (cand in activeOfflinePack.symSpellCandidates(lower, limit = 48)) {
                     val freq = activeOfflinePack.frequencyOf(cand).coerceAtLeast(1)
                     considerCandidate(cand, (kotlin.math.ln1p(freq.toDouble()) * 3.0).toInt())
+                }
+            }
+            // 1b. Spatial Noisy Channel 1- and 2-substitution neighbors from actual tap coordinates
+            if (useTouchModel) {
+                val spatialCands = TouchModel.spatialNeighborWords(
+                    taps = tapSamples,
+                    keyCenters = liveKeyCenters,
+                    personalOffsets = personalTouchOffsets,
+                    isKnownWord = { w ->
+                        primaryIndex.lowerToCanonical.containsKey(w) ||
+                            activeOfflinePack?.contains(w) == true ||
+                            dictionaryStore?.isKnownWord(w) == true
+                    }
+                )
+                for (cand in spatialCands) {
+                    val canonical = activeOfflinePack?.canonicalOf(cand)
+                        ?: primaryIndex.lowerToCanonical[cand]
+                        ?: cand
+                    val freq = activeOfflinePack?.frequencyOf(cand)?.coerceAtLeast(1) ?: 10
+                    val rankBonus = (kotlin.math.ln1p(freq.toDouble()) * 4.0).toInt()
+                    considerCandidate(canonical, rankBonus)
                 }
             }
             // 2. Repeated-letter collapsed query lookup (e.g. "hallllo" -> "hallo", "hellooo" -> "hello")
@@ -1030,7 +1133,9 @@ object SuggestionEngine {
         liveKeyCenters: List<KeyCenter> = emptyList(),
         bavarianEnabled: Boolean = false,
         staticNgramTable: StaticNgramTable? = null,
-        nextWord: String? = null
+        nextWord: String? = null,
+        tapSamples: List<TapSample> = emptyList(),
+        personalTouchOffsets: Map<Char, Pair<Float, Float>> = emptyMap()
     ): String? {
         val baseResult = AutoCorrectAndGrammarRules.autoCorrectionFor(
             word = word,
@@ -1047,7 +1152,9 @@ object SuggestionEngine {
             liveKeyCenters = liveKeyCenters,
             bavarianEnabled = bavarianEnabled,
             staticNgramTable = staticNgramTable,
-            nextWord = nextWord
+            nextWord = nextWord,
+            tapSamples = tapSamples,
+            personalTouchOffsets = personalTouchOffsets
         )
         if (baseResult != null) return baseResult
         return canonicalPackAutoCorrection(

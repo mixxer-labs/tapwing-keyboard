@@ -372,6 +372,20 @@ internal fun createKeyboardComposeView(
                     bridge.currentTarget()?.let { bridge.textCoordinator.handleKeyPress(bridge.textInputHost, it, key, output) }
                     bumpInlineTranslateRevisionIfActive()
                 },
+                onKeyPressWithTap = { key: KeySpec, output: String, tapX: Float, tapY: Float, keyCenters ->
+                    bridge.currentTarget()?.let {
+                        bridge.textCoordinator.handleKeyPress(
+                            bridge.textInputHost,
+                            it,
+                            key,
+                            output,
+                            tapX = tapX,
+                            tapY = tapY,
+                            liveKeyCenters = keyCenters
+                        )
+                    }
+                    bumpInlineTranslateRevisionIfActive()
+                },
                 onSwipeWord = { points: List<SwipePoint>, keyCenters: List<KeyCenter> ->
                     bridge.currentTarget()?.let { bridge.textCoordinator.handleSwipeWord(bridge.textInputHost, it, points, keyCenters) }
                     bumpInlineTranslateRevisionIfActive()

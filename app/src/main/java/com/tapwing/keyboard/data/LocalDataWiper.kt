@@ -5,10 +5,12 @@ package com.tapwing.keyboard.data
 import android.content.Context
 import com.tapwing.keyboard.clipboard.ClipboardStore
 import com.tapwing.keyboard.dictionary.AdaptiveDictionaryStore
+import com.tapwing.keyboard.dictionary.PersonalTouchOffsetStore
 
 /**
  * Central privacy wipe helper: erases all locally stored user data (profile, dictionary,
- * clipboard history, typing statistics, encrypted API keys + escrow, cloud log, and cloud consents).
+ * clipboard history, typing statistics, encrypted API keys + escrow, cloud log, touch offsets,
+ * and cloud consents).
  */
 object LocalDataWiper {
 
@@ -18,6 +20,7 @@ object LocalDataWiper {
         statsStore: TypingStatsStore?,
         secureKeyStorage: SecureKeyStorage?,
         transparencyLog: CloudTransparencyLog? = CloudTransparencyLog.instanceOrNull(),
+        touchOffsetStore: PersonalTouchOffsetStore? = null,
         onUpdatePrefs: ((TapwingPrefs) -> TapwingPrefs) -> Unit
     ) {
         val appCtx = context.applicationContext
@@ -29,6 +32,8 @@ object LocalDataWiper {
             statsStore = statsStore,
             secureKeyStorage = secureKeyStorage,
             transparencyLog = transparencyLog,
+            touchOffsetStore = touchOffsetStore,
+            clearFallbackTouchOffsets = { PersonalTouchOffsetStore.clearInstanceForWipe(appCtx) },
             onUpdatePrefs = onUpdatePrefs
         )
     }
@@ -40,6 +45,8 @@ object LocalDataWiper {
         statsStore: TypingStatsStore?,
         secureKeyStorage: SecureKeyStorage?,
         transparencyLog: CloudTransparencyLog?,
+        touchOffsetStore: PersonalTouchOffsetStore? = null,
+        clearFallbackTouchOffsets: () -> Unit = {},
         onUpdatePrefs: ((TapwingPrefs) -> TapwingPrefs) -> Unit
     ) {
         runCatching { profileStorage?.clear() }
@@ -48,6 +55,7 @@ object LocalDataWiper {
         runCatching { statsStore?.reset() }
         runCatching { secureKeyStorage?.clearAllKeys() }
         runCatching { transparencyLog?.clear() }
+        runCatching { touchOffsetStore?.clear() ?: clearFallbackTouchOffsets() }
         onUpdatePrefs { prefs ->
             prefs.copy(
                 personalProfile = PersonalProfile(),

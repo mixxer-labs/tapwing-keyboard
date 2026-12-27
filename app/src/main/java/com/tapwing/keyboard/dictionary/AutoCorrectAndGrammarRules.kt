@@ -538,7 +538,9 @@ internal object AutoCorrectAndGrammarRules {
         liveKeyCenters: List<KeyCenter> = emptyList(),
         bavarianEnabled: Boolean = false,
         staticNgramTable: StaticNgramTable? = null,
-        nextWord: String? = null
+        nextWord: String? = null,
+        tapSamples: List<TapSample> = emptyList(),
+        personalTouchOffsets: Map<Char, Pair<Float, Float>> = emptyMap()
     ): String? {
         val baseLocale = KeyboardLocales.baseLang(locale)
         val hasEnglishSecondary = secondaryLocales.any { KeyboardLocales.baseLang(it) == "en" }
@@ -874,6 +876,12 @@ internal object AutoCorrectAndGrammarRules {
                 }
             }
             val maxRawDist = if (word.length >= 4) 1.05 else 0.95
+            val useTouchModel = tapSamples.size == word.length && liveKeyCenters.isNotEmpty()
+            val typedTouchLL = if (useTouchModel) {
+                TouchModel.logLikelihood(tapSamples, lower, liveKeyCenters, personalTouchOffsets)
+            } else {
+                0.0
+            }
             for (cand in candidates) {
                 if (abs(cand.length - word.length) > 1) continue
                 val cl = cand.lowercase()
@@ -907,7 +915,15 @@ internal object AutoCorrectAndGrammarRules {
                     0.0
                 }
                 val ctxBonus = if (inContext) 0.22 + (bigramBonus * 0.5) else bigramBonus
-                val effectiveScore = (rawDist - ctxBonus - freqBonus).coerceAtLeast(0.01)
+                // Spatial Noisy Channel bonus: favor candidates whose key centers match actual taps.
+                val touchBonus = if (useTouchModel) {
+                    val candLL = TouchModel.logLikelihood(tapSamples, cl, liveKeyCenters, personalTouchOffsets)
+                    val deltaLL = candLL - typedTouchLL
+                    (deltaLL * 0.08).coerceIn(-0.45, 0.45)
+                } else {
+                    0.0
+                }
+                val effectiveScore = (rawDist - ctxBonus - freqBonus - touchBonus).coerceAtLeast(0.01)
                 if (effectiveScore < bestScore) {
                     secondScore = bestScore
                     bestScore = effectiveScore
