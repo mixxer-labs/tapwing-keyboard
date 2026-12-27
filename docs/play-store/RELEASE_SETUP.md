@@ -35,12 +35,13 @@ Den ausgegebenen Text komplett in `SIGNING_KEYSTORE_BASE64` einfügen. Auf macOS
 
 > **Hinweis zum ersten Release einer neuen App:** Google Play verlangt bei einer brandneuen App oft, dass das allererste `.aab` einmalig manuell in der Play Console hochgeladen wird, um den Paketnamen (`applicationId`) zu registrieren. Danach laufen alle weiteren Releases vollautomatisch über diese Pipeline.
 
-## 3. One-Click-Launcher (`release-launcher.html`) nutzen
+## 3. Release-Workflow sicher auslösen
 
-1. Erstelle auf GitHub unter **Settings → Developer settings → Personal access tokens → Fine-grained tokens** ein Token.
-2. Wähle nur die betroffenen Repositories (`mixxermannipro/OpenNews`, `mixxermannipro/tapwing-keyboard`) aus.
-3. Vergib ausschließlich die Berechtigung **Actions: Read and write** (Repository permissions).
-4. Öffne `release-launcher.html` im Browser (Desktop oder Smartphone), speichere das Token lokal im Browser und starte Releases per Klick auf **„Build & Publish starten“**.
+1. Bereite den Release-Commit zuerst über einen regulären Pull Request auf `main` vor (`version.properties`, `CHANGELOG.md`, `fastlane/metadata/.../changelogs/<versionCode>.txt`, `./scripts/sync-docs-version.sh`).
+2. Starte `.github/workflows/play-store-release.yml` erst nach bestandenem CI über die **GitHub Actions UI** (*Run workflow*) oder lokal über die `gh`-CLI:
+   - Erstlauf zur Prüfung: `dry_run = true`, `version_bump = none`.
+   - Erst nach Prüfung der *Release Evidence Summary* (SHA, `versionCode`, AAB/APK-Digests, Play-/GitHub-Status getrennt) den eigentlichen Upload mit ausdrücklicher Freigabe starten.
+3. **Keine** Personal Access Tokens in einem Browser speichern und keine nicht mehr gepflegte lokale HTML-Launcher-Datei verwenden.
 
 ## 4. Lokale Open-Source-Builds
 

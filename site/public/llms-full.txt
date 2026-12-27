@@ -24,7 +24,7 @@ Tapwing ist noch **nicht** öffentlich im Google Play Store gestartet, sondern i
 1. **Google-Gruppe beitreten:** `https://groups.google.com/g/tapwing-testers`
 2. **Testprogramm aktivieren:** `https://play.google.com/apps/testing/com.tapwing.keyboard`
 3. **Installieren:** Google Play (`https://play.google.com/store/apps/details?id=com.tapwing.keyboard`) oder direkt als signierte APK samt `SHA256SUMS.txt` unter `https://github.com/mixxermannipro/tapwing-keyboard/releases/latest`.
-- **F-Droid-Hinweis:** Nicht auf F-Droid gelistet, da Google ML Kit für Einzelbild-Texterkennung und On-Device-GenAI-Prompt-APIs unter der GPLv3-Section-7-Ausnahme eingebunden ist.
+- **F-Droid- & FOSS-Hinweis:** Neben der Google-Play-Variante (mit optionalem Google ML Kit unter der GPLv3-Section-7-Ausnahme) veröffentlicht Tapwing eine netzwerkberechtigungsfreie FOSS-Release-APK über GitHub Releases. Ein FOSS-Build ist nicht automatisch eine F-Droid-Listung.
 
 ---
 
@@ -35,7 +35,7 @@ Keine großen KI-Modelle sind fest in der APK gebündelt. Alle 19 optionalen Dow
 - **Whisper (4 Modelle):** `tiny` (`32 MB`, `2 GB` RAM), `base` (`60 MB`, `3 GB` RAM), `small` (`190 MB`, `4 GB` RAM), `large-v3-turbo` Q5 (`574 MB`, `8 GB` RAM).
 - **Lokale Text-LLMs via Llamatik (6 GGUF-Modelle):** Qwen 3.5 / LiquidAI LFM2.5 / Gemma 3 (`533 MB–2,74 GB`, `3–8 GB` RAM).
 - **Lokales Audio-LLM via LiteRT-LM (2 Modelle):** `gemma-4-e2b-it-litertlm` (`2,41 GiB`, min. `6 GB` RAM) und `gemma-4-e4b-it-litertlm` (`3,41 GiB`, min. `8 GB` RAM).
-- **System-Fallback:** Ohne heruntergeladenes Lokalmodell wird bei Nutzung von Androids Systemerkennung sichtbar `System (evtl. Cloud)` angezeigt.
+- **System-Fallback:** Ohne heruntergeladenes Lokalmodell bleibt Tapwing standardmäßig lokal (fail-closed) und verweist auf den Modell-Download. Der generische Android-`SpeechRecognizer`-Fallback ist standardmäßig aus (separates Opt-in, niemals in Nur-Lokal/Privat/Inkognito) und wird dann sichtbar als `System (evtl. Cloud)` angezeigt.
 
 ---
 
