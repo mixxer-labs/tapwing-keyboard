@@ -57,8 +57,8 @@ Diese Liste sammelt alle Punkte, die **nicht autonom durch den Coding-Agenten** 
 | **A07** | Diktat-Benchmark vs. Gboard/Rambler | Repräsentatives akustisches DE/EN-Testset auf Gerät nach `docs/dictation-benchmark.md` §9 ausführen. |
 | **A08** | Editorwechsel & private Felder | Reale Host-Apps (WebView, Browser, Messenger, Docs) auf OEM-Geräten abnehmen. |
 | **A12** | Play-Asset-Packs | Echte Play-Asset-Pack-Installation auf Gerät mit Store-Track prüfen. |
-| **A13** | Energie & Latenz (IME + `:ai`) | PSS, CPU, Akku und Thermik gegen Gboard/Vorversion auf Mittelklasse/Low-RAM sowie Pixel/Samsung messen; Baseline Profiles auf Zielgerät generieren. |
-| **A14** | Material 3 & Barrierefreiheit | TalkBack, Switch Access, 200-%-Schrift, Querformat, Foldable/Tablet und Pseudo-Locale/RTL visuell auf Gerät prüfen. |
+| **A13** | Energie & Latenz (IME + `:ai`) | PSS, CPU, Akku und Thermik gegen Gboard/Vorversion auf Mittelklasse/Low-RAM sowie Pixel/Samsung messen; Baseline Profiles & Macrobenchmark (`imeOpenAndKeyPressFrames`) auf Zielgerät ausführen: `./gradlew :baselineprofile:connectedAndroidTest`. |
+| **A14** | Material 3 & Barrierefreiheit | TalkBack, Switch Access, 200-%-Schrift, Querformat, Foldable/Tablet und Pseudo-Locale/RTL visuell auf Gerät prüfen; Instrumentation-Suite ausführen: `./gradlew :app:connectedPlayDebugAndroidTest`. |
 | **A16** | Sensible Daten über Lebenszyklus | Crash-Recovery-Test für temporäre Dateien auf Gerät ergänzen. |
 | **A18** | Spezialhardware & Fallbacks | Stylus-Handwriting, 60/120 Hz und Geräte ohne AICore auf Hardware abnehmen. |
 | **A19** | Reproduzierbarkeit | Zweiten unabhängigen Build-Host-Vergleich im Release-Prozess prüfen. |
