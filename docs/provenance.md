@@ -134,6 +134,51 @@ Held-out contract (`D0.2`): All future N-gram and dictionary rebuilds (starting 
 
 ---
 
+## 8. T1.4 Dictionary Upgrade (150k / 60k), Binary Trie & Trigram Tables
+
+Rebuilt on `2026-12-27` using `scripts/build-dictionaries/generate_bundled_dictionaries.py` (`--exclude-sentence-ids`) and `scripts/build-dictionaries/build_ngrams_and_trigrams.py` (`--exclude-ids`). All DE/EN Tatoeba scans explicitly excluded all `2,000` held-out sentence IDs from T0.2 (`D0.2`).
+
+- **Sources & Licenses:**
+  - `hermitdave/FrequencyWords` commit `525f9b560de45753a5ea01069454e72e9aa541c6` (`content/2018/<lang>/<lang>_full.txt`, **CC-BY-SA-4.0** data / MIT code)
+  - Tatoeba per-language sentence exports downloaded `2026-12-27` (**CC-BY-2.0-FR** / SPDX `CC-BY-2.0`)
+  - `gambolputty/german-nouns` commit `da71a2bc519b952b28c9b0b80971cff6efb508f6` (`german_nouns/nouns.csv`, **CC-BY-SA-4.0**)
+- **Combined asset size:** `dictionaries/` = `5.1 MB` (DE/EN `150,000` entries each; 11 global locales `60,000` entries each); `ngrams/` = `1.5 MB` (rebuilt DE/EN `30,000` bigrams + `20,000` DE/EN trigrams + `15,000` trigrams for each of 11 global locales). Combined increase vs. T0.2: **+4.6 MB** (budget ≤ +15 MB).
+- **Binary format:** `BinaryDictionaryTrie.kt` (`TWDT` v1 little-endian sorted table backed by `ByteBuffer` / `MappedByteBuffer`) added alongside backward-compatible TSV loader.
+- **Removed:** `MicroNeuralReranker.kt` and associated dead wiring removed (Audit C2).
+
+| Asset | Entries | Gzip Bytes | SHA-256 | Excluded Held-Out IDs |
+| --- | ---: | ---: | --- | ---: |
+| `app/src/main/assets/dictionaries/de.tsv.gz` | 150,000 | 822,960 | `36d2768de8a60f9f5e64ba1ceaea2ec981013552f9f8919e27d73327f01e1397` | 2,000 |
+| `app/src/main/assets/dictionaries/en.tsv.gz` | 150,000 | 764,942 | `124f7a72a8466ea8c3fad1a25b4b082684da49d82cc5f663ee741e0c87f9906e` | 2,000 |
+| `app/src/main/assets/dictionaries/fr.tsv.gz` | 60,000 | 323,845 | `50295fd178605067014b2b98b6e7f65033aa9d26ea82c7d826eee79cd70524f3` | 0 |
+| `app/src/main/assets/dictionaries/es.tsv.gz` | 60,000 | 328,984 | `250c7f9030624de02445ccffe92772a0debbc8ce8e946427d53d931da8adc634` | 0 |
+| `app/src/main/assets/dictionaries/it.tsv.gz` | 60,000 | 315,928 | `a058a66e66cf0fdb1443880837822b8ea6373521b05762250fda7d53d8fd439b` | 0 |
+| `app/src/main/assets/dictionaries/pt.tsv.gz` | 60,000 | 320,906 | `817522e3eea6818587a1e1a609c95f3b62e645841f452f2014ba3009ea56c4d4` | 0 |
+| `app/src/main/assets/dictionaries/nl.tsv.gz` | 60,000 | 329,991 | `414e589588ad3a22ea52a0738fa6afec5f0917324ce6712a4e38929e700a5200` | 0 |
+| `app/src/main/assets/dictionaries/pl.tsv.gz` | 60,000 | 333,326 | `a44e708c7ab0649e4e7ab3361387bed338f97cb3f8b21fa161d304d406e03f2f` | 0 |
+| `app/src/main/assets/dictionaries/tr.tsv.gz` | 60,000 | 336,347 | `01b11cbaf20f087bdd3d33d32cf9e61e51a9fa5be4fd531a3cc0a88251b5989c` | 0 |
+| `app/src/main/assets/dictionaries/ru.tsv.gz` | 60,000 | 370,357 | `23c96378204c377ba42e28f60e9809b88d7d9fa77b36111f96d0c728dda2f914` | 0 |
+| `app/src/main/assets/dictionaries/uk.tsv.gz` | 60,000 | 306,315 | `76736da680e1eb85f1c45a6393e6fa9b23c982037a9f2059ff556e5b1d88d614` | 0 |
+| `app/src/main/assets/dictionaries/ar.tsv.gz` | 60,000 | 316,756 | `0974a70a99baefa1379ec9073fcb75bb959087e893ac7c71b3b3e75da46763a6` | 0 |
+| `app/src/main/assets/dictionaries/el.tsv.gz` | 60,000 | 396,174 | `fbe2eff5c9740db8ee31006e1a699f9d26c646c979d08920bda941de2d61a279` | 0 |
+| `app/src/main/assets/ngrams/de.tsv.gz` | 30,000 | 140,423 | `a05b7deae955a3a245aa31b53d916c3bd3c9b4d9f9d7c628ee41868f0dd4dc1f` | 2,000 |
+| `app/src/main/assets/ngrams/de_tri.tsv.gz` | 20,000 | 103,642 | `12d8379a822c6bf7e62df6998831da6d78924f6ad8ac830ed233af9a5b36efdd` | 2,000 |
+| `app/src/main/assets/ngrams/en.tsv.gz` | 30,000 | 139,817 | `9abe5baa8b0adcce632418bb66defbd522174ecf0e1f76cf87dd4714b539f782` | 2,000 |
+| `app/src/main/assets/ngrams/en_tri.tsv.gz` | 20,000 | 101,878 | `b7f5b20cb4fece1c6f2ed04245fa9567eaafa83fd1cdb45a5c408ad376b8e6ba` | 2,000 |
+| `app/src/main/assets/ngrams/fr_tri.tsv.gz` | 15,000 | 81,651 | `1885dc1388e55dc465bb6f80597db7052987ef72692b7150c4b6e9036f163503` | 0 |
+| `app/src/main/assets/ngrams/es_tri.tsv.gz` | 15,000 | 79,242 | `be3c68ed93634d5828f328228f212f77f8b3635c53e5bc2f595e3e9fc5976ccf` | 0 |
+| `app/src/main/assets/ngrams/it_tri.tsv.gz` | 15,000 | 78,735 | `043c788712b7c9bd5e7cb67fcb3c9c057423a3f5b50ae69df7225e1602165f22` | 0 |
+| `app/src/main/assets/ngrams/pt_tri.tsv.gz` | 15,000 | 81,025 | `ef185f972e6fd4efca81657165112174ad683e0fd19f90fc9fa15f6b6eb75eb1` | 0 |
+| `app/src/main/assets/ngrams/nl_tri.tsv.gz` | 15,000 | 73,722 | `bd69e87482d15fe387139f940aa1779a5b382ca47e23f617d14225863ae020e4` | 0 |
+| `app/src/main/assets/ngrams/pl_tri.tsv.gz` | 15,000 | 92,467 | `e45e351bc37b3eabb32058ebe705d60c183b259fbad5e9396ad5cc5a7aa3087e` | 0 |
+| `app/src/main/assets/ngrams/tr_tri.tsv.gz` | 15,000 | 87,986 | `7a800e4223c3d5e07afaf31441d9ce657a2f68284c760b59326e2a34369c06d1` | 0 |
+| `app/src/main/assets/ngrams/ru_tri.tsv.gz` | 15,000 | 97,667 | `635aaf6e24654c47bf98c30a305614f1b29a13cdf171205ac7d04186f9babf63` | 0 |
+| `app/src/main/assets/ngrams/uk_tri.tsv.gz` | 15,000 | 96,075 | `16f908dd0fa6760858e939619db6ead07465897c174f450438bae7a139716a81` | 0 |
+| `app/src/main/assets/ngrams/ar_tri.tsv.gz` | 15,000 | 108,431 | `15a59a62c7df462bbe604214a35da10c5d525420922ab2461d159041c86087ad` | 0 |
+| `app/src/main/assets/ngrams/el_tri.tsv.gz` | 15,000 | 97,899 | `d0d165fe1ee0b96b70f6441e39a9d794379aadc5906d6c06926f7c60d3f37fc0` | 0 |
+
+---
+
 ## 7. Moonshine v2 Streaming ASR Models (#341)
 
 Starting with Issue #341 (part 1/3 of #259), Tapwing pins all 13 official, first-party **MIT-licensed** Moonshine v2 streaming speech-recognition packs from `https://huggingface.co/moonshine-ai/moonshine-voice-assets` at pinned commit `e318117203f245fda2ca0142db6b8c057d86671c` (`quantized_26_11_07`) in `LocalModelCatalog.moonshineModels`. No model weights are bundled inside the APK/AAB; runtime integration and multi-file downloading follow in #342/#343.

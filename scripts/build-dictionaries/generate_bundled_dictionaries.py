@@ -201,9 +201,23 @@ def _open_text_maybe_bz2(path: Path):
     return path.open("r", encoding="utf-8")
 
 
+def load_excluded_sentence_ids(path: Path | None) -> frozenset[str]:
+    if path is None or not path.is_file():
+        return frozenset()
+    ids: set[str] = set()
+    opener = (lambda p: gzip.open(p, "rt", encoding="utf-8")) if path.suffix == ".gz" else (lambda p: p.open("r", encoding="utf-8"))
+    with opener(path) as fh:
+        for line in fh:
+            tab = line.find("\t")
+            if tab > 0:
+                ids.add(line[:tab].strip())
+    return frozenset(ids)
+
+
 def load_tatoeba_truecase(
     path: Path,
     lang: str,
+    exclude_ids: frozenset[str] = frozenset(),
 ) -> tuple[Counter[str], dict[str, Counter[str]]]:
     """Scan a Tatoeba sentence TSV(.bz2) for total counts and non-sentence-start casing counts."""
     total_counts: Counter[str] = Counter()
@@ -212,6 +226,8 @@ def load_tatoeba_truecase(
         for line in fh:
             parts = line.rstrip("\n").split("\t", 2)
             if len(parts) != 3:
+                continue
+            if exclude_ids and parts[0].strip() in exclude_ids:
                 continue
             text = parts[2]
             for match in TOKEN_RE.finditer(text):
@@ -377,6 +393,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=50,
         help="Minimum Tatoeba count for merged English contractions. Default: 50.",
     )
+    parser.add_argument(
+        "--exclude-sentence-ids",
+        type=Path,
+        default=None,
+        help="Optional held-out sentence TSV(.gz) whose IDs (column 1) must be excluded from Tatoeba scans.",
+    )
     return parser.parse_args(argv)
 
 
@@ -404,8 +426,9 @@ def main(argv: list[str] | None = None) -> int:
 
     tat_totals: Counter[str] | None = None
     tat_mid: dict[str, Counter[str]] | None = None
+    exclude_ids = load_excluded_sentence_ids(args.exclude_sentence_ids)
     if args.truecase_tatoeba is not None:
-        tat_totals, tat_mid = load_tatoeba_truecase(args.truecase_tatoeba, lang)
+        tat_totals, tat_mid = load_tatoeba_truecase(args.truecase_tatoeba, lang, exclude_ids=exclude_ids)
 
     german_nouns: dict[str, str] | None = None
     if lang == "de" and args.german_nouns_csv is not None:

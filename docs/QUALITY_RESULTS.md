@@ -18,6 +18,10 @@ Stand: `2026-12-27` · Harness: [`QualityHarnessTest.kt`](../app/src/test/java/c
 | **T1.2 SpaceRepair** | **EN** | **7,23 %** | **−48,0 %** | 0,42 % | 30,08 % | 31,61 % | 36,31 % | 0,031 / 0,205 ms | **PASS** (94,60 % rep., 0,182 % falseSplit) |
 | **T1.3 Vertrauensregeln** | **DE** | **8,29 %** | **−49,7 %** | **0,39 %** | 35,13 % | 36,18 % | 36,59 % | 0,037 / 0,344 ms | **PASS** (FC < 0,5 %) |
 | **T1.3 Vertrauensregeln** | **EN** | **6,83 %** | **−50,9 %** | **0,42 %** | 30,28 % | 31,60 % | 36,34 % | 0,032 / 0,212 ms | **PASS** (FC < 0,5 %) |
+| **T1.4 150k/60k + Trigramme** | **DE** | **7,48 %** | **−54,7 %** | **0,10 %** | 33,27 % | 33,68 % | 36,83 % | 0,038 / 0,337 ms | **PASS** (Space 84,38 % / 0,025 %, p95 < 20 ms, +4,6 MB) |
+| **T1.4 150k/60k + Trigramme** | **EN** | **5,54 %** | **−60,1 %** | **0,19 %** | 28,02 % | 28,53 % | 36,46 % | 0,033 / 0,211 ms | **PASS** (Space 93,20 % / 0,026 %, p95 < 20 ms, +4,6 MB) |
+
+*Hinweis T1.4 (D0.2):* Ab T1.4 sind die Bigramm- und Trigramm-Tabellen sowie das DE/EN-Truecasing **streng leak-frei** (`excluded=2000` Held-Out-Satz-IDs aus T0.2). `MicroNeuralReranker` (C2) wurde vollständig entfernt. Asset-Größen: `dictionaries/` 5,1 MB (DE/EN 150k, 11 weitere 60k), `ngrams/` 1,5 MB (DE/EN Bigramme + 13 Trigramm-Tabellen) — zusammen **+4,6 MB** gegenüber T0.2 (Budget ≤ +15 MB).
 
 Fehleraufschlüsselung `GAUSSIAN_TAP` nach T1.1:
 - **DE:** `1.160 / 2.878` → **`438 / 2.878`** (−62,2 %)

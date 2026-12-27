@@ -52,13 +52,19 @@ class LocaleCapabilityMatrixTest {
     fun staticNgramsAndUiStringLocalesMatchTypingLocales() {
         val baseLangs = KeyboardLocales.allTypingLocales.map { it.baseLanguage }.toSet()
 
-        val ngramLangs = ngramsDir.listFiles()
+        val allNgramFiles = ngramsDir.listFiles()
             .orEmpty()
             .filter { it.isFile && it.name.endsWith(".tsv.gz") }
             .map { it.name.removeSuffix(".tsv.gz") }
-            .toSet()
-        assertEquals(setOf("de", "en"), ngramLangs)
-        assertTrue(baseLangs.containsAll(ngramLangs))
+        val bigramLangs = allNgramFiles.filterNot { it.endsWith("_tri") }.toSet()
+        val trigramLangs = allNgramFiles.filter { it.endsWith("_tri") }.map { it.removeSuffix("_tri") }.toSet()
+        assertEquals(setOf("de", "en"), bigramLangs)
+        assertTrue(baseLangs.containsAll(bigramLangs))
+        assertEquals(
+            setOf("de", "en", "fr", "es", "it", "pt", "nl", "pl", "tr", "ru", "uk", "ar", "el"),
+            trigramLangs
+        )
+        assertTrue(baseLangs.containsAll(trigramLangs))
 
         val uiLangs = resDir.listFiles()
             .orEmpty()

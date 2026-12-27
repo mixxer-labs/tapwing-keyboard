@@ -181,15 +181,15 @@ class OfflineDictionaryPackManagerTest {
 
         val combinedBytes = deFile.length() + enFile.length()
         assertTrue(
-            "Combined DE+EN bundled dictionaries must be <= 600 KB (was $combinedBytes bytes)",
-            combinedBytes <= 600L * 1024L
+            "Combined DE+EN bundled dictionaries must be <= 2 MB (was $combinedBytes bytes)",
+            combinedBytes <= 2L * 1024L * 1024L
         )
 
         val dePack = deFile.inputStream().use { BundledDictionaryLoader.loadGzip("de", it) }
         val enPack = enFile.inputStream().use { BundledDictionaryLoader.loadGzip("en", it) }
 
-        assertTrue("DE pack size ${dePack.size} must be in 30_000..50_000", dePack.size in 30_000..50_000)
-        assertTrue("EN pack size ${enPack.size} must be in 30_000..50_000", enPack.size in 30_000..50_000)
+        assertTrue("DE pack size ${dePack.size} must be in 140_000..160_000", dePack.size in 140_000..160_000)
+        assertTrue("EN pack size ${enPack.size} must be in 140_000..160_000", enPack.size in 140_000..160_000)
 
         // German nouns & proper nouns preserve capitalization; function words stay lowercase
         assertEquals("Fenster", dePack.canonicalOf("fenster"))
@@ -224,17 +224,17 @@ class OfflineDictionaryPackManagerTest {
             val file = locateRepoFile("app/src/main/assets/dictionaries/$lang.tsv.gz")
             totalBytes += file.length()
             assertTrue(
-                "$lang.tsv.gz must stay compact (<= 200 KB, was ${file.length()} bytes)",
-                file.length() <= 200L * 1024L
+                "$lang.tsv.gz must stay compact (<= 500 KB, was ${file.length()} bytes)",
+                file.length() <= 500L * 1024L
             )
             val pack = file.inputStream().use { BundledDictionaryLoader.loadGzip(lang, it) }
-            assertEquals("Expected 20,000 valid entries in $lang.tsv.gz", 20_000, pack.size)
+            assertEquals("Expected 60,000 valid entries in $lang.tsv.gz", 60_000, pack.size)
             loadedByLang[lang] = pack
         }
 
         assertTrue(
-            "Combined 11 global starter packs must be <= 1.5 MB (was $totalBytes bytes)",
-            totalBytes <= 1_536L * 1024L
+            "Combined 11 global starter packs must be <= 4.5 MB (was $totalBytes bytes)",
+            totalBytes <= 4_608L * 1024L
         )
 
         // Spot-check diacritics, truecasing, Turkish dotted/dotless I, Cyrillic, Arabic, Greek
