@@ -101,7 +101,7 @@ Akustische Läufe sind auf dem Gerät mit `scripts/dictation-eval/` möglich
 (`eval_fleurs.py` / `eval_audio_pipeline.py`); ohne Schlüssel/Manifest meldet die
 Pipeline ehrlich `SKIPPED_NO_API_KEY_OR_WAV_MANIFEST`. Ein Gerätevergleich
 (Tapwing vs. Gboard, gleiche Sätze, Flugmodus, Eigennamen/Dialekt) steht aus und
-ist in `docs/CODE_REVIEW.md` als offene Prüfung vermerkt — bis dahin gilt für die
+ist in `docs/OWNER_TODO.md` als offene Prüfung vermerkt — bis dahin gilt für die
 akustische Qualität: **nicht nachgewiesen**.
 
 ### Gerätevergleich `HONOR_WKL_AN20_ARM64_API37` — Issue #202 (2026-12-20, anonymisiert)

@@ -1,6 +1,6 @@
 # Tapwing Keyboard
 
-Start with the matching row in the [repo map](docs/REPO_STRUCTURE.md), then read the implementation and its test. Use `git ls-files` or `rg` to narrow the search. Read [architecture](docs/ARCHITECTURE.md) for state ownership only when it matters; the [code review](docs/CODE_REVIEW.md) is background, not required reading.
+Start with the matching row in the [repo map](docs/REPO_STRUCTURE.md), then read the implementation and its test. Use `git ls-files` or `rg` to narrow the search. Read [architecture](docs/ARCHITECTURE.md) for state ownership only when it matters.
 
 ## Setup and first check
 

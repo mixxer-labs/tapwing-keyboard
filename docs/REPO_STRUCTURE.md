@@ -4,7 +4,7 @@ Kurze Orientierungshilfe für Mitwirkende und Coding-Agenten im Tapwing-Reposito
 
 Weitere Leitfäden:
 - [docs/ARCHITECTURE.md](ARCHITECTURE.md) — Datenfluss, State-Ownership und kritische Invarianten
-- [docs/CODE_REVIEW.md](CODE_REVIEW.md) — Vollständiger Code-Review-Bericht und Refactoring-Roadmap
+- [docs/OWNER_TODO.md](OWNER_TODO.md) — Offene Eigentümer-, Hardware-, Store- und CI-Punkte
 - [AGENTS.md](../AGENTS.md) — Verbindliche Build-, Lizenz-, Git-, Privacy-, Akku- und Clean-Code-Regeln
 
 ---
@@ -23,7 +23,7 @@ Weitere Leitfäden:
 | `docs/FLAVOR_PERMISSIONS_AND_COMPONENTS.md` | Play- vs. FOSS-Berechtigungen, exportierte Komponenten und SDK-Unterschiede (A15) |
 | `docs/LOCALE_CAPABILITY_MATRIX.md` | Sprach-, Layout-, Wörterbuch-, N-Gram-, UI- und Diktat-Abdeckung je Locale/Flavor (A11) |
 | `docs/REPO_CLEANUP_INVENTORY.md` | Vollständiges Repository-Inventar & Aufräum-Entscheidungen (A22) |
-| `docs/AUDIT_STATUS_2026-12-26.md` | Laufendes Abnahmeprotokoll A01–A22 und Eigentümer-Checkliste |
+| `docs/OWNER_TODO.md` | Konsolidierte Eigentümer-, Hardware-, Store- und CI-Checkliste (inkl. früherer Punkte A01–A22) |
 | `PRIVACY_POLICY.md` | Kanonische Datenschutzerklärung (DE + EN), synchronisiert mit `site/public/privacy.html` |
 | `PLAY_STORE_GUIDE.md` | Lokaler Release-Ablauf und Play-Console-Checkliste |
 | `AGENTS.md` | Verbindliche Toolchain-, Lizenz-, Git-, Privacy-, Akku- und Clean-Code-Regeln |
