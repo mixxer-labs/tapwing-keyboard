@@ -40,3 +40,8 @@ Verbleibende Hauptfehlerquellen vor T1.2:
 | T0.2 Baseline | **EN** | **Echt (FUTO)** | 300 | 54,00 % | 64,67 % | 0,858 / 2,719 ms | Baseline |
 | T0.2 Baseline | **DE** | Synthetisch | 20 | 100,00 % | 100,00 % | 0,908 / 2,205 ms | Baseline |
 | T0.2 Baseline | **EN** | Synthetisch | 20 | 100,00 % | 100,00 % | 0,735 / 1,523 ms | Baseline |
+| **T1.5 Neural-Swipe (SKNN v1)** | **EN** | **Echt (FUTO)** | 300 | **72,67 %** (+18,67 pp) | **78,33 %** (+13,66 pp) | 9,63 / 11,86 ms | **PASS** (≥ +5 pp, p95 < 30 ms) — **aktiviert** |
+| T1.5 Neural-Swipe (SKNN v1) | **DE** | Synthetisch | 20 | 85,00 % (−15,00 pp) | — | — / 11,66 ms | **deaktiviert** (kein echter DE-Datensatz) |
+| T1.5 Neural-Swipe (SKNN v1) | **EN** | Synthetisch | 20 | 95,00 % (−5,00 pp) | — | — / 9,85 ms | Info (echter FUTO-EN-Datensatz maßgeblich) |
+
+*Hinweis T1.5:* Das MIT-lizenzierte `SKNN`-v1-Modell (`swipe-model.bin`, 2.115.260 Bytes, SHA-256 `941272a7…6110`) ist in `play` und `foss` offline gebündelt, wird erst beim ersten Wischen geladen (`ACTION_SCREEN_OFF` entlädt sofort) und per SHA-256/Größe geprüft. Freigeschaltet in `DEFAULT_ENABLED_LOCALES` ist ausschließlich **`en`** (echtes FUTO-Gate bestanden). `de`, `es` und `fr` bleiben auf geometrischem DTW, solange kein echter menschlicher Swipe-Datensatz das +5-pp-Gate belegt. Live-Vorschau und Commit nutzen identisch `decodeFused(...)`.

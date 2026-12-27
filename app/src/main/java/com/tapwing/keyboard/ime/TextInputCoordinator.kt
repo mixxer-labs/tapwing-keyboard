@@ -16,6 +16,7 @@ import com.tapwing.keyboard.dictionary.CandidateRanker
 import com.tapwing.keyboard.dictionary.KeyCenter
 import com.tapwing.keyboard.dictionary.LanguageVocabularies
 import com.tapwing.keyboard.dictionary.LoadedDictionaryPack
+import com.tapwing.keyboard.dictionary.NeuralSwipeEngineManager
 import com.tapwing.keyboard.dictionary.PersonalTouchOffsetStore
 import com.tapwing.keyboard.dictionary.SpaceRepair
 import com.tapwing.keyboard.dictionary.TapSample
@@ -170,6 +171,55 @@ class TextInputCoordinator(
     private val currentWordTaps = ArrayList<TapSample>(16)
     private var lastLiveKeyCenters: List<KeyCenter> = emptyList()
     var touchOffsetStoreProvider: (() -> PersonalTouchOffsetStore?)? = null
+    var neuralSwipeManagerProvider: (() -> NeuralSwipeEngineManager?)? = null
+
+    private fun decodeSwipeCandidates(
+        points: List<SwipePoint>,
+        keyCenters: List<KeyCenter>,
+        locale: String,
+        previousWord: String,
+        previousTwoWord: String,
+        dictionaryStore: AdaptiveDictionaryStore?,
+        secondaryLocales: List<String>,
+        atSentenceStart: Boolean,
+        offlinePack: LoadedDictionaryPack?,
+        appPackage: String?,
+        blockOffensiveWords: Boolean
+    ): List<String> {
+        val manager = neuralSwipeManagerProvider?.invoke()
+        val prevTwo = previousTwoWord.takeIf { it.isNotEmpty() }
+        return if (manager != null) {
+            manager.decodeFused(
+                points = points,
+                keyCenters = keyCenters,
+                locale = locale,
+                previousWord = previousWord,
+                previousTwoWord = prevTwo,
+                dictionaryStore = dictionaryStore,
+                secondaryLocales = secondaryLocales,
+                atSentenceStart = atSentenceStart,
+                offlinePack = offlinePack,
+                bigramTable = staticNgramTableProvider?.invoke(locale),
+                trigramTable = trigramTableProvider?.invoke(locale),
+                appPackage = appPackage,
+                blockOffensiveWords = blockOffensiveWords
+            )
+        } else {
+            SwipeGestureDecoder.decodeSwipe(
+                points = points,
+                keyCenters = keyCenters,
+                locale = locale,
+                previousWord = previousWord,
+                dictionaryStore = dictionaryStore,
+                secondaryLocales = secondaryLocales,
+                atSentenceStart = atSentenceStart,
+                offlinePack = offlinePack,
+                previousTwoWord = prevTwo,
+                appPackage = appPackage,
+                blockOffensiveWords = blockOffensiveWords
+            )
+        }
+    }
     // Tracks the most recently deleted single word so manual backspace-and-retype edits
     // automatically teach personal typing corrections & voice corrections ("Remember Corrected Words").
     private var pendingDeletedWord: String? = null
@@ -928,16 +978,16 @@ class TextInputCoordinator(
         val gen = suggestionGeneration.incrementAndGet()
         swipePreviewJob = host.scope.launch {
             val candidates = withContext(Dispatchers.Default) {
-                SwipeGestureDecoder.decodeSwipe(
+                decodeSwipeCandidates(
                     points = points,
                     keyCenters = keyCenters,
                     locale = prefs.activeLocale,
                     previousWord = p1,
+                    previousTwoWord = p2,
                     dictionaryStore = dictSnapshot,
                     secondaryLocales = secondarySnapshot,
                     atSentenceStart = atStart,
                     offlinePack = offlinePackSnapshot,
-                    previousTwoWord = p2.takeIf { it.isNotEmpty() },
                     appPackage = appPkg,
                     blockOffensiveWords = prefs.blockOffensiveWords
                 )
@@ -1030,16 +1080,16 @@ class TextInputCoordinator(
         swipeCommitJob = host.scope.launch {
             val candidates = runCatchingCancellable {
                 withContext(swipeDecodeDispatcher) {
-                    SwipeGestureDecoder.decodeSwipe(
+                    decodeSwipeCandidates(
                         points = points,
                         keyCenters = keyCenters,
                         locale = prefs.activeLocale,
                         previousWord = p1,
+                        previousTwoWord = p2,
                         dictionaryStore = dictSnapshot,
                         secondaryLocales = secondarySnapshot,
                         atSentenceStart = atStart,
                         offlinePack = offlinePackSnapshot,
-                        previousTwoWord = p2.takeIf { it.isNotEmpty() },
                         appPackage = appPkg,
                         blockOffensiveWords = prefs.blockOffensiveWords
                     )
