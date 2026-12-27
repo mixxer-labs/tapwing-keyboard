@@ -441,6 +441,10 @@ fun TapwingSettingsApp(
                                 imm?.showInputMethodPicker()
                             },
                             onUpdatePrefs = onUpdatePrefs,
+                            onOpenDictionaryImport = {
+                                onUpdatePrefs { it.copy(initialOnboardingCompleted = true) }
+                                navigateTo(SettingsRoute.DICTIONARY)
+                            },
                             onFinish = {
                                 onUpdatePrefs { it.copy(initialOnboardingCompleted = true) }
                             }

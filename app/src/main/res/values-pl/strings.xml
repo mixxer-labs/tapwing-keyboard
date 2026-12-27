@@ -973,6 +973,8 @@
     <string name="onboarding_skip_step">Pomiń krok</string>
     <string name="onboarding_next">Dalej</string>
     <string name="onboarding_finish">Zakończ i uruchom</string>
+    <string name="onboarding_import_dict_btn">Importuj słownik</string>
+    <string name="onboarding_import_dict_desc">Eksporty Gboard, HeliBoard i otwarty SwiftKey</string>
     <string name="onboarding_select_title">Wybierz Tapwing</string>
     <string name="onboarding_ready_title">Gotowe!</string>
     <string name="onboarding_step1_title">Włącz klawiaturę Tapwing</string>

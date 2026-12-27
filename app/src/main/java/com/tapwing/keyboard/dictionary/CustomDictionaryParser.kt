@@ -20,15 +20,23 @@ data class ParsedDictionaryImport(
 )
 
 /**
- * Parses user-supplied dictionary files in Gboard/PixelBoard `.zip` archives (`dictionary.txt`
- * with `# Gboard Dictionary version:1`), plain text (.txt), CSV/TSV, shortcut arrow files
- * ("mfg => Mit freundlichen Grüßen"), or Tapwing JSON backups, and exports Gboard/PixelBoard `.zip`
- * and JSON backups.
+ * Parses user-supplied dictionary files in:
+ * - Gboard/PixelBoard `.zip` archives (`dictionary.txt` with `# Gboard Dictionary version:1`)
+ * - HeliBoard / OpenBoard / AOSP personal dictionary exports (`word=...,f=...,locale=...` or TSV)
+ * - Open SwiftKey GDPR/JSON word exports (JSON arrays or `user_words` / `dynamic_lm` / `entries` objects;
+ *   closed proprietary SwiftKey binary models are intentionally unsupported)
+ * - Plain text (`.txt`), CSV/TSV, shortcut arrow files ("mfg => Mit freundlichen Grüßen"),
+ *   or Tapwing JSON backups.
+ * Also exports Gboard/PixelBoard `.zip` and JSON backups.
  */
 object CustomDictionaryParser {
 
     private val allowedZipExtensions = setOf("txt", "tsv", "csv", "json", "dict")
     private val ARROW_SHORTCUT_REGEX = Regex("""^(\S+)\s*(?:=>|->)\s*(.+)$""")
+    private val HELIBOARD_WORD_REGEX = Regex("""^word=([^,]+)(?:,.*)?$""", RegexOption.IGNORE_CASE)
+    private val HELIBOARD_FREQ_REGEX = Regex("""(?:^|,)\s*f=(\d+)""", RegexOption.IGNORE_CASE)
+    private val HELIBOARD_LOCALE_REGEX = Regex("""(?:^|,)\s*locale=([a-zA-Z_-]+)""", RegexOption.IGNORE_CASE)
+    private val HELIBOARD_SHORTCUT_REGEX = Regex("""(?:^|,)\s*shortcut=([^,]+)""", RegexOption.IGNORE_CASE)
     private val WHITESPACE_REGEX = Regex("""\s+""")
     private const val MAX_ZIP_ENTRIES = 256
 
@@ -152,7 +160,7 @@ object CustomDictionaryParser {
         if (trimmed.isBlank()) {
             return ParsedDictionaryImport(emptyMap(), emptyMap())
         }
-        if (trimmed.trimStart().startsWith("{")) {
+        if (trimmed.trimStart().startsWith("{") || trimmed.trimStart().startsWith("[")) {
             return parseJson(trimmed.trim())
         }
 
@@ -160,6 +168,7 @@ object CustomDictionaryParser {
         val shortcuts = linkedMapOf<String, String>()
         val locales = linkedMapOf<String, String>()
         var hasGboardHeader = false
+        var hasHeliBoardHeader = false
 
         trimmed.lineSequence().forEach { rawLine ->
             val rawNoCr = rawLine.trimEnd('\r', ' ')
@@ -168,6 +177,34 @@ object CustomDictionaryParser {
             if (line.startsWith("#")) {
                 if (line.startsWith("# Gboard Dictionary", ignoreCase = true)) {
                     hasGboardHeader = true
+                }
+                if (line.contains("HeliBoard", ignoreCase = true) ||
+                    line.contains("OpenBoard", ignoreCase = true) ||
+                    line.contains("AOSP", ignoreCase = true)
+                ) {
+                    hasHeliBoardHeader = true
+                }
+                return@forEach
+            }
+
+            // HeliBoard / AOSP dictionary metadata & entries:
+            // "dictionary=main:de,locale=de,..." (header)
+            // " word=Hallo,f=200,locale=de,shortcut=hl"
+            if (line.startsWith("dictionary=", ignoreCase = true)) {
+                hasHeliBoardHeader = true
+                return@forEach
+            }
+            val heliMatch = HELIBOARD_WORD_REGEX.find(line)
+            if (heliMatch != null) {
+                hasHeliBoardHeader = true
+                val word = heliMatch.groupValues[1].trim()
+                if (word.isNotEmpty()) {
+                    val freq = HELIBOARD_FREQ_REGEX.find(line)?.groupValues?.get(1)?.toIntOrNull()?.coerceIn(1, 10_000) ?: 10
+                    val loc = HELIBOARD_LOCALE_REGEX.find(line)?.groupValues?.get(1)?.trim().orEmpty()
+                    val sc = HELIBOARD_SHORTCUT_REGEX.find(line)?.groupValues?.get(1)?.trim().orEmpty()
+                    words[word] = maxOf(words.getOrDefault(word, 0), freq)
+                    if (loc.isNotEmpty()) locales[word.lowercase()] = loc
+                    if (sc.isNotEmpty()) shortcuts[sc] = word
                 }
                 return@forEach
             }
@@ -260,7 +297,11 @@ object CustomDictionaryParser {
             words = words,
             shortcuts = shortcuts,
             locales = locales,
-            sourceFormat = if (hasGboardHeader) "gboard_tsv" else "text",
+            sourceFormat = when {
+                hasGboardHeader -> "gboard_tsv"
+                hasHeliBoardHeader -> "heliboard"
+                else -> "text"
+            },
             processedEntries = 1
         )
     }
@@ -269,8 +310,58 @@ object CustomDictionaryParser {
         val words = linkedMapOf<String, Int>()
         val shortcuts = linkedMapOf<String, String>()
         val locales = linkedMapOf<String, String>()
+        var sourceFormat = "json"
+        fun addJsonArrayEntries(arr: org.json.JSONArray?) {
+            if (arr == null) return
+            for (i in 0 until arr.length()) {
+                val item = arr.opt(i)
+                when (item) {
+                    is String -> {
+                        val w = item.trim()
+                        if (w.isNotEmpty()) words[w] = maxOf(words.getOrDefault(w, 0), 10)
+                    }
+                    is JSONObject -> {
+                        val w = item.optString("word").ifBlank { item.optString("text") }.trim()
+                        val weight = when {
+                            item.has("count") -> item.optInt("count", 10)
+                            item.has("frequency") -> item.optInt("frequency", 10)
+                            item.has("weight") -> item.optInt("weight", 10)
+                            else -> 10
+                        }.coerceIn(1, 10_000)
+                        val loc = item.optString("locale").ifBlank { item.optString("lang") }.trim()
+                        if (w.isNotEmpty()) {
+                            words[w] = maxOf(words.getOrDefault(w, 0), weight)
+                            if (loc.isNotEmpty()) locales[w.lowercase()] = loc
+                        }
+                    }
+                }
+            }
+        }
         runCatching {
+            if (raw.startsWith("[")) {
+                addJsonArrayEntries(org.json.JSONArray(raw))
+                sourceFormat = "swiftkey_json"
+                return@runCatching
+            }
             val root = JSONObject(raw)
+            // Open SwiftKey GDPR/Microsoft JSON export shapes (user_words / dynamic_lm / entries / swiftkey_data)
+            listOf("user_words", "userWords", "dynamic_lm", "entries", "words_list").forEach { key ->
+                root.optJSONArray(key)?.let {
+                    addJsonArrayEntries(it)
+                    sourceFormat = "swiftkey_json"
+                }
+            }
+            root.optJSONObject("swiftkey_data")?.let { sk ->
+                sourceFormat = "swiftkey_json"
+                addJsonArrayEntries(sk.optJSONArray("words"))
+                addJsonArrayEntries(sk.optJSONArray("user_words"))
+                sk.optJSONObject("frequencies")?.let { freqObj ->
+                    freqObj.keys().forEach { k ->
+                        val w = k.trim()
+                        if (w.isNotEmpty()) words[w] = maxOf(words.getOrDefault(w, 0), freqObj.optInt(k, 10).coerceIn(1, 10_000))
+                    }
+                }
+            }
             root.optJSONObject("words")?.let { obj ->
                 obj.keys().forEach { key ->
                     val weight = obj.optInt(key, 10).coerceIn(1, 10_000)
@@ -302,7 +393,7 @@ object CustomDictionaryParser {
             words = words,
             shortcuts = shortcuts,
             locales = locales,
-            sourceFormat = "json",
+            sourceFormat = sourceFormat,
             processedEntries = 1
         )
     }
