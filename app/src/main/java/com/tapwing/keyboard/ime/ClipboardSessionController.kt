@@ -13,9 +13,6 @@ import android.view.inputmethod.InputConnection
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.view.inputmethod.EditorInfoCompat
-import androidx.core.view.inputmethod.InputConnectionCompat
-import androidx.core.view.inputmethod.InputContentInfoCompat
 import com.tapwing.keyboard.R
 import com.tapwing.keyboard.clipboard.ClipboardCategory
 import com.tapwing.keyboard.clipboard.ClipboardClassifier
@@ -71,9 +68,9 @@ enum class ImagePasteOutcome {
  *   dismiss, expiry, incognito toggle, view finish, or screen off.
  */
 class ClipboardSessionController(
-    private val normalChipLifetimeMs: Long = 3_600_000L,
-    private val sensitiveChipLifetimeMs: Long = 45_000L,
-    private val verificationCodeLifetimeMs: Long = 90_000L
+    internal val normalChipLifetimeMs: Long = 3_600_000L,
+    internal val sensitiveChipLifetimeMs: Long = 45_000L,
+    internal val verificationCodeLifetimeMs: Long = 90_000L
 ) {
     data class PasteChip(
         val text: String,
@@ -89,7 +86,7 @@ class ClipboardSessionController(
     var activeChip: PasteChip? = null
         private set
 
-    private var dismissedTimestampMs: Long = -1L
+    internal var dismissedTimestampMs: Long = -1L
 
     @Volatile
     var clipboardStoreRef: ClipboardStore = ClipboardStore(storageFile = null)
@@ -103,10 +100,10 @@ class ClipboardSessionController(
     var pasteSuggestion by mutableStateOf<PasteChip?>(null)
         private set
 
-    private var lastSyncedClipKey: String? = null
-    private var lastMissingTimestampClipHash: Int? = null
-    private var lastMissingTimestampAssignedMs: Long = 0L
-    private var pasteExpiryJob: Job? = null
+    internal var lastSyncedClipKey: String? = null
+    internal var lastMissingTimestampClipHash: Int? = null
+    internal var lastMissingTimestampAssignedMs: Long = 0L
+    internal var pasteExpiryJob: Job? = null
 
     fun onClipboardText(
         text: String,
@@ -227,13 +224,13 @@ class ClipboardSessionController(
         }
     }
 
-    private fun lifetimeFor(isVerificationCode: Boolean, isSensitive: Boolean): Long = when {
+    internal fun lifetimeFor(isVerificationCode: Boolean, isSensitive: Boolean): Long = when {
         isVerificationCode -> verificationCodeLifetimeMs
         isSensitive -> sensitiveChipLifetimeMs
         else -> normalChipLifetimeMs
     }
 
-    private fun resolveClipTimestamp(clip: ClipData, contentHash: Int): Long {
+    internal fun resolveClipTimestamp(clip: ClipData, contentHash: Int): Long {
         val osTs = clip.description.timestamp
         if (osTs > 0L) return osTs
         if (lastMissingTimestampClipHash == contentHash && lastMissingTimestampAssignedMs > 0L) {
@@ -245,7 +242,7 @@ class ClipboardSessionController(
         return now
     }
 
-    private fun extractClipText(context: Context, clip: ClipData): String {
+    internal fun extractClipText(context: Context, clip: ClipData): String {
         val parts = ArrayList<String>(clip.itemCount)
         for (idx in 0 until clip.itemCount) {
             val item = clip.getItemAt(idx)
@@ -258,7 +255,7 @@ class ClipboardSessionController(
         return parts.joinToString("\n")
     }
 
-    private fun buildClipSignature(clip: ClipData, extractedText: String): String {
+    internal fun buildClipSignature(clip: ClipData, extractedText: String): String {
         val firstUri = if (clip.itemCount > 0) clip.getItemAt(0).uri?.toString() else null
         return "${clip.description.timestamp}_${clip.itemCount}_${firstUri ?: ""}_${extractedText.hashCode()}"
     }
@@ -357,7 +354,7 @@ class ClipboardSessionController(
         }
     }
 
-    private fun saveClipboardImage(
+    internal fun saveClipboardImage(
         image: ScreenshotMonitor.CachedImage,
         label: String,
         prefs: TapwingPrefs
@@ -509,19 +506,7 @@ class ClipboardSessionController(
         editorGeneration: Long,
         isCurrentEditor: (Long) -> Boolean,
         commitOcr: (String) -> Unit
-    ) {
-        if (privateEditor || prefs.incognitoMode) return
-        val mime = when {
-            shot.localImagePath?.endsWith(".webp", ignoreCase = true) == true -> "image/webp"
-            shot.localImagePath != null -> "image/png"
-            else -> context.contentResolver.getType(shot.uri) ?: "image/webp"
-        }
-        if (commitImageToEditor(context, ic, info, shot.localImagePath, shot.uri, mime)) {
-            if (recentScreenshot == shot) recentScreenshot = null
-        } else {
-            handleScreenshotPasteOcr(context, scope, shot, privateEditor, prefs, editorGeneration, isCurrentEditor, commitOcr)
-        }
-    }
+    ) = handleScreenshotPasteImageImpl(context, scope, shot, ic, info, privateEditor, prefs, editorGeneration, isCurrentEditor, commitOcr)
 
     fun handleScreenshotPasteOcr(
         context: Context,
@@ -532,16 +517,7 @@ class ClipboardSessionController(
         editorGeneration: Long,
         isCurrentEditor: (Long) -> Boolean,
         commitOcr: (String) -> Unit
-    ) {
-        if (privateEditor || prefs.incognitoMode) return
-        scope.launch {
-            val ocr = shot.ocrText ?: ScreenshotMonitor.extractTextFromImageUri(context, shot.uri)
-            if (isCurrentEditor(editorGeneration) && !privateEditor && !prefs.incognitoMode && ocr.isNotBlank()) {
-                commitOcr(ocr)
-                if (recentScreenshot == shot) recentScreenshot = null
-            }
-        }
-    }
+    ) = handleScreenshotPasteOcrImpl(context, scope, shot, privateEditor, prefs, editorGeneration, isCurrentEditor, commitOcr)
 
     fun pasteImageClip(
         context: Context,
@@ -550,23 +526,7 @@ class ClipboardSessionController(
         info: EditorInfo?,
         allowed: Boolean,
         commitOcr: (String) -> Unit
-    ): ImagePasteOutcome {
-        if (!allowed) return ImagePasteOutcome.FAILED
-        val path = clip.imagePath ?: return ImagePasteOutcome.FAILED
-        val file = File(path)
-        if (!file.isFile) return ImagePasteOutcome.FAILED
-        val uri = ScreenshotMonitor.fileProviderUri(context, file)
-        if (commitImageToEditor(context, ic, info, path, uri, clip.mimeType ?: "image/png")) {
-            return ImagePasteOutcome.COMMITTED
-        }
-        ScreenshotMonitor.copyImageToSystemClipboard(context, file)
-        return if (!clip.ocrText.isNullOrBlank()) {
-            commitOcr(clip.ocrText)
-            ImagePasteOutcome.COPIED_FALLBACK_WITH_OCR
-        } else {
-            ImagePasteOutcome.COPIED_FALLBACK
-        }
-    }
+    ): ImagePasteOutcome = pasteImageClipImpl(context, clip, ic, info, allowed, commitOcr)
 
     fun handleClipOcrPaste(
         context: Context,
@@ -577,27 +537,7 @@ class ClipboardSessionController(
         editorGeneration: Long,
         isCurrentEditor: (Long) -> Boolean,
         commitOcr: (String, UndoReason) -> Unit
-    ) {
-        if (!allowed) return
-        val cachedOcr = clip.ocrText
-        if (!cachedOcr.isNullOrBlank()) {
-            commitOcr(cachedOcr, UndoReason.OCR_INSERT)
-            return
-        }
-        val path = clip.imagePath ?: return
-        scope.launch {
-            val ocr = ScreenshotMonitor.extractTextFromFile(context, File(path))
-            if (isCurrentEditor(editorGeneration) && allowed && ocr.isNotBlank()) {
-                clipboardStore.updateClipOcrText(
-                    id = clip.id,
-                    ocrText = ocr,
-                    retention = prefs.clipboardRetention,
-                    maxUnpinnedItems = prefs.clipboardMaxItems
-                )
-                commitOcr(ocr, UndoReason.OCR_INSERT)
-            }
-        }
-    }
+    ) = handleClipOcrPasteImpl(context, scope, clip, allowed, prefs, editorGeneration, isCurrentEditor, commitOcr)
 
     fun commitImageToEditor(
         context: Context,
@@ -606,72 +546,5 @@ class ClipboardSessionController(
         localPath: String?,
         contentUri: Uri,
         mimeType: String
-    ): Boolean {
-        if (ic == null || info == null) return false
-        val mimes = EditorInfoCompat.getContentMimeTypes(info)
-        if (mimes.isEmpty()) return false
-
-        val supportsOriginal = mimes.any { ClipDescription.compareMimeTypes(mimeType, it) }
-        var resolvedMime = mimeType
-        var targetUri = if (!localPath.isNullOrBlank() && File(localPath).isFile) {
-            ScreenshotMonitor.fileProviderUri(context, File(localPath))
-        } else {
-            contentUri
-        }
-
-        if (!supportsOriginal) {
-            // Many apps (Telegram, older WhatsApp builds, Outlook) accept image/png or image/jpeg
-            // without advertising image/webp. Transcode cached WebP/PNG on the fly into the
-            // FileProvider-exported clipboard_images directory.
-            val fallbackFormat = when {
-                mimes.any { ClipDescription.compareMimeTypes("image/png", it) } ->
-                    "image/png" to android.graphics.Bitmap.CompressFormat.PNG
-                mimes.any { ClipDescription.compareMimeTypes("image/jpeg", it) } ->
-                    "image/jpeg" to android.graphics.Bitmap.CompressFormat.JPEG
-                else -> return false
-            }
-            val sourceFile = localPath?.let(::File)?.takeIf { it.isFile } ?: return false
-            val transcoded = transcodeImageForCommit(
-                context = context,
-                sourceFile = sourceFile,
-                format = fallbackFormat.second,
-                extension = if (fallbackFormat.first == "image/png") "png" else "jpg"
-            ) ?: return false
-            resolvedMime = fallbackFormat.first
-            targetUri = ScreenshotMonitor.fileProviderUri(context, transcoded)
-        }
-
-        val desc = ClipDescription("Tapwing Screenshot", arrayOf(resolvedMime))
-        val contentInfo = InputContentInfoCompat(targetUri, desc, null)
-        return runCatching {
-            InputConnectionCompat.commitContent(
-                ic,
-                info,
-                contentInfo,
-                InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
-                null
-            )
-        }.getOrDefault(false)
-    }
-
-    private fun transcodeImageForCommit(
-        context: Context,
-        sourceFile: File,
-        format: android.graphics.Bitmap.CompressFormat,
-        extension: String
-    ): File? = runCatching {
-        val bitmap = android.graphics.BitmapFactory.decodeFile(sourceFile.absolutePath) ?: return null
-        try {
-            val dir = File(context.filesDir, ClipboardStore.IMAGES_DIR_NAME).apply { mkdirs() }
-            val prefix = sourceFile.nameWithoutExtension.take(16).ifEmpty { "img" }
-            val outFile = File(dir, "commit_compat_${prefix}_${System.nanoTime()}.$extension")
-            outFile.outputStream().buffered().use { out ->
-                val quality = if (format == android.graphics.Bitmap.CompressFormat.JPEG) 92 else 100
-                if (!bitmap.compress(format, quality, out)) return null
-            }
-            outFile
-        } finally {
-            bitmap.recycle()
-        }
-    }.getOrNull()
+    ): Boolean = commitImageToEditorImpl(context, ic, info, localPath, contentUri, mimeType)
 }

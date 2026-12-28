@@ -90,6 +90,9 @@ class Wave9ServiceWiringTest {
         val imeSrc = locateFile(
             "app/src/main/java/com/tapwing/keyboard/ime/TapwingInputMethodService.kt",
             "src/main/java/com/tapwing/keyboard/ime/TapwingInputMethodService.kt"
+        ).readText() + "\n" + locateFile(
+            "app/src/main/java/com/tapwing/keyboard/ime/TapwingImePolicyHelpers.kt",
+            "src/main/java/com/tapwing/keyboard/ime/TapwingImePolicyHelpers.kt"
         ).readText()
 
         assertTrue(
