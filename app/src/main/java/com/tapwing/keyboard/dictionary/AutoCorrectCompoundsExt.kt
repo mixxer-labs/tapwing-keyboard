@@ -40,18 +40,37 @@ internal fun AutoCorrectAndGrammarRules.isLikelyValidGermanCompoundOrInflectionI
         val right = lower.substring(i)
         if (left in GERMAN_NON_COMPOUND_STARTS) continue
         if (right in LanguageVocabularies.germanNeverAutoCapMidSentence) continue
-        if (!isKnownStem(right)) continue
-        val rightIsNoun = primaryIndex.lowerToCanonical[right]?.firstOrNull()?.isUpperCase() == true ||
-            right in LanguageVocabularies.germanCapitalNouns
-        val baseLeftValid = rightIsNoun || (left !in LanguageVocabularies.germanNeverAutoCapMidSentence && right.length >= 4)
-        if (!baseLeftValid) continue
-        if (isKnownStem(left)) return true
-        for (fuge in arrayOf("s", "n", "en", "es", "er")) {
-            if (left.endsWith(fuge) && left.length - fuge.length >= 3 &&
-                isKnownStem(left.substring(0, left.length - fuge.length))
-            ) {
+        val leftValid = isKnownStem(left) || hasKnownFugenStem(left, ::isKnownStem)
+        if (!leftValid) continue
+        if (isKnownStem(right)) {
+            val rightIsNoun = primaryIndex.lowerToCanonical[right]?.firstOrNull()?.isUpperCase() == true ||
+                right in LanguageVocabularies.germanCapitalNouns
+            if (rightIsNoun || (left !in LanguageVocabularies.germanNeverAutoCapMidSentence && right.length >= 4)) {
                 return true
             }
+        }
+        // Support 3-part German compounds (e.g. "sprach" + "modell" + "datei", "kunden" + "service" + "team").
+        if (lower.length >= 13 && right.length >= 7) {
+            for (j in 3..(right.length - 3)) {
+                val mid = right.substring(0, j)
+                val tail = right.substring(j)
+                if (mid in LanguageVocabularies.germanNeverAutoCapMidSentence ||
+                    tail in LanguageVocabularies.germanNeverAutoCapMidSentence
+                ) continue
+                val midValid = isKnownStem(mid) || hasKnownFugenStem(mid, ::isKnownStem)
+                if (midValid && isKnownStem(tail)) return true
+            }
+        }
+    }
+    return false
+}
+
+private fun hasKnownFugenStem(part: String, isKnownStem: (String) -> Boolean): Boolean {
+    for (fuge in arrayOf("s", "n", "en", "es", "er")) {
+        if (part.endsWith(fuge) && part.length - fuge.length >= 3 &&
+            isKnownStem(part.substring(0, part.length - fuge.length))
+        ) {
+            return true
         }
     }
     return false

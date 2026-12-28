@@ -134,6 +134,10 @@ internal fun AutoCorrectAndGrammarRules.detectGrammarHintImpl(
         detectRealWordBigramHint(window, base, staticNgramTable)?.let { return it }
     }
 
+    if (base == "de") {
+        GermanOrthographyRules.detectGermanGrammarHint(window)?.let { return it }
+    }
+
     return null
 }
 
