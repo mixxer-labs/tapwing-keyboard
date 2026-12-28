@@ -540,7 +540,6 @@ fun TapwingKeyboardRoot(
                             }
                         }
                     }
-                }
 
                 if (!isFloating && prefs.keyboardBottomLiftDp > 0) {
                     Box(
@@ -556,6 +555,7 @@ fun TapwingKeyboardRoot(
                         footerHeight = footerHeight,
                         onSwitchLanguage = inputCallbacks.onSwitchLanguage
                     )
+                }
                 }
             }
             }

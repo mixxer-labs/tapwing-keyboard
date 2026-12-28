@@ -82,7 +82,7 @@ internal fun TapwingPreferencesRepository.fromPreferences(p: Preferences, profil
         showKeyPopupPreview = p[TapwingPreferencesRepository.Keys.SHOW_KEY_POPUP_PREVIEW] ?: true,
         keyboardHeight = parseEnumImpl(p[TapwingPreferencesRepository.Keys.KEYBOARD_HEIGHT], KeyboardHeightMode.NORMAL),
         keyboardScalePercent = (p[TapwingPreferencesRepository.Keys.KEYBOARD_SCALE_PERCENT] ?: 100).coerceIn(75, 135),
-        keyboardBottomLiftDp = (p[TapwingPreferencesRepository.Keys.KEYBOARD_BOTTOM_LIFT_DP] ?: 0).coerceIn(0, 48),
+        keyboardBottomLiftDp = (p[TapwingPreferencesRepository.Keys.KEYBOARD_BOTTOM_LIFT_DP] ?: 0).coerceIn(0, 120),
         showBottomNavBar = p[TapwingPreferencesRepository.Keys.SHOW_BOTTOM_NAV_BAR] ?: true,
         longPressDelayMs = (p[TapwingPreferencesRepository.Keys.LONG_PRESS_DELAY_MS] ?: 280).coerceIn(150, 500),
         oneHandedMode = parseEnumImpl(p[TapwingPreferencesRepository.Keys.ONE_HANDED_MODE], OneHandedMode.OFF),
@@ -256,7 +256,7 @@ internal fun TapwingPreferencesRepository.writePreferences(
     mutable[TapwingPreferencesRepository.Keys.SHOW_KEY_POPUP_PREVIEW] = next.showKeyPopupPreview
     mutable[TapwingPreferencesRepository.Keys.KEYBOARD_HEIGHT] = next.keyboardHeight.name
     mutable[TapwingPreferencesRepository.Keys.KEYBOARD_SCALE_PERCENT] = next.keyboardScalePercent.coerceIn(75, 135)
-    mutable[TapwingPreferencesRepository.Keys.KEYBOARD_BOTTOM_LIFT_DP] = next.keyboardBottomLiftDp.coerceIn(0, 48)
+    mutable[TapwingPreferencesRepository.Keys.KEYBOARD_BOTTOM_LIFT_DP] = next.keyboardBottomLiftDp.coerceIn(0, 120)
     mutable[TapwingPreferencesRepository.Keys.SHOW_BOTTOM_NAV_BAR] = next.showBottomNavBar
     mutable[TapwingPreferencesRepository.Keys.LONG_PRESS_DELAY_MS] = next.longPressDelayMs.coerceIn(150, 500)
     mutable[TapwingPreferencesRepository.Keys.ONE_HANDED_MODE] = next.oneHandedMode.name

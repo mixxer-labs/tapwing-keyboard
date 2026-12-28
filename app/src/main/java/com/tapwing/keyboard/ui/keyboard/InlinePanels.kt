@@ -197,7 +197,7 @@ fun KeyboardResizePanel(
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
                         ) { Text("−", fontSize = 14.sp) }
                         OutlinedButton(
-                            onClick = { onBottomLiftChange((prefs.keyboardBottomLiftDp + 6).coerceAtMost(48)) },
+                            onClick = { onBottomLiftChange((prefs.keyboardBottomLiftDp + 6).coerceAtMost(120)) },
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
                         ) { Text("+", fontSize = 14.sp) }
                     }

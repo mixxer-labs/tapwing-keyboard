@@ -183,4 +183,51 @@ class TouchModelTest {
         assertTrue(withOffset > withoutOffset)
         assertTrue(rKey.x > eKey.x)
     }
+
+    @Test
+    fun asyncPersonalTouchOffsetStoreNeverRunsCodecOnCallerThreadOrHoldsLockDuringIo() {
+        val file = tempFolder.newFile("touch_offsets_async.enc")
+        file.writeText("a:5.00,-2.00,10\n", Charsets.UTF_8)
+        val callerThread = Thread.currentThread()
+        val decryptOnCaller = java.util.concurrent.atomic.AtomicInteger(0)
+        val encryptOnCaller = java.util.concurrent.atomic.AtomicInteger(0)
+        val encryptStarted = java.util.concurrent.CountDownLatch(1)
+        val allowEncryptFinish = java.util.concurrent.CountDownLatch(1)
+        val slowCodec = object : com.tapwing.keyboard.data.TextEncryptionCodec {
+            override fun encrypt(plaintext: String): String {
+                if (Thread.currentThread() === callerThread) encryptOnCaller.incrementAndGet()
+                encryptStarted.countDown()
+                allowEncryptFinish.await(2, java.util.concurrent.TimeUnit.SECONDS)
+                return plaintext
+            }
+
+            override fun decrypt(raw: String): String? {
+                if (Thread.currentThread() === callerThread) decryptOnCaller.incrementAndGet()
+                return raw
+            }
+        }
+
+        val store = PersonalTouchOffsetStore(
+            file = file,
+            codec = slowCodec,
+            minSamplesPerKey = 5,
+            maxOffsetPx = 35f,
+            synchronousPersistence = false
+        )
+        assertEquals("loadFromDisk must not run on caller thread", 0, decryptOnCaller.get())
+
+        // Trigger async flush (>= FLUSH_EVERY_WRITES = 20)
+        repeat(25) {
+            store.recordTapOffset('b', 10f, -5f, allowed = true)
+        }
+        assertEquals("recordTapOffset must never encrypt on caller thread", 0, encryptOnCaller.get())
+        assertTrue("Expected async flush to start on background IO thread", encryptStarted.await(2, java.util.concurrent.TimeUnit.SECONDS))
+
+        // While encrypt() is still blocked on the IO thread, snapshot & record must NOT deadlock or block
+        val snapshot = store.offsetsSnapshot()
+        assertTrue("offsetsSnapshot must remain readable during async IO", snapshot.containsKey('b'))
+        store.recordTapOffset('c', 3f, 3f, allowed = true)
+        allowEncryptFinish.countDown()
+        store.clear()
+    }
 }

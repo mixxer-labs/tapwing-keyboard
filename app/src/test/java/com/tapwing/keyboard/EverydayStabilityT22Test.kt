@@ -112,6 +112,17 @@ class EverydayStabilityT22Test {
     }
 
     @Test
+    fun keyboardBottomLiftDpSupportsUpTo120AndClampsHigherValues() {
+        val maxPrefs = TapwingPrefs(keyboardBottomLiftDp = 120)
+        val maxJson = SettingsBackupCodec.exportToJson(maxPrefs)
+        assertEquals(120, SettingsBackupCodec.importFromJson(maxJson, TapwingPrefs()).keyboardBottomLiftDp)
+
+        val overMaxPrefs = TapwingPrefs(keyboardBottomLiftDp = 150)
+        val overMaxJson = SettingsBackupCodec.exportToJson(overMaxPrefs)
+        assertEquals(120, SettingsBackupCodec.importFromJson(overMaxJson, TapwingPrefs()).keyboardBottomLiftDp)
+    }
+
+    @Test
     fun classicRectKeysGivesZeroRadiusAndLargerHitArea() {
         assertEquals(
             0f,

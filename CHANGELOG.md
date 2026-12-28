@@ -4,6 +4,16 @@ All notable changes to Tapwing are documented in this file.
 
 ## [Unreleased]
 
+## [2.12.1] — `versionCode = 34` (2026-12-28)
+
+### Behoben
+- **ANRs & Einfrieren beim schnellen Tippen (`PersonalTouchOffsetStore`):** 5/5 ANR-Traces eines Honor-Geräts (Android 17) zeigten blockierten Main-Thread-IPC in `keystore2` über `PersonalTouchOffsetStore.getInstance()` (`loadFromDisk()`) und `recordTapOffset()` (`flushLocked()` alle 20 Taps). `PersonalTouchOffsetStore` nutzt jetzt `synchronousPersistence = false` mit eigenem Single-Thread-IO-Executor, lock-freiem Disk-/KeyStore-Zugriff, `storeGeneration`-Schutz gegen Wipe-Races und `flushExistingAsync()` bei `onFinishInputView`/`onDestroy`.
+- **Überholte Vorschlags-Jobs beim schnellen Tippen:** `TextInputCoordinator` verwaltet jetzt `suggestionJob` und bricht vorherige Berechnungen bei neuem Anschlag bzw. leerem/selektiertem Kontext kooperativ ab.
+- **Abstand unten (`keyboardBottomLiftDp`) ohne Wirkung & überlapptes Globus-Icon:** In `TapwingKeyboardRoot` schloss die `Column` versehentlich vor dem Lift-`Box` und `KeyboardBottomNavBar`, sodass beide im übergeordneten `Box` über den Tasten lagen (0 px Effekt, Globus-Icon über der `,`-Taste). Die schließende Klammer wurde hinter `KeyboardBottomNavBar` verschoben.
+
+### Geändert
+- **Abstand unten bis `120 dp`:** Maximalwert von `keyboardBottomLiftDp` von `48 dp` auf `120 dp` erhöht (`SettingsBasicsScreen`, `InlinePanels`, `TapwingPreferencesCodecExt`, `SettingsBackupCodec`).
+
 ## [2.12.0] — `versionCode = 33` (2026-12-28)
 
 > Hinweis: `versionCode = 32` wurde bereits am `2026-12-26` durch den Play-Upload `v2.11.2` belegt (Workflow-Run `51933478147`).

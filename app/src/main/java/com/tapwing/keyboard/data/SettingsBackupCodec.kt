@@ -103,7 +103,7 @@ object SettingsBackupCodec {
             put("showKeyPopupPreview", prefs.showKeyPopupPreview)
             put("keyboardHeight", prefs.keyboardHeight.name)
             put("keyboardScalePercent", prefs.keyboardScalePercent.coerceIn(75, 135))
-            put("keyboardBottomLiftDp", prefs.keyboardBottomLiftDp.coerceIn(0, 48))
+            put("keyboardBottomLiftDp", prefs.keyboardBottomLiftDp.coerceIn(0, 120))
             put("showBottomNavBar", prefs.showBottomNavBar)
             put("longPressDelayMs", prefs.longPressDelayMs.coerceIn(150, 500))
             put("oneHandedMode", prefs.oneHandedMode.name)
@@ -309,7 +309,7 @@ object SettingsBackupCodec {
             showKeyPopupPreview = obj.optBoolean("showKeyPopupPreview", base.showKeyPopupPreview),
             keyboardHeight = parseEnum(obj.optString("keyboardHeight"), base.keyboardHeight),
             keyboardScalePercent = obj.optInt("keyboardScalePercent", base.keyboardScalePercent).coerceIn(75, 135),
-            keyboardBottomLiftDp = obj.optInt("keyboardBottomLiftDp", base.keyboardBottomLiftDp).coerceIn(0, 48),
+            keyboardBottomLiftDp = obj.optInt("keyboardBottomLiftDp", base.keyboardBottomLiftDp).coerceIn(0, 120),
             showBottomNavBar = obj.optBoolean("showBottomNavBar", base.showBottomNavBar),
             longPressDelayMs = obj.optInt("longPressDelayMs", base.longPressDelayMs).coerceIn(150, 500),
             oneHandedMode = parseEnum(obj.optString("oneHandedMode"), base.oneHandedMode),

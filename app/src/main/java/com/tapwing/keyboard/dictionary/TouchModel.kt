@@ -281,7 +281,8 @@ class PersonalTouchOffsetStore(
     private val file: File,
     private val codec: TextEncryptionCodec,
     private val minSamplesPerKey: Int = MIN_SAMPLES_PER_KEY,
-    private val maxOffsetPx: Float = MAX_OFFSET_PX
+    private val maxOffsetPx: Float = MAX_OFFSET_PX,
+    private val synchronousPersistence: Boolean = true
 ) {
     private data class KeyStat(
         var sumDx: Double = 0.0,
@@ -292,9 +293,18 @@ class PersonalTouchOffsetStore(
     private val stats = ConcurrentHashMap<Char, KeyStat>()
     private val lock = Any()
     private var dirtyWrites = 0
+    private var storeGeneration = 0L
+    @Volatile
+    private var flushScheduled = false
 
     init {
-        loadFromDisk()
+        if (synchronousPersistence) {
+            loadFromDisk(expectedGeneration = 0L)
+        } else {
+            ioExecutor.execute {
+                loadFromDisk(expectedGeneration = 0L)
+            }
+        }
     }
 
     fun recordTapOffset(
@@ -308,6 +318,8 @@ class PersonalTouchOffsetStore(
         val clampedDx = dx.coerceIn(-maxOffsetPx, maxOffsetPx).toDouble()
         val clampedDy = dy.coerceIn(-maxOffsetPx, maxOffsetPx).toDouble()
         val lower = key.lowercaseChar()
+        var syncPayload: Pair<String, Long>? = null
+        var shouldScheduleAsync = false
         synchronized(lock) {
             val stat = stats.getOrPut(lower) { KeyStat() }
             if (stat.count >= MAX_SAMPLES_PER_KEY) {
@@ -322,7 +334,20 @@ class PersonalTouchOffsetStore(
             stat.count += 1
             dirtyWrites += 1
             if (dirtyWrites >= FLUSH_EVERY_WRITES) {
-                flushLocked()
+                if (synchronousPersistence) {
+                    syncPayload = snapshotForFlushLocked() to storeGeneration
+                } else if (!flushScheduled) {
+                    flushScheduled = true
+                    shouldScheduleAsync = true
+                }
+            }
+        }
+        syncPayload?.let { (plaintext, gen) ->
+            writeSnapshotToDisk(plaintext, gen)
+        }
+        if (shouldScheduleAsync) {
+            ioExecutor.execute {
+                flushAsyncNow()
             }
         }
     }
@@ -342,24 +367,58 @@ class PersonalTouchOffsetStore(
     }
 
     fun flush() {
-        synchronized(lock) {
-            if (dirtyWrites > 0) {
-                flushLocked()
+        val payload = synchronized(lock) {
+            if (dirtyWrites <= 0) return
+            snapshotForFlushLocked() to storeGeneration
+        }
+        writeSnapshotToDisk(payload.first, payload.second)
+    }
+
+    fun flushAsync() {
+        val shouldSchedule = synchronized(lock) {
+            if (dirtyWrites <= 0 || flushScheduled) false
+            else {
+                flushScheduled = true
+                true
             }
         }
+        if (shouldSchedule) {
+            ioExecutor.execute {
+                flushAsyncNow()
+            }
+        }
+    }
+
+    private fun flushAsyncNow() {
+        val payload = synchronized(lock) {
+            flushScheduled = false
+            if (dirtyWrites <= 0) return
+            snapshotForFlushLocked() to storeGeneration
+        }
+        writeSnapshotToDisk(payload.first, payload.second)
     }
 
     fun clear() {
         synchronized(lock) {
+            storeGeneration += 1L
             stats.clear()
             dirtyWrites = 0
+            flushScheduled = false
+        }
+        if (synchronousPersistence) {
             if (file.exists()) {
                 runCatching { file.delete() }
+            }
+        } else {
+            ioExecutor.execute {
+                if (file.exists()) {
+                    runCatching { file.delete() }
+                }
             }
         }
     }
 
-    private fun flushLocked() {
+    private fun snapshotForFlushLocked(): String {
         val sb = StringBuilder(stats.size * 24)
         for ((ch, stat) in stats.entries.sortedBy { it.key }) {
             if (stat.count <= 0) continue
@@ -370,37 +429,60 @@ class PersonalTouchOffsetStore(
                 .append("%.2f".format(java.util.Locale.ROOT, meanDy)).append(',')
                 .append(stat.count).append('\n')
         }
+        dirtyWrites = 0
+        return sb.toString()
+    }
+
+    private fun writeSnapshotToDisk(plaintext: String, expectedGeneration: Long) {
+        val stillCurrent = synchronized(lock) { storeGeneration == expectedGeneration }
+        if (!stillCurrent) return
         EncryptedFileStore.writeEncryptedAtomically(
             file = file,
-            plaintext = sb.toString(),
+            plaintext = plaintext,
             codec = codec,
             tempPrefix = "touch_offsets_"
         )
-        dirtyWrites = 0
     }
 
-    private fun loadFromDisk() {
+    private fun loadFromDisk(expectedGeneration: Long) {
         val res = EncryptedFileStore.readDecrypted(file, codec) ?: return
-        synchronized(lock) {
-            stats.clear()
-            for (rawLine in res.plaintext.lineSequence()) {
-                val line = rawLine.trim()
-                if (line.length < 5 || line[1] != ':') continue
-                val ch = line[0].lowercaseChar()
-                if (!ch.isLetter()) continue
-                val parts = line.substring(2).split(',')
-                if (parts.size != 3) continue
-                val meanDx = parts[0].toDoubleOrNull() ?: continue
-                val meanDy = parts[1].toDoubleOrNull() ?: continue
-                val count = parts[2].toIntOrNull()?.coerceIn(1, MAX_SAMPLES_PER_KEY) ?: continue
-                if (!meanDx.isFinite() || !meanDy.isFinite()) continue
-                val clampedDx = meanDx.coerceIn(-maxOffsetPx.toDouble(), maxOffsetPx.toDouble())
-                val clampedDy = meanDy.coerceIn(-maxOffsetPx.toDouble(), maxOffsetPx.toDouble())
-                stats[ch] = KeyStat(sumDx = clampedDx * count, sumDy = clampedDy * count, count = count)
+        val parsed = HashMap<Char, KeyStat>()
+        for (rawLine in res.plaintext.lineSequence()) {
+            val line = rawLine.trim()
+            if (line.length < 5 || line[1] != ':') continue
+            val ch = line[0].lowercaseChar()
+            if (!ch.isLetter()) continue
+            val parts = line.substring(2).split(',')
+            if (parts.size != 3) continue
+            val meanDx = parts[0].toDoubleOrNull() ?: continue
+            val meanDy = parts[1].toDoubleOrNull() ?: continue
+            val count = parts[2].toIntOrNull()?.coerceIn(1, MAX_SAMPLES_PER_KEY) ?: continue
+            if (!meanDx.isFinite() || !meanDy.isFinite()) continue
+            val clampedDx = meanDx.coerceIn(-maxOffsetPx.toDouble(), maxOffsetPx.toDouble())
+            val clampedDy = meanDy.coerceIn(-maxOffsetPx.toDouble(), maxOffsetPx.toDouble())
+            parsed[ch] = KeyStat(sumDx = clampedDx * count, sumDy = clampedDy * count, count = count)
+        }
+        val legacyPlaintextToRewrite = synchronized(lock) {
+            if (storeGeneration != expectedGeneration) return
+            for ((ch, diskStat) in parsed) {
+                val existing = stats[ch]
+                if (existing == null) {
+                    stats[ch] = diskStat
+                } else {
+                    // Merge taps recorded on the main thread before async load completed
+                    val totalCount = (existing.count + diskStat.count).coerceAtMost(MAX_SAMPLES_PER_KEY)
+                    val scale = if (existing.count + diskStat.count > MAX_SAMPLES_PER_KEY) {
+                        MAX_SAMPLES_PER_KEY.toDouble() / (existing.count + diskStat.count)
+                    } else 1.0
+                    existing.sumDx = (diskStat.sumDx + existing.sumDx) * scale
+                    existing.sumDy = (diskStat.sumDy + existing.sumDy) * scale
+                    existing.count = totalCount
+                }
             }
-            if (res.wasLegacyPlaintext) {
-                flushLocked()
-            }
+            if (res.wasLegacyPlaintext) snapshotForFlushLocked() to storeGeneration else null
+        }
+        legacyPlaintextToRewrite?.let { (plaintext, gen) ->
+            writeSnapshotToDisk(plaintext, gen)
         }
     }
 
@@ -412,6 +494,10 @@ class PersonalTouchOffsetStore(
         private const val MAX_OFFSET_PX = 35f
         private const val FLUSH_EVERY_WRITES = 20
 
+        private val ioExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+            Thread(r, "tapwing-touch-offsets-io").apply { isDaemon = true }
+        }
+
         @Volatile
         private var instance: PersonalTouchOffsetStore? = null
 
@@ -422,9 +508,17 @@ class PersonalTouchOffsetStore(
                     val appCtx = context.applicationContext ?: context
                     val file = File(appCtx.noBackupFilesDir, FILE_NAME)
                     val codec = AndroidKeyStoreFileCodec(KEY_ALIAS)
-                    PersonalTouchOffsetStore(file = file, codec = codec).also { instance = it }
+                    PersonalTouchOffsetStore(
+                        file = file,
+                        codec = codec,
+                        synchronousPersistence = false
+                    ).also { instance = it }
                 }
             }
+        }
+
+        internal fun flushExistingAsync() {
+            instance?.flushAsync()
         }
 
         internal fun clearInstanceForWipe(context: Context) {

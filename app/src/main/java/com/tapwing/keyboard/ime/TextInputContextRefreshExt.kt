@@ -14,6 +14,7 @@ import com.tapwing.keyboard.ui.keyboard.KeyboardPanelMode
 import com.tapwing.keyboard.ui.keyboard.ShiftState
 import com.tapwing.keyboard.undo.UndoAnchor
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -113,6 +114,8 @@ internal fun TextInputCoordinator.refreshContextAndSuggestionsImpl(host: TextInp
         target?.getSurroundingSnapshot(160, 120)
     }
     if (snapshot == null || snapshot.selected.isNotEmpty()) {
+        suggestionJob?.cancel()
+        suggestionJob = null
         suggestionGeneration.incrementAndGet()
         profileLearningController.clear()
         lastSuggestionKey = ""
@@ -231,11 +234,15 @@ internal fun TextInputCoordinator.refreshContextAndSuggestionsImpl(host: TextInp
         !prefs.incognitoMode && !noPersonalizedLearning
     val touchProviderSnapshot = if (needTouchOffsets) touchOffsetStoreProvider else null
 
-    host.scope.launch {
+    suggestionJob?.cancel()
+    suggestionJob = host.scope.launch {
         val nextSuggestions = withContext(Dispatchers.Default) {
+            ensureActive()
             // Load trigram assets & personal touch offsets strictly off the main/IME thread.
             val trigramTableSnapshot = trigramProviderSnapshot?.invoke(activeLocaleSnapshot)
+            ensureActive()
             val offsetsSnapshot = touchProviderSnapshot?.invoke()?.offsetsSnapshot().orEmpty()
+            ensureActive()
             SuggestionEngine.suggestionsFor(
                 textBeforeCursor = before,
                 locale = activeLocaleSnapshot,

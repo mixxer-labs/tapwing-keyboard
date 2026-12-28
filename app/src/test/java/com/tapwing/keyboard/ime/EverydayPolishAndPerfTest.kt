@@ -155,4 +155,33 @@ class EverydayPolishAndPerfTest {
         assertTrue(coord.performRedo(endTarget))
         assertEquals("Hallo", endTarget.text)
     }
+
+    @Test
+    fun refreshContextCancelsPreviousSuggestionJobOnRapidTyping() {
+        val started = java.util.concurrent.atomic.AtomicInteger(0)
+        val cancelled = java.util.concurrent.atomic.AtomicInteger(0)
+        val coord = TextInputCoordinator(
+            trigramTableProvider = {
+                val idx = started.incrementAndGet()
+                if (idx == 1) {
+                    try {
+                        Thread.sleep(300L)
+                    } catch (_: InterruptedException) {
+                        cancelled.incrementAndGet()
+                    }
+                }
+                TrigramTable.empty("de")
+            }
+        )
+        val host = CountingHost()
+        try {
+            coord.refreshContextAndSuggestions(host, FakeTextTarget("a"), force = true)
+            val firstJob = coord.suggestionJob
+            assertNotNull("Expected suggestionJob to be tracked on coordinator", firstJob)
+            coord.refreshContextAndSuggestions(host, FakeTextTarget("ab"), force = true)
+            assertTrue("Expected previous suggestionJob to be cancelled on next keystroke", firstJob?.isCancelled == true)
+        } finally {
+            host.close()
+        }
+    }
 }

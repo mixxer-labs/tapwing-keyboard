@@ -337,7 +337,7 @@ internal fun PreferencesScreen(
                                         onUpdatePrefs { it.copy(keyboardBottomLiftDp = next) }
                                     }
                                 },
-                                valueRange = 0f..48f
+                                valueRange = 0f..120f
                             )
                         }
                         AppleHairlineDivider(startIndent = 16.dp)
