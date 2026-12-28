@@ -1,5 +1,6 @@
-New in Tapwing 2.11.2:
-• Fixed swipe-left Backspace word delete & Text Edit selection (SEL)
-• Floating & hardware keyboard companion bar, clearer long-press popups
-• Faster autocorrect lookup, 11-language emoji search, LRA haptics & encrypted full backup
-• Voice dictation in Translate panel, targetSdk 37 (Android 17) & emulator QA fixes
+New in Tapwing 2.12.0:
+• System-adaptive defaults out of the box (System theme, Material You on Android 12+, system locales) with upgrade preservation
+• German neural swipe enabled & EN/DE tuned (DE 77% Top-1 / 85% Top-3, EN 76% / 85% on real FUTO traces)
+• Trigram next-word prediction & linear reranking (WER −56% DE / −62% EN, +10 pp on omissions)
+• Stronger German rules (3-part compounds, seid/seit, du/Sie, ß→ss) & mixed DE/EN dictation
+• Off-main-thread trigram loading & faster keystrokes

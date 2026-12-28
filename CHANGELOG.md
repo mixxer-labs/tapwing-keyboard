@@ -4,11 +4,35 @@ All notable changes to Tapwing are documented in this file.
 
 ## [Unreleased]
 
-### Audit Phase 0–3: Qualität, Offline-Intelligenz, Umstieg & Modularisierung (`#503`–`#532`)
-- **Evaluations-Harness & Baseline (T0.1–T0.2, `#503`–`#504`):** Konsolidierte `docs/OWNER_TODO.md`, `docs/DECISIONS.md` und leak-freier Held-Out-Split (`tatoeba_{de,en}_2000.tsv.gz`, `id % 10 == 9`) samt Qualitäts-Harness (`QualityHarnessTest.kt`).
-- **Besseres Tippen & Wischen (T1.1–T1.5, `#505`–`#509`):** Räumliches `TouchModel` (Noisy Channel), `SpaceRepair` (fehlende/versehentliche Leerzeichen), gehärtete Autokorrektur-Vertrauensregeln samt Stärkewahl (`SuggestionSpan`), DE/EN 150k- & 11× 60k-Wörterbücher (`BinaryDictionaryTrie` + `TrigramModel`, `MicroNeuralReranker` entfernt) sowie MIT-lizenziertes `SKNN`-v1-Swipe-Modell (`en` aktiviert nach bestandenem FUTO-Gate; `de`/`es`/`fr` bleiben auf DTW). Messwerte siehe `docs/QUALITY_RESULTS.md`.
-- **Diktat, Alltag & Umstieg (T2.1–T2.5, `#510`–`#514`):** 2-Minuten-RAM-Retry und bidirektionaler Roh-/Bereinigt-Tausch beim Diktat, Ablauf-Label in der Zwischenablage, klassische Rechtecktasten, Langdruck-Menü für Vorschläge, Import offener HeliBoard-/SwiftKey-Wörterbücher, 3-Schritt-Onboarding, opt-in Multi-Word-Glide-Typing sowie Touch-Pfad-, Macrobenchmark- und Barrierefreiheitstests (RTL, 200-%-Schrift, 48 dp).
-- **Wartbarkeit & Cleanup (P3.1–P3.10 & Paket-Splits, `#515`–`#532`):** Obsolete Audit-/QA-Berichte und lokale Pfade entfernt, `.gemini/settings.json` aus Git entfernt, `app/lint-baseline.xml` geleert (0 Fehler), `CoverageRatchet*Test` in 5 Domain-Tests aufgeteilt (70-%-Kover-Gate grün), alle Logikdateien unter `app/src/main/` auf `<= 600` Zeilen modularisiert (`D3.2`) und 158 verifiziert ungenutzte `strings.xml`-Einträge über alle 9 Locales entfernt (Lint-Warnungen Debug 241 → 78, Release 239 → 76).
+## [2.12.0] — `versionCode = 32` (2026-12-28)
+
+### Neu
+- **Deutsches Neural-Swipe (`SKNN` v1 + Umlaut/ß-Fallback, `#535`):** `de` ist standardmäßig in `DEFAULT_ENABLED_LOCALES` freigeschaltet. Auf dem unberührten Held-Out-Set `futo_swipe_de_300.jsonl.gz` (MIT, echte menschliche Spuren) steigt Top-1 von `59,00 %` (DTW) auf **`77,00 %`** (+18,00 pp; Top-3 **`85,33 %`**, in-Pack **`81,91 %` / `90,78 %`**) bei `p95 = 13,51 ms`.
+- **Opt-in lokaler `SwipeTraceRecorder` (`#535`):** Standardmäßig aus, max. 500 anonymisierte Spuren nur lokal, manueller Export/Löschen, hart blockiert in privaten Feldern, Inkognito-Modus, Passwortfeldern und bei `IME_FLAG_NO_PERSONALIZED_LEARNING`.
+- **Deutsche Rechtschreib- & Grammatikregeln (`#538`):** `GermanOrthographyRules` (eindeutige Vor-1996-Kurz-Vokal-`ß`→`ss`-Hinweise ohne Antasten legitimer `ß`-Wörter wie `Straße`, `Maße`, `Buße`, `groß`, `weiß`, `Fuß`, `Gruß`, `Spaß`), deterministische `seid <Zeitangabe>`→`seit`-Hints, konservative `du`/`Sie`-Konsistenz-Chips (niemals Autokorrektur) sowie Unterstützung 3-teiliger deutscher Komposita (z. B. `Sprachmodelldatei`).
+- **Getrennte Qualitäts- & Code-Switching-Suites (`#537`, `#538`):** `PredictionRecallEvalTest` (getrennt nach Tippfehlern, Folgewort, Präfix mit Recall@10), `MixedDeEnDictationEvalTest` (25 Fälle, `25/25 = 100 %`) und `GermanAndBilingualCorpusTest` (Komposita, Großschreibung, `das`/`dass`, `seid`/`seit`, `du`/`Sie`, Vor-1996-`ß`, bilinguales DE/EN).
+- **Qualitäts-Harness, Touch-Modell & Offline-Wörterbücher (Audit Phase 0–2, `#503`–`#514`):** Räumliches `TouchModel`, `SpaceRepair`, gehärtete Autokorrektur-Vertrauensregeln, DE/EN 150k- & 11× 60k-Wörterbücher mit Trigrammen, 2-Minuten-RAM-Retry und Roh-/Bereinigt-Tausch beim Diktat, Ablauf-Label in der Zwischenablage, klassische Rechtecktasten, Langdruck-Menü für Vorschläge, offener HeliBoard-/SwiftKey-Wörterbuchimport, 3-Schritt-Onboarding und opt-in Multi-Word-Glide-Typing.
+- **Dokumentation:** `docs/DEFAULTS.md` (alle Standardwerte & Messgründe) und `docs/RELEASE_QA.md` (Emulator-, Monkey-, Manifest- & 16-KB-ELF-Nachweis).
+
+### Geändert
+- **Systemadaptive Defaults ab Werk mit Upgrade-Erhalt (`#534`, `D4.1`):** Neuinstallationen starten mit `darkMode = SYSTEM`, `themeMode = DYNAMIC` ab Android 12 (sonst `SLATE`), `enabledLocales` aus `LocaleList.getDefault()` und `showSpacebarLanguageLabel = (enabledLocales.size > 1)`. Bestandsnutzer (`2.11.1`) behalten über `DEFAULTS_MIGRATION_VERSION = 1` ihre bisherigen Defaults; explizite Nutzerwahl wird nie überschrieben.
+- **Swipe-Decoding-Tuning (`#536`, `D4.2`):** Optimiert ausschließlich auf strikt disjunkten FUTO-`swipe-5`-Splits (`n=986` EN, `n=1.094` DE): `beamWidth = 32`, `lengthNormAlpha = 0.0`, `priorWeight = 0.8`, Trie-Cap `80k` (EN) / `150k` (DE) und Ausschluss eindeutiger Vor-1996-`ß`-Schreibweisen im DE-Trie. Held-Out EN steigt auf **`75,67 %` Top-1 / `84,67 %` Top-3** (`p95 = 13,56 ms`), DE auf **`77,00 %` / `85,33 %`** (`p95 = 13,51 ms`).
+- **Trigramm-Verdrahtung & lineares Re-Ranking (`#537`, `D4.3`):** Bestehende `TrigramTable.nextWordScores` in `SuggestionEngine` verdrahtet (+0 Bytes APK-Delta), lineares Re-Ranking (Distanz, `ln1p(freq)`, Bigramm, Trigramm, Touch-LL) samt `!hasStrongPrefixMatch`- und Seltene-Wörter-Guard (`100x` + `freq >= 1000`). Held-Out DE: WER **`7,25 %`**, FC **`0,13 %`**, Keystroke Savings **`39,16 %`**, `NEXT T1 +3,09 pp`, `PREFIX2 T1 +4,72 pp`, `OMIT T1 +10,38 pp`; EN: WER **`5,30 %`**, FC **`0,21 %`**, Keystroke Savings **`39,09 %`**, `NEXT T1 +3,73 pp`, `PREFIX2 T1 +6,67 pp`, `OMIT T1 +10,35 pp`.
+
+### Behoben
+- **Main-Thread-I/O & Allokationen (`#539`):** `trigramTableProvider` und `touchOffsetStoreProvider?.offsetsSnapshot()` laufen jetzt strikt in `withContext(Dispatchers.Default)` (0 synchrone Aufrufe auf dem Caller-Thread); `buildMap`-/`joinToString`-/`firstOrNull`-Allokationen auf dem Tasten-Hot-Path entfernt.
+- **Beam-Search-Allokationen & EN-Akzent-Regression (`#535`, `#536`):** `ACCENT_FALLBACKS` für `"en"` übersprungen, `lastLogitIdx` + `IntArray(256)`-Lookup und `IdentityHashMap<TrieNode, BeamState>` ohne String-Allokationen im CTC-Beam-Loop.
+- **`"das das"`-Stotterer im gemischten DE/EN-Diktat (`#537`):** Bleibt nur noch direkt nach `"dass"` erhalten (`"dass das das Ziel ist"`).
+- **Test-Stabilität (`#536`):** Synchronisierte `FakeTextInputHost.updateUiState` in `TextInputCoordinatorTest` beseitigt CI-Race.
+
+### Entfernt
+- `MicroNeuralReranker` (`C2`), obsolete Audit-/QA-Altberichte, `.gemini/settings.json` aus Git sowie 158 ungenutzte `strings.xml`-Einträge über alle 9 Locales (`#515`–`#532`).
+
+### Bekannte Einschränkungen
+- **85-%-EN-Top-1-Wischziel:** Mit den eingefrorenen 2,1-MB-`SKNN`-v1-Gewichten liegt reales EN bei `75,67 %` Top-1 (`84,67 %` Top-3) unter `p95 <= 15 ms` lokal (`D4.2`).
+- **200-%-Schriftgrad (P2):** Auf dem Onboarding-Schritt 3 wird `EN · 4 GB RA...` neben dem `Recommended`-Badge leicht gekürzt (weiterhin bedien- und scrollbar).
+- **Hardware-Tests offen:** Vibrationsgefühl, echtes Mikrofon/Raumakustik, Finger-Ergonomie, API-29/34/37-Hardware-Stichprobe und menschlicher Blindtest (`docs/RELEASE_QA.md`, `docs/OWNER_TODO.md`).
+- **`es`/`fr`-Neural-Swipe:** Bleiben auf geometrischem DTW, bis reale Datensätze das Gate belegen.
 
 ## [2.11.1] — `versionCode = 31` (2026-12-21)
 
