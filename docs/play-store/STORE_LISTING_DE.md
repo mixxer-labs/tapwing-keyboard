@@ -1,6 +1,6 @@
 # Google Play Store Listing — Deutsch (`de-DE`)
 
-> Bereit für Copy & Paste in die Google Play Console (markenrechtlich sauber, innerhalb der Google-Play-Zeichenlimits). Aktuelle Serie: `2.11.x` (Nachfolger von `2.10.x`).
+> Bereit für Copy & Paste in die Google Play Console (markenrechtlich sauber, innerhalb der Google-Play-Zeichenlimits). Aktuelle Serie: `2.12.x` (Nachfolger von `2.11.x`).
 
 ---
 
@@ -51,13 +51,14 @@ LIZENZ & QUELLCODE
 Freie Open-Source-Software (GPL-3.0-or-later) mit GPLv3-Zusatzerlaubnis nach Abschnitt 7 für Bibliotheken von Google ML Kit / Google Play services. Quellcode: https://github.com/mixxermannipro/tapwing-keyboard — Name und Logo „Tapwing“ sind Marken und nicht unter der GPL lizenziert (siehe TRADEMARKS.md im Repository).
 ```
 
-## Versionshinweise (`2.11.x` — max. 500 Zeichen)
+## Versionshinweise (`2.12.x` — max. 500 Zeichen)
 ```text
-Neu in Tapwing 2.11.x:
-• Diktat-Upgrade: keine Stille-Halluzinationen, bis 10 Min. & 2,4 s Denkpausen, universeller Namensschutz, 10 weitere Sprachen + Empfehlung vom Tapwing-Macher
-• Tippen & Vorhersage: DE/EN stark verbessert + Alltagsfixes für alle 15 Tastatur- & 9 App-Sprachen
-• Modernes Inline-Autofill & Passkeys (Material 3 Expressive)
-• Zwischenablage: besserer Secret-/OTP-Schutz & kein Wiederauftauchen gelöschter Einträge
+Neu in Tapwing 2.12.0:
+• Systemadaptive Defaults ab Werk (Hell/Dunkel, Material You ab Android 12, Systemsprachen) mit Upgrade-Erhalt
+• Deutsches Neural-Swipe aktiviert & EN/DE getuned (DE 77 % Top-1 / 85 % Top-3, EN 76 % / 85 % auf echten FUTO-Spuren)
+• Trigramm-Vorhersage & besseres Re-Ranking (WER −56 % DE / −62 % EN, +10 pp bei vergessenen Buchstaben)
+• Neue DE-Regeln (Komposita, seid/seit, du/Sie, ß→ss) & gemischtes DE/EN-Diktat
+• Trigramm-Laden off-main-thread, schnellerer Tastendruck
 ```
 
 ## Store-Kategorie & Tags
