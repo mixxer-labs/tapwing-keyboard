@@ -78,11 +78,6 @@ import com.tapwing.keyboard.ui.keyboard.icon
 import com.tapwing.keyboard.ui.keyboard.title
 import kotlinx.coroutines.launch
 
-private enum class WritingAidMode {
-    RULES,
-    LOCAL_LLM,
-    CLOUD
-}
 @Composable
 internal fun WritingToolsSettingsScreen(
     prefs: TapwingPrefs,
@@ -492,136 +487,17 @@ internal fun WritingToolsSettingsScreen(
 
             // 4. Tiny, uncluttered Advanced disclosure
             item {
-                AppleGroupedSurface {
-                    SettingsDisclosure(stringResource(R.string.wa_advanced), advancedExpanded) {
-                        advancedExpanded = !advancedExpanded
-                    }
-                    AnimatedVisibility(
-                        visible = advancedExpanded,
-                        enter = expandVertically(TapwingMotion.defaultSpatial()) +
-                            fadeIn(TapwingMotion.fastEffects()),
-                        exit = shrinkVertically(TapwingMotion.fastSpatial()) +
-                            fadeOut(TapwingMotion.fastEffects())
-                    ) {
-                        Column {
-                            AppleHairlineDivider(startIndent = 16.dp)
-                            val fallbackOptions = listOf(
-                                DropdownOption(AiProviderType.LOCAL_RULES, stringResource(R.string.wa_mode_instant)),
-                                DropdownOption(AiProviderType.LOCAL_LLM, stringResource(R.string.wa_mode_local_ai))
-                            ) + cloudProviders.filter { secureKeyStorage.hasKey(it) || it == prefs.aiFallbackProvider }.map {
-                                DropdownOption(it, it.localizedLabel())
-                            }
-                            MinimalDropdownRow(
-                                title = stringResource(R.string.settings_fallback_provider),
-                                selectedValue = prefs.aiFallbackProvider,
-                                options = fallbackOptions.distinctBy { it.value },
-                                onSelect = { prov ->
-                                    val defFallbackModel = if (prov == AiProviderType.LOCAL_LLM) {
-                                        bestInstalledLlm?.first?.id ?: prefs.selectedLlmModelId
-                                    } else if (CloudProviderPolicy.isCloudProvider(prov)) {
-                                        AiModelCatalog.defaultTextModelFor(prov)
-                                    } else {
-                                        ""
-                                    }
-                                    val applyFallback = {
-                                        onUpdatePrefs {
-                                            val updatedConsent = if (CloudProviderPolicy.isCloudProvider(prov)) {
-                                                it.consentedCloudProviders + prov.name
-                                            } else {
-                                                it.consentedCloudProviders
-                                            }
-                                            it.copy(
-                                                aiFallbackProvider = prov,
-                                                aiFallbackModel = defFallbackModel,
-                                                consentedCloudProviders = updatedConsent
-                                            )
-                                        }
-                                    }
-                                    if (!CloudProviderPolicy.isCloudProvider(prov) ||
-                                        CloudProviderPolicy.hasConsent(prefs.consentedCloudProviders, prov)
-                                    ) {
-                                        applyFallback()
-                                    } else {
-                                        pendingConsentAction = prov to applyFallback
-                                    }
-                                }
-                            )
-                            if (activeMode == WritingAidMode.CLOUD) {
-                                AppleHairlineDivider(startIndent = 16.dp)
-                                var customModelDraft by remember(prefs.aiModel) { mutableStateOf(prefs.aiModel) }
-                                var customModelSaved by remember { mutableStateOf(false) }
-                                val modelValidation = SettingsInputValidator.validateCustomModelId(customModelDraft)
-                                Column(
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.wa_custom_model_id),
-                                        fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    AppleInlineField(
-                                        value = customModelDraft,
-                                        onValueChange = {
-                                            customModelDraft = it
-                                            customModelSaved = false
-                                        },
-                                        placeholder = AiModelCatalog.defaultTextModelFor(prefs.aiProvider)
-                                    )
-                                    if (modelValidation is ValidationResult.Error) {
-                                        Text(
-                                            text = modelValidation.reason.localizedMessage(),
-                                            fontSize = 12.sp,
-                                            color = MaterialTheme.colorScheme.error
-                                        )
-                                    } else if (customModelSaved) {
-                                        Text(
-                                            text = stringResource(R.string.settings_saved_short),
-                                            fontSize = 12.sp,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                    Button(
-                                        onClick = {
-                                            val resolved = customModelDraft.trim()
-                                                .ifBlank { AiModelCatalog.defaultTextModelFor(prefs.aiProvider) }
-                                            onUpdatePrefs { it.copy(aiModel = resolved) }
-                                            customModelSaved = true
-                                        },
-                                        enabled = modelValidation.isValid && customModelDraft.trim() != prefs.aiModel,
-                                        shape = RoundedCornerShape(10.dp),
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Text(stringResource(R.string.btn_save), fontSize = 13.sp)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-@Composable
-internal fun AiModelReference(provider: AiProviderType, model: String = "") {
-    val url = AiModelCatalog.modelsUrl(provider) ?: return
-    val context = LocalContext.current
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = { context.openSettingsLink(url) }, modifier = Modifier.weight(1f, fill = false)) {
-            Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(R.string.ai_model_catalog))
-        }
-        if (model.isNotBlank()) {
-            IconButton(onClick = {
-                context.getSystemService(ClipboardManager::class.java)
-                    ?.setPrimaryClip(ClipData.newPlainText("Model ID", model.trim()))
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                    Toast.makeText(context, R.string.ai_model_copied, Toast.LENGTH_SHORT).show()
-                }
-            }) {
-                Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.ai_model_copy))
+                WritingAidAdvancedCard(
+                    prefs = prefs,
+                    activeMode = activeMode,
+                    cloudProviders = cloudProviders,
+                    secureKeyStorage = secureKeyStorage,
+                    bestInstalledLlm = bestInstalledLlm,
+                    advancedExpanded = advancedExpanded,
+                    onToggleExpanded = { advancedExpanded = !advancedExpanded },
+                    onUpdatePrefs = onUpdatePrefs,
+                    onRequestConsent = { prov, action -> pendingConsentAction = prov to action }
+                )
             }
         }
     }
