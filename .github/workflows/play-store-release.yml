@@ -337,9 +337,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ "$VERSION_BUMP" != "none" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add version.properties README.md docs/README.en.md CHANGELOG.md \
               PLAY_STORE_GUIDE.md docs/play-store/DATA_SAFETY_AND_REVIEW.md \
               site/public/js/site-config.js site/public/index.html site/public/en/index.html site/public/privacy.html \
