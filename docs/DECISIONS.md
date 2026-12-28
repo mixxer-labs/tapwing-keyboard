@@ -1,6 +1,6 @@
 # Architekturentscheidungen (`docs/DECISIONS.md`)
 
-Stand: `2026-12-27`
+Stand: `2026-12-28`
 
 Verbindliche Prioritätenfolge bei Mehrdeutigkeiten (`TAPWING_AUDIT_2026-12-27.md` §0):
 
@@ -30,3 +30,17 @@ Verbindliche Prioritätenfolge bei Mehrdeutigkeiten (`TAPWING_AUDIT_2026-12-27.m
 - **Gboard:** Unterstützt `.zip` und `# Gboard Dictionary version:1`-TSV (bestehend).
 - **HeliBoard / OpenBoard / AOSP:** Unterstützt `word=...,f=...,locale=...,shortcut=...`-Exporte, `# HeliBoard`/`# OpenBoard`-Header sowie TSV/CSV/Klartext.
 - **SwiftKey:** SwiftKey bietet kein offen dokumentiertes Rohformat für sein geschlossenes Cloud-Sprachmodell. Unterstützt werden ausschließlich offene JSON-Wortexporte (z. B. aus GDPR-/Microsoft-Datenexporten: Top-Level-Array, `user_words`, `dynamic_lm`, `entries`, `swiftkey_data`) sowie Klartext/CSV. Geschlossene Binärformate werden bewusst nicht reverse-engineered.
+
+## D3.2 — Ausnahmen für reine Datentabellen & Paket-Splits (Phase 3)
+
+- **Entscheidung:** Jede Logik-Quelldatei unter `app/src/main/` liegt nach Abschluss der Phase-3-Splits (`#518`–`#531`) bei maximal 600 Zeilen. Genau **5 reine Daten-, Theme- bzw. Katalogtabellen** sind explizit von der 600-Zeilen-Grenze ausgenommen, da ein künstliches Zerlegen nur deklarative Konstanten oder Wörterbuchdaten fragmentieren würde:
+  1. `app/src/main/java/com/tapwing/keyboard/ai/LocalModelCatalog.kt` (1.305 Zeilen)
+  2. `app/src/main/java/com/tapwing/keyboard/ui/theme/TapwingTheme.kt` (1.080 Zeilen)
+  3. `app/src/main/java/com/tapwing/keyboard/ui/keyboard/KeyboardModels.kt` (944 Zeilen)
+  4. `app/src/main/java/com/tapwing/keyboard/dictionary/LanguageVocabularies.kt` (764 Zeilen)
+  5. `app/src/main/java/com/tapwing/keyboard/dictionary/LanguageNextWordsData.kt` (635 Zeilen)
+- **Abgeschlossene Paket-Splits (alle `play`+`foss`-Builds, Tests, Lint, Kover ≥ 70 % und R8-Smoke grün):**
+  - P3.4–P3.10 Einzelmodule: `VoiceSessionCoordinator` (`#518`), `TextInputCoordinator` (`#519`), `AdaptiveDictionaryStore` (`#520`), `SuggestionStrip` (`#521`), `EmojiPanel` (`#522`), `TapwingVoiceController` (`#523`), `ClipboardPanel` (`#524`).
+  - Paket-Splits 1–7/7: `ime/` (`#525`), `ui/keyboard/` (`#526`), `dictionary/` (`#527`), `voice/` (`#528`), `ai/` (`#529`), `settings/` (`#530`), `data/` + `clipboard/` (`#531`).
+- **Allowlist-Invarianten erhalten:** `HttpURLConnection` / `OkHttpClient` verbleiben strikt in den zentralen Allowlist-Dateien (`CloudConsentEnforcementTest.kt`); `KeyCap.kt`/`KeyCapTouchModifiers.kt` halten `pointerInput` stabil auf `keyIdentity`; Lazy-Loading und `ACTION_SCREEN_OFF`-Entladung bleiben unverändert.
+- **Toter Code / Ressourcen (`#532`):** 158 in `playDebug` und `fossDebug` verifiziert ungenutzte `strings.xml`-Einträge über alle 9 Locales entfernt (1.422 Einträge; Lint-Warnungen Debug 241 → 78, Release 239 → 76 bei 0 Fehlern und leerer `app/lint-baseline.xml`).

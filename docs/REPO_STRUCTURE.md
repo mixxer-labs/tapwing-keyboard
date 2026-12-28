@@ -33,6 +33,8 @@ Weitere Leitfäden:
 
 ## Android Source Packages (`app/src/main/java/com/tapwing/keyboard/`)
 
+> **Dateigrößen-Konvention (`docs/DECISIONS.md` D3.2):** Alle Logikdateien unter `app/src/main/` sind modularisiert (`<= 600` Zeilen). Große Koordinatoren, Panels, Engines und Einstellungsscreens sind in fokussierte `*Ext.kt`-, `*Models.kt`-, `*Sections.kt`- und `*Components.kt`-Dateien im selben Paket aufgeteilt. Einzige Ausnahmen über 600 Zeilen sind die 5 reinen Daten-/Theme-/Katalogtabellen (`LocalModelCatalog.kt`, `TapwingTheme.kt`, `KeyboardModels.kt`, `LanguageVocabularies.kt`, `LanguageNextWordsData.kt`).
+
 | Paket | Aufgabenbereich |
 |---|---|
 | `ai/` | Lokale & optionale Cloud-KI-Clients (`LocalInferenceEngine`, `LocalLlmEngine`, `LocalAudioLlmEngine`, `SherpaOnnxEngine`, `CloudAiClient`, `WritingToolsEngine`, `LocalModelCatalog`, `DownloadIntegrityVerifier`, `NativeModelLifecycle`) |

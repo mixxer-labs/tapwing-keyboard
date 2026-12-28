@@ -4,6 +4,12 @@ All notable changes to Tapwing are documented in this file.
 
 ## [Unreleased]
 
+### Audit Phase 0–3: Qualität, Offline-Intelligenz, Umstieg & Modularisierung (`#503`–`#532`)
+- **Evaluations-Harness & Baseline (T0.1–T0.2, `#503`–`#504`):** Konsolidierte `docs/OWNER_TODO.md`, `docs/DECISIONS.md` und leak-freier Held-Out-Split (`tatoeba_{de,en}_2000.tsv.gz`, `id % 10 == 9`) samt Qualitäts-Harness (`QualityHarnessTest.kt`).
+- **Besseres Tippen & Wischen (T1.1–T1.5, `#505`–`#509`):** Räumliches `TouchModel` (Noisy Channel), `SpaceRepair` (fehlende/versehentliche Leerzeichen), gehärtete Autokorrektur-Vertrauensregeln samt Stärkewahl (`SuggestionSpan`), DE/EN 150k- & 11× 60k-Wörterbücher (`BinaryDictionaryTrie` + `TrigramModel`, `MicroNeuralReranker` entfernt) sowie MIT-lizenziertes `SKNN`-v1-Swipe-Modell (`en` aktiviert nach bestandenem FUTO-Gate; `de`/`es`/`fr` bleiben auf DTW). Messwerte siehe `docs/QUALITY_RESULTS.md`.
+- **Diktat, Alltag & Umstieg (T2.1–T2.5, `#510`–`#514`):** 2-Minuten-RAM-Retry und bidirektionaler Roh-/Bereinigt-Tausch beim Diktat, Ablauf-Label in der Zwischenablage, klassische Rechtecktasten, Langdruck-Menü für Vorschläge, Import offener HeliBoard-/SwiftKey-Wörterbücher, 3-Schritt-Onboarding, opt-in Multi-Word-Glide-Typing sowie Touch-Pfad-, Macrobenchmark- und Barrierefreiheitstests (RTL, 200-%-Schrift, 48 dp).
+- **Wartbarkeit & Cleanup (P3.1–P3.10 & Paket-Splits, `#515`–`#532`):** Obsolete Audit-/QA-Berichte und lokale Pfade entfernt, `.gemini/settings.json` aus Git entfernt, `app/lint-baseline.xml` geleert (0 Fehler), `CoverageRatchet*Test` in 5 Domain-Tests aufgeteilt (70-%-Kover-Gate grün), alle Logikdateien unter `app/src/main/` auf `<= 600` Zeilen modularisiert (`D3.2`) und 158 verifiziert ungenutzte `strings.xml`-Einträge über alle 9 Locales entfernt (Lint-Warnungen Debug 241 → 78, Release 239 → 76).
+
 ## [2.11.1] — `versionCode = 31` (2026-12-21)
 
 ### Stabiler Wechsel auf die Symbol-Tastatur (`?123`)
