@@ -106,7 +106,7 @@ class WavAudioRecorder(
     private val appContext: Context? = context?.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private class Capture(val file: File) {
+    internal class Capture(val file: File) {
         @Volatile var stop = false
         @Volatile var paused = false
         @Volatile var stopReason: WavStopReason = WavStopReason.USER_STOP
@@ -194,7 +194,7 @@ class WavAudioRecorder(
         silenceAutoStopMs: Long,
         onAutoStop: ((WavStopReason) -> Unit)?
     ): WavRecordingResult {
-        val audioSession = acquireAudioRoutingAndFocus(capture, onAutoStop)
+        val audioSession = acquireAudioRoutingAndFocus(appContext, capture, onAutoStop)
         if (audioSession.focusDenied) {
             // AudioHardening (Issue #354): never start a capture whose
             // exclusive focus was denied or whose request failed — that
@@ -396,143 +396,6 @@ class WavAudioRecorder(
         }
     }
 
-    private class AudioSessionHandle(
-        val audioManager: AudioManager?,
-        val focusRequest: AudioFocusRequest?,
-        val usedCommunicationDevice: Boolean,
-        val usedBluetoothSco: Boolean,
-        val deviceCallback: AudioDeviceCallback? = null,
-        val focusDenied: Boolean = false
-    )
-
-    @SuppressLint("MissingPermission")
-    private suspend fun acquireAudioRoutingAndFocus(
-        capture: Capture,
-        onAutoStop: ((WavStopReason) -> Unit)?
-    ): AudioSessionHandle {
-        val am = runCatching {
-            appContext?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-        }.getOrNull() ?: return AudioSessionHandle(null, null, false, false)
-
-        val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
-            if (shouldStopForFocusChange(change) && !capture.stop) {
-                capture.stopReason = WavStopReason.AUDIO_FOCUS_LOST
-                capture.stop = true
-                onAutoStop?.invoke(WavStopReason.AUDIO_FOCUS_LOST)
-            }
-        }
-        // The request result must be honored (Issue #354): a denied or
-        // failed exclusive-focus request is a visible failure, not a
-        // silent recording without focus. setAcceptsDelayedFocusGain(false)
-        // keeps the outcome synchronous, so no delayed-gain limbo either.
-        var focusDenied = false
-        val focusReq: AudioFocusRequest? = try {
-            val attrs = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                .build()
-            val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
-                .setAudioAttributes(attrs)
-                .setOnAudioFocusChangeListener(focusListener)
-                .setAcceptsDelayedFocusGain(false)
-                .setWillPauseWhenDucked(false)
-                .build()
-            if (isFocusGranted(am.requestAudioFocus(req))) req else {
-                focusDenied = true
-                null
-            }
-        } catch (ignored: Exception) {
-            focusDenied = true
-            null
-        }
-
-        var usedCommDevice = false
-        var usedSco = false
-        var activeBtDeviceId: Int? = null
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            runCatching {
-                val btDevice = am.availableCommunicationDevices.firstOrNull { dev ->
-                    dev.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
-                        dev.type == AudioDeviceInfo.TYPE_BLE_HEADSET
-                }
-                if (btDevice != null) {
-                    usedCommDevice = am.setCommunicationDevice(btDevice)
-                    if (usedCommDevice) {
-                        activeBtDeviceId = btDevice.id
-                        repeat(10) {
-                            val current = runCatching { am.communicationDevice }.getOrNull()
-                            if (current?.id == btDevice.id) return@repeat
-                            delay(40L)
-                        }
-                    }
-                }
-            }
-        } else {
-            runCatching {
-                @Suppress("DEPRECATION")
-                val hasBtInput = am.isBluetoothScoAvailableOffCall &&
-                    am.getDevices(AudioManager.GET_DEVICES_INPUTS).any {
-                        it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO
-                    }
-                if (hasBtInput) {
-                    @Suppress("DEPRECATION")
-                    am.startBluetoothSco()
-                    @Suppress("DEPRECATION")
-                    am.isBluetoothScoOn = true
-                    usedSco = true
-                    repeat(10) {
-                        @Suppress("DEPRECATION")
-                        if (am.isBluetoothScoOn) return@repeat
-                        delay(40L)
-                    }
-                }
-            }
-        }
-
-        val devCallback = if (usedCommDevice || usedSco) {
-            object : AudioDeviceCallback() {
-                override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) {
-                    val lostBt = shouldStopForDeviceRemoval(
-                        removedIds = removedDevices.map { it.id }.toSet(),
-                        removedTypes = removedDevices.map { it.type }.toSet(),
-                        activeBtDeviceId = activeBtDeviceId
-                    )
-                    if (lostBt && !capture.stop) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            runCatching { am.clearCommunicationDevice() }
-                        }
-                        capture.stopReason = WavStopReason.DEVICE_DISCONNECTED
-                        capture.stop = true
-                        onAutoStop?.invoke(WavStopReason.DEVICE_DISCONNECTED)
-                    }
-                }
-            }.also { cb -> runCatching { am.registerAudioDeviceCallback(cb, null) } }
-        } else null
-
-        return AudioSessionHandle(am, focusReq, usedCommDevice, usedSco, devCallback, focusDenied)
-    }
-
-    private fun releaseAudioRoutingAndFocus(handle: AudioSessionHandle) {
-        val am = handle.audioManager ?: return
-        handle.deviceCallback?.let { cb ->
-            runCatching { am.unregisterAudioDeviceCallback(cb) }
-        }
-        if (handle.usedCommunicationDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            runCatching { am.clearCommunicationDevice() }
-        }
-        if (handle.usedBluetoothSco) {
-            runCatching {
-                @Suppress("DEPRECATION")
-                am.isBluetoothScoOn = false
-                @Suppress("DEPRECATION")
-                am.stopBluetoothSco()
-            }
-        }
-        handle.focusRequest?.let { req ->
-            runCatching { am.abandonAudioFocusRequest(req) }
-        }
-    }
-
     private fun copySpeechChunkFromFile(file: File, range: LongRange): File {
         val part = File.createTempFile("tapwing_voice_chunk_", ".wav", file.parentFile)
         try {
@@ -671,104 +534,5 @@ class WavAudioRecorder(
         private const val READ_CHUNK_SAMPLES = SAMPLE_RATE / 20 // ~50ms per read for snappy live streaming & VU
         private const val CHANNEL_CONFIG = AudioFormat.CHANNEL_IN_MONO
         private const val AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT
-    }
-}
-
-internal object WavHeaderUtil {
-    const val HEADER_BYTES = 44
-    const val SAMPLE_RATE = 16_000
-    const val PCM_BYTES_PER_SECOND = SAMPLE_RATE * 2L
-
-    fun buildHeader(pcmBytes: Long): ByteArray {
-        val totalDataLen = pcmBytes + 36
-        val byteRate = SAMPLE_RATE * 1 * 16 / 8
-        val header = ByteArray(HEADER_BYTES)
-        header[0] = 'R'.code.toByte(); header[1] = 'I'.code.toByte()
-        header[2] = 'F'.code.toByte(); header[3] = 'F'.code.toByte()
-        writeIntLE(header, 4, totalDataLen.toInt())
-        header[8] = 'W'.code.toByte(); header[9] = 'A'.code.toByte()
-        header[10] = 'V'.code.toByte(); header[11] = 'E'.code.toByte()
-        header[12] = 'f'.code.toByte(); header[13] = 'm'.code.toByte()
-        header[14] = 't'.code.toByte(); header[15] = ' '.code.toByte()
-        writeIntLE(header, 16, 16)
-        writeShortLE(header, 20, 1)
-        writeShortLE(header, 22, 1)
-        writeIntLE(header, 24, SAMPLE_RATE)
-        writeIntLE(header, 28, byteRate)
-        writeShortLE(header, 32, 2)
-        writeShortLE(header, 34, 16)
-        header[36] = 'd'.code.toByte(); header[37] = 'a'.code.toByte()
-        header[38] = 't'.code.toByte(); header[39] = 'a'.code.toByte()
-        writeIntLE(header, 40, pcmBytes.toInt())
-        return header
-    }
-
-    fun writeWavHeader(raf: RandomAccessFile, pcmBytes: Long) {
-        raf.seek(0)
-        raf.write(buildHeader(pcmBytes))
-    }
-
-    private fun writeIntLE(buf: ByteArray, offset: Int, v: Int) {
-        buf[offset] = (v and 0xFF).toByte()
-        buf[offset + 1] = ((v shr 8) and 0xFF).toByte()
-        buf[offset + 2] = ((v shr 16) and 0xFF).toByte()
-        buf[offset + 3] = ((v shr 24) and 0xFF).toByte()
-    }
-
-    private fun writeShortLE(buf: ByteArray, offset: Int, v: Int) {
-        buf[offset] = (v and 0xFF).toByte()
-        buf[offset + 1] = ((v shr 8) and 0xFF).toByte()
-    }
-}
-
-/**
- * Splits long 16 kHz mono WAV recordings into clean standalone WAV chunk files
- * so cloud APIs and batch decoders process unlimited-length speech reliably.
- */
-internal object WavChunker {
-    fun splitIfNeeded(
-        wavFile: File,
-        maxChunkSeconds: Int = 45,
-        overlapSeconds: Int = 0
-    ): List<File> {
-        val safeChunkSec = maxChunkSeconds.coerceAtLeast(2)
-        val safeOverlapSec = overlapSeconds.coerceIn(0, safeChunkSec / 3)
-        val maxPcmBytes = safeChunkSec * WavHeaderUtil.PCM_BYTES_PER_SECOND
-        val overlapBytes = safeOverlapSec * WavHeaderUtil.PCM_BYTES_PER_SECOND
-        val strideBytes = (maxPcmBytes - overlapBytes).coerceAtLeast(WavHeaderUtil.PCM_BYTES_PER_SECOND)
-        val fileLen = wavFile.length()
-        if (fileLen <= WavHeaderUtil.HEADER_BYTES) return listOf(wavFile)
-        val totalPcmBytes = fileLen - WavHeaderUtil.HEADER_BYTES
-        if (totalPcmBytes <= maxPcmBytes) return listOf(wavFile)
-
-        val chunks = mutableListOf<File>()
-        try {
-            RandomAccessFile(wavFile, "r").use { src ->
-                var offset = 0L
-                val buffer = ByteArray(16_384)
-                while (offset < totalPcmBytes) {
-                    val partSize = minOf(totalPcmBytes - offset, maxPcmBytes)
-                    val part = File.createTempFile("tapwing_cloud_chunk_", ".wav", wavFile.parentFile)
-                    chunks += part
-                    src.seek(WavHeaderUtil.HEADER_BYTES.toLong() + offset)
-                    RandomAccessFile(part, "rw").use { dst ->
-                        dst.write(WavHeaderUtil.buildHeader(partSize))
-                        var leftInPart = partSize
-                        while (leftInPart > 0) {
-                            val toRead = minOf(leftInPart, buffer.size.toLong()).toInt()
-                            src.readFully(buffer, 0, toRead)
-                            dst.write(buffer, 0, toRead)
-                            leftInPart -= toRead
-                        }
-                    }
-                    if (offset + partSize >= totalPcmBytes) break
-                    offset += strideBytes
-                }
-            }
-            return chunks
-        } catch (ex: Exception) {
-            chunks.forEach { it.delete() }
-            throw ex
-        }
     }
 }
