@@ -1,6 +1,6 @@
 # Google Play Store Listing — English (`en-US`)
 
-> Ready for copy & paste into Google Play Console (trademark-clean and within Play Store character limits). Current series: `2.11.x` (succeeding `2.10.x`).
+> Ready for copy & paste into Google Play Console (trademark-clean and within Play Store character limits). Current series: `2.12.x` (succeeding `2.11.x`).
 
 ---
 
@@ -51,13 +51,14 @@ LICENSE & SOURCE CODE
 Free and open-source software (GPL-3.0-or-later), with a GPLv3 Section 7 additional permission for Google ML Kit / Google Play services libraries. Source code: https://github.com/mixxermannipro/tapwing-keyboard — The name and logo "Tapwing" are trademarks and are not licensed under the GPL (see TRADEMARKS.md in the repository).
 ```
 
-## Release Notes (`2.11.x` — max 500 chars)
+## Release Notes (`2.12.x` — max 500 chars)
 ```text
-New in Tapwing 2.11.x:
-• Dictation upgrade: no silence hallucinations, up to 10 min & 2.4 s pauses, universal minimal-pair name guard, 10 more languages + Creator's Pick
-• Typing & prediction: major DE/EN accuracy gains + everyday fixes for all 15 keyboard & 9 app languages
-• Modern Inline Autofill & Passkeys (Material 3 Expressive)
-• Clipboard: stronger secret/OTP guard & deleted entries stay deleted
+New in Tapwing 2.12.0:
+• System-adaptive defaults out of the box (System theme, Material You on Android 12+, system locales) with upgrade preservation
+• German neural swipe enabled & EN/DE tuned (DE 77% Top-1 / 85% Top-3, EN 76% / 85% on real FUTO traces)
+• Trigram next-word prediction & linear reranking (WER −56% DE / −62% EN, +10 pp on omissions)
+• Stronger German rules (3-part compounds, seid/seit, du/Sie, ß→ss) & mixed DE/EN dictation
+• Off-main-thread trigram loading & faster keystrokes
 ```
 
 ## Category & Tags
