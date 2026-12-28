@@ -12,7 +12,6 @@
     <string name="subtype_nl_qwerty">Dutch (QWERTY)</string>
     <string name="subtype_pl_qwerty">Polish (QWERTY)</string>
     <string name="subtype_tr_qwerty">Turkish (Q)</string>
-    <string name="scan_text_title">Scan Text (OCR)</string>
 
     <!-- Accessibility & Keyboard Controls -->
     <string name="cd_tools_hub">Open keyboard tools</string>
@@ -26,7 +25,6 @@
     <string name="cd_backspace">Backspace</string>
     <string name="cd_switch_language">Switch keyboard language</string>
     <string name="cd_back">Back</string>
-    <string name="cd_hide_keyboard">Hide keyboard</string>
 
     <!-- Voice & Writing Tools UI -->
     <string name="voice_hint_finish">Speak freely — tap ✓ or Mic to stop</string>
@@ -78,9 +76,7 @@
     <string name="strip_paste_screenshot">Paste screenshot</string>
     <string name="strip_screenshot_ocr">OCR</string>
     <string name="clipboard_title">Clipboard</string>
-    <string name="clipboard_empty">Copied text &amp; screenshots appear here automatically.</string>
     <string name="clipboard_clear">Clear</string>
-    <string name="tools_title">Tapwing Tools</string>
     <string name="tools_edit_bar">Edit bar</string>
 
     <!-- Settings Titles & Sections -->
@@ -105,22 +101,10 @@
     <string name="settings_enable">Enable keyboard</string>
     <string name="settings_select">Choose Tapwing</string>
     <string name="settings_no_results">No settings match your search.</string>
-    <string name="nav_quick_search">Quick search</string>
     <string name="nav_autofill">Passwords &amp; autofill</string>
     <string name="nav_typing_stats">Typing stats</string>
-    <string name="search_query_label">Search with %1$s</string>
-    <string name="search_insert_link">Insert link</string>
     <string name="search_clear">Clear search</string>
-    <string name="search_open">Search</string>
-    <string name="search_engine">Search engine</string>
-    <string name="search_open_in">Open results in</string>
-    <string name="search_browser">Default browser</string>
-    <string name="search_app">%1$s app</string>
-    <string name="search_app_unavailable">When a compatible app is installed, you can choose it here. Tapwing currently uses your browser.</string>
-    <string name="search_browser_fallback">If the selected app is unavailable, Tapwing opens the search in your browser.</string>
-    <string name="search_no_browser">No browser could open this search.</string>
     <string name="autofill_inline_toggle">Show suggestions above the keys</string>
-    <string name="autofill_android_settings">Choose password manager in Android</string>
     <string name="autofill_active">Android autofill is on</string>
     <string name="autofill_inactive">Choose an autofill service in Android</string>
     <string name="autofill_requires_android_11">Suggestions in the keyboard require Android 11 or later.</string>
@@ -159,14 +143,12 @@
     <string name="qb_short_writing">Writing</string>
     <string name="qb_short_clipboard">Clipboard</string>
     <string name="qb_short_text_edit">Text edit</string>
-    <string name="qb_short_scan_ocr">Scan OCR</string>
     <string name="qb_short_settings">Settings</string>
     <string name="qb_short_resize">Resize</string>
     <string name="qb_short_one_hand">One-hand</string>
     <string name="qb_short_right">Right</string>
     <string name="qb_short_left">Left</string>
     <string name="qb_short_incognito">Incognito</string>
-    <string name="qb_short_search">Search</string>
     <string name="qb_short_glass">Glass</string>
     <string name="qb_short_language">Language</string>
     <string name="qb_short_snippets">Snippets</string>
@@ -176,7 +158,6 @@
     <string name="qb_title_emoji">Emoji picker</string>
     <string name="qb_title_one_handed">One-handed mode</string>
     <string name="qb_title_incognito">Incognito mode</string>
-    <string name="qb_title_quick_search">Quick web search</string>
     <string name="qb_title_glass_mode">Glass Mode</string>
     <string name="qb_title_language">Switch language</string>
     <string name="qb_title_undo">Undo last change</string>
@@ -184,13 +165,11 @@
     <string name="qb_desc_writing">Proofread and rewrite text</string>
     <string name="qb_desc_clipboard">Copied text history &amp; pins</string>
     <string name="qb_desc_text_edit">D-pad cursor, select, copy &amp; paste</string>
-    <string name="qb_desc_scan_text">Recognize text from a selected image</string>
     <string name="qb_desc_settings">Open Tapwing settings</string>
     <string name="qb_desc_resize">Adjust height and bottom offset live</string>
     <string name="qb_desc_emoji">Open emoji keyboard</string>
     <string name="qb_desc_one_handed">Cycle off, right, and left</string>
     <string name="qb_desc_incognito">Pause learning and clipboard history</string>
-    <string name="qb_desc_quick_search">Search web or insert link</string>
     <string name="qb_desc_glass_mode">Toggle Glass keyboard</string>
     <string name="qb_desc_language">Switch active keyboard layout</string>
     <string name="qb_desc_undo">Revert last autocorrect or AI edit</string>
@@ -211,14 +190,6 @@
     <string name="emoji_cat_symbols">Symbols &amp; Hearts</string>
     <string name="emoji_cat_flags">Flags</string>
     <string name="emoji_search_placeholder">Search…</string>
-    <string name="emoji_tag_love">love</string>
-    <string name="emoji_tag_happy">happy</string>
-    <string name="emoji_tag_ok">ok</string>
-    <string name="emoji_tag_party">party</string>
-    <string name="emoji_tag_fire">fire</string>
-    <string name="emoji_tag_thanks">thanks</string>
-    <string name="emoji_tag_coffee">coffee</string>
-    <string name="emoji_tag_travel">travel</string>
     <string name="resize_keyboard_height">Keyboard height: %1$d%%</string>
     <string name="resize_bottom_offset">Bottom offset: %1$d dp</string>
     <string name="btn_done">Done</string>
@@ -244,12 +215,9 @@
     <string name="voice_lang_single">Single-language dictation: %1$s</string>
     <string name="tools_short_voice">Voice</string>
     <string name="tools_short_lang">Lang (%1$s)</string>
-    <string name="tools_customize_bar_title">Customize toolbar</string>
-    <string name="tools_tap_to_pin">Tap tools below to pin</string>
     <string name="cd_move_left">Move left</string>
     <string name="cd_move_right">Move right</string>
     <string name="cd_remove">Remove</string>
-    <string name="tools_reorder_hint">Drag or tap items to reorder (%1$d/%2$d)</string>
     <string name="tools_hold_drag_customize">Drag or tap to customize</string>
 
     <string name="about_package">Package</string>
@@ -296,8 +264,6 @@
     <string name="appearance_dark_system">System auto</string>
     <string name="appearance_dark_light">Light</string>
     <string name="appearance_dark_dark">Dark</string>
-    <string name="appearance_mode">Mode</string>
-    <string name="appearance_key_style">Key style &amp; contrast</string>
     <string name="appearance_key_borders">Key borders</string>
     <string name="appearance_pill_keys">Expressive pill keycaps</string>
     <string name="appearance_classic_rect_keys">Classic rectangular keys</string>
@@ -319,10 +285,8 @@
     <string name="clip_ret_30d">30 days</string>
     <string name="clip_ret_never">Never delete</string>
     <string name="clip_auto_delete">Auto-delete after</string>
-    <string name="clip_limits_header">Limits &amp; OCR</string>
     <string name="clip_max_clips">Max clips</string>
     <string name="clip_scan_photo">Scan photo / screenshot (OCR)</string>
-    <string name="clip_open_camera_ocr">Recognize text from image</string>
     <string name="clip_clear_now">Clear history now</string>
     <string name="clip_picker_footer">Photos are read one-by-one via Android Photo Picker without broad storage permission.</string>
     <string name="clip_clear_dialog_title">Clear clipboard history?</string>
@@ -493,10 +457,8 @@
     <string name="corr_auto_correct_off">Off</string>
     <string name="corr_auto_correct_conservative">Conservative</string>
     <string name="corr_auto_correct_normal">Normal</string>
-    <string name="corr_undo_backspace">Undo auto-correct on backspace</string>
     <string name="corr_double_space_period">Double-space period</string>
     <string name="corr_spell_chips">Spell &amp; grammar chips</string>
-    <string name="corr_undo_shortcut">Show undo shortcut</string>
     <string name="corr_suggestions_header">Suggestions &amp; context</string>
     <string name="corr_learn_per_app">Learn style &amp; words per app</string>
     <string name="corr_inline_calc">Inline math calculator</string>
@@ -523,8 +485,6 @@
     <string name="wa_keys_active">%1$d active</string>
     <string name="wa_set_up">Set up</string>
     <string name="wa_advanced">Advanced</string>
-    <string name="wa_support_all_keyboards">Support all keyboards</string>
-    <string name="wa_dictation_cleanup">Dictation cleanup</string>
     <string name="wa_custom_model_id">Custom model ID (optional)</string>
     <string name="basics_layout">Layout</string>
     <string name="basics_reset">Reset</string>
@@ -573,17 +533,11 @@
     <string name="summary_haptics_on">Haptics on</string>
     <string name="summary_haptics_off">Haptics off</string>
     <string name="summary_mode_auto">Auto</string>
-    <string name="summary_glass">Glass</string>
     <string name="summary_autocorrect">Auto-correct</string>
     <string name="summary_undo">Undo</string>
-    <string name="summary_incognito">Incognito</string>
     <string name="summary_manual">Manual</string>
     <string name="summary_glide_on">On · Spacebar cursor &amp; swipe delete</string>
     <string name="summary_glide_off">Off · Spacebar cursor active</string>
-    <string name="summary_voice_auto_fmt">Auto · %1$s</string>
-    <string name="summary_voice_local_fmt">On-device · %1$s</string>
-    <string name="summary_voice_cloud">Cloud speech</string>
-    <string name="summary_voice_system">System speech</string>
     <string name="summary_dict_adaptive">Adaptive learning · Offline packs</string>
     <string name="summary_dict_personal">Personal dictionary</string>
     <string name="summary_clipboard_on">History on · OCR &amp; screenshots</string>
@@ -669,7 +623,6 @@
     <string name="dict_add_word_hint">Add word…</string>
     <string name="dict_cd_add_word">Add word</string>
     <string name="dict_cd_delete_word">Delete %1$s</string>
-    <string name="dict_showing_top_fmt">Showing top %1$d of %2$d words</string>
     <string name="dict_shortcuts_header">Text shortcuts</string>
     <string name="dict_shortcut_trigger_hint">Trigger</string>
     <string name="dict_shortcut_phrase_hint">Phrase</string>
@@ -698,17 +651,13 @@
     <string name="dict_custom_cleared">Custom words cleared.</string>
     <string name="voice_status_allow_mic">Allow microphone access</string>
     <string name="voice_status_cloud_key">Cloud API key needed</string>
-    <string name="voice_status_download_model">Download offline model</string>
     <string name="voice_status_ready">Voice typing ready</string>
     <string name="voice_sub_allow_mic">Tap once so Tapwing can hear your voice.</string>
     <string name="voice_sub_cloud_key">Save an API key or switch to local mode.</string>
-    <string name="voice_sub_download_recommended">Download recommended model below for instant offline speed.</string>
     <string name="voice_allow_mic_now">Allow microphone now</string>
     <string name="voice_download_recommended_fmt">Download recommended model (%1$d MB)</string>
-    <string name="voice_natural_cleanup">Natural cleanup</string>
     <string name="voice_multilingual_dictation">Multilingual dictation (mix DE + EN)</string>
     <string name="voice_auto_bullets">Auto-detect bullet lists</string>
-    <string name="voice_cleanup_footer">Strips fillers &amp; stutters, resolves self-corrections, auto-formats spoken lists as • bullets, mixes languages seamlessly, and adapts to your personal dictionary.</string>
     <string name="voice_processing_header">Processing</string>
     <string name="voice_eng_local_title">On-device &amp; ultra-fast</string>
     <string name="voice_eng_local_desc" formatted="false">100% private via Sherpa-ONNX or Whisper — instant results &amp; unlimited length.</string>
@@ -724,16 +673,13 @@
     <string name="voice_eng_system_desc">Standard Android speech recognition.</string>
     <string name="voice_speech_engine">Speech engine</string>
     <string name="voice_active_speech_model">Active speech model</string>
-    <string name="voice_cloud_setup">Cloud setup</string>
     <string name="voice_dictation_provider">Dictation provider</string>
     <string name="voice_open_vault">Open API Keys Vault</string>
     <string name="voice_choose_models">Choose dictation &amp; cleanup models</string>
     <string name="voice_cloud_no_key_footer">Add an API key — or use “On-device &amp; ultra-fast” without a key.</string>
     <string name="voice_cloud_fallback_footer">If the connection drops, your installed offline model takes over automatically.</string>
     <string name="voice_sherpa_title">On-device Speech Models (Sherpa-ONNX)</string>
-    <string name="voice_sherpa_note">Recommended: Nemotron 3.5 Live (real-time DE + EN code-switching), Parakeet Ultra (25 languages), or FastConformer DE (103 MB, ultra-light).</string>
     <string name="voice_sherpa_curated_note">Recommended offline default: 1 fast model for your active language + 1 multilingual model.</string>
-    <string name="voice_more_whisper">More models (Whisper · 99 languages)</string>
     <string name="voice_more_offline_models">More offline models (Sherpa &amp; Whisper)</string>
     <string name="voice_diag_header">Speed &amp; cleanup check</string>
     <string name="voice_diag_download_first">Download a model above first to test locally.</string>
@@ -785,28 +731,14 @@
     <string name="voice_mode_natural_desc">Removes fillers, resolves self-corrections, and adds punctuation and lists.</string>
     <string name="voice_mode_concise_title">Concise</string>
     <string name="voice_mode_concise_desc">Tightens phrasing gently while preserving names, numbers, and facts.</string>
-    <string name="stt_pipeline_header">Speech pipeline</string>
     <string name="stt_mode_title">Pipeline mode</string>
     <string name="stt_mode_turbo_title">Turbo (fast, free)</string>
     <string name="stt_mode_turbo_desc">Fast transcription with free-tier AI cleanup and automatic fallbacks.</string>
     <string name="stt_mode_direct_title">Direct audio (one call)</string>
     <string name="stt_mode_direct_desc">Sends audio straight to the model in a single call for a quick structured pass.</string>
-    <string name="stt_mode_local_title">Local only (offline)</string>
-    <string name="stt_mode_local_desc">Keeps everything on the device; needs a downloaded local speech model.</string>
     <string name="stt_mode_custom_title">Custom provider (BYOK)</string>
     <string name="stt_mode_custom_desc">Uses your own API key and an OpenAI-compatible endpoint.</string>
-    <string name="stt_pipeline_footer">Applies to all dictation. Without an API key, cloud modes fall back to free tiers.</string>
     <string name="voice_tier_title">Processing tier</string>
-    <string name="voice_tier_auto_title">Automatic (device-aware)</string>
-    <string name="voice_tier_auto_desc">Picks Audio-LLM, system AI, local LLM, or fast STT by RAM, battery, and network.</string>
-    <string name="voice_tier_basic_title">Local Basic (ultra-fast)</string>
-    <string name="voice_tier_basic_desc">On-device Sherpa or Whisper speech recognition with offline rules.</string>
-    <string name="voice_tier_plus_title">Local Plus (local LLM)</string>
-    <string name="voice_tier_plus_desc">Local speech recognition paired with an on-device text model (4+ GB RAM).</string>
-    <string name="voice_tier_audio_llm_title">Local Audio-LLM (Gemma 4)</string>
-    <string name="voice_tier_audio_llm_desc">Multimodal on-device audio understanding via LiteRT-LM (6+ GB RAM).</string>
-    <string name="voice_tier_nano_title">Gemini Nano (AICore)</string>
-    <string name="voice_tier_nano_desc">Built-in system AI on supported devices via ML Kit Prompt API.</string>
     <string name="voice_tier_cloud_title">Cloud API / Free Tier</string>
     <string name="voice_tier_cloud_desc">Uses your configured cloud provider key when online and consented.</string>
     <string name="voice_cloud_send_context">Send editor context to cloud</string>
@@ -818,12 +750,7 @@
     <string name="voice_profile_no_ai_desc">Fast on-device speech recognition with instant rule cleanup — 0 AI overhead, 100% private.</string>
     <string name="voice_profile_local_ai_title">Pure Local AI (100% Offline)</string>
     <string name="voice_profile_local_ai_desc">Local speech model paired with a downloaded on-device LLM or Audio-LLM — free, no API key.</string>
-    <string name="voice_profile_hybrid_title">Hybrid: Local + Cloud (Free Tier)</string>
-    <string name="voice_profile_hybrid_desc">Local speech recognition (audio stays on device) + free-tier cloud text cleanup (Groq / Google AI Studio) with offline fallback.</string>
-    <string name="voice_profile_cloud_title">Cloud AI (Free Tier)</string>
-    <string name="voice_profile_cloud_desc">Groq Whisper Turbo or Google AI Studio free tier for maximum speed &amp; accuracy, with automatic offline fallback.</string>
     <string name="voice_profile_download_llm_fmt">Download recommended local AI (%1$s · ~%2$d MB)</string>
-    <string name="voice_profile_add_free_key">Add free API key (Groq or Google AI Studio)</string>
     <string name="dict_voice_corrections_header">Learned voice corrections</string>
     <string name="dict_voice_corrections_footer">Automatically learned when you correct dictated words — applied locally during future dictations.</string>
     <string name="clipboard_sensitive_masked_chip">Sensitive · %1$s</string>
@@ -844,7 +771,6 @@
     <string name="clip_sensitive_masked_toggle">Show sensitive &amp; 2FA clips briefly masked</string>
     <string name="clip_autoclear_system_toggle">Clear system clipboard after sensitive paste</string>
     <string name="autofill_active_provider_fmt">Password Manager Active · %1$s</string>
-    <string name="autofill_diag_title">Inline Autofill Diagnostics</string>
     <string name="autofill_diag_os_support">Android 11+ Inline Autofill</string>
     <string name="autofill_diag_ok">Ready</string>
     <string name="autofill_diag_system_provider">System Autofill Service</string>
@@ -867,7 +793,6 @@
     <string name="dict_show_less">Show fewer</string>
     <string name="basics_show_bottom_bar">Show bottom navigation bar</string>
     <string name="basics_bottom_bar_footer">Shows the 44 dp language &amp; hide-keyboard bar below the keys. Disable on gesture navigation to save screen height.</string>
-    <string name="ocr_undo_label">Undo OCR</string>
     <string name="resize_reset_all">Reset</string>
     <string name="autofill_open_password_manager">Passwords</string>
     <string name="autofill_open_password_manager_cd">Open password manager</string>
@@ -875,21 +800,12 @@
     <string name="voice_draft_dismiss_cd">Dismiss dictation draft</string>
     <string name="clipboard_paste_plain">Paste as plain text</string>
     <string name="clipboard_multi_paste">Stay open</string>
-    <string name="voice_consumer_processing_header">Voice processing</string>
     <string name="voice_proc_auto_title">Automatic</string>
-    <string name="voice_proc_auto_desc">Fast on-device dictation with optional consented cloud refinement when helpful</string>
     <string name="voice_proc_offline_title">Offline only</string>
-    <string name="voice_proc_offline_desc">Audio and text stay completely on your device without cloud uploads</string>
     <string name="voice_proc_best_title">Best quality</string>
-    <string name="voice_proc_best_desc">Local live preview followed by consented cloud final pass, with local fallback</string>
     <string name="voice_consumer_processing_footer">Private fields and incognito mode always stay offline.</string>
-    <string name="voice_consumer_style_header">Writing style</string>
     <string name="voice_consumer_lang_dict_header">Languages &amp; dictionary</string>
-    <string name="voice_two_pass_flag_toggle">Adaptive two-pass dictation (Beta)</string>
-    <string name="voice_two_pass_flag_desc">Fast local streaming preview followed by an atomic final pass. Turn off anytime to roll back immediately.</string>
-    <string name="voice_stt_simple_header">Speech recognition</string>
     <string name="voice_stt_cloud_title">Cloud AI</string>
-    <string name="voice_stt_cloud_desc">Audio is sent to your chosen provider after you stop. API key required.</string>
     <string name="voice_stt_local_footer">Everything stays on your phone. Private fields and incognito mode always stay offline.</string>
     <string name="voice_cleanup_simple_header">Dictation cleanup</string>
     <string name="voice_cleanup_off_title">Off</string>
@@ -921,67 +837,6 @@
     <string name="translate_input_placeholder">Type here to translate</string>
     <string name="translate_swap_languages">Swap languages</string>
     <!-- Profiles & Cloud-Free LAN Sync -->
-    <string name="nav_profiles_sync">Profiles &amp; Wi-Fi Sync</string>
-    <string name="summary_profiles_sync">Local profiles · Cloud-free LAN sync</string>
-    <string name="privacy_open_profiles_sync">Open Profiles &amp; Cloud-Free Wi-Fi Sync</string>
-    <string name="sync_section_header">Automatic Device Sync (Wi-Fi only, no cloud)</string>
-    <string name="sync_enable_toggle">Automatic sync on local Wi-Fi</string>
-    <string name="sync_status_label">Sync status</string>
-    <string name="sync_status_disabled">Off</string>
-    <string name="sync_status_idle">Ready</string>
-    <string name="sync_status_no_wifi">No local Wi-Fi network detected</string>
-    <string name="sync_status_listening">Listening on local Wi-Fi</string>
-    <string name="sync_status_syncing">Syncing…</string>
-    <string name="sync_status_synced">Up to date</string>
-    <string name="sync_status_unreachable">Peer unreachable (check Wi-Fi / router isolation)</string>
-    <string name="sync_last_synced_label">Last synced</string>
-    <string name="sync_show_qr_btn">Show pairing QR code</string>
-    <string name="sync_scan_qr_btn">Scan pairing QR code</string>
-    <string name="sync_manual_code_btn">Paste pairing code manually</string>
-    <string name="sync_now_btn">Sync now</string>
-    <string name="sync_section_footer">End-to-end encrypted in your local Wi-Fi only. Zero cloud servers, zero accounts, and API keys, cloud consents, personal PII, clipboard history, or typed text never sync.</string>
-    <string name="sync_devices_header">Paired Devices</string>
-    <string name="sync_devices_label">Paired devices</string>
-    <string name="sync_devices_none">None paired yet</string>
-    <string name="sync_peer_never_synced">Paired · waiting for first sync</string>
-    <string name="sync_unpair_one">Unpair</string>
-    <string name="sync_unpair_all">Unpair all devices</string>
-    <string name="sync_unpair_all_desc">Remove all paired devices and delete their local sync keys on this device?</string>
-    <string name="sync_qr_show_title">Pair another Tapwing device</string>
-    <string name="sync_qr_need_wifi">Connect both devices to the same Wi-Fi network first.</string>
-    <string name="sync_qr_generating">Preparing local pairing session…</string>
-    <string name="sync_qr_valid_fmt">LAN %1$s:%2$d · valid %3$d s</string>
-    <string name="sync_qr_show_desc">Scan this QR code in Tapwing on your other device (Settings → Profiles &amp; Wi-Fi Sync).</string>
-    <string name="sync_qr_refresh">New QR code</string>
-    <string name="sync_qr_scan_title">Scan Pairing QR Code</string>
-    <string name="sync_qr_scan_hint">Point the camera at the Tapwing pairing QR code on your other device.</string>
-    <string name="sync_qr_camera_needed">Camera permission is required to scan the pairing QR code.</string>
-    <string name="sync_qr_open_settings">Open app settings</string>
-    <string name="sync_pair_connect_btn">Pair</string>
-    <string name="sync_paired_ok_fmt">Paired with %1$s.</string>
-    <string name="sync_pair_failed">Pairing failed. Ensure both devices share the same Wi-Fi.</string>
-    <string name="profiles_saved_header">Saved Profiles</string>
-    <string name="profiles_name_hint">Profile name (e.g. Work, Private)</string>
-    <string name="profiles_save_current_btn">Save current settings as profile</string>
-    <string name="profiles_saved_ok_fmt">Saved profile “%1$s”.</string>
-    <string name="profiles_apply_btn">Apply</string>
-    <string name="profiles_export_btn">Export</string>
-    <string name="profiles_rename_btn">Rename</string>
-    <string name="profiles_delete_btn">Delete</string>
-    <string name="profiles_saved_footer">Named profiles save layout, theme, languages, voice settings, and quick bar locally without secrets or personal PII.</string>
-    <string name="profiles_encrypt_toggle">Encrypt JSON exports with passphrase</string>
-    <string name="profiles_file_footer">Export or import full settings JSON files (supports optional PBKDF2 + AES-GCM encryption and schema v1 compatibility).</string>
-    <string name="profiles_encrypt_title">Encrypt profile export</string>
-    <string name="profiles_encrypt_desc">Choose a passphrase (at least 8 characters) to encrypt the exported JSON file.</string>
-    <string name="profiles_decrypt_title">Encrypted profile</string>
-    <string name="profiles_decrypt_desc">Enter the passphrase to unlock and preview this profile.</string>
-    <string name="profiles_decrypt_btn">Unlock</string>
-    <string name="profiles_decrypt_wrong">Wrong passphrase or corrupted file.</string>
-    <string name="profiles_preview_title">Preview profile changes</string>
-    <string name="profiles_preview_summary_fmt">Profile “%1$s”: %2$d setting(s) will change.</string>
-    <string name="profiles_preview_no_changes">All settings already match this profile.</string>
-    <string name="profiles_preview_more_fmt">… and %1$d more settings</string>
-    <string name="profiles_preview_security_note">API keys, cloud consents, personal PII, and clipboard items are never overwritten.</string>
     <string name="onboarding_step_fmt">Step %1$d of %2$d</string>
     <string name="onboarding_skip_all">Skip</string>
     <string name="onboarding_back">Back</string>
@@ -996,7 +851,6 @@
     <string name="onboarding_step1_desc">Activate Tapwing in Android Settings and select it as your active keyboard.</string>
     <string name="onboarding_ime_enabled_done">Tapwing enabled in Android ✓</string>
     <string name="onboarding_ime_selected_done">Tapwing selected as active keyboard ✓</string>
-    <string name="onboarding_step1_privacy_note">Android shows a standard system warning for every keyboard. Tapwing works 100% locally — no tracking and no keystroke uploads.</string>
     <string name="onboarding_privacy_card_title" tools:ignore="MissingTranslation">Before you see Android’s warning</string>
     <string name="onboarding_privacy_android_title" tools:ignore="MissingTranslation">What Android shows</string>
     <string name="onboarding_privacy_android_body" tools:ignore="MissingTranslation">Android displays a standard warning for every third-party keyboard saying it may collect what you type. Apps cannot skip or customize this system prompt.</string>
@@ -1008,21 +862,12 @@
     <string name="onboarding_privacy_explainer_title" tools:ignore="MissingTranslation">Heads-up before Android Settings</string>
     <string name="onboarding_privacy_explainer_cancel" tools:ignore="MissingTranslation">Not now</string>
     <string name="onboarding_privacy_explainer_continue" tools:ignore="MissingTranslation">Got it — open settings</string>
-    <string name="onboarding_step2_title">Choose your languages</string>
-    <string name="onboarding_step2_desc">Select one or more typing languages. You can switch anytime using the globe key.</string>
-    <string name="onboarding_step3_title">Local dictation model</string>
     <string name="onboarding_step3_desc">For fast, private offline dictation on your device, download the recommended speech model now.</string>
     <string name="onboarding_model_installed">Model installed and ready ✓</string>
     <string name="onboarding_model_extracting">Unpacking model…</string>
     <string name="onboarding_model_download_fmt">Download model (~%1$d MB)</string>
-    <string name="onboarding_step3_skip_note">If you skip this step, dictation falls back to Android system speech (which may use cloud). You can download a local model anytime.</string>
-    <string name="onboarding_step4_title">Privacy &amp; quick test</string>
-    <string name="onboarding_step4_desc">Choose your privacy defaults and try typing right here before you start.</string>
-    <string name="onboarding_offline_dictation_only">Keep dictation strictly offline</string>
-    <string name="onboarding_clipboard_toggle">Save clipboard history locally</string>
     <string name="onboarding_step4_no_cloud_default">Cloud providers stay off until you explicitly opt in.</string>
     <string name="onboarding_test_field_label">Try Tapwing here</string>
-    <string name="onboarding_test_field_hint">Tap to type with Tapwing…</string>
     <string name="onboarding_playground_title" tools:ignore="MissingTranslation">15-second playground</string>
     <string name="onboarding_playground_subtitle" tools:ignore="MissingTranslation">Try swipe typing and a voice self-correction right here.</string>
     <string name="onboarding_playground_done_subtitle" tools:ignore="MissingTranslation">Nice — Tapwing is ready for everyday typing and dictation.</string>
@@ -1096,9 +941,6 @@
     <string name="privacy_wipe_confirm_title">Delete all local data?</string>
     <string name="privacy_wipe_confirm_body">This permanently deletes your profile, learned words, clipboard history, typing stats, API keys, escrow backup copies, transparency log, and cloud consents. Keyboard settings remain.</string>
     <string name="privacy_wipe_done">All local user data has been deleted.</string>
-    <string name="search_choose_engine_title">Choose your search engine</string>
-    <string name="search_choose_engine_hint">Tapwing only opens your search in the selected provider. You can change this anytime in Settings.</string>
-    <string name="apikeys_endpoint_save">Save endpoint</string>
     <string name="apikeys_endpoint_warn_title">Use custom server endpoint?</string>
     <string name="apikeys_endpoint_warn_body">Your dictated or edited text and API key will be sent to %1$s. Only use servers you trust.</string>
     <string name="apikeys_endpoint_saved">Custom endpoint saved.</string>
