@@ -233,6 +233,7 @@ data class TapwingPrefs(
     val smartBackspaceUndo: Boolean = true,
     val glideTypingEnabled: Boolean = true,
     val multiWordSwipeEnabled: Boolean = false,
+    val swipeTraceRecordingEnabled: Boolean = false,
     val doubleSpacePeriod: Boolean = true,
     val learningEnabled: Boolean = true,
     val perAppLearningEnabled: Boolean = true,

@@ -297,6 +297,7 @@ class NeuralSwipeDecoder(
     private class BeamState(
         val prefix: String,
         val node: SwipePrefixTrie.TrieNode,
+        val lastLogitIdx: Int,
         var logProbBlank: Double,
         var logProbNonBlank: Double
     ) {
@@ -310,21 +311,41 @@ class NeuralSwipeDecoder(
         baseLang: String
     ): List<SwipeDecodeCandidate> {
         val alphabet = logits.alphabet
-        val charToLogitIndex = HashMap<Char, Int>(alphabet.size)
+        val latinFastLookup = IntArray(256) { -1 }
+        val charToLogitIndex = HashMap<Char, Int>(alphabet.size + 40)
         for (i in alphabet.indices) {
             val normalized = SwipePrefixTrie.normalizeSwipeChar(alphabet[i], baseLang)
             // Keep first index if caller supplies duplicate normalized entries.
             if (!charToLogitIndex.containsKey(normalized)) {
                 charToLogitIndex[normalized] = i
+                if (normalized.code < 256) latinFastLookup[normalized.code] = i
+            }
+        }
+        // Map accented / umlaut / sharp-s characters onto their base key logit index ONLY when
+        // the active keyboard layout does not provide a dedicated key for that character (e.g.
+        // 26-key QWERTZ lacks dedicated ä/ö/ü/ß keys). Skipped for "en" so rare accented words
+        // cannot displace common English words, and dedicated umlaut layouts are unaffected.
+        if (baseLang != "en") {
+            for ((accented, base) in SwipeGestureDecoder.ACCENT_FALLBACKS) {
+                if (!charToLogitIndex.containsKey(accented)) {
+                    charToLogitIndex[base]?.let { idx ->
+                        charToLogitIndex[accented] = idx
+                        if (accented.code < 256) latinFastLookup[accented.code] = idx
+                    }
+                }
             }
         }
         if (charToLogitIndex.isEmpty()) return emptyList()
+
+        fun logitIndexOf(ch: Char): Int =
+            if (ch.code < 256) latinFastLookup[ch.code] else (charToLogitIndex[ch] ?: -1)
 
         val charLogProbs = DoubleArray(alphabet.size)
         var beams: List<BeamState> = listOf(
             BeamState(
                 prefix = "",
                 node = trie.root,
+                lastLogitIdx = -1,
                 logProbBlank = 0.0,
                 logProbNonBlank = NEG_INF
             )
@@ -338,37 +359,35 @@ class NeuralSwipeDecoder(
 
             val nextMap = HashMap<String, BeamState>(beams.size * 4 + 8)
 
-            fun getOrCreate(prefix: String, node: SwipePrefixTrie.TrieNode): BeamState =
-                nextMap.getOrPut(prefix) { BeamState(prefix, node, NEG_INF, NEG_INF) }
+            fun getOrCreate(prefix: String, node: SwipePrefixTrie.TrieNode, lastLogitIdx: Int): BeamState =
+                nextMap.getOrPut(prefix) { BeamState(prefix, node, lastLogitIdx, NEG_INF, NEG_INF) }
 
             for (beam in beams) {
                 val pTotal = beam.logProbTotal
                 if (pTotal <= NEG_INF) continue
 
                 // 1. Blank transition: keep current prefix unchanged.
-                val same = getOrCreate(beam.prefix, beam.node)
+                val same = getOrCreate(beam.prefix, beam.node, beam.lastLogitIdx)
                 same.logProbBlank = logSumExp(same.logProbBlank, pTotal + logProbBlank)
 
                 // 2. Repeat-collapse transition: emitting the last character while already in non-blank.
-                val lastChar = if (beam.prefix.isNotEmpty()) beam.prefix[beam.prefix.length - 1] else null
-                if (lastChar != null && beam.logProbNonBlank > NEG_INF) {
-                    val lastIdx = charToLogitIndex[lastChar]
-                    if (lastIdx != null) {
-                        val lp = charLogProbs[lastIdx]
-                        if (lp > NEG_INF) {
-                            same.logProbNonBlank = logSumExp(same.logProbNonBlank, beam.logProbNonBlank + lp)
-                        }
+                val lastLogitIdx = beam.lastLogitIdx
+                if (lastLogitIdx >= 0 && beam.logProbNonBlank > NEG_INF) {
+                    val lp = charLogProbs[lastLogitIdx]
+                    if (lp > NEG_INF) {
+                        same.logProbNonBlank = logSumExp(same.logProbNonBlank, beam.logProbNonBlank + lp)
                     }
                 }
 
                 // 3. Strictly Trie-masked extensions: only valid child characters in the dictionary trie.
                 for ((nextChar, childNode) in beam.node.children) {
-                    val logitIdx = charToLogitIndex[nextChar] ?: continue
+                    val logitIdx = logitIndexOf(nextChar)
+                    if (logitIdx < 0) continue
                     val lp = charLogProbs[logitIdx]
                     if (lp <= NEG_INF) continue
 
-                    // In CTC, extending with the same character requires a preceding blank.
-                    val transitionLogProb = if (nextChar == lastChar) {
+                    // In CTC, extending onto the same physical key requires a preceding blank.
+                    val transitionLogProb = if (logitIdx == lastLogitIdx) {
                         beam.logProbBlank + lp
                     } else {
                         pTotal + lp
@@ -376,7 +395,7 @@ class NeuralSwipeDecoder(
                     if (transitionLogProb <= NEG_INF) continue
 
                     val extendedPrefix = beam.prefix + nextChar
-                    val extendedState = getOrCreate(extendedPrefix, childNode)
+                    val extendedState = getOrCreate(extendedPrefix, childNode, logitIdx)
                     extendedState.logProbNonBlank = logSumExp(extendedState.logProbNonBlank, transitionLogProb)
                 }
             }

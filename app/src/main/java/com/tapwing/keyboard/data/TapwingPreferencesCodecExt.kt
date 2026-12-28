@@ -119,6 +119,7 @@ internal fun TapwingPreferencesRepository.fromPreferences(p: Preferences, profil
         smartBackspaceUndo = p[TapwingPreferencesRepository.Keys.SMART_BACKSPACE_UNDO] ?: true,
         glideTypingEnabled = p[TapwingPreferencesRepository.Keys.GLIDE_TYPING_ENABLED] ?: true,
         multiWordSwipeEnabled = p[TapwingPreferencesRepository.Keys.MULTI_WORD_SWIPE_ENABLED] ?: false,
+        swipeTraceRecordingEnabled = p[TapwingPreferencesRepository.Keys.SWIPE_TRACE_RECORDING_ENABLED] ?: false,
         doubleSpacePeriod = p[TapwingPreferencesRepository.Keys.DOUBLE_SPACE_PERIOD] ?: true,
         learningEnabled = p[TapwingPreferencesRepository.Keys.LEARNING_ENABLED] ?: true,
         perAppLearningEnabled = p[TapwingPreferencesRepository.Keys.PER_APP_LEARNING_ENABLED] ?: true,
@@ -294,6 +295,7 @@ internal fun TapwingPreferencesRepository.writePreferences(
     mutable[TapwingPreferencesRepository.Keys.SMART_BACKSPACE_UNDO] = next.smartBackspaceUndo
     mutable[TapwingPreferencesRepository.Keys.GLIDE_TYPING_ENABLED] = next.glideTypingEnabled
     mutable[TapwingPreferencesRepository.Keys.MULTI_WORD_SWIPE_ENABLED] = next.multiWordSwipeEnabled
+    mutable[TapwingPreferencesRepository.Keys.SWIPE_TRACE_RECORDING_ENABLED] = next.swipeTraceRecordingEnabled
     mutable[TapwingPreferencesRepository.Keys.DOUBLE_SPACE_PERIOD] = next.doubleSpacePeriod
     mutable[TapwingPreferencesRepository.Keys.LEARNING_ENABLED] = next.learningEnabled
     mutable[TapwingPreferencesRepository.Keys.PER_APP_LEARNING_ENABLED] = next.perAppLearningEnabled

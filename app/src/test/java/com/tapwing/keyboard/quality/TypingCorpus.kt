@@ -114,11 +114,39 @@ object TypingCorpus {
     val qwertzDeGrid: List<KeyCenter> = standardGrid(listOf("qwertzuiop", "asdfghjkl", "yxcvbnm"))
     val qwertyEnGrid: List<KeyCenter> = standardGrid(listOf("qwertyuiop", "asdfghjkl", "zxcvbnm"))
 
+    fun futoQwertzGrid(width: Float = 1000f, height: Float = 360f): List<KeyCenter> {
+        val row1 = "qwertzuiop"
+        val row2 = "asdfghjkl"
+        val row3 = "yxcvbnm"
+        val centers = ArrayList<KeyCenter>(26)
+        val row2Shift = 0.0004672897f
+        row1.forEachIndexed { idx, ch ->
+            centers += KeyCenter(ch, (0.05f + idx * 0.1f) * width, (1f / 6f) * height)
+        }
+        row2.forEachIndexed { idx, ch ->
+            centers += KeyCenter(ch, (0.10f + row2Shift + idx * 0.1f) * width, 0.5f * height)
+        }
+        row3.forEachIndexed { idx, ch ->
+            centers += KeyCenter(ch, (0.20f + row2Shift + idx * 0.1f) * width, (5f / 6f) * height)
+        }
+        return centers
+    }
+
+    fun loadRealFutoSwipesDe(
+        scaleWidth: Float = 1000f,
+        scaleHeight: Float = 360f
+    ): List<SwipeSample> = loadFutoSwipesFromResource("quality/futo_swipe_de_300.jsonl.gz", scaleWidth, scaleHeight)
+
     fun loadRealFutoSwipesEn(
         scaleWidth: Float = 1000f,
         scaleHeight: Float = 360f
+    ): List<SwipeSample> = loadFutoSwipesFromResource("quality/futo_swipe_en_300.jsonl.gz", scaleWidth, scaleHeight)
+
+    private fun loadFutoSwipesFromResource(
+        resourcePath: String,
+        scaleWidth: Float,
+        scaleHeight: Float
     ): List<SwipeSample> {
-        val resourcePath = "quality/futo_swipe_en_300.jsonl.gz"
         val stream = requireNotNull(TypingCorpus::class.java.classLoader?.getResourceAsStream(resourcePath)) {
             "Missing FUTO swipe resource: $resourcePath"
         }

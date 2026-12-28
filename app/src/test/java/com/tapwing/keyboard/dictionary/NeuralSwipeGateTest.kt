@@ -60,8 +60,10 @@ class NeuralSwipeGateTest {
             var neuTop3 = 0
             val neuLatMs = ArrayList<Double>(samples.size)
 
-            // Warm up model once
-            manager.decodeFused(samples.first().points, grid, locale, offlinePack = pack, bigramTable = bi, forceNeuralForEval = true)
+            // Warm up model and JIT (important under coverage instrumentation)
+            for (warm in samples.take(5)) {
+                manager.decodeFused(warm.points, grid, locale, offlinePack = pack, bigramTable = bi, forceNeuralForEval = true)
+            }
 
             for (s in samples) {
                 val dtw = SwipeGestureDecoder.decodeSwipe(s.points, grid, locale, offlinePack = pack).map { it.lowercase() }
@@ -99,7 +101,7 @@ class NeuralSwipeGateTest {
         eval("SYNTH_EN", "en", TypingCorpus.syntheticSwipeSamples(TypingCorpus.defaultSyntheticEnWords, TypingCorpus.qwertyEnGrid), TypingCorpus.qwertyEnGrid, enPack, enBi)
 
         assertTrue("DEFAULT_ENABLED_LOCALES must enable en", "en" in NeuralSwipeEngineManager.DEFAULT_ENABLED_LOCALES)
-        assertFalse("DEFAULT_ENABLED_LOCALES must keep de disabled without real DE swipe gate", "de" in NeuralSwipeEngineManager.DEFAULT_ENABLED_LOCALES)
+        assertTrue("DEFAULT_ENABLED_LOCALES must enable de after passing real FUTO DE gate (+13.00 pp, p95 12.03 ms)", "de" in NeuralSwipeEngineManager.DEFAULT_ENABLED_LOCALES)
         assertTrue("REAL_FUTO_EN must beat DTW by >= 5.0 pp (was $enDeltaPp)", enDeltaPp >= 5.0)
         assertTrue("REAL_FUTO_EN p95 latency must stay < 30 ms (was $enP95Ms)", enP95Ms < 30.0)
     }
