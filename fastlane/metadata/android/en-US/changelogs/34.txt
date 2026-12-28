@@ -1,0 +1,5 @@
+Tapwing 2.12.1 hotfix:
+• Fixed freezing/ANRs during fast typing (moved touch-offset persistence and KeyStore I/O completely off the main thread)
+• Fixed stale suggestion jobs piling up during fast typing (previous job is now cancelled cooperatively)
+• Fixed bottom offset having no effect and the globe icon overlapping the comma key
+• Extended bottom offset range from 0–48 dp to 0–120 dp

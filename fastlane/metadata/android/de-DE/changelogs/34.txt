@@ -1,0 +1,5 @@
+Hotfix Tapwing 2.12.1:
+• Behoben: Einfrieren/ANRs beim schnellen Tippen (Touch-Offset-Speicherung & KeyStore-I/O vollständig vom Main Thread ausgelagert)
+• Behoben: Veraltete Vorschlagsberechnungen werden beim schnellen Tippen sofort abgebrochen
+• Behoben: Abstand unten wirkt jetzt sofort und das Globus-Icon überlappt die Komma-Taste nicht mehr
+• Erweitert: Abstand unten jetzt von 0 bis 120 dp einstellbar

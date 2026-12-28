@@ -437,6 +437,7 @@ class TapwingInputMethodService :
             clipboardController.clipboardStore.commitPendingDeletions()
             clipboardController.flushIfReady()
         }
+        PersonalTouchOffsetStore.flushExistingAsync()
         if (finishingInput) autofillCoordinator.clear()
         voiceCoordinator.cancel(keepRotationResume = !finishingInput)
         if (lifecycleRegistry.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
@@ -527,6 +528,7 @@ class TapwingInputMethodService :
         dictionaryStore?.flush()
         statsStore?.flush()
         clipboardController.flushIfReady()
+        PersonalTouchOffsetStore.flushExistingAsync()
         if (::offlinePackManager.isInitialized) offlinePackManager.close()
         if (::staticNgramStore.isInitialized) staticNgramStore.clear()
         runCatching { getSystemService(ClipboardManager::class.java)?.removePrimaryClipChangedListener(clipboardListener) }

@@ -108,6 +108,7 @@ class TextInputCoordinator(
     internal var shiftActivatedByAutoCap: Boolean = true
     internal var lastWordBeforeEmoji: String = ""
     internal var lastSuggestionKey: String = ""
+    internal var suggestionJob: Job? = null
     internal val suggestionGeneration = AtomicLong(0L)
     internal val profileLearningController = ImeProfileLearningController()
     internal val composingWord = StringBuilder()
@@ -142,6 +143,8 @@ class TextInputCoordinator(
         swipePreviewJob = null
         swipeCommitJob?.cancel()
         swipeCommitJob = null
+        suggestionJob?.cancel()
+        suggestionJob = null
         swipeCommitGeneration.incrementAndGet()
         lastSwipePreviewCache = null
         pendingSwipeDeletedChunks.clear()
