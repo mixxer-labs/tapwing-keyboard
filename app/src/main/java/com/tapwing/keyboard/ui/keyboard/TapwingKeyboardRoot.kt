@@ -19,16 +19,11 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
@@ -36,33 +31,22 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.OpenWith
-import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.VerticalAlignBottom
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import java.util.concurrent.atomic.AtomicReference
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,10 +54,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.layout.onSizeChanged
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -81,9 +63,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import com.tapwing.keyboard.R
 import com.tapwing.keyboard.ai.ModelInstallState
@@ -96,9 +76,7 @@ import com.tapwing.keyboard.data.KeyboardLocales
 import com.tapwing.keyboard.data.SplitKeyboardMode
 import com.tapwing.keyboard.data.TapwingPreferencesRepository
 import com.tapwing.keyboard.data.TapwingPrefs
-import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
-import androidx.window.layout.WindowLayoutInfo
 import com.tapwing.keyboard.dictionary.SuggestionChip
 import com.tapwing.keyboard.dictionary.TextSnippet
 import com.tapwing.keyboard.ime.InlineAutofillStripState
@@ -140,7 +118,6 @@ fun TapwingKeyboardRoot(
     isTyping: Boolean,
     proactiveUndo: UndoSnapshot?,
     recentScreenshot: RecentScreenshot?,
-
     clipboardPreview: String?,
     clipboardTimestamp: Long?,
     clipboardVerificationCode: Boolean,
@@ -468,202 +445,6 @@ fun TapwingKeyboardRoot(
                     ) Modifier else Modifier.fillMaxWidth().height(panelHeight)
                     Box(modifier = lockedModifier) {
                         when (mode) {
-                            KeyboardPanelMode.VOICE_ONBOARDING -> {
-                                NaturalVoiceOnboardingSheet(
-                                    onGetStarted = voiceCallbacks.onVoiceOnboardingGetStarted,
-                                    onDismiss = panelCallbacks.onCloseSubPanel
-                                )
-                            }
-                            KeyboardPanelMode.WRITING_ONBOARDING -> {
-                                WritingToolsOnboardingCard(
-                                    onContinue = panelCallbacks.onWritingOnboardingContinue,
-                                    onDismiss = panelCallbacks.onCloseSubPanel
-                                )
-                            }
-                            KeyboardPanelMode.WRITING_TOOLS -> {
-                                WritingToolsPanel(
-                                    prefs = prefs,
-                                    sourceText = writingSourceText,
-                                    output = writingOutput,
-                                    isLoading = writingLoading,
-                                    selectedAction = writingAction,
-                                    activeCloudLabel = activeCloudLabel,
-                                    onBack = panelCallbacks.onCloseSubPanel,
-                                    onRunAction = panelCallbacks.onRunWritingAction,
-                                    onApplyResult = panelCallbacks.onApplyWritingResult,
-                                    onUndoApplied = inputCallbacks.onTriggerUndo
-                                )
-                            }
-                            KeyboardPanelMode.TOOLS_HUB -> {
-                                Column(modifier = Modifier.fillMaxSize()) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .weight(1f)
-                                    ) {
-                                        ToolsHubPanel(
-                                            prefs = prefs,
-                                            onClose = panelCallbacks.onCloseSubPanel,
-                                            onOpenCustomizeBar = panelCallbacks.onOpenCustomizeBar,
-                                            onQuickAction = panelCallbacks.onQuickAction,
-                                            onOpenWritingTools = panelCallbacks.onOpenWritingTools,
-                                            onOpenTranslate = panelCallbacks.onOpenTranslate,
-                                            onOpenClipboard = panelCallbacks.onOpenClipboard,
-                                            onOpenSnippets = panelCallbacks.onOpenSnippets,
-                                            onOpenResize = panelCallbacks.onOpenResize,
-                                            onOpenTextEdit = panelCallbacks.onOpenTextEdit,
-                                            onStartVoice = voiceCallbacks.onStartVoice,
-                                            onOpenEmoji = panelCallbacks.onOpenEmoji,
-                                            onCycleOneHanded = panelCallbacks.onCycleOneHanded,
-                                            onToggleIncognito = panelCallbacks.onToggleIncognito,
-                                            onToggleAppleMode = panelCallbacks.onToggleAppleMode,
-                                            onOpenSettings = panelCallbacks.onOpenSettings,
-                                            onSwitchLanguage = inputCallbacks.onSwitchLanguage,
-                                            onEditorUndo = inputCallbacks.onEditorUndo
-                                        )
-                                    }
-                                    FloatingModeToggleStrip(
-                                        isFloating = isFloating,
-                                        hapticFeedback = prefs.hapticFeedback,
-                                        onToggle = {
-                                            persistFloatingPrefs {
-                                                it.copy(floatingKeyboardEnabled = !it.floatingKeyboardEnabled)
-                                            }
-                                        }
-                                    )
-                                }
-                            }
-                            KeyboardPanelMode.CUSTOMIZE_BAR -> {
-                                QuickBarCustomizePanel(
-                                    prefs = prefs,
-                                    onUpdateQuickBar = panelCallbacks.onUpdateQuickBar,
-                                    onResetQuickBar = panelCallbacks.onResetQuickBar,
-                                    onDone = panelCallbacks.onCloseSubPanel
-                                )
-                            }
-                            KeyboardPanelMode.CLIPBOARD -> {
-                                ClipboardPanel(
-                                    prefs = prefs,
-                                    clipsFlow = clipsFlow,
-                                    clipsAllowed = clipsAllowed,
-                                    panelHeight = panelHeight,
-                                    onBack = panelCallbacks.onCloseSubPanel,
-                                    onPasteClip = clipboardCallbacks.onPasteClip,
-                                    onPasteRawText = clipboardCallbacks.onPasteClipboardRawText,
-                                    onPasteClipOcr = clipboardCallbacks.onPasteClipOcr,
-                                    onTogglePin = clipboardCallbacks.onTogglePinClip,
-                                    onDeleteClip = clipboardCallbacks.onDeleteClip,
-                                    onClearUnpinned = clipboardCallbacks.onClearUnpinnedClips,
-                                    onEditClip = clipboardCallbacks.onEditClip,
-                                    onAddManualClip = clipboardCallbacks.onAddManualClip,
-                                    onBatchSetPinned = clipboardCallbacks.onBatchSetPinnedClips,
-                                    onBatchDelete = clipboardCallbacks.onBatchDeleteClips,
-                                    onDeleteClipWithUndo = clipboardCallbacks.onDeleteClipWithUndo,
-                                    onClearUnpinnedWithUndo = clipboardCallbacks.onClearUnpinnedWithUndo,
-                                    onRestoreClips = clipboardCallbacks.onRestoreClips,
-                                    onToggleClipboardEnabled = clipboardCallbacks.onToggleClipboardEnabled,
-                                    onSwitchLanguage = inputCallbacks.onSwitchLanguage
-                                )
-                            }
-                            KeyboardPanelMode.SNIPPETS -> {
-                                // Collected only while the snippets panel is visible.
-                                val clips by clipsFlow.collectAsState()
-                                val latestClipText = if (clipsAllowed) {
-                                    clips.firstOrNull { !it.isImage }?.text.orEmpty()
-                                } else {
-                                    ""
-                                }
-                                SnippetsPanel(
-                                    prefs = prefs,
-                                    snippets = snippets,
-                                    latestClipboardText = latestClipText,
-                                    onBack = panelCallbacks.onCloseSubPanel,
-                                    onInsertSnippet = inputCallbacks.onInsertSnippet
-                                )
-                            }
-                            KeyboardPanelMode.EMOJI -> {
-                                EmojiPanel(
-                                    prefs = prefs,
-                                    recentEmojis = recentEmojis,
-                                    emojiSkinTones = emojiSkinTones,
-                                    panelHeight = panelHeight,
-                                    onBack = panelCallbacks.onCloseSubPanel,
-                                    onInsertEmoji = inputCallbacks.onInsertEmoji,
-                                    onInsertSticker = inputCallbacks.onInsertSticker,
-                                    onBackspace = inputCallbacks.onBackspace,
-                                    onSwitchLanguage = inputCallbacks.onSwitchLanguage
-                                )
-                            }
-                            KeyboardPanelMode.RESIZE -> {
-                                Column(modifier = Modifier.fillMaxWidth()) {
-                                    FloatingResizeControlsStrip(
-                                        isFloating = isFloating,
-                                        widthPercent = floatingBounds.widthPercent,
-                                        hapticFeedback = prefs.hapticFeedback,
-                                        onToggleFloating = {
-                                            persistFloatingPrefs {
-                                                it.copy(floatingKeyboardEnabled = !it.floatingKeyboardEnabled)
-                                            }
-                                        },
-                                        onAdjustWidth = { deltaPercent ->
-                                            val nextWidth = clampFloatingWidthPercent(
-                                                floatingBounds.widthPercent + deltaPercent
-                                            )
-                                            floatingWidthPercent = nextWidth
-                                            val recomputed = computeFloatingKeyboardBounds(
-                                                screenWidthDp = screenWidthDp,
-                                                screenHeightDp = screenHeightDp,
-                                                keyboardHeightDp = floatingTotalHeightDp,
-                                                widthPercent = nextWidth,
-                                                offsetXDp = floatingOffsetXDpState.floatValue,
-                                                offsetYDp = floatingOffsetYDpState.floatValue
-                                            )
-                                            floatingOffsetXDpState.floatValue = recomputed.offsetXDp
-                                            persistFloatingPrefs {
-                                                it.copy(
-                                                    floatingKeyboardWidthPercent = nextWidth,
-                                                    floatingKeyboardOffsetXDp = clampFloatingOffsetXDp(
-                                                        recomputed.offsetXDp.roundToInt()
-                                                    )
-                                                )
-                                            }
-                                        },
-                                        onCenterReset = {
-                                            floatingOffsetXDpState.floatValue = 0f
-                                            floatingOffsetYDpState.floatValue = 0f
-                                            floatingWidthPercent = FLOATING_WIDTH_DEFAULT_PERCENT
-                                            persistFloatingPrefs {
-                                                it.copy(
-                                                    floatingKeyboardWidthPercent = FLOATING_WIDTH_DEFAULT_PERCENT,
-                                                    floatingKeyboardOffsetXDp = 0,
-                                                    floatingKeyboardOffsetYDp = 0
-                                                )
-                                            }
-                                        }
-                                    )
-                                    KeyboardResizePanel(
-                                        prefs = prefs,
-                                        layoutPage = layoutPage,
-                                        shiftState = shiftState,
-                                        imeActionLabel = imeActionLabel,
-                                        onScaleChange = panelCallbacks.onUpdateScalePercent,
-                                        onBottomLiftChange = panelCallbacks.onUpdateBottomLiftDp,
-                                        onOneHandedModeChange = panelCallbacks.onSetOneHandedMode,
-                                        onReset = panelCallbacks.onResetResize,
-                                        onDone = panelCallbacks.onCloseSubPanel
-                                    )
-                                }
-                            }
-                            KeyboardPanelMode.TEXT_EDIT -> {
-                                TextEditPanel(
-                                    prefs = prefs,
-                                    selectionActive = textEditSelectionActive,
-                                    onBack = panelCallbacks.onCloseSubPanel,
-                                    onToggleSelection = inputCallbacks.onToggleTextEditSelection,
-                                    onAction = inputCallbacks.onTextEditAction,
-                                    onUndo = inputCallbacks.onEditorUndo
-                                )
-                            }
                             KeyboardPanelMode.TRANSLATE -> {
                                 TranslatePanel(
                                     prefs = prefs,
@@ -680,140 +461,82 @@ fun TapwingKeyboardRoot(
                                     onUndoCommittedTranslation = onUndoCommittedTranslation
                                 )
                             }
-                            KeyboardPanelMode.KEYS -> {
-                                val altPopupVisibleState = remember { mutableStateOf(false) }
-                                val altPopupVisible = altPopupVisibleState.value
-                                // Non-snapshot holder: suggestion changes update the
-                                // weights without invalidating KeyboardGrid. Keys
-                                // read the current map only on pointer down.
-                                val nextCharWeightsRef = remember { AtomicReference<Map<Char, Float>>(emptyMap()) }
-                                val computedNextCharWeights = remember(
-                                    suggestions,
-                                    isPasswordField,
-                                    fieldContext,
-                                    prefs.incognitoMode,
-                                    prefs.activeLocale
-                                ) {
-                                    computeNextCharWeights(
-                                        suggestions = suggestions,
-                                        isPasswordField = isPasswordField,
-                                        fieldContext = fieldContext,
-                                        incognitoMode = prefs.incognitoMode,
-                                        locale = prefs.activeLocale
-                                    )
-                                }
-                                SideEffect { nextCharWeightsRef.set(computedNextCharWeights) }
-                                val nextCharWeightsProvider: () -> Map<Char, Float> =
-                                    remember { { nextCharWeightsRef.get() } }
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .onSizeChanged {
-                                            if (!((voiceState.isListening || voiceState.isProcessing) && voiceState.isMinimized)) {
-                                                keysHeightPxState.intValue = it.height
-                                            }
-                                        }
-                                ) {
-                                    SuggestionStrip(
-                                        prefs = prefs,
-                                        suggestions = suggestions,
-                                        proactiveUndo = proactiveUndo,
-                                        recentScreenshot = recentScreenshot,
-                                        activeCloudLabel = activeCloudLabel,
-
-                                        clipboardPreview = clipboardPreview,
-                                        clipboardTimestamp = clipboardTimestamp,
-                                        clipboardVerificationCode = clipboardVerificationCode,
-                                        clipboardSensitive = clipboardSensitive,
-                                        clipboardCategory = clipboardCategory,
-                                        onPasteClipboard = clipboardCallbacks.onPasteClipboard,
-                                        onDismissClipboard = clipboardCallbacks.onDismissClipboard,
-                                        inlineAutofillState = inlineAutofillState,
-                                        isPasswordField = isPasswordField,
-                                        suppressAutofillSurfaces = altPopupVisible || panelMode != KeyboardPanelMode.KEYS,
-                                        onOpenPasswordManager = panelCallbacks.onOpenPasswordManager,
-                                        pendingVoiceDraft = pendingVoiceDraft,
-                                        onRestoreVoiceDraft = voiceCallbacks.onRestoreVoiceDraft,
-                                        onDismissVoiceDraft = voiceCallbacks.onDismissVoiceDraft,
-                                        pendingVoiceVocabOffer = pendingVoiceVocabOffer,
-                                        onAcceptVoiceVocabOffer = voiceCallbacks.onAcceptVoiceVocabOffer,
-                                        onDismissVoiceVocabOffer = voiceCallbacks.onDismissVoiceVocabOffer,
-                                        voiceStateFlow = voiceStateFlow,
-                                        isTyping = isTyping,
-                                        onOpenToolsHub = panelCallbacks.onOpenToolsHub,
-                                        onQuickAction = panelCallbacks.onQuickAction,
-                                        onLongPressQuickBar = panelCallbacks.onOpenCustomizeBar,
-                                        onSelectSuggestion = inputCallbacks.onSelectSuggestion,
-                                        onLongPressSuggestion = inputCallbacks.onLongPressSuggestion,
-                                        onForgetSuggestion = inputCallbacks.onForgetSuggestion,
-                                        onTriggerUndo = inputCallbacks.onTriggerUndo,
-                                        onDismissUndo = inputCallbacks.onDismissUndo,
-                                        onTapScreenshotChip = clipboardCallbacks.onTapScreenshotChip,
-                                        onTapScreenshotOcr = clipboardCallbacks.onTapScreenshotOcr,
-                                        onDismissScreenshotChip = clipboardCallbacks.onDismissScreenshotChip,
-
-
-                                        onStartVoice = voiceCallbacks.onStartVoice,
-                                        onHoldStartVoice = voiceCallbacks.onHoldStartVoice,
-                                        onHoldReleaseVoice = voiceCallbacks.onHoldReleaseVoice,
-                                        onFinishVoice = voiceCallbacks.onFinishVoice,
-                                        onCancelVoice = voiceCallbacks.onCancelVoice,
-                                        onToggleVoiceMinimize = voiceCallbacks.onToggleVoiceMinimize,
-                                        onToggleVoicePause = voiceCallbacks.onToggleVoicePause,
-                                        onToggleVoiceMultilingual = voiceCallbacks.onToggleVoiceMultilingual,
-                                        onQuickVoicePolish = voiceCallbacks.onQuickVoicePolish,
-                                        onShowRawTranscript = voiceCallbacks.onShowRawTranscript,
-                                        onDismissVoiceError = voiceCallbacks.onDismissVoiceError,
-                                        onRetryVoice = voiceCallbacks.onRetryVoice,
-                                        onOpenVoiceModelDownload = voiceCallbacks.onOpenVoiceModelDownload,
-                                        modelInstallStatesFlow = modelInstallStatesFlow,
-                                        bannerTrackedModelId = bannerTrackedModelId,
-                                        bannerDismissedModelId = bannerDismissedModelId,
-                                        onVoiceBannerInstalled = onVoiceBannerInstalled,
-                                        onStartVoiceModelDownload = voiceCallbacks.onStartVoiceModelDownload,
-                                        onCancelVoiceModelDownload = voiceCallbacks.onCancelVoiceModelDownload,
-                                        onDismissVoiceBanner = voiceCallbacks.onDismissVoiceBanner,
-                                        inlineTranslateEnabled = inlineTranslateEnabled,
-                                        inlineTranslateTargetLocale = inlineTranslateTargetLocale,
-                                        inlineTranslatePreview = inlineTranslatePreview,
-                                        inlineTranslateLoading = inlineTranslateLoading,
-                                        onApplyInlineTranslation = panelCallbacks.onApplyInlineTranslation,
-                                        onTriggerInlineTranslate = panelCallbacks.onTriggerInlineTranslate,
-                                        onCloseInlineTranslate = panelCallbacks.onCloseInlineTranslate,
-                                        reduceAnimations = reduceAnimations
-                                    )
-
-                                    if (!((voiceState.isListening || voiceState.isProcessing) && voiceState.isMinimized)) {
-                                        KeyboardGrid(
-                                            prefs = effectiveKeyboardPrefs,
-                                            layoutPage = layoutPage,
-                                            shiftState = shiftState,
-                                            imeActionLabel = imeActionLabel,
-                                            fieldContext = fieldContext,
-                                            isPasswordField = isPasswordField,
-                                            reduceAnimations = reduceAnimations,
-                                            onKeyPress = inputCallbacks.onKeyPress,
-                                            onKeyPressWithTap = inputCallbacks.onKeyPressWithTap,
-                                            onSwipeWord = inputCallbacks.onSwipeWord,
-                                            onSwipePreview = inputCallbacks.onSwipePreview,
-                                            onCursorMove = inputCallbacks.onCursorMove,
-                                            onDeletePreviousWord = inputCallbacks.onDeletePreviousWord,
-                                            onSwipeBackspaceEnd = inputCallbacks.onSwipeBackspaceEnd,
-                                            onSwipeBackspaceSelectDelta = inputCallbacks.onSwipeBackspaceSelectDelta,
-                                            onSwipeBackspaceCommit = inputCallbacks.onSwipeBackspaceCommit,
-                                            onSwipeBackspaceCancel = inputCallbacks.onSwipeBackspaceCancel,
-                                            onHoldBackspaceChar = inputCallbacks.onHoldBackspaceChar,
-                                            editorGeneration = editorGeneration,
-                                            onAltPopupVisibilityChanged = remember {
-                                                { visible -> altPopupVisibleState.value = visible }
-                                            },
-                                            nextCharWeightsProvider = nextCharWeightsProvider,
-                                            onSwitchLanguage = inputCallbacks.onSwitchLanguage,
-                                            onToggleOneHandedSide = panelCallbacks.onToggleOneHandedSide,
-                                            onExitOneHanded = panelCallbacks.onExitOneHanded
-                                        )
-                                    }
-                                }
+                            KeyboardPanelMode.KEYS -> TapwingKeyboardKeysPanelContent(
+                                keysHeightPxState = keysHeightPxState,
+                                voiceState = voiceState,
+                                reduceAnimations = reduceAnimations,
+                                pendingVoiceVocabOffer = pendingVoiceVocabOffer,
+                                modelInstallStatesFlow = modelInstallStatesFlow,
+                                effectiveKeyboardPrefs = effectiveKeyboardPrefs,
+                                prefs = prefs,
+                                panelMode = panelMode,
+                                layoutPage = layoutPage,
+                                shiftState = shiftState,
+                                imeActionLabel = imeActionLabel,
+                                fieldContext = fieldContext,
+                                isPasswordField = isPasswordField,
+                                suggestions = suggestions,
+                                isTyping = isTyping,
+                                proactiveUndo = proactiveUndo,
+                                recentScreenshot = recentScreenshot,
+                                clipboardPreview = clipboardPreview,
+                                clipboardTimestamp = clipboardTimestamp,
+                                clipboardVerificationCode = clipboardVerificationCode,
+                                clipboardSensitive = clipboardSensitive,
+                                clipboardCategory = clipboardCategory,
+                                inlineAutofillState = inlineAutofillState,
+                                voiceStateFlow = voiceStateFlow,
+                                activeCloudLabel = activeCloudLabel,
+                                pendingVoiceDraft = pendingVoiceDraft,
+                                bannerTrackedModelId = bannerTrackedModelId,
+                                bannerDismissedModelId = bannerDismissedModelId,
+                                onVoiceBannerInstalled = onVoiceBannerInstalled,
+                                inlineTranslateEnabled = inlineTranslateEnabled,
+                                inlineTranslateTargetLocale = inlineTranslateTargetLocale,
+                                inlineTranslatePreview = inlineTranslatePreview,
+                                inlineTranslateLoading = inlineTranslateLoading,
+                                editorGeneration = editorGeneration,
+                                inputCallbacks = inputCallbacks,
+                                clipboardCallbacks = clipboardCallbacks,
+                                voiceCallbacks = voiceCallbacks,
+                                panelCallbacks = panelCallbacks,
+                                onSwipePreview = inputCallbacks.onSwipePreview
+                            )
+                            else -> TapwingKeyboardSubPanelContent(
+                                mode = mode,
+                                panelHeight = panelHeight,
+                                isFloating = isFloating,
+                                onToggleFloating = { persistFloatingPrefs { it.copy(floatingKeyboardEnabled = !it.floatingKeyboardEnabled) } },
+                                emojiSkinTones = emojiSkinTones,
+                                floatingBounds = floatingBounds,
+                                floatingWidthPercent = floatingWidthPercent,
+                                screenWidthDp = screenWidthDp,
+                                screenHeightDp = screenHeightDp,
+                                floatingTotalHeightDp = floatingTotalHeightDp,
+                                floatingOffsetXDpState = floatingOffsetXDpState,
+                                floatingOffsetYDpState = floatingOffsetYDpState,
+                                onSetFloatingWidthPercent = { floatingWidthPercent = it },
+                                onPersistFloatingPrefs = { persistFloatingPrefs(it) },
+                                prefs = prefs,
+                                layoutPage = layoutPage,
+                                shiftState = shiftState,
+                                imeActionLabel = imeActionLabel,
+                                snippets = snippets,
+                                recentEmojis = recentEmojis,
+                                writingSourceText = writingSourceText,
+                                writingOutput = writingOutput,
+                                writingLoading = writingLoading,
+                                writingAction = writingAction,
+                                activeCloudLabel = activeCloudLabel,
+                                clipsFlow = clipsFlow,
+                                clipsAllowed = clipsAllowed,
+                                textEditSelectionActive = textEditSelectionActive,
+                                inputCallbacks = inputCallbacks,
+                                clipboardCallbacks = clipboardCallbacks,
+                                voiceCallbacks = voiceCallbacks,
+                                panelCallbacks = panelCallbacks,
+                                onBack = panelCallbacks.onCloseSubPanel
+                            )
                             }
                         }
                     }
@@ -828,38 +551,12 @@ fun TapwingKeyboardRoot(
                 }
 
                 if (prefs.showBottomNavBar && panelMode == KeyboardPanelMode.KEYS) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(footerHeight),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .width(64.dp)
-                                .height(38.dp)
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = ripple(bounded = false, radius = 24.dp),
-                                    onClick = {
-                                        if (prefs.hapticFeedback) {
-                                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                                        }
-                                        inputCallbacks.onSwitchLanguage()
-                                    }
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Language,
-                                contentDescription = stringResource(R.string.cd_switch_language),
-                                tint = kbColors.keyHintText,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                    }
+                    KeyboardBottomNavBar(
+                        hapticEnabled = prefs.hapticFeedback,
+                        footerHeight = footerHeight,
+                        onSwitchLanguage = inputCallbacks.onSwitchLanguage
+                    )
                 }
-            }
             }
             }
             Box(
@@ -890,324 +587,5 @@ fun TapwingKeyboardRoot(
                 }
             }
         }
-    }
 }
-
-@Composable
-private fun FloatingDragHandleBar(
-    widthPercent: Int,
-    hapticFeedback: Boolean,
-    screenWidthDp: Float,
-    screenHeightDp: Float,
-    keyboardHeightDp: Float,
-    currentOffsetXDpProvider: () -> Float,
-    currentOffsetYDpProvider: () -> Float,
-    maxOffsetXDp: Float,
-    maxOffsetYDp: Float,
-    onDragPreview: (Float, Float) -> Unit,
-    onDragCommit: (Float, Float) -> Unit,
-    onAdjustWidth: (Int) -> Unit,
-    onDock: () -> Unit
-) {
-    val kbColors = LocalTapwingKeyboardColors.current
-    val view = LocalView.current
-    val density = LocalDensity.current
-    val latestScreenW by rememberUpdatedState(screenWidthDp)
-    val latestScreenH by rememberUpdatedState(screenHeightDp)
-    val latestKbH by rememberUpdatedState(keyboardHeightDp)
-    val latestWidthPercent by rememberUpdatedState(widthPercent)
-    val latestOffsetXProvider by rememberUpdatedState(currentOffsetXDpProvider)
-    val latestOffsetYProvider by rememberUpdatedState(currentOffsetYDpProvider)
-    val latestMaxOffsetX by rememberUpdatedState(maxOffsetXDp)
-    val latestMaxOffsetY by rememberUpdatedState(maxOffsetYDp)
-    val latestOnPreview by rememberUpdatedState(onDragPreview)
-    val latestOnCommit by rememberUpdatedState(onDragCommit)
-    val latestDensity by rememberUpdatedState(density)
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(FLOATING_HANDLE_HEIGHT_DP.dp)
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(26.dp)
-                .clip(CircleShape)
-                .clickable(enabled = widthPercent > FLOATING_WIDTH_MIN_PERCENT) {
-                    if (hapticFeedback) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                    onAdjustWidth(-FLOATING_WIDTH_STEP_PERCENT)
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Remove,
-                contentDescription = "Narrower",
-                tint = if (widthPercent > FLOATING_WIDTH_MIN_PERCENT) {
-                    kbColors.keyHintText
-                } else {
-                    kbColors.keyHintText.copy(alpha = 0.35f)
-                },
-                modifier = Modifier.size(16.dp)
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .height(FLOATING_HANDLE_HEIGHT_DP.dp)
-                .pointerInput(Unit) {
-                    var dragX = 0f
-                    var dragY = 0f
-                    detectDragGestures(
-                        onDragStart = {
-                            dragX = latestOffsetXProvider().coerceIn(-latestMaxOffsetX, latestMaxOffsetX)
-                            dragY = latestOffsetYProvider().coerceIn(0f, latestMaxOffsetY)
-                        },
-                        onDragEnd = {
-                            latestOnCommit(dragX, dragY)
-                        },
-                        onDragCancel = {
-                            latestOnCommit(dragX, dragY)
-                        },
-                        onDrag = { change, dragAmount ->
-                            change.consume()
-                            val pxToDp = latestDensity.density.coerceAtLeast(0.5f)
-                            val bounds = applyFloatingDragDelta(
-                                currentOffsetXDp = dragX,
-                                currentOffsetYDp = dragY,
-                                dragDeltaXDp = dragAmount.x / pxToDp,
-                                dragDeltaYDp = dragAmount.y / pxToDp,
-                                screenWidthDp = latestScreenW,
-                                screenHeightDp = latestScreenH,
-                                keyboardHeightDp = latestKbH,
-                                widthPercent = latestWidthPercent
-                            )
-                            dragX = bounds.offsetXDp
-                            dragY = bounds.offsetYDp
-                            latestOnPreview(dragX, dragY)
-                        }
-                    )
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(44.dp)
-                    .height(4.dp)
-                    .clip(CircleShape)
-                    .background(kbColors.keyHintText.copy(alpha = 0.55f))
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .size(26.dp)
-                .clip(CircleShape)
-                .clickable(enabled = widthPercent < FLOATING_WIDTH_MAX_PERCENT) {
-                    if (hapticFeedback) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                    onAdjustWidth(FLOATING_WIDTH_STEP_PERCENT)
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Add,
-                contentDescription = "Wider",
-                tint = if (widthPercent < FLOATING_WIDTH_MAX_PERCENT) {
-                    kbColors.keyHintText
-                } else {
-                    kbColors.keyHintText.copy(alpha = 0.35f)
-                },
-                modifier = Modifier.size(16.dp)
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .size(26.dp)
-                .clip(CircleShape)
-                .clickable {
-                    if (hapticFeedback) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                    onDock()
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.VerticalAlignBottom,
-                contentDescription = "Dock",
-                tint = kbColors.keyHintText,
-                modifier = Modifier.size(16.dp)
-            )
-        }
-    }
 }
-
-@Composable
-private fun FloatingModeToggleStrip(
-    isFloating: Boolean,
-    hapticFeedback: Boolean,
-    onToggle: () -> Unit
-) {
-    val kbColors = LocalTapwingKeyboardColors.current
-    val view = LocalView.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Start
-    ) {
-        FilterChip(
-            selected = isFloating,
-            onClick = {
-                if (hapticFeedback) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                onToggle()
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Rounded.OpenWith,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
-            },
-            label = {
-                Text(
-                    text = if (isFloating) "Floating: On" else "Floating",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = if (isFloating) kbColors.actionSurface else kbColors.keyText
-                )
-            }
-        )
-    }
-}
-
-@Composable
-private fun FloatingResizeControlsStrip(
-    isFloating: Boolean,
-    widthPercent: Int,
-    hapticFeedback: Boolean,
-    onToggleFloating: () -> Unit,
-    onAdjustWidth: (Int) -> Unit,
-    onCenterReset: () -> Unit
-) {
-    val kbColors = LocalTapwingKeyboardColors.current
-    val view = LocalView.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        FilterChip(
-            selected = isFloating,
-            onClick = {
-                if (hapticFeedback) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                onToggleFloating()
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Rounded.OpenWith,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
-            },
-            label = {
-                Text(text = "Floating", fontSize = 12.sp)
-            }
-        )
-        if (isFloating) {
-            Spacer(modifier = Modifier.weight(1f))
-            Surface(
-                shape = CircleShape,
-                color = kbColors.cardSurface,
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .clickable(enabled = widthPercent > FLOATING_WIDTH_MIN_PERCENT) {
-                        if (hapticFeedback) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        onAdjustWidth(-FLOATING_WIDTH_STEP_PERCENT)
-                    }
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.Remove,
-                        contentDescription = "Narrower",
-                        tint = kbColors.keyText,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-            Text(
-                text = "$widthPercent%",
-                fontSize = 12.sp,
-                color = kbColors.keyHintText,
-                fontWeight = FontWeight.Medium
-            )
-            Surface(
-                shape = CircleShape,
-                color = kbColors.cardSurface,
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .clickable(enabled = widthPercent < FLOATING_WIDTH_MAX_PERCENT) {
-                        if (hapticFeedback) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        onAdjustWidth(FLOATING_WIDTH_STEP_PERCENT)
-                    }
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = "Wider",
-                        tint = kbColors.keyText,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-            Text(
-                text = "Center",
-                fontSize = 12.sp,
-                color = kbColors.actionSurface,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .clickable {
-                        if (hapticFeedback) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                        onCenterReset()
-                    }
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-            )
-        }
-    }
-}
-
-internal const val KEYBOARD_FOOTER_HEIGHT_DP: Float = 44f
-
-internal fun computeKeyboardFooterTotalHeightDp(
-    navBarBottomDp: Float,
-    footerRowDp: Float = KEYBOARD_FOOTER_HEIGHT_DP,
-    showBottomNavBar: Boolean = true
-): Float = navBarBottomDp.coerceAtLeast(0f) + if (showBottomNavBar) footerRowDp else 0f
-
-private fun extractFoldPosture(layoutInfo: WindowLayoutInfo): FoldPosture {
-    val snapshots = layoutInfo.displayFeatures
-        .filterIsInstance<FoldingFeature>()
-        .map { feature ->
-            FoldFeatureSnapshot(
-                orientation = when (feature.orientation) {
-                    FoldingFeature.Orientation.VERTICAL -> FoldHingeOrientation.VERTICAL
-                    else -> FoldHingeOrientation.HORIZONTAL
-                },
-                state = when (feature.state) {
-                    FoldingFeature.State.HALF_OPENED -> FoldHingeState.HALF_OPENED
-                    else -> FoldHingeState.FLAT
-                },
-                isSeparating = feature.isSeparating
-            )
-        }
-    return classifyFoldPosture(snapshots)
-}
-
