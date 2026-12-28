@@ -18,13 +18,13 @@ import org.junit.Test
 class SettingsSimplificationTest {
 
     @Test
-    fun pixelboardAndDarkModeAreDefaults() {
+    fun systemAdaptiveDefaultsAreEnabledOutOfTheBox() {
         val prefs = TapwingPrefs()
-        assertEquals(DarkModePreference.DARK, prefs.darkMode)
-        assertEquals(ThemeMode.SLATE, prefs.themeMode)
+        assertEquals(DarkModePreference.SYSTEM, prefs.darkMode)
+        assertEquals(com.tapwing.keyboard.data.defaultThemeMode(), prefs.themeMode)
         assertTrue(prefs.roundedExpressiveKeys)
         assertFalse(prefs.showKeyBorders)
-        assertFalse(prefs.showSpacebarLanguageLabel)
+        assertEquals(prefs.enabledLocales.size > 1, prefs.showSpacebarLanguageLabel)
         assertEquals(
             listOf(
                 QuickBarAction.SETTINGS,

@@ -185,6 +185,7 @@ class TapwingPreferencesRepository private constructor(
         val CLEANUP_FALLBACK_MODEL = stringPreferencesKey("cleanup_fallback_model")
         val CLOUD_CONSENTED_PROVIDERS = stringPreferencesKey("cloud_consented_providers")
         val CONSENT_INSTALL_ID = stringPreferencesKey("consent_install_id")
+        val DEFAULTS_MIGRATION_VERSION = intPreferencesKey("defaults_migration_version")
         val AI_ONBOARDING_SEEN = booleanPreferencesKey("ai_onboarding_seen")
 
         val CLIPBOARD_ENABLED = booleanPreferencesKey("clipboard_enabled")
@@ -224,8 +225,12 @@ class TapwingPreferencesRepository private constructor(
                 val needsPersonalMigration = !legacyDeCleanedUp && isUserUnlockedProvider() && hasLegacyPersonalKeys(p)
                 val needsVoiceMigration = needsVoicePrefsMigration(p)
                 val needsModelMigration = hasDeprecatedModels(p)
-                if (needsConsentReset || needsInstallIdStamp || needsPersonalMigration || needsVoiceMigration || needsModelMigration) {
+                val needsDefaultsMigration = needsDefaultsMigration(p)
+                if (needsConsentReset || needsInstallIdStamp || needsPersonalMigration || needsVoiceMigration || needsModelMigration || needsDefaultsMigration) {
                     dataStore.edit { mutable ->
+                        if (needsDefaultsMigration) {
+                            migrateLegacyDefaultsIfNeeded(mutable)
+                        }
                         if (needsConsentReset) {
                             mutable[Keys.CLOUD_CONSENTED_PROVIDERS] = ""
                             mutable[Keys.VOICE_CLOUD_SEND_CONTEXT] = false
@@ -280,6 +285,7 @@ class TapwingPreferencesRepository private constructor(
             if (unlocked) {
                 migrateAndStripLegacyPersonalKeys(mutable)
             }
+            migrateLegacyDefaultsIfNeeded(mutable)
             migrateLegacyVoicePreferences(mutable)
             val needsConsentReset = InstallIdentityGuard.shouldResetRestoredCloudConsents(
                 storedConsentInstallId = mutable[Keys.CONSENT_INSTALL_ID],
@@ -314,6 +320,29 @@ class TapwingPreferencesRepository private constructor(
         p.contains(Keys.PERSONAL_PROFILE_JSON) ||
             p.contains(Keys.SNIPPET_USER_NAME) ||
             p.contains(Keys.SNIPPET_USER_EMAIL)
+
+    private fun needsDefaultsMigration(p: Preferences): Boolean =
+        (p[Keys.DEFAULTS_MIGRATION_VERSION] ?: 0) < CURRENT_DEFAULTS_MIGRATION_VERSION
+
+    internal fun migrateLegacyDefaultsIfNeeded(mutable: MutablePreferences): Boolean {
+        if (!needsDefaultsMigration(mutable)) return false
+        val hasExistingUserState = mutable.asMap().keys.any { key ->
+            key != Keys.CONSENT_INSTALL_ID && key != Keys.DEFAULTS_MIGRATION_VERSION
+        }
+        if (hasExistingUserState) {
+            if (!mutable.contains(Keys.THEME_MODE)) {
+                mutable[Keys.THEME_MODE] = ThemeMode.SLATE.name
+            }
+            if (!mutable.contains(Keys.DARK_MODE)) {
+                mutable[Keys.DARK_MODE] = DarkModePreference.DARK.name
+            }
+            if (!mutable.contains(Keys.SHOW_SPACEBAR_LABEL)) {
+                mutable[Keys.SHOW_SPACEBAR_LABEL] = false
+            }
+        }
+        mutable[Keys.DEFAULTS_MIGRATION_VERSION] = CURRENT_DEFAULTS_MIGRATION_VERSION
+        return hasExistingUserState
+    }
 
     private fun needsVoicePrefsMigration(p: Preferences): Boolean =
         (p[Keys.VOICE_PREFS_MIGRATION_VERSION] ?: 0) < CURRENT_VOICE_PREFS_MIGRATION_VERSION
@@ -430,6 +459,7 @@ class TapwingPreferencesRepository private constructor(
 
     companion object {
         internal const val CURRENT_VOICE_PREFS_MIGRATION_VERSION = 1
+        internal const val CURRENT_DEFAULTS_MIGRATION_VERSION = 1
 
         @SuppressLint("StaticFieldLeak")
         @Volatile
@@ -473,7 +503,8 @@ class TapwingPreferencesRepository private constructor(
         fun applyConsumerProcessingMode(prefs: TapwingPrefs, mode: VoiceProcessingMode): TapwingPrefs =
             applyConsumerProcessingModeImpl(prefs, mode)
 
-        internal fun parseThemeMode(raw: String?): ThemeMode = parseThemeModeImpl(raw)
+        internal fun parseThemeMode(raw: String?, default: ThemeMode = ThemeMode.SLATE): ThemeMode =
+            parseThemeModeImpl(raw, default)
 
         internal fun parseStringSet(raw: String?): Set<String> = parseStringSetImpl(raw)
     }
