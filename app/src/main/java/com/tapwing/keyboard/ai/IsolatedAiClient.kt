@@ -29,96 +29,6 @@ import kotlin.math.pow
 /**
  * Connection lifecycle states for [IsolatedAiClient].
  */
-enum class IsolatedAiConnectionState {
-    DISCONNECTED,
-    BINDING,
-    CONNECTED,
-    RECONNECTING,
-    DEGRADED
-}
-
-/**
- * Reason why an isolated `:ai` request fell back instead of returning a remote result.
- */
-enum class IsolatedAiFallbackReason {
-    PROCESS_DIED,
-    SERVICE_UNAVAILABLE,
-    REMOTE_ERROR,
-    INFERENCE_ERROR
-}
-
-/**
- * Result wrapper for IPC calls to [IAiInferenceService].
- * Process death and remote failures always map to [Fallback] instead of throwing.
- */
-sealed interface IsolatedAiOutcome<out T> {
-    data class Success<T>(val value: T) : IsolatedAiOutcome<T>
-    data class Fallback(
-        val reason: IsolatedAiFallbackReason,
-        val detail: String = ""
-    ) : IsolatedAiOutcome<Nothing>
-}
-
-inline fun <T> IsolatedAiOutcome<T>.getOrElse(onFallback: (IsolatedAiOutcome.Fallback) -> T): T =
-    when (this) {
-        is IsolatedAiOutcome.Success -> value
-        is IsolatedAiOutcome.Fallback -> onFallback(this)
-    }
-
-/**
- * Pure bounded exponential backoff policy for reconnecting after `:ai` process death.
- * Prevents endless retry loops when the remote process repeatedly fails or is OOM-killed.
- */
-data class IsolatedAiBackoffPolicy(
-    val maxReconnectAttempts: Int = 3,
-    val initialDelayMs: Long = 250L,
-    val maxDelayMs: Long = 2_000L,
-    val multiplier: Double = 2.0
-) {
-    init {
-        require(maxReconnectAttempts >= 0) { "maxReconnectAttempts must be >= 0" }
-        require(initialDelayMs >= 0L) { "initialDelayMs must be >= 0" }
-        require(maxDelayMs >= initialDelayMs) { "maxDelayMs must be >= initialDelayMs" }
-        require(multiplier.isFinite() && multiplier >= 1.0) { "multiplier must be finite and >= 1.0" }
-    }
-
-    fun canRetry(failedAttempts: Int): Boolean =
-        failedAttempts in 0 until maxReconnectAttempts
-
-    fun delayForAttempt(attemptIndex: Int): Long {
-        if (attemptIndex <= 0) return initialDelayMs
-        val scaled = initialDelayMs.toDouble() * multiplier.pow(attemptIndex)
-        if (!scaled.isFinite() || scaled >= maxDelayMs.toDouble()) return maxDelayMs
-        return scaled.toLong().coerceIn(initialDelayMs, maxDelayMs)
-    }
-}
-
-/**
- * Callbacks emitted by an [IsolatedAiServiceConnector] for a single bind generation.
- */
-interface IsolatedAiBinderCallbacks {
-    fun onConnected(service: IAiInferenceService)
-    fun onDisconnected()
-    fun onBindingDied()
-    fun onNullBinding()
-}
-
-/**
- * Platform seam for binding to the non-exported `:ai` service.
- * Allows pure JVM tests to inject a fake binder without Android framework runtime dependencies.
- */
-interface IsolatedAiServiceConnector {
-    /**
-     * Initiates binding to [IsolatedAiService]. Returns `true` if the bind request was accepted.
-     */
-    fun bind(callbacks: IsolatedAiBinderCallbacks): Boolean
-
-    /**
-     * Safely releases the current binding. Must be idempotent and never throw.
-     */
-    fun unbind()
-}
-
 /**
  * Fault-isolated IPC client for [IAiInferenceService] running in the `:ai` process.
  *
@@ -135,29 +45,29 @@ interface IsolatedAiServiceConnector {
  * - Never logs crashes, stack traces, audio, text, or vocabulary.
  */
 class IsolatedAiClient(
-    private val connector: IsolatedAiServiceConnector,
-    private val scope: CoroutineScope,
-    private val backoffPolicy: IsolatedAiBackoffPolicy = IsolatedAiBackoffPolicy(),
-    private val bindTimeoutMs: Long = DEFAULT_BIND_TIMEOUT_MS,
+    internal val connector: IsolatedAiServiceConnector,
+    internal val scope: CoroutineScope,
+    internal val backoffPolicy: IsolatedAiBackoffPolicy = IsolatedAiBackoffPolicy(),
+    internal val bindTimeoutMs: Long = DEFAULT_BIND_TIMEOUT_MS,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val onDiagnostic: (String) -> Unit = { event -> Log.w(TAG, event) }
+    internal val onDiagnostic: (String) -> Unit = { event -> Log.w(TAG, event) }
 ) : Closeable {
 
     init {
         require(bindTimeoutMs > 0L) { "bindTimeoutMs must be > 0" }
     }
 
-    private val lock = Any()
-    private val _connectionState = MutableStateFlow(IsolatedAiConnectionState.DISCONNECTED)
+    internal val lock = Any()
+    internal val _connectionState = MutableStateFlow(IsolatedAiConnectionState.DISCONNECTED)
     val connectionState: StateFlow<IsolatedAiConnectionState> = _connectionState.asStateFlow()
 
     private var activeService: IAiInferenceService? = null
-    private var activeGeneration: Long = 0L
+    internal var activeGeneration: Long = 0L
     private var pendingBind: CompletableDeferred<IAiInferenceService?>? = null
-    private var reconnectJob: Job? = null
-    private var consecutiveFailures: Int = 0
+    internal var reconnectJob: Job? = null
+    internal var consecutiveFailures: Int = 0
     private var isBound: Boolean = false
-    private var explicitlyClosed: Boolean = false
+    internal var explicitlyClosed: Boolean = false
 
     /**
      * Checks binder liveness without throwing or forcing a model load.
@@ -539,7 +449,7 @@ class IsolatedAiClient(
         return IsolatedAiOutcome.Success(expectedGeneration to boundService)
     }
 
-    private fun prepareBindLocked(
+    internal fun prepareBindLocked(
         nextState: IsolatedAiConnectionState
     ): Pair<Long, CompletableDeferred<IAiInferenceService?>> {
         val gen = ++activeGeneration
@@ -552,7 +462,7 @@ class IsolatedAiClient(
         return gen to deferred
     }
 
-    private fun createCallbacks(generation: Long): IsolatedAiBinderCallbacks =
+    internal fun createCallbacks(generation: Long): IsolatedAiBinderCallbacks =
         object : IsolatedAiBinderCallbacks {
             override fun onConnected(service: IAiInferenceService) {
                 var shouldUnbindLate = false
@@ -610,7 +520,7 @@ class IsolatedAiClient(
     private fun handleProcessDeath(generation: Long, diagnosticEvent: String) =
         failConnection(generation, diagnosticEvent)
 
-    private fun handleBindFailure(generation: Long, diagnosticEvent: String) =
+    internal fun handleBindFailure(generation: Long, diagnosticEvent: String) =
         failConnection(generation, diagnosticEvent)
 
     private fun failConnection(generation: Long, diagnosticEvent: String) {
@@ -639,74 +549,6 @@ class IsolatedAiClient(
         }
     }
 
-    /**
-     * Must be called while holding [lock].
-     * Returns the scheduled backoff delay in ms, or `null` if retry attempts are exhausted.
-     */
-    private fun scheduleReconnectLocked(): Long? {
-        reconnectJob?.cancel()
-        reconnectJob = null
-        val attemptIndex = consecutiveFailures
-        if (!backoffPolicy.canRetry(attemptIndex)) {
-            _connectionState.value = IsolatedAiConnectionState.DEGRADED
-            return null
-        }
-        consecutiveFailures = attemptIndex + 1
-        val delayMs = backoffPolicy.delayForAttempt(attemptIndex)
-        _connectionState.value = IsolatedAiConnectionState.RECONNECTING
-        val scheduledGeneration = activeGeneration
-        reconnectJob = scope.launch {
-            delay(delayMs)
-            attemptReconnect(scheduledGeneration)
-        }
-        return delayMs
-    }
-
-    private suspend fun attemptReconnect(scheduledGeneration: Long) {
-        val (bindGeneration, deferred) = synchronized(lock) {
-            if (explicitlyClosed ||
-                scheduledGeneration != activeGeneration ||
-                _connectionState.value != IsolatedAiConnectionState.RECONNECTING
-            ) {
-                return
-            }
-            prepareBindLocked(IsolatedAiConnectionState.RECONNECTING)
-        }
-
-        val accepted = try {
-            connector.bind(createCallbacks(bindGeneration))
-        } catch (_: Throwable) {
-            false
-        }
-        if (!accepted) {
-            handleBindFailure(bindGeneration, "isolated_ai_reconnect_bind_rejected")
-            return
-        }
-
-        val bound = withTimeoutOrNull(bindTimeoutMs) {
-            deferred.await()
-        }
-        if (bound == null) {
-            handleBindFailure(bindGeneration, "isolated_ai_reconnect_bind_timeout")
-        }
-    }
-
-    private fun safeUnbind() {
-        try {
-            connector.unbind()
-        } catch (_: Throwable) {
-            // Never propagate unbind failures into the IME process.
-        }
-    }
-
-    private fun emitDiagnostic(event: String) {
-        try {
-            onDiagnostic(event)
-        } catch (_: Throwable) {
-            // Diagnostics must never crash the caller.
-        }
-    }
-
     companion object {
         private const val TAG = "TapwingAI"
         const val DEFAULT_BIND_TIMEOUT_MS = 2_000L
@@ -722,112 +564,5 @@ class IsolatedAiClient(
             backoffPolicy = backoffPolicy,
             bindTimeoutMs = bindTimeoutMs
         )
-    }
-}
-
-/**
- * Android [IsolatedAiServiceConnector] binding to the non-exported `:ai` service.
- */
-internal class AndroidIsolatedAiServiceConnector(
-    private val appContext: Context
-) : IsolatedAiServiceConnector {
-
-    private val lock = Any()
-    private var connection: ServiceConnection? = null
-    private var linkedBinder: IBinder? = null
-    private var deathRecipient: IBinder.DeathRecipient? = null
-
-    override fun bind(callbacks: IsolatedAiBinderCallbacks): Boolean {
-        val serviceConnection = object : ServiceConnection {
-            override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
-                if (service == null) {
-                    callbacks.onNullBinding()
-                    return
-                }
-                val recipient = IBinder.DeathRecipient {
-                    callbacks.onBindingDied()
-                }
-                try {
-                    service.linkToDeath(recipient, 0)
-                    synchronized(lock) {
-                        linkedBinder = service
-                        deathRecipient = recipient
-                    }
-                } catch (_: RemoteException) {
-                    callbacks.onBindingDied()
-                    return
-                }
-                val iface = IAiInferenceService.Stub.asInterface(service)
-                if (iface == null) {
-                    callbacks.onNullBinding()
-                } else {
-                    callbacks.onConnected(iface)
-                }
-            }
-
-            override fun onServiceDisconnected(name: ComponentName?) {
-                unlinkDeathRecipient()
-                callbacks.onDisconnected()
-            }
-
-            override fun onBindingDied(name: ComponentName?) {
-                unlinkDeathRecipient()
-                callbacks.onBindingDied()
-            }
-
-            override fun onNullBinding(name: ComponentName?) {
-                unlinkDeathRecipient()
-                callbacks.onNullBinding()
-            }
-        }
-
-        synchronized(lock) {
-            connection = serviceConnection
-        }
-        val intent = Intent(appContext, IsolatedAiService::class.java)
-        val bound = try {
-            appContext.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
-        } catch (_: Throwable) {
-            false
-        }
-        if (!bound) {
-            synchronized(lock) {
-                if (connection === serviceConnection) {
-                    connection = null
-                }
-            }
-        }
-        return bound
-    }
-
-    override fun unbind() {
-        unlinkDeathRecipient()
-        val connToUnbind = synchronized(lock) {
-            val current = connection
-            connection = null
-            current
-        } ?: return
-        try {
-            appContext.unbindService(connToUnbind)
-        } catch (_: Throwable) {
-            // Service may already have been torn down by the OS.
-        }
-    }
-
-    private fun unlinkDeathRecipient() {
-        val (binder, recipient) = synchronized(lock) {
-            val b = linkedBinder
-            val r = deathRecipient
-            linkedBinder = null
-            deathRecipient = null
-            b to r
-        }
-        if (binder != null && recipient != null) {
-            try {
-                binder.unlinkToDeath(recipient, 0)
-            } catch (_: Throwable) {
-                // Already dead/unlinked.
-            }
-        }
     }
 }

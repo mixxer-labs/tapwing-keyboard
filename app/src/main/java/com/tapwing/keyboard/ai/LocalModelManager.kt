@@ -29,18 +29,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 
-sealed interface ModelInstallState {
-    data object NotInstalled : ModelInstallState
-    data class Downloading(val progress: Float, val downloadedBytes: Long, val totalBytes: Long) : ModelInstallState
-    data class Extracting(val progress: Float) : ModelInstallState
-    data class Installed(val filePath: String, val sizeBytes: Long) : ModelInstallState
-    data class Error(val message: String) : ModelInstallState
-}
-
-/**
- * Downloads, extracts, imports, validates, and deletes on-device speech and LLM models
- * (Sherpa-ONNX directory packages, Whisper .bin files, and GGUF language models) inside app-private noBackupFilesDir.
- */
 class LocalModelManager(
     context: Context,
     private val isUserUnlocked: () -> Boolean = {
@@ -48,8 +36,8 @@ class LocalModelManager(
     }
 ) {
 
-    private val appContext = context.applicationContext
-    private val modelsRoot: File by lazy {
+    internal val appContext = context.applicationContext
+    internal val modelsRoot: File by lazy {
         File(appContext.noBackupFilesDir ?: appContext.filesDir, "tapwing_models")
     }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -125,7 +113,7 @@ class LocalModelManager(
         }
     }
 
-    private fun cleanupOrphanArtifactsFor(spec: LocalModelSpec) {
+    internal fun cleanupOrphanArtifactsFor(spec: LocalModelSpec) {
         if (spec.kind.isSherpa) {
             val dir = sherpaModelDirFor(spec)
             val parent = dir.parentFile ?: return
@@ -201,7 +189,7 @@ class LocalModelManager(
             if (resolvedFiles.containsKey(id)) return resolvedFiles[id]
             return installedModelFile(id).also { resolvedFiles[id] = it }
         }
-        val chosen = selectBestInstalledSpeechSpec(
+        val chosen = selectBestInstalledSpeechSpecImpl(
             isInstalled = { id -> resolveFile(id) != null },
             preferredId = preferredId,
             locale = locale,
@@ -293,140 +281,6 @@ class LocalModelManager(
         activeJobs[spec.id] = job
     }
 
-    private suspend fun downloadAndInstallSingleFile(spec: LocalModelSpec) {
-        val target = modelFileFor(spec)
-        val part = File(target.parentFile, "${spec.fileName}.part")
-        val maxBytes = if (spec.exactSizeBytes > 0L) spec.exactSizeBytes else spec.approxSizeMb * 1_200_000L
-        val resumeOffset = if (part.isFile) part.length().coerceAtLeast(0L) else 0L
-        updateState(spec.id, ModelInstallState.Downloading((resumeOffset.toFloat() / maxBytes.coerceAtLeast(1L)).coerceIn(0f, 0.99f), resumeOffset, maxBytes))
-        try {
-            val digest = downloadWithResume(spec.downloadUrl, part, maxBytes) { downloaded, total ->
-                val effectiveTotal = if (total > 0L) total else maxBytes
-                val progress = (downloaded.toFloat() / effectiveTotal.toFloat()).coerceIn(0f, 0.99f)
-                updateState(spec.id, ModelInstallState.Downloading(progress, downloaded, effectiveTotal))
-            }
-            val integrity = DownloadIntegrityVerifier.verify(
-                file = part,
-                expectedSizeBytes = spec.exactSizeBytes,
-                expectedSha256 = spec.sha256,
-                precomputedSha256 = digest
-            )
-            if (integrity.isFailure || !part.isFile || part.length() <= MIN_VALID_MODEL_BYTES || !hasValidModelHeader(part, spec.kind)) {
-                part.delete()
-                File(part.parentFile, "${part.name}.etag").delete()
-                val msg = integrity.exceptionOrNull()?.localizedMessage ?: "Downloaded file failed integrity verification"
-                updateState(spec.id, ModelInstallState.Error(msg))
-                return
-            }
-            if (spec.kind.isLlm) {
-                LocalLlmEngine.unloadIfModelBlocking(target.absolutePath)
-            } else if (spec.kind.isAudioLlm) {
-                LocalAudioLlmEngine.unloadIfModelBlocking(target.absolutePath)
-            } else {
-                LocalInferenceEngine.unloadIfModelBlocking(target.absolutePath)
-            }
-            if (target.exists()) target.delete()
-            if (!part.renameTo(target)) {
-                part.copyTo(target, overwrite = true)
-                part.delete()
-            }
-            File(part.parentFile, "${part.name}.etag").delete()
-            updateState(spec.id, ModelInstallState.Installed(target.absolutePath, target.length()))
-        } catch (ce: CancellationException) {
-            part.delete()
-            File(part.parentFile, "${part.name}.etag").delete()
-            updateState(spec.id, ModelInstallState.NotInstalled)
-            throw ce
-        } catch (se: SecurityException) {
-            part.delete()
-            File(part.parentFile, "${part.name}.etag").delete()
-            updateState(spec.id, ModelInstallState.Error(se.localizedMessage ?: "Download blocked"))
-        } catch (ex: Exception) {
-            if (ex !is IOException) {
-                part.delete()
-                File(part.parentFile, "${part.name}.etag").delete()
-            }
-            updateState(spec.id, ModelInstallState.Error(ex.localizedMessage ?: "Download failed"))
-        }
-    }
-
-    private suspend fun downloadAndInstallSherpa(spec: LocalModelSpec) {
-        val targetDir = sherpaModelDirFor(spec)
-        val parentDir = targetDir.parentFile ?: modelsRoot
-        val archivePart = File(parentDir, "${spec.id}.tar.bz2.part")
-        val extractTmpDir = File(parentDir, "${spec.id}.tmp")
-        val estBytes = if (spec.exactSizeBytes > 0L) spec.exactSizeBytes else spec.approxSizeMb * 1_000_000L
-        val resumeOffset = if (archivePart.isFile) archivePart.length().coerceAtLeast(0L) else 0L
-        updateState(spec.id, ModelInstallState.Downloading(((resumeOffset.toFloat() / estBytes.coerceAtLeast(1L)) * 0.85f).coerceIn(0f, 0.85f), resumeOffset, estBytes))
-        try {
-            val digest = downloadWithResume(spec.downloadUrl, archivePart, estBytes) { downloaded, total ->
-                val effectiveTotal = if (total > 0L) total else estBytes
-                val progress = ((downloaded.toFloat() / effectiveTotal.toFloat()) * 0.85f).coerceIn(0f, 0.85f)
-                updateState(spec.id, ModelInstallState.Downloading(progress, downloaded, effectiveTotal))
-            }
-            val integrity = DownloadIntegrityVerifier.verify(
-                file = archivePart,
-                expectedSizeBytes = spec.exactSizeBytes,
-                expectedSha256 = spec.sha256,
-                precomputedSha256 = digest
-            )
-            if (integrity.isFailure || !archivePart.isFile || archivePart.length() <= MIN_VALID_MODEL_BYTES) {
-                archivePart.delete()
-                File(archivePart.parentFile, "${archivePart.name}.etag").delete()
-                val msg = integrity.exceptionOrNull()?.localizedMessage ?: "Downloaded archive failed integrity check"
-                updateState(spec.id, ModelInstallState.Error(msg))
-                return
-            }
-            updateState(spec.id, ModelInstallState.Extracting(0.86f))
-            if (extractTmpDir.exists()) extractTmpDir.deleteRecursively()
-            extractTmpDir.mkdirs()
-
-            val coroutineCtx = currentCoroutineContext()
-            TarBz2Extractor.extract(
-                archiveFile = archivePart,
-                targetDir = extractTmpDir,
-                checkCancelled = { coroutineCtx.ensureActive() }
-            ) { count, _ ->
-                val frac = (0.86f + (count.coerceAtMost(5) / 5f) * 0.12f).coerceIn(0.86f, 0.99f)
-                updateState(spec.id, ModelInstallState.Extracting(frac))
-            }
-            archivePart.delete()
-            File(archivePart.parentFile, "${archivePart.name}.etag").delete()
-
-            if (!hasValidSherpaInstallation(spec, extractTmpDir)) {
-                extractTmpDir.deleteRecursively()
-                updateState(spec.id, ModelInstallState.Error("Extracted archive missing required ONNX files"))
-                return
-            }
-
-            SherpaOnnxEngine.unloadIfModelBlocking(spec.id)
-            if (targetDir.exists()) targetDir.deleteRecursively()
-            if (!extractTmpDir.renameTo(targetDir)) {
-                extractTmpDir.copyRecursively(targetDir, overwrite = true)
-                extractTmpDir.deleteRecursively()
-            }
-            updateState(spec.id, ModelInstallState.Installed(targetDir.absolutePath, directorySizeBytes(targetDir)))
-        } catch (ce: CancellationException) {
-            archivePart.delete()
-            File(archivePart.parentFile, "${archivePart.name}.etag").delete()
-            extractTmpDir.deleteRecursively()
-            updateState(spec.id, ModelInstallState.NotInstalled)
-            throw ce
-        } catch (se: SecurityException) {
-            archivePart.delete()
-            File(archivePart.parentFile, "${archivePart.name}.etag").delete()
-            extractTmpDir.deleteRecursively()
-            updateState(spec.id, ModelInstallState.Error(se.localizedMessage ?: "Archive failed security validation"))
-        } catch (ex: Exception) {
-            if (ex !is IOException) {
-                archivePart.delete()
-                File(archivePart.parentFile, "${archivePart.name}.etag").delete()
-            }
-            extractTmpDir.deleteRecursively()
-            updateState(spec.id, ModelInstallState.Error(ex.localizedMessage ?: "Download failed"))
-        }
-    }
-
     fun cancelDownload(modelId: String) {
         activeJobs.remove(modelId)?.cancel()
         val spec = LocalModelCatalog.findById(modelId)
@@ -475,112 +329,9 @@ class LocalModelManager(
         refreshStates()
     }
 
-    suspend fun importModelFromUri(spec: LocalModelSpec, uri: Uri): Boolean = withContext(Dispatchers.IO) {
-        if (!modelsRoot.exists()) modelsRoot.mkdirs()
-        if (!hasEnoughStorageForDownload(modelsRoot.usableSpace, spec)) {
-            val needMb = requiredSpaceMbFor(spec)
-            updateState(spec.id, ModelInstallState.Error("Not enough free storage (need ~${needMb} MB)"))
-            return@withContext false
-        }
+    suspend fun importModelFromUri(spec: LocalModelSpec, uri: Uri): Boolean =
+        importModelFromUriImpl(spec, uri)
 
-        if (spec.kind.isSherpa) {
-            val targetDir = sherpaModelDirFor(spec)
-            val parentDir = targetDir.parentFile ?: modelsRoot
-            val archivePart = File(parentDir, "${spec.id}.tar.bz2.part")
-            val extractTmpDir = File(parentDir, "${spec.id}.tmp")
-            updateState(spec.id, ModelInstallState.Downloading(0.15f, 0L, spec.approxSizeMb * 1_000_000L))
-            return@withContext runCatchingCancellable {
-                copyUriWithSizeLimit(uri, archivePart, MAX_IMPORT_BYTES)
-
-                updateState(spec.id, ModelInstallState.Extracting(0.86f))
-                if (extractTmpDir.exists()) extractTmpDir.deleteRecursively()
-                extractTmpDir.mkdirs()
-                val ctx = currentCoroutineContext()
-                TarBz2Extractor.extract(
-                    archiveFile = archivePart,
-                    targetDir = extractTmpDir,
-                    checkCancelled = { ctx.ensureActive() }
-                )
-                archivePart.delete()
-
-                if (!hasValidSherpaInstallation(spec, extractTmpDir)) {
-                    extractTmpDir.deleteRecursively()
-                    updateState(spec.id, ModelInstallState.Error("Selected archive is missing required model files"))
-                    return@withContext false
-                }
-                SherpaOnnxEngine.unloadIfModelBlocking(spec.id)
-                if (targetDir.exists()) targetDir.deleteRecursively()
-                if (!extractTmpDir.renameTo(targetDir)) {
-                    extractTmpDir.copyRecursively(targetDir, overwrite = true)
-                    extractTmpDir.deleteRecursively()
-                }
-                updateState(spec.id, ModelInstallState.Installed(targetDir.absolutePath, directorySizeBytes(targetDir)))
-                true
-            }.getOrElse { ex ->
-                archivePart.delete()
-                extractTmpDir.deleteRecursively()
-                updateState(spec.id, ModelInstallState.Error(ex.localizedMessage ?: "Import failed"))
-                false
-            }
-        }
-
-        val target = modelFileFor(spec)
-        val part = File(target.parentFile, "${spec.fileName}.part")
-        updateState(spec.id, ModelInstallState.Downloading(0.1f, 0L, spec.approxSizeMb * 1_000_000L))
-        return@withContext runCatchingCancellable {
-            copyUriWithSizeLimit(uri, part, MAX_IMPORT_BYTES)
-
-            if (!part.isFile || part.length() <= MIN_VALID_MODEL_BYTES || !hasValidModelHeader(part, spec.kind)) {
-                part.delete()
-                val errMsg = when {
-                    spec.kind.isLlm -> "Selected file is not a valid GGUF language model"
-                    spec.kind.isAudioLlm -> "Selected file is not a valid LiteRT-LM audio model"
-                    else -> "Selected file is not a valid Whisper speech model"
-                }
-                updateState(spec.id, ModelInstallState.Error(errMsg))
-                return@withContext false
-            }
-            if (spec.kind.isLlm) {
-                LocalLlmEngine.unloadIfModelBlocking(target.absolutePath)
-            } else if (spec.kind.isAudioLlm) {
-                LocalAudioLlmEngine.unloadIfModelBlocking(target.absolutePath)
-            } else {
-                LocalInferenceEngine.unloadIfModelBlocking(target.absolutePath)
-            }
-            if (target.exists()) target.delete()
-            if (!part.renameTo(target)) {
-                part.copyTo(target, overwrite = true)
-                part.delete()
-            }
-            updateState(spec.id, ModelInstallState.Installed(target.absolutePath, target.length()))
-            true
-        }.getOrElse { ex ->
-            part.delete()
-            updateState(spec.id, ModelInstallState.Error(ex.localizedMessage ?: "Import failed"))
-            false
-        }
-    }
-
-    private suspend fun copyUriWithSizeLimit(uri: Uri, dest: File, maxBytes: Long) {
-        val ctx = currentCoroutineContext()
-        appContext.contentResolver.openInputStream(uri)?.use { input ->
-            FileOutputStream(dest).use { output ->
-                val buffer = ByteArray(32 * 1024)
-                var total = 0L
-                while (true) {
-                    ctx.ensureActive()
-                    val n = input.read(buffer)
-                    if (n <= 0) break
-                    total += n
-                    if (total > maxBytes) {
-                        throw SecurityException("Imported model exceeds max allowed size ($maxBytes bytes)")
-                    }
-                    output.write(buffer, 0, n)
-                }
-                output.flush()
-            }
-        } ?: error("Cannot open selected model file")
-    }
 
     internal suspend fun downloadWithResume(
         startUrl: String,
@@ -746,7 +497,7 @@ class LocalModelManager(
         }
     }
 
-    private fun updateState(id: String, state: ModelInstallState) {
+    internal fun updateState(id: String, state: ModelInstallState) {
         _states.update { current ->
             val next = LinkedHashMap(current)
             next[id] = state
@@ -755,9 +506,9 @@ class LocalModelManager(
     }
 
     companion object {
-        private const val MIN_VALID_MODEL_BYTES = 1_000_000L
-        private const val MIN_VALID_ONNX_BYTES = 10_240L
-        private const val MAX_IMPORT_BYTES = 4_000_000_000L
+        internal const val MIN_VALID_MODEL_BYTES = 1_000_000L
+        internal const val MIN_VALID_ONNX_BYTES = 10_240L
+        internal const val MAX_IMPORT_BYTES = 4_000_000_000L
 
         @Volatile
         private var instance: LocalModelManager? = null
@@ -768,62 +519,24 @@ class LocalModelManager(
             }
         }
 
-        internal fun isHttpsUrl(raw: String): Boolean = runCatching {
-            val u = URL(raw.trim())
-            u.protocol.equals("https", ignoreCase = true) && u.host.isNotBlank()
-        }.getOrDefault(false)
+        internal fun isHttpsUrl(raw: String): Boolean = isHttpsUrlImpl(raw)
 
-        private fun isAllowedDownloadUrl(raw: String, allowLoopbackHttpForTests: Boolean): Boolean {
-            if (isHttpsUrl(raw)) return true
-            if (!allowLoopbackHttpForTests) return false
-            return runCatching {
-                val u = URL(raw.trim())
-                u.protocol.equals("http", ignoreCase = true) &&
-                    (u.host == "127.0.0.1" || u.host.equals("localhost", ignoreCase = true))
-            }.getOrDefault(false)
-        }
+        internal fun isAllowedDownloadUrl(raw: String, allowLoopbackHttpForTests: Boolean): Boolean =
+            com.tapwing.keyboard.ai.isAllowedDownloadUrl(raw, allowLoopbackHttpForTests)
 
-        private fun parseContentRangeTotal(header: String?): Long? {
-            if (header.isNullOrBlank()) return null
-            val slashIdx = header.lastIndexOf('/')
-            if (slashIdx < 0 || slashIdx + 1 >= header.length) return null
-            val totalPart = header.substring(slashIdx + 1).trim()
-            if (totalPart == "*") return null
-            return totalPart.toLongOrNull()
-        }
+        internal fun parseContentRangeTotal(header: String?): Long? =
+            com.tapwing.keyboard.ai.parseContentRangeTotal(header)
 
-        internal fun requiredSpaceMbFor(spec: LocalModelSpec): Long {
-            val factor = if (spec.kind.isSherpa) 2.8 else 1.15
-            return (spec.approxSizeMb * factor).toLong().coerceAtLeast(spec.approxSizeMb + 20L)
-        }
+        internal fun requiredSpaceMbFor(spec: LocalModelSpec): Long = requiredSpaceMbForImpl(spec)
 
         internal fun hasEnoughStorageForDownload(
             usableSpaceBytes: Long,
             spec: LocalModelSpec,
             allowUnknownZeroSpace: Boolean = false
-        ): Boolean {
-            if (usableSpaceBytes <= 0L) return allowUnknownZeroSpace
-            val neededBytes = requiredSpaceMbFor(spec) * 1_000_000L
-            return usableSpaceBytes >= neededBytes
-        }
+        ): Boolean = hasEnoughStorageForDownloadImpl(usableSpaceBytes, spec, allowUnknownZeroSpace)
 
-        internal fun hasValidModelHeader(file: File, kind: LocalModelKind): Boolean {
-            return runCatching {
-                val hdr = ByteArray(4)
-                file.inputStream().use { input ->
-                    if (input.read(hdr) < 4) return false
-                }
-                val s = String(hdr, Charsets.US_ASCII)
-                when (kind) {
-                    LocalModelKind.WHISPER_STT -> s in setOf("lmgg", "ggml", "fmgg", "ggmf", "tjgg", "ggjt", "GGUF")
-                    LocalModelKind.LOCAL_LLM -> s == "GGUF"
-                    LocalModelKind.LOCAL_AUDIO_LLM -> s == "LITE"
-                    LocalModelKind.SHERPA_STREAMING,
-                    LocalModelKind.SHERPA_TRANSDUCER,
-                    LocalModelKind.SHERPA_CANARY -> false
-                }
-            }.getOrDefault(false)
-        }
+        internal fun hasValidModelHeader(file: File, kind: LocalModelKind): Boolean =
+            hasValidModelHeaderImpl(file, kind)
 
         internal fun selectBestInstalledSpeechSpec(
             installedIds: Set<String>,
@@ -831,97 +544,11 @@ class LocalModelManager(
             locale: String,
             preferMultilingual: Boolean = false,
             totalRamGb: Int? = null
-        ): LocalModelSpec? = selectBestInstalledSpeechSpec(
-            isInstalled = { it in installedIds },
-            preferredId = preferredId,
-            locale = locale,
-            preferMultilingual = preferMultilingual,
-            totalRamGb = totalRamGb
+        ): LocalModelSpec? = selectBestInstalledSpeechSpecImpl(
+            installedIds, preferredId, locale, preferMultilingual, totalRamGb
         )
 
-        private fun selectBestInstalledSpeechSpec(
-            isInstalled: (String) -> Boolean,
-            preferredId: String,
-            locale: String,
-            preferMultilingual: Boolean,
-            totalRamGb: Int?
-        ): LocalModelSpec? {
-            val normalizedLocale = LocalModelCatalog.normalizeSpeechLocale(locale)
-            val preferred = LocalModelCatalog.findById(preferredId)?.takeIf { it.kind.isSpeechModel }
-            val recommended = LocalModelCatalog.recommendedForLocale(
-                locale = normalizedLocale,
-                multilingual = preferMultilingual,
-                totalRamGb = totalRamGb
-            )
-
-            fun fitsRam(spec: LocalModelSpec): Boolean =
-                totalRamGb == null || spec.minRamGb <= totalRamGb
-
-            fun pick(requireRamFit: Boolean): LocalModelSpec? {
-                if (preferred != null &&
-                    (!requireRamFit || fitsRam(preferred)) &&
-                    preferred.supportsLocale(normalizedLocale) &&
-                    (!preferMultilingual || preferred.supportsMultilingualCodeSwitching) &&
-                    isInstalled(preferred.id)
-                ) {
-                    return preferred
-                }
-                if ((!requireRamFit || fitsRam(recommended)) &&
-                    recommended.supportsLocale(normalizedLocale) &&
-                    (!preferMultilingual || recommended.supportsMultilingualCodeSwitching) &&
-                    isInstalled(recommended.id)
-                ) {
-                    return recommended
-                }
-                if (preferMultilingual) {
-                    LocalModelCatalog.speechModels.firstOrNull { spec ->
-                        (!requireRamFit || fitsRam(spec)) &&
-                            spec.supportsMultilingualCodeSwitching &&
-                            spec.supportsLocale(normalizedLocale) &&
-                            isInstalled(spec.id)
-                    }?.let { return it }
-                }
-                if (preferred != null &&
-                    (!requireRamFit || fitsRam(preferred)) &&
-                    preferred.supportsLocale(normalizedLocale) &&
-                    isInstalled(preferred.id)
-                ) {
-                    return preferred
-                }
-                LocalModelCatalog.sherpaModels.firstOrNull { spec ->
-                    (!requireRamFit || fitsRam(spec)) &&
-                        spec.supportsLocale(normalizedLocale) &&
-                        isInstalled(spec.id)
-                }?.let { return it }
-                LocalModelCatalog.whisperModels.firstOrNull { spec ->
-                    (!requireRamFit || fitsRam(spec)) &&
-                        spec.supportsLocale(normalizedLocale) &&
-                        isInstalled(spec.id)
-                }?.let { return it }
-                return null
-            }
-
-            if (totalRamGb != null) {
-                pick(requireRamFit = true)?.let { return it }
-            }
-            pick(requireRamFit = false)?.let { return it }
-
-            if (preferred != null && isInstalled(preferred.id)) return preferred
-            return LocalModelCatalog.speechModels.firstOrNull { isInstalled(it.id) }
-        }
-
-        internal fun hasValidSherpaInstallation(spec: LocalModelSpec, dir: File): Boolean {
-            if (!spec.kind.isSherpa || !dir.isDirectory || spec.requiredFiles.isEmpty()) return false
-            return spec.requiredFiles.all { name ->
-                val f = File(dir, name)
-                if (!f.isFile || f.length() == 0L) return@all false
-                if (name.endsWith(".onnx", ignoreCase = true)) f.length() >= MIN_VALID_ONNX_BYTES else true
-            }
-        }
-
-        private fun directorySizeBytes(dir: File): Long {
-            if (!dir.exists()) return 0L
-            return dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
-        }
+        internal fun hasValidSherpaInstallation(spec: LocalModelSpec, dir: File): Boolean =
+            hasValidSherpaInstallationImpl(spec, dir)
     }
 }
