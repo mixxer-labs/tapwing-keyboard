@@ -295,7 +295,9 @@ class NeuralSwipeDecoder(
     }
 
     private class BeamState(
-        val prefix: String,
+        val parent: BeamState?,
+        val char: Char,
+        val length: Int,
         val node: SwipePrefixTrie.TrieNode,
         val lastLogitIdx: Int,
         var logProbBlank: Double,
@@ -303,6 +305,18 @@ class NeuralSwipeDecoder(
     ) {
         val logProbTotal: Double
             get() = logSumExp(logProbBlank, logProbNonBlank)
+
+        fun buildPrefix(): String {
+            if (length == 0) return ""
+            val chars = CharArray(length)
+            var cur: BeamState? = this
+            var idx = length - 1
+            while (cur != null && idx >= 0) {
+                chars[idx--] = cur.char
+                cur = cur.parent
+            }
+            return String(chars)
+        }
     }
 
     private fun runTrieMaskedCtcBeamSearch(
@@ -343,7 +357,9 @@ class NeuralSwipeDecoder(
         val charLogProbs = DoubleArray(alphabet.size)
         var beams: List<BeamState> = listOf(
             BeamState(
-                prefix = "",
+                parent = null,
+                char = '\u0000',
+                length = 0,
                 node = trie.root,
                 lastLogitIdx = -1,
                 logProbBlank = 0.0,
@@ -351,23 +367,30 @@ class NeuralSwipeDecoder(
             )
         )
 
+        val beamComparator = compareByDescending<BeamState> { it.logProbTotal }
+            .thenBy { it.length }
+            .thenBy { it.lastLogitIdx }
+
         for (t in 0 until logits.frameCount) {
             val frame = logits.charLogits[t]
             val blankLogit = logits.blankLogits[t]
             val logProbBlank = computeFrameLogSoftmax(frame, blankLogit, charLogProbs)
             if (!logProbBlank.isFinite()) continue
 
-            val nextMap = HashMap<String, BeamState>(beams.size * 4 + 8)
-
-            fun getOrCreate(prefix: String, node: SwipePrefixTrie.TrieNode, lastLogitIdx: Int): BeamState =
-                nextMap.getOrPut(prefix) { BeamState(prefix, node, lastLogitIdx, NEG_INF, NEG_INF) }
+            // Key by TrieNode identity: each trie node uniquely identifies a normalized prefix,
+            // eliminating per-transition String allocations in the hot beam-search loop.
+            val nextMap = java.util.IdentityHashMap<SwipePrefixTrie.TrieNode, BeamState>(beams.size * 4 + 8)
 
             for (beam in beams) {
                 val pTotal = beam.logProbTotal
                 if (pTotal <= NEG_INF) continue
 
                 // 1. Blank transition: keep current prefix unchanged.
-                val same = getOrCreate(beam.prefix, beam.node, beam.lastLogitIdx)
+                var same = nextMap[beam.node]
+                if (same == null) {
+                    same = BeamState(beam.parent, beam.char, beam.length, beam.node, beam.lastLogitIdx, NEG_INF, NEG_INF)
+                    nextMap[beam.node] = same
+                }
                 same.logProbBlank = logSumExp(same.logProbBlank, pTotal + logProbBlank)
 
                 // 2. Repeat-collapse transition: emitting the last character while already in non-blank.
@@ -394,8 +417,11 @@ class NeuralSwipeDecoder(
                     }
                     if (transitionLogProb <= NEG_INF) continue
 
-                    val extendedPrefix = beam.prefix + nextChar
-                    val extendedState = getOrCreate(extendedPrefix, childNode, logitIdx)
+                    var extendedState = nextMap[childNode]
+                    if (extendedState == null) {
+                        extendedState = BeamState(beam, nextChar, beam.length + 1, childNode, logitIdx, NEG_INF, NEG_INF)
+                        nextMap[childNode] = extendedState
+                    }
                     extendedState.logProbNonBlank = logSumExp(extendedState.logProbNonBlank, transitionLogProb)
                 }
             }
@@ -403,18 +429,22 @@ class NeuralSwipeDecoder(
             if (nextMap.isEmpty()) return emptyList()
 
             beams = nextMap.values
-                .sortedWith(compareByDescending<BeamState> { it.logProbTotal }.thenBy { it.prefix })
+                .sortedWith(beamComparator)
                 .take(effectiveBeamWidth)
         }
 
         return beams
             .asSequence()
-            .filter { it.node.isWord && it.prefix.length >= minWordLength }
+            .filter { it.node.isWord && it.length >= minWordLength }
             .map { beam ->
                 val rawLogProb = beam.logProbTotal
-                val lengthNorm = beam.prefix.length.toDouble().pow(effectiveLengthNormAlpha)
+                val lengthNorm = if (effectiveLengthNormAlpha == 0.0) {
+                    1.0
+                } else {
+                    beam.length.toDouble().pow(effectiveLengthNormAlpha)
+                }
                 val normalizedScore = (rawLogProb / lengthNorm) + (priorWeight * beam.node.weight)
-                val displayWord = beam.node.displayForm ?: beam.prefix
+                val displayWord = beam.node.displayForm ?: beam.buildPrefix()
                 SwipeDecodeCandidate(word = displayWord, score = normalizedScore)
             }
             .sortedWith(compareByDescending<SwipeDecodeCandidate> { it.score }.thenBy { it.word })
@@ -423,9 +453,9 @@ class NeuralSwipeDecoder(
 
     companion object {
         const val DEFAULT_BACKEND_NAME = "neural-swipe-ctc"
-        const val DEFAULT_BEAM_WIDTH = 16
-        const val DEFAULT_LENGTH_NORM_ALPHA = 0.6
-        const val DEFAULT_PRIOR_WEIGHT = 0.05
+        const val DEFAULT_BEAM_WIDTH = 32
+        const val DEFAULT_LENGTH_NORM_ALPHA = 0.0
+        const val DEFAULT_PRIOR_WEIGHT = 0.8
         const val DEFAULT_MIN_WORD_LENGTH = 2
 
         private const val NEG_INF = -1.0e30
