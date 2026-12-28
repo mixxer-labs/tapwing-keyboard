@@ -18,7 +18,8 @@ class TouchPathPerformanceAndA11yT25Test {
 
     @Test
     fun keyCapPointerInputRemainsKeyedOnlyOnKeyIdentityWithNoDictionaryLookups() {
-        val keyCap = readSource("src/main/java/com/tapwing/keyboard/ui/keyboard/KeyCap.kt")
+        val keyCap = readSource("src/main/java/com/tapwing/keyboard/ui/keyboard/KeyCap.kt") +
+            "\n" + readSource("src/main/java/com/tapwing/keyboard/ui/keyboard/KeyCapTouchModifiers.kt")
         val pointerCalls = Regex("""pointerInput\(([^)]+)\)""").findAll(keyCap).map { it.groupValues[1].trim() }.toList()
         assertTrue("Expected pointerInput calls in KeyCap.kt", pointerCalls.isNotEmpty())
         pointerCalls.forEach { arg ->
