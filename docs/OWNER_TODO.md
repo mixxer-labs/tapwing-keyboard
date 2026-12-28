@@ -1,6 +1,8 @@
 # Eigentümer-Aufgaben (`docs/OWNER_TODO.md`)
 
-Stand: `2026-12-27` · Konsolidiert aus `TAPWING_AUDIT_2026-12-27.md` sowie den archivierten/bereinigten Berichten (`AUDIT_STATUS_2026-12-26.md`, `CODE_REVIEW.md`, `QA_REPORT_2026-12-26*.md`)
+Stand: `2026-12-28` · Konsolidiert aus `TAPWING_AUDIT_2026-12-27.md` sowie den archivierten/bereinigten Berichten (`AUDIT_STATUS_2026-12-26.md`, `CODE_REVIEW.md`, `QA_REPORT_2026-12-26*.md`)
+
+> **Status:** Die autonomen Code-, Qualitäts-, Test-, Refactoring- und Cleanup-Aufgaben der Audit-Phasen 0–3 sind auf `main` abgeschlossen (`#503`–`#533`). Es verbleiben ausschließlich die unten aufgeführten Eigentümer-, Hardware-, Store- und CI-Aufgaben.
 
 Diese Liste sammelt alle Punkte, die **nicht autonom durch den Coding-Agenten** abgeschlossen werden dürfen oder Hardware-, Zugangs- bzw. Rechtsprüfungen durch den Eigentümer erfordern.
 
