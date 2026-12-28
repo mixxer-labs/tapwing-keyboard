@@ -84,7 +84,7 @@ class NeuralSwipeEngineManager(
             pack.wordFreq.entries
                 .sortedByDescending { it.value }
                 .take(cap)
-                .filterNot { (w, _) -> base == "de" && w.lowercase() in PRE_1996_GERMAN_SS_WORDS }
+                .filterNot { (w, _) -> base == "de" && w.lowercase() in GermanOrthographyRules.PRE_1996_GERMAN_SS_WORDS }
                 .map { (w, freq) -> w to ln1p(freq.toDouble()) }
         } else {
             val idx = LanguageVocabularies.indexFor(base)
@@ -180,20 +180,6 @@ class NeuralSwipeEngineManager(
         const val EXPECTED_SHA256 = "941272a7017229a73e07d1c0bd766757e739174db3a42fb622c26256b8c46110"
         private const val MAX_TRIE_WORDS = 80_000
         private const val MAX_TRIE_WORDS_DE = 150_000
-
-        /**
-         * Unambiguously pre-1996 German short-vowel `ß` spellings that should not outrank modern
-         * `ss` spellings when `ß` collapses onto `s` in 26-key QWERTZ swipe decoding.
-         * Legitimate `ß` words (Straße, Maße, Buße, groß, weiß, heiß, außer, Fuß, Gruß, Spaß) are kept.
-         */
-        internal val PRE_1996_GERMAN_SS_WORDS: Set<String> = setOf(
-            "daß", "muß", "mußt", "mußte", "mußten", "mußtest", "mußtet",
-            "müßte", "müßten", "müßtest", "müßtet", "müßen", "müßt",
-            "läßt", "bißchen", "paß", "fluß", "kuß", "schloß", "haß",
-            "faßt", "paßt", "haßt", "wußte", "wußten", "wüßte", "wüßten",
-            "schluß", "laßt", "vergißt", "vermißt", "mißt", "küßt", "preßt", "meßt",
-            "gewußt", "bewußt", "gewiß", "imbiß", "riß", "biß", "expreß"
-        )
 
         /**
          * Enabled ONLY for languages verified to pass BOTH T1.5 gates:
