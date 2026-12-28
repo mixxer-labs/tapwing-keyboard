@@ -101,7 +101,7 @@ class NeuralSwipeGateTest {
         eval("SYNTH_EN", "en", TypingCorpus.syntheticSwipeSamples(TypingCorpus.defaultSyntheticEnWords, TypingCorpus.qwertyEnGrid), TypingCorpus.qwertyEnGrid, enPack, enBi)
 
         assertTrue("DEFAULT_ENABLED_LOCALES must enable en", "en" in NeuralSwipeEngineManager.DEFAULT_ENABLED_LOCALES)
-        assertTrue("DEFAULT_ENABLED_LOCALES must enable de after passing real FUTO DE gate (+13.00 pp, p95 12.03 ms)", "de" in NeuralSwipeEngineManager.DEFAULT_ENABLED_LOCALES)
+        assertTrue("DEFAULT_ENABLED_LOCALES must enable de after passing real FUTO DE gate (+18.00 pp, p95 13.51 ms)", "de" in NeuralSwipeEngineManager.DEFAULT_ENABLED_LOCALES)
         assertTrue("REAL_FUTO_EN must beat DTW by >= 5.0 pp (was $enDeltaPp)", enDeltaPp >= 5.0)
         assertTrue("REAL_FUTO_EN p95 latency must stay < 30 ms (was $enP95Ms)", enP95Ms < 30.0)
     }

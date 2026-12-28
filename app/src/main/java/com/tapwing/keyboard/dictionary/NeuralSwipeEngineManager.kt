@@ -78,10 +78,13 @@ class NeuralSwipeEngineManager(
             if (cached != null && cached.first == expectedSize) return cached.second
         }
         val entries: List<Pair<String, Double>> = if (pack != null && pack.wordFreq.isNotEmpty()) {
-            // Cap trie to top 40k words by frequency to keep heap & beam search fast.
+            // Tuned on disjoint FUTO swipe-5 splits: 80k covers 95.6% EN; 150k covers 91.1% DE
+            // (inflected/compound German words benefit strongly from the larger tail).
+            val cap = if (base == "de") MAX_TRIE_WORDS_DE else MAX_TRIE_WORDS
             pack.wordFreq.entries
                 .sortedByDescending { it.value }
-                .take(MAX_TRIE_WORDS)
+                .take(cap)
+                .filterNot { (w, _) -> base == "de" && w.lowercase() in PRE_1996_GERMAN_SS_WORDS }
                 .map { (w, freq) -> w to ln1p(freq.toDouble()) }
         } else {
             val idx = LanguageVocabularies.indexFor(base)
@@ -175,15 +178,30 @@ class NeuralSwipeEngineManager(
         const val ASSET_PATH = "models/swipe-model.bin"
         const val EXPECTED_SIZE_BYTES = 2_115_260L
         const val EXPECTED_SHA256 = "941272a7017229a73e07d1c0bd766757e739174db3a42fb622c26256b8c46110"
-        private const val MAX_TRIE_WORDS = 40_000
+        private const val MAX_TRIE_WORDS = 80_000
+        private const val MAX_TRIE_WORDS_DE = 150_000
+
+        /**
+         * Unambiguously pre-1996 German short-vowel `ß` spellings that should not outrank modern
+         * `ss` spellings when `ß` collapses onto `s` in 26-key QWERTZ swipe decoding.
+         * Legitimate `ß` words (Straße, Maße, Buße, groß, weiß, heiß, außer, Fuß, Gruß, Spaß) are kept.
+         */
+        internal val PRE_1996_GERMAN_SS_WORDS: Set<String> = setOf(
+            "daß", "muß", "mußt", "mußte", "mußten", "mußtest", "mußtet",
+            "müßte", "müßten", "müßtest", "müßtet", "müßen", "müßt",
+            "läßt", "bißchen", "paß", "fluß", "kuß", "schloß", "haß",
+            "faßt", "paßt", "haßt", "wußte", "wußten", "wüßte", "wüßten",
+            "schluß", "laßt", "vergißt", "vermißt", "mißt", "küßt", "preßt", "meßt",
+            "gewußt", "bewußt", "gewiß", "imbiß", "riß", "biß", "expreß"
+        )
 
         /**
          * Enabled ONLY for languages verified to pass BOTH T1.5 gates:
          * - Top-1 >= +5 pp over geometric DTW
          * - p95 latency on JVM < 30 ms
-         * Measured on `REAL_FUTO_EN` (n=300): +18.67 pp Top-1 (54.00% -> 72.67%), p95=11.86 ms.
-         * Measured on `REAL_FUTO_DE` (n=300, MIT `swipe-5` QWERTZ): +13.00 pp Top-1 (59.00% -> 72.00%,
-         * Top-3 70.67% -> 78.67%), p95=15.09 ms after umlaut/ß logit fallback in [NeuralSwipeDecoder].
+         * Measured on `REAL_FUTO_EN` (n=300): +21.67 pp Top-1 (54.00% -> 75.67%, Top-3 84.67%), p95=13.56 ms.
+         * Measured on `REAL_FUTO_DE` (n=300, MIT `swipe-5` QWERTZ): +18.00 pp Top-1 (59.00% -> 77.00%,
+         * Top-3 70.67% -> 85.33%), p95=13.51 ms after umlaut/ß fallback & beam/prior/trie tuning.
          * `es`/`fr` remain disabled until real human swipe datasets pass the gate.
          */
         val DEFAULT_ENABLED_LOCALES: Set<String> = setOf("en", "de")

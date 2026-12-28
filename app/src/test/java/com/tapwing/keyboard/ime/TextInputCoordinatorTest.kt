@@ -48,7 +48,9 @@ class TextInputCoordinatorTest {
             label = editorSnapshot.imeActionLabel,
             insertNewlineDirectly = true
         )
+        @Volatile
         override var uiState: ImeUiState = ImeUiState()
+        @Synchronized
         override fun updateUiState(transform: (ImeUiState) -> ImeUiState) {
             uiState = transform(uiState)
         }
@@ -803,22 +805,24 @@ class TextInputCoordinatorTest {
     fun holdBackspaceDeletesSelectionFirstLabelsCharsAndStopsAtStart() {
         val selCoord = TextInputCoordinator()
         val charCoord = TextInputCoordinator()
-        val host = FakeTextInputHost(currentPrefs = TapwingPrefs(activeLocale = "de"))
+        val selHost = FakeTextInputHost(currentPrefs = TapwingPrefs(activeLocale = "de"))
+        val charHost = FakeTextInputHost(currentPrefs = TapwingPrefs(activeLocale = "de"))
         try {
             val selTarget = FakeTextTarget("Hallo Welt").apply { setSelection(6, 10) }
-            assertTrue(selCoord.handleHoldBackspaceChar(host, selTarget))
+            assertTrue(selCoord.handleHoldBackspaceChar(selHost, selTarget))
             assertEquals("Hallo ", selTarget.text)
 
             val charTarget = FakeTextTarget("abc")
-            assertTrue(charCoord.handleHoldBackspaceChar(host, charTarget))
-            assertTrue(charCoord.handleHoldBackspaceChar(host, charTarget))
-            assertTrue(charCoord.handleHoldBackspaceChar(host, charTarget))
-            assertTrue("Hold repeat must return false at start of buffer", !charCoord.handleHoldBackspaceChar(host, charTarget))
+            assertTrue(charCoord.handleHoldBackspaceChar(charHost, charTarget))
+            assertTrue(charCoord.handleHoldBackspaceChar(charHost, charTarget))
+            assertTrue(charCoord.handleHoldBackspaceChar(charHost, charTarget))
+            assertTrue("Hold repeat must return false at start of buffer", !charCoord.handleHoldBackspaceChar(charHost, charTarget))
             assertEquals("", charTarget.text)
-            charCoord.finishBackspaceSwipe(host, charTarget)
-            assertEquals("3 Zeichen wiederherstellen", host.uiState.proactiveUndo?.label)
+            charCoord.finishBackspaceSwipe(charHost, charTarget)
+            assertEquals("3 Zeichen wiederherstellen", charHost.uiState.proactiveUndo?.label)
         } finally {
-            host.close()
+            selHost.close()
+            charHost.close()
         }
     }
 
