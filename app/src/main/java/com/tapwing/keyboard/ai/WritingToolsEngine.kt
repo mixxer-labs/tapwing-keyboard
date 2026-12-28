@@ -18,13 +18,6 @@ import com.tapwing.keyboard.voice.DictationFidelityGuard
 import com.tapwing.keyboard.voice.DictationFieldCategory
 import kotlinx.coroutines.withTimeoutOrNull
 
-data class WritingToolsOutput(
-    val rewrittenText: String,
-    val badge: String,
-    val fallbackNote: String? = null,
-    val usedProvider: AiProviderType = AiProviderType.LOCAL_RULES
-)
-
 class WritingToolsEngine(
     private val secureKeyStorage: SecureKeyStorage,
     private val dictionaryStoreProvider: () -> AdaptiveDictionaryStore? = { null },
@@ -211,7 +204,7 @@ class WritingToolsEngine(
                 )
             }
             if (primary is ProviderAttempt.Success &&
-                !looksOverTruncated(rawTranscript, primary.output.rewrittenText) &&
+                !looksOverTruncatedImpl(rawTranscript, primary.output.rewrittenText) &&
                 !com.tapwing.keyboard.voice.PromptInjectionGuard.isSuspiciousOutput(rawTranscript, primary.output.rewrittenText) &&
                 DictationFidelityGuard.isFaithfulForMode(rawTranscript, primary.output.rewrittenText, prefs.voiceMode, personalVocabulary)
             ) {
@@ -250,7 +243,7 @@ class WritingToolsEngine(
                 )
             }
             if (fallback is ProviderAttempt.Success &&
-                !looksOverTruncated(rawTranscript, fallback.output.rewrittenText) &&
+                !looksOverTruncatedImpl(rawTranscript, fallback.output.rewrittenText) &&
                 !com.tapwing.keyboard.voice.PromptInjectionGuard.isSuspiciousOutput(rawTranscript, fallback.output.rewrittenText) &&
                 DictationFidelityGuard.isFaithfulForMode(rawTranscript, fallback.output.rewrittenText, prefs.voiceMode, personalVocabulary)
             ) {
@@ -348,7 +341,7 @@ class WritingToolsEngine(
                     action == WritingAction.CASUAL ||
                     action == WritingAction.REPHRASE
                 ) {
-                    val prompt = buildNanoPrompt(sourceText, action, locale, prefs, personalVocabulary, fieldCategory)
+                    val prompt = buildNanoPromptImpl(sourceText, action, locale, prefs, personalVocabulary, fieldCategory)
                     val promptRes = GeminiNanoClient.runPrompt(prompt)
                     if (promptRes.isSuccess) {
                         val cleaned = promptRes.getOrThrow().trim()
@@ -516,52 +509,8 @@ class WritingToolsEngine(
         )
     }
 
-    private fun buildNanoPrompt(
-        sourceText: String,
-        action: WritingAction,
-        locale: String,
-        prefs: TapwingPrefs,
-        personalVocabulary: Set<String>,
-        fieldCategory: DictationFieldCategory = DictationFieldCategory.GENERAL
-    ): String {
-        val sysPrompt = if (action == WritingAction.VOICE_CLEANUP) {
-            CleanupPromptBuilder.resolveSystemPrompt(
-                customPrompt = prefs.voiceCleanupPrompt,
-                useSystemLanguage = prefs.voiceCleanupUseSystemLanguage,
-                activeKeyboardLocale = locale,
-                customVocabulary = personalVocabulary,
-                autoBulletLists = prefs.voiceAutoBulletLists,
-                dialectProfile = prefs.dialectProfile,
-                mode = prefs.voiceMode,
-                fieldCategory = fieldCategory
-            )
-        } else {
-            CleanupPromptBuilder.buildWritingActionSystemPrompt(
-                action = action,
-                locale = locale,
-                customCleanupPrompt = prefs.voiceCleanupPrompt,
-                useSystemLanguageForCleanup = prefs.voiceCleanupUseSystemLanguage,
-                customVocabulary = personalVocabulary,
-                autoBulletLists = prefs.voiceAutoBulletLists
-            )
-        }
-        val userPayload = com.tapwing.keyboard.voice.PromptInjectionGuard.wrapUserSpeech(sourceText)
-        return "$sysPrompt\n\n$userPayload"
-    }
-
-    private fun looksOverTruncated(raw: String, cleaned: String): Boolean {
-        val rawWords = raw.trim().split(WHITESPACE_REGEX).count { it.isNotBlank() }
-        if (rawWords < 6) return false
-        val lower = raw.lowercase()
-        val hasShortenCmd = lower.contains("kürzer") || lower.contains("shorter") ||
-            lower.contains("zusammenfass") || lower.contains("summarize")
-        if (hasShortenCmd) return false
-        val cleanWords = cleaned.trim().split(WHITESPACE_REGEX).count { it.isNotBlank() }
-        return cleanWords * 100 < rawWords * 45
-    }
-
     companion object {
-        private val WHITESPACE_REGEX = Regex("""\s+""")
+        internal val WHITESPACE_REGEX = Regex("""\s+""")
 
         val CLOUD_PROVIDERS = setOf(
             AiProviderType.GROQ_API,

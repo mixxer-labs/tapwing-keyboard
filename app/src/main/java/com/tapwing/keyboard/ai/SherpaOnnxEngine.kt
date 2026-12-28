@@ -41,25 +41,25 @@ import kotlin.math.abs
  */
 object SherpaOnnxEngine {
 
-    private const val TAG = "TapwingSherpa"
-    private const val SAMPLE_RATE = 16_000
+    internal const val TAG = "TapwingSherpa"
+    internal const val SAMPLE_RATE = 16_000
     private const val IDLE_UNLOAD_MS = 45_000L
     internal const val DEFAULT_HOTWORDS_SCORE = 1.2f
-    private val CANARY_LANGS = setOf("de", "en", "fr", "es")
+    internal val CANARY_LANGS = setOf("de", "en", "fr", "es")
 
     private val watchdogScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val activeStreamingSessions = AtomicInteger(0)
 
     @Volatile
-    private var offlineRecognizer: OfflineRecognizer? = null
+    internal var offlineRecognizer: OfflineRecognizer? = null
 
     @Volatile
-    private var onlineRecognizer: OnlineRecognizer? = null
+    internal var onlineRecognizer: OnlineRecognizer? = null
 
     private fun keyMatchesModelId(candidate: String?, modelId: String): Boolean =
         candidate != null && (candidate == modelId || candidate.startsWith("$modelId:"))
 
-    private val offlineController: NativeEngineSlotController = NativeEngineSlotController(
+    internal val offlineController: NativeEngineSlotController = NativeEngineSlotController(
         slot = NativeModelSlot.SHERPA_OFFLINE,
         idleUnloadMs = IDLE_UNLOAD_MS,
         watchdogScope = watchdogScope,
@@ -78,7 +78,7 @@ object SherpaOnnxEngine {
         }
     )
 
-    private val onlineController: NativeEngineSlotController = NativeEngineSlotController(
+    internal val onlineController: NativeEngineSlotController = NativeEngineSlotController(
         slot = NativeModelSlot.SHERPA_ONLINE,
         idleUnloadMs = IDLE_UNLOAD_MS,
         watchdogScope = watchdogScope,
@@ -100,8 +100,8 @@ object SherpaOnnxEngine {
         }
     )
 
-    private data class CachedTokenVocab(val tokens: Set<String>, val maxTokenLen: Int)
-    private val tokenVocabCache = ConcurrentHashMap<String, CachedTokenVocab>()
+    internal data class CachedTokenVocab(val tokens: Set<String>, val maxTokenLen: Int)
+    internal val tokenVocabCache = ConcurrentHashMap<String, CachedTokenVocab>()
 
     internal fun optimalThreads(): Int =
         (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
@@ -332,275 +332,26 @@ object SherpaOnnxEngine {
         onlineController.unloadAllBlocking()
     }
 
-    private fun loadOfflineLocked(
-        spec: LocalModelSpec,
-        modelDir: File,
-        languageCode: String?,
-        cacheKey: String,
-        useBeamHotwords: Boolean = false
-    ) {
-        ensureOffMainThread()
-        val canaryLang = resolveCanaryLanguage(languageCode)
-        val allowBeam = useBeamHotwords && spec.kind == LocalModelKind.SHERPA_TRANSDUCER
-        require(LocalModelManager.hasValidSherpaInstallation(spec, modelDir)) {
-            "Sherpa model files missing for ${spec.id}"
-        }
-        val t0 = System.nanoTime()
-
-        val threads = optimalThreads()
-        val tokensPath = File(modelDir, "tokens.txt").absolutePath
-        val bpeVocabPath = File(modelDir, "bpe.vocab").takeIf { it.isFile }?.absolutePath
-        val modelConfig = OfflineModelConfig().apply {
-            tokens = tokensPath
-            numThreads = threads
-            debug = false
-            provider = "cpu"
-            if (bpeVocabPath != null) {
-                modelingUnit = "bpe"
-                bpeVocab = bpeVocabPath
-            }
-            when (spec.kind) {
-                LocalModelKind.SHERPA_TRANSDUCER -> {
-                    transducer = OfflineTransducerModelConfig().apply {
-                        encoder = File(modelDir, "encoder.int8.onnx").absolutePath
-                        decoder = File(modelDir, "decoder.int8.onnx").absolutePath
-                        joiner = File(modelDir, "joiner.int8.onnx").absolutePath
-                    }
-                    modelType = "nemo_transducer"
-                }
-                LocalModelKind.SHERPA_CANARY -> {
-                    canary = OfflineCanaryModelConfig().apply {
-                        encoder = File(modelDir, "encoder.int8.onnx").absolutePath
-                        decoder = File(modelDir, "decoder.int8.onnx").absolutePath
-                        srcLang = canaryLang
-                        tgtLang = canaryLang
-                        usePnc = true
-                    }
-                    modelType = "canary"
-                }
-                else -> error("Unsupported offline Sherpa kind: ${spec.kind}")
-            }
-        }
-
-        val config = OfflineRecognizerConfig().apply {
-            featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80)
-            this.modelConfig = modelConfig
-            if (allowBeam) {
-                decodingMethod = "modified_beam_search"
-                maxActivePaths = 4
-                hotwordsScore = DEFAULT_HOTWORDS_SCORE
-            } else {
-                decodingMethod = "greedy_search"
-            }
-        }
-
-        val created = if (allowBeam) {
-            runCatching { OfflineRecognizer(assetManager = null, config = config) }
-                .getOrElse { ex ->
-                    Log.w(TAG, "modified_beam_search failed for ${spec.id}, falling back to greedy_search", ex)
-                    config.decodingMethod = "greedy_search"
-                    OfflineRecognizer(assetManager = null, config = config)
-                }
-        } else {
-            OfflineRecognizer(assetManager = null, config = config)
-        }
-        offlineRecognizer = created
-        Log.i(TAG, "Loaded offline Sherpa model $cacheKey in ${(System.nanoTime() - t0) / 1_000_000} ms (threads=$threads)")
-    }
-
-    private fun loadOnlineLocked(
-        spec: LocalModelSpec,
-        modelDir: File,
-        cacheKey: String,
-        useBeamHotwords: Boolean = false
-    ) {
-        ensureOffMainThread()
-        require(LocalModelManager.hasValidSherpaInstallation(spec, modelDir)) {
-            "Sherpa streaming model files missing for ${spec.id}"
-        }
-        val t0 = System.nanoTime()
-
-        val threads = optimalThreads()
-        val encoderName = spec.requiredFiles.firstOrNull { it.startsWith("encoder") && it.endsWith(".onnx") } ?: "encoder.onnx"
-        val decoderName = spec.requiredFiles.firstOrNull { it.startsWith("decoder") && it.endsWith(".onnx") } ?: "decoder.onnx"
-        val joinerName = spec.requiredFiles.firstOrNull { it.startsWith("joiner") && it.endsWith(".onnx") } ?: "joiner.onnx"
-        val bpeVocabPath = File(modelDir, "bpe.vocab").takeIf { it.isFile }?.absolutePath
-        val modelConfig = OnlineModelConfig().apply {
-            transducer = OnlineTransducerModelConfig().apply {
-                encoder = File(modelDir, encoderName).absolutePath
-                decoder = File(modelDir, decoderName).absolutePath
-                joiner = File(modelDir, joinerName).absolutePath
-            }
-            tokens = File(modelDir, "tokens.txt").absolutePath
-            numThreads = threads
-            debug = false
-            provider = "cpu"
-            modelType = spec.streamingModelType
-            if (bpeVocabPath != null) {
-                modelingUnit = "bpe"
-                bpeVocab = bpeVocabPath
-            }
-        }
-
-        val config = OnlineRecognizerConfig().apply {
-            featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80)
-            this.modelConfig = modelConfig
-            endpointConfig = EndpointConfig(
-                rule1 = EndpointRule(false, 6.0f, 0f),
-                rule2 = EndpointRule(true, 4.0f, 0f),
-                rule3 = EndpointRule(false, 0f, 45.0f)
-            )
-            enableEndpoint = true
-            if (useBeamHotwords) {
-                decodingMethod = "modified_beam_search"
-                maxActivePaths = 4
-                hotwordsScore = DEFAULT_HOTWORDS_SCORE
-            } else {
-                decodingMethod = "greedy_search"
-            }
-        }
-
-        val created = if (useBeamHotwords) {
-            runCatching { OnlineRecognizer(assetManager = null, config = config) }
-                .getOrElse { ex ->
-                    Log.w(TAG, "Streaming modified_beam_search failed for ${spec.id}, falling back to greedy_search", ex)
-                    config.decodingMethod = "greedy_search"
-                    OnlineRecognizer(assetManager = null, config = config)
-                }
-        } else {
-            OnlineRecognizer(assetManager = null, config = config)
-        }
-        onlineRecognizer = created
-        Log.i(TAG, "Loaded streaming Sherpa model $cacheKey in ${(System.nanoTime() - t0) / 1_000_000} ms (threads=$threads)")
-    }
-
-    private fun createOfflineStreamSafe(rec: OfflineRecognizer, hotwordsStr: String) =
-        if (hotwordsStr.isNotEmpty()) {
-            runCatching { rec.createStream(hotwordsStr) }.getOrElse { rec.createStream() }
-        } else {
-            rec.createStream()
-        }
-
-    private fun createOnlineStreamSafe(rec: OnlineRecognizer, hotwordsStr: String): OnlineStream =
-        if (hotwordsStr.isNotEmpty()) {
-            runCatching { rec.createStream(hotwordsStr) }.getOrElse { rec.createStream("") }
-        } else {
-            rec.createStream("")
-        }
-
-    /**
-     * Converts personal hotwords (names, domain terms, custom dictionary words) into
-     * SentencePiece/BPE token lines compatible with Sherpa-ONNX's per-stream hotwords parameter.
-     */
-    private fun loadTokenVocabCached(tokensFile: File): CachedTokenVocab {
-        val cacheKey = "${tokensFile.absolutePath}:${tokensFile.lastModified()}:${tokensFile.length()}"
-        tokenVocabCache[cacheKey]?.let { return it }
-        val vocab = hashSetOf<String>()
-        var maxTokenLen = 1
-        tokensFile.forEachLine(Charsets.UTF_8) { line ->
-            val trimmed = line.trim()
-            if (trimmed.isEmpty()) return@forEachLine
-            val sym = trimmed.substringBeforeLast(' ', "").trim()
-            if (sym.isNotEmpty() && !sym.startsWith("<")) {
-                vocab += sym
-                if (sym.length > maxTokenLen) maxTokenLen = sym.length
-            }
-        }
-        val entry = CachedTokenVocab(vocab, maxTokenLen)
-        if (tokenVocabCache.size >= 8) tokenVocabCache.clear()
-        tokenVocabCache[cacheKey] = entry
-        return entry
-    }
-
     internal fun buildHotwordsString(
         hotwords: Collection<String>,
         tokensFile: File?,
         maxTerms: Int = 25
-    ): String {
-        if (hotwords.isEmpty() || tokensFile == null || !tokensFile.isFile) return ""
-        val (vocab, maxTokenLen) = loadTokenVocabCached(tokensFile)
-        if (vocab.isEmpty()) return ""
+    ): String = buildHotwordsStringImpl(hotwords, tokensFile, maxTerms)
 
-        val seenLower = hashSetOf<String>()
-        val lines = ArrayList<String>(minOf(maxTerms, hotwords.size))
-        for (raw in hotwords) {
-            if (lines.size >= maxTerms) break
-            val term = raw.trim()
-            if (term.length !in 2..36 || term.none { it.isLetter() } || term.any { it == '\n' || it == '\r' || it == ':' }) {
-                continue
-            }
-            if (!seenLower.add(term.lowercase())) continue
-            val tokenized = tokenizeForSentencePieceVocab(term, vocab, maxTokenLen)
-                ?: tokenizeForSentencePieceVocab(term.lowercase(), vocab, maxTokenLen)
-            if (!tokenized.isNullOrEmpty()) {
-                lines += tokenized.joinToString(" ")
-            }
-        }
-        return lines.joinToString("\n")
-    }
+    internal fun ensureOffMainThread() = ensureOffMainThreadImpl()
 
-    private fun tokenizeForSentencePieceVocab(
-        term: String,
-        vocab: Set<String>,
-        maxTokenLen: Int
-    ): List<String>? {
-        val spWord = "\u2581${term.trim().replace(' ', '\u2581')}"
-        val pieces = ArrayList<String>()
-        var idx = 0
-        while (idx < spWord.length) {
-            val endLimit = minOf(spWord.length, idx + maxTokenLen)
-            var matched: String? = null
-            for (end in endLimit downTo (idx + 1)) {
-                val sub = spWord.substring(idx, end)
-                if (sub in vocab) {
-                    matched = sub
-                    break
-                }
-            }
-            if (matched == null) return null
-            pieces += matched
-            idx += matched.length
-        }
-        return pieces
-    }
-
-    internal fun ensureOffMainThread() {
-        check(Looper.myLooper() != Looper.getMainLooper()) {
-            "Sherpa-ONNX model loading must execute on a background dispatcher"
-        }
-    }
-
-    internal fun resolveCanaryLanguage(languageCode: String?, defaultLanguage: String = Locale.getDefault().language): String {
-        val candidate = languageCode ?: defaultLanguage
-        val base = KeyboardLocales.baseLang(candidate)
-        return if (base in CANARY_LANGS) base else "en"
-    }
+    internal fun resolveCanaryLanguage(
+        languageCode: String?,
+        defaultLanguage: String = Locale.getDefault().language
+    ): String = resolveCanaryLanguageImpl(languageCode, defaultLanguage)
 
     internal fun applyEndpointPreview(
         committedSegments: StringBuilder,
         segment: String,
         wasEndpoint: Boolean
-    ): String {
-        val cleanSegment = segment.trim()
-        if (wasEndpoint) {
-            if (cleanSegment.isNotEmpty()) {
-                if (committedSegments.isNotEmpty()) committedSegments.append(' ')
-                committedSegments.append(cleanSegment)
-            }
-            return committedSegments.toString().trim()
-        }
-        val base = committedSegments.toString().trim()
-        return when {
-            base.isEmpty() -> cleanSegment
-            cleanSegment.isEmpty() -> base
-            else -> "$base $cleanSegment"
-        }
-    }
+    ): String = applyEndpointPreviewImpl(committedSegments, segment, wasEndpoint)
 
-    private val MULTI_SPACE_REGEX = Regex("""[ \t]{2,}""")
-
-    internal fun cleanTranscript(raw: String): String =
-        raw.replace(MULTI_SPACE_REGEX, " ").trim()
+    internal fun cleanTranscript(raw: String): String = cleanTranscriptImpl(raw)
 
     class SherpaStreamingSession internal constructor(
         scope: CoroutineScope,

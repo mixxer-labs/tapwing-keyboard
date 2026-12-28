@@ -38,16 +38,6 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-sealed interface CloudAiResult {
-    data class Success(val text: String, val providerLabel: String) : CloudAiResult
-    data class Failure(val message: String) : CloudAiResult
-}
-
-internal data class CloudPromptParts(
-    val systemPrompt: String,
-    val userPrompt: String
-)
-
 /**
  * Clean REST client for user-configured Gemini, Groq, OpenRouter, xAI Grok, and OpenAI-compatible endpoints.
  * API keys are transmitted strictly via request headers, never logged or embedded in URLs.
@@ -64,8 +54,8 @@ object CloudAiClient {
     const val DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b"
     const val OPENROUTER_REFERER = "https://github.com/mixxermannipro/tapwing-keyboard"
 
-    private val MODEL_NAME_REGEX = Regex("""^[a-zA-Z0-9._-]+$""")
-    private val WHITESPACE_REGEX = Regex("""\s+""")
+    internal val MODEL_NAME_REGEX = Regex("""^[a-zA-Z0-9._-]+$""")
+    internal val WHITESPACE_REGEX = Regex("""\s+""")
     private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
 
     private val noRedirectFastClient: OkHttpClient = SttHttpClient.shared.newBuilder()
@@ -240,29 +230,10 @@ object CloudAiClient {
         dialectProfile: DialectProfile = DialectProfile.STANDARD,
         voiceMode: VoiceDictationMode = VoiceDictationMode.NATURAL_CLEANUP,
         fieldCategory: DictationFieldCategory = DictationFieldCategory.GENERAL
-    ): CloudPromptParts {
-        val sanitizedUserText = CleanupPromptBuilder.sanitizeUserInput(text)
-        if (action == WritingAction.VOICE_CLEANUP) {
-            val sys = CleanupPromptBuilder.resolveSystemPrompt(
-                customPrompt = customCleanupPrompt,
-                useSystemLanguage = useSystemLanguageForCleanup,
-                activeKeyboardLocale = locale,
-                customVocabulary = customVocabulary,
-                autoBulletLists = autoBulletLists,
-                dialectProfile = dialectProfile,
-                mode = voiceMode,
-                fieldCategory = fieldCategory,
-                styleProfile = AppStyleProfiles.fromCategory(fieldCategory.name)
-            )
-            return CloudPromptParts(sys, PromptInjectionGuard.wrapUserSpeech(sanitizedUserText))
-        }
-        val sys = CleanupPromptBuilder.buildWritingActionSystemPrompt(
-            action = action,
-            locale = locale,
-            customVocabulary = customVocabulary
-        )
-        return CloudPromptParts(sys, "Text:\n$sanitizedUserText")
-    }
+    ): CloudPromptParts = buildPromptPartsImpl(
+        text, action, locale, customCleanupPrompt, useSystemLanguageForCleanup,
+        customVocabulary, autoBulletLists, dialectProfile, voiceMode, fieldCategory
+    )
 
     fun buildPrompt(
         text: String,
@@ -275,112 +246,28 @@ object CloudAiClient {
         dialectProfile: DialectProfile = DialectProfile.STANDARD,
         voiceMode: VoiceDictationMode = VoiceDictationMode.NATURAL_CLEANUP,
         fieldCategory: DictationFieldCategory = DictationFieldCategory.GENERAL
-    ): String {
-        val parts = buildPromptParts(
-            text = text,
-            action = action,
-            locale = locale,
-            customCleanupPrompt = customCleanupPrompt,
-            useSystemLanguageForCleanup = useSystemLanguageForCleanup,
-            customVocabulary = customVocabulary,
-            autoBulletLists = autoBulletLists,
-            dialectProfile = dialectProfile,
-            voiceMode = voiceMode,
-            fieldCategory = fieldCategory
-        )
-        return "${parts.systemPrompt}\n\n${parts.userPrompt}"
-    }
+    ): String = buildPromptImpl(
+        text, action, locale, customCleanupPrompt, useSystemLanguageForCleanup,
+        customVocabulary, autoBulletLists, dialectProfile, voiceMode, fieldCategory
+    )
 
-    internal fun isValidGeminiModel(model: String): Boolean = MODEL_NAME_REGEX.matches(model)
+    internal fun isValidGeminiModel(model: String): Boolean = isValidGeminiModelImpl(model)
 
-    internal fun computeFastMaxTokens(userText: String): Int {
-        val words = userText.trim().split(WHITESPACE_REGEX).count { it.isNotBlank() }
-        return maxOf(512, words * 2).coerceAtMost(4096)
-    }
+    internal fun computeFastMaxTokens(userText: String): Int = computeFastMaxTokensImpl(userText)
 
-    internal fun buildGeminiPayload(cleanModel: String, parts: CloudPromptParts, fastMode: Boolean): JSONObject {
-        val genConfig = JSONObject().put("temperature", if (fastMode) 0.1 else 0.25)
-        if (fastMode && cleanModel.startsWith("gemini-")) {
-            val thinking = if (cleanModel.contains("2.5")) {
-                JSONObject().put("thinkingBudget", 0)
-            } else {
-                JSONObject().put("thinkingLevel", "MINIMAL")
-            }
-            genConfig.put("thinkingConfig", thinking)
-        }
-        if (fastMode) {
-            genConfig.put("maxOutputTokens", computeFastMaxTokens(parts.userPrompt))
-        }
-        return JSONObject().apply {
-            put(
-                "systemInstruction",
-                JSONObject().put(
-                    "parts",
-                    JSONArray().put(JSONObject().put("text", parts.systemPrompt))
-                )
-            )
-            put(
-                "contents",
-                JSONArray().put(
-                    JSONObject()
-                        .put("role", "user")
-                        .put("parts", JSONArray().put(JSONObject().put("text", parts.userPrompt)))
-                )
-            )
-            put("generationConfig", genConfig)
-        }
-    }
+    internal fun buildGeminiPayload(cleanModel: String, parts: CloudPromptParts, fastMode: Boolean): JSONObject =
+        buildGeminiPayloadImpl(cleanModel, parts, fastMode)
 
     internal fun buildOpenAiPayload(
         model: String,
         parts: CloudPromptParts,
         fastMode: Boolean,
         endpointIsGroq: Boolean = false
-    ): JSONObject {
-        return JSONObject().apply {
-            put("model", model)
-            put("temperature", if (fastMode) 0.1 else 0.25)
-            // GPT-OSS on Groq is a reasoning model: keep effort minimal so
-            // cleanup stays fast and <think> blocks never leak into output.
-            if (endpointIsGroq && model.contains("gpt-oss", ignoreCase = true)) {
-                put("reasoning_effort", "low")
-            }
-            if (fastMode) put("max_tokens", computeFastMaxTokens(parts.userPrompt))
-            put(
-                "messages",
-                JSONArray()
-                    .put(
-                        JSONObject()
-                            .put("role", "system")
-                            .put("content", parts.systemPrompt)
-                    )
-                    .put(
-                        JSONObject()
-                            .put("role", "user")
-                            .put("content", parts.userPrompt)
-                    )
-            )
-        }
-    }
+    ): JSONObject = buildOpenAiPayloadImpl(model, parts, fastMode, endpointIsGroq)
 
-    internal fun isValidHttpUrl(raw: String): Boolean {
-        val trimmed = raw.trim()
-        return runCatching {
-            val u = URL(trimmed)
-            val host = u.host.lowercase()
-            if (host.isBlank()) return@runCatching false
-            when (u.protocol.lowercase()) {
-                "https" -> true
-                "http" -> isLoopbackHost(host)
-                else -> false
-            }
-        }.getOrDefault(false)
-    }
+    internal fun isValidHttpUrl(raw: String): Boolean = isValidHttpUrlImpl(raw)
 
-    internal fun isLoopbackHost(rawHost: String): Boolean {
-        val host = rawHost.trim().lowercase().removePrefix("[").removeSuffix("]")
-        return host == "localhost" || host == "127.0.0.1" || host == "::1"
-    }
+    internal fun isLoopbackHost(rawHost: String): Boolean = isLoopbackHostImpl(rawHost)
 
     private fun readStreamSafely(stream: InputStream?, maxBytes: Int = MAX_RESPONSE_BYTES): String {
         if (stream == null) return ""
@@ -547,87 +434,7 @@ object CloudAiClient {
         return lastStatus to result
     }
 
-    private suspend fun callGroq(apiKey: String, model: String, parts: CloudPromptParts, fastMode: Boolean): CloudAiResult {
-        val cleanModel = model.trim().ifEmpty { DEFAULT_GROQ_MODEL }
-        val (primaryStatus, primaryResult) = callOpenAiCompatibleWithStatus(
-            apiKey = apiKey,
-            model = cleanModel,
-            endpoint = GROQ_ENDPOINT,
-            parts = parts,
-            fastMode = fastMode,
-            label = "Groq ($cleanModel)",
-            rateLimitKey = "GROQ_API"
-        )
-        if (primaryResult is CloudAiResult.Success) return primaryResult
-        if (shouldFallbackGroqModel(cleanModel, primaryStatus)) {
-            val (_, fallbackResult) = callOpenAiCompatibleWithStatus(
-                apiKey = apiKey,
-                model = GROQ_FALLBACK_TEXT_MODEL,
-                endpoint = GROQ_ENDPOINT,
-                parts = parts,
-                fastMode = fastMode,
-                label = "Groq ($GROQ_FALLBACK_TEXT_MODEL)",
-                rateLimitKey = "GROQ_API"
-            )
-            if (fallbackResult is CloudAiResult.Success) return fallbackResult
-        }
-        return primaryResult
-    }
-
-    private suspend fun callOpenRouter(apiKey: String, model: String, parts: CloudPromptParts, fastMode: Boolean): CloudAiResult {
-        val cleanModel = model.trim().ifEmpty { AiModelCatalog.defaultTextModelFor(AiProviderType.OPENROUTER_API) }
-        return callOpenAiCompatible(
-            apiKey = apiKey,
-            model = cleanModel,
-            endpoint = OPENROUTER_ENDPOINT,
-            parts = parts,
-            fastMode = fastMode,
-            label = "OpenRouter ($cleanModel)",
-            extraHeaders = mapOf(
-                "HTTP-Referer" to OPENROUTER_REFERER,
-                "X-Title" to "Tapwing Keyboard"
-            ),
-            rateLimitKey = "OPENROUTER_API"
-        )
-    }
-
-    private suspend fun callXai(apiKey: String, model: String, parts: CloudPromptParts, fastMode: Boolean): CloudAiResult {
-        val cleanModel = model.trim().ifEmpty { AiModelCatalog.defaultTextModelFor(AiProviderType.XAI_API) }
-        return callOpenAiCompatible(
-            apiKey = apiKey,
-            model = cleanModel,
-            endpoint = XAI_ENDPOINT,
-            parts = parts,
-            fastMode = fastMode,
-            label = "Grok ($cleanModel)",
-            rateLimitKey = "XAI_API"
-        )
-    }
-
-    private suspend fun callOpenAi(
-        apiKey: String,
-        model: String,
-        customEndpoint: String,
-        parts: CloudPromptParts,
-        fastMode: Boolean
-    ): CloudAiResult {
-        val cleanModel = model.trim().ifEmpty { AiModelCatalog.defaultTextModelFor(AiProviderType.OPENAI_COMPATIBLE) }
-        val base = customEndpoint.trim().ifEmpty { OPENAI_ENDPOINT }
-        if (!isValidHttpUrl(base)) {
-            return CloudAiResult.Failure("Invalid custom endpoint URL (HTTPS required; HTTP only for localhost)")
-        }
-        return callOpenAiCompatible(
-            apiKey = apiKey,
-            model = cleanModel,
-            endpoint = base,
-            parts = parts,
-            fastMode = fastMode,
-            label = "API ($cleanModel)",
-            rateLimitKey = "OPENAI_COMPATIBLE"
-        )
-    }
-
-    private suspend fun callOpenAiCompatible(
+    internal suspend fun callOpenAiCompatible(
         apiKey: String,
         model: String,
         endpoint: String,
@@ -727,7 +534,7 @@ object CloudAiClient {
     }
 
     private const val GEMINI_FALLBACK_TEXT_MODEL = "gemini-3.5-flash-lite"
-    private const val GROQ_FALLBACK_TEXT_MODEL = "openai/gpt-oss-120b"
+    internal const val GROQ_FALLBACK_TEXT_MODEL = "openai/gpt-oss-120b"
     private const val RETRY_DELAY_MS = 350L
     private const val MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 
@@ -788,56 +595,4 @@ object SttHttpClient {
         .readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
         .writeTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
         .build()
-}
-
-/**
- * Warms the TLS connection to the primary cloud host when recording starts,
- * so the upload after "Done" does not pay the handshake latency. Only ever
- * called for a consented, key-backed cloud session — never on keyboard open
- * (battery policy). The request carries no payload and no credentials.
- */
-object ConnectionPreWarmer {
-
-    fun warmUrlForProvider(provider: AiProviderType, customEndpoint: String): String? =
-        when (provider) {
-            AiProviderType.GROQ_API -> "https://api.groq.com/"
-            AiProviderType.GEMINI_API -> "https://generativelanguage.googleapis.com/"
-            AiProviderType.XAI_API -> "https://api.x.ai/"
-            AiProviderType.OPENROUTER_API -> "https://openrouter.ai/"
-            AiProviderType.OPENAI_COMPATIBLE -> {
-                val endpoint = customEndpoint.trim()
-                if (endpoint.isEmpty()) {
-                    "https://api.openai.com/"
-                } else {
-                    runCatching {
-                        val url = java.net.URL(endpoint)
-                        if (url.protocol.equals("https", ignoreCase = true) && url.host.isNotBlank()) {
-                            "https://${url.host}/"
-                        } else {
-                            null
-                        }
-                    }.getOrNull()
-                }
-            }
-            else -> null
-        }
-
-    fun warm(url: String): Boolean {
-        if (!DistributionCapabilities.CLOUD_ENABLED) return false
-        val trimmed = url.trim()
-        if (!trimmed.startsWith("https://", ignoreCase = true)) return false
-        runCatching {
-            val request = okhttp3.Request.Builder().url(trimmed).get().build()
-            SttHttpClient.shared.newCall(request).enqueue(object : okhttp3.Callback {
-                override fun onFailure(call: okhttp3.Call, e: java.io.IOException) = Unit
-                override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
-                    response.close()
-                }
-            })
-        }
-        return true
-    }
-
-    fun warmForProvider(provider: AiProviderType, customEndpoint: String = ""): Boolean =
-        warmUrlForProvider(provider, customEndpoint)?.let { warm(it) } ?: false
 }
