@@ -310,12 +310,20 @@ class NeuralSwipeDecoder(
         baseLang: String
     ): List<SwipeDecodeCandidate> {
         val alphabet = logits.alphabet
-        val charToLogitIndex = HashMap<Char, Int>(alphabet.size)
+        val charToLogitIndex = HashMap<Char, Int>(alphabet.size + 40)
         for (i in alphabet.indices) {
             val normalized = SwipePrefixTrie.normalizeSwipeChar(alphabet[i], baseLang)
             // Keep first index if caller supplies duplicate normalized entries.
             if (!charToLogitIndex.containsKey(normalized)) {
                 charToLogitIndex[normalized] = i
+            }
+        }
+        // Map accented / umlaut / sharp-s characters onto their base key logit index ONLY when
+        // the active keyboard layout does not provide a dedicated key for that character (e.g.
+        // 26-key QWERTZ lacks dedicated ä/ö/ü/ß keys). Dedicated umlaut layouts are unaffected.
+        for ((accented, base) in SwipeGestureDecoder.ACCENT_FALLBACKS) {
+            if (!charToLogitIndex.containsKey(accented)) {
+                charToLogitIndex[base]?.let { charToLogitIndex[accented] = it }
             }
         }
         if (charToLogitIndex.isEmpty()) return emptyList()
@@ -362,13 +370,14 @@ class NeuralSwipeDecoder(
                 }
 
                 // 3. Strictly Trie-masked extensions: only valid child characters in the dictionary trie.
+                val lastLogitIdx = lastChar?.let { charToLogitIndex[it] }
                 for ((nextChar, childNode) in beam.node.children) {
                     val logitIdx = charToLogitIndex[nextChar] ?: continue
                     val lp = charLogProbs[logitIdx]
                     if (lp <= NEG_INF) continue
 
-                    // In CTC, extending with the same character requires a preceding blank.
-                    val transitionLogProb = if (nextChar == lastChar) {
+                    // In CTC, extending onto the same physical key requires a preceding blank.
+                    val transitionLogProb = if (logitIdx == lastLogitIdx) {
                         beam.logProbBlank + lp
                     } else {
                         pTotal + lp

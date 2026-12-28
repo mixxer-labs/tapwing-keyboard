@@ -82,8 +82,9 @@ Kategorien: **Lokal an** (nützlich, lokal, Gate bestanden), **System/Gerät** (
 | `spellGrammarChips` | `true` | Lokal an | Lokale Grammatik- und Rechtschreib-Chips. |
 | `proactiveUndo` | `true` | Lokal an | Macht Autokorrekturen mit 1 Tap rückgängig. |
 | `smartBackspaceUndo` | `true` | Lokal an | Backspace direkt nach Autokorrektur stellt Original wieder her. |
-| `glideTypingEnabled` | `true` | Lokal an | EN FUTO 72,7 % Top-1 (SKNN v1); DE lokales DTW. |
+| `glideTypingEnabled` | `true` | Lokal an | EN FUTO 72,7 % Top-1, DE FUTO 72,0 % Top-1 (SKNN v1 + DTW). |
 | `multiWordSwipeEnabled` | `false` | Opt-in | T2.4 experimentell, bewusst Opt-in. |
+| `swipeTraceRecordingEnabled` | `false` | Opt-in | Lokale, anonyme Spuren-Aufzeichnung (max. 500 Traces, gesperrt in Privat-/Inkognito-/Passwortfeldern, nur manueller Export). |
 | `doubleSpacePeriod` | `true` | Lokal an | Standard-Schnellpunkt per Doppelleertaste. |
 | `learningEnabled` | `true` | Lokal an | Lernt lokal; deaktiviert in privaten/Inkognito-Feldern. |
 | `perAppLearningEnabled` | `true` | Lokal an | Lokaler App-Kontext (nie in Passwort-/Inkognito-Feldern). |

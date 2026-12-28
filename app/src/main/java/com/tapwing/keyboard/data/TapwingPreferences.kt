@@ -119,6 +119,7 @@ class TapwingPreferencesRepository private constructor(
         val SMART_BACKSPACE_UNDO = booleanPreferencesKey("smart_backspace_undo")
         val GLIDE_TYPING_ENABLED = booleanPreferencesKey("glide_typing_enabled")
         val MULTI_WORD_SWIPE_ENABLED = booleanPreferencesKey("multi_word_swipe_enabled")
+        val SWIPE_TRACE_RECORDING_ENABLED = booleanPreferencesKey("swipe_trace_recording_enabled")
         val DOUBLE_SPACE_PERIOD = booleanPreferencesKey("double_space_period")
         val LEARNING_ENABLED = booleanPreferencesKey("learning_enabled")
         val PER_APP_LEARNING_ENABLED = booleanPreferencesKey("per_app_learning_enabled")

@@ -182,10 +182,11 @@ class NeuralSwipeEngineManager(
          * - Top-1 >= +5 pp over geometric DTW
          * - p95 latency on JVM < 30 ms
          * Measured on `REAL_FUTO_EN` (n=300): +18.67 pp Top-1 (54.00% -> 72.67%), p95=11.86 ms.
-         * `de`/`es`/`fr` remain disabled until real human swipe datasets pass the gate
-         * (synthetic DE scored below DTW).
+         * Measured on `REAL_FUTO_DE` (n=300, MIT `swipe-5` QWERTZ): +13.00 pp Top-1 (59.00% -> 72.00%,
+         * Top-3 70.67% -> 78.67%), p95=15.09 ms after umlaut/ß logit fallback in [NeuralSwipeDecoder].
+         * `es`/`fr` remain disabled until real human swipe datasets pass the gate.
          */
-        val DEFAULT_ENABLED_LOCALES: Set<String> = setOf("en")
+        val DEFAULT_ENABLED_LOCALES: Set<String> = setOf("en", "de")
 
         fun verifyModelBytes(bytes: ByteArray): Boolean {
             if (bytes.size.toLong() != EXPECTED_SIZE_BYTES) return false
