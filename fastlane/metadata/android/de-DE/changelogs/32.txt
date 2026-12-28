@@ -1,5 +1,6 @@
-Neu in Tapwing 2.11.2:
-• Swipe-Links auf Backspace & Text-Edit-Auswahl (SEL) repariert
-• Floating- & Hardware-Tastatur-Leiste, klarere Long-Press-Popups
-• Schnelleres Autokorrektur-Lookup, 11-Sprachen-Emoji-Suche, LRA-Haptik & verschlüsseltes Voll-Backup
-• Sprach-Diktat im Übersetzungs-Panel, Android-17-Ziel (targetSdk 37) & Emulator-QA-Fixes
+Neu in Tapwing 2.12.0:
+• Systemadaptive Defaults ab Werk (Hell/Dunkel, Material You ab Android 12, Systemsprachen) mit Upgrade-Erhalt
+• Deutsches Neural-Swipe aktiviert & EN/DE getuned (DE 77 % Top-1 / 85 % Top-3, EN 76 % / 85 % auf echten FUTO-Spuren)
+• Trigramm-Vorhersage & besseres Re-Ranking (WER −56 % DE / −62 % EN, +10 pp bei vergessenen Buchstaben)
+• Neue DE-Regeln (Komposita, seid/seit, du/Sie, ß→ss) & gemischtes DE/EN-Diktat
+• Trigramm-Laden off-main-thread, schnellerer Tastendruck
