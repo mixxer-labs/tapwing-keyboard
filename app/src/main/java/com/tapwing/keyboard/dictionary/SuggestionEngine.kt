@@ -48,7 +48,9 @@ object SuggestionEngine {
         tapSamples: List<TapSample> = emptyList(),
         liveKeyCenters: List<KeyCenter> = emptyList(),
         personalTouchOffsets: Map<Char, Pair<Float, Float>> = emptyMap(),
-        autoCorrectStrength: AutoCorrectStrength = AutoCorrectStrength.NORMAL
+        autoCorrectStrength: AutoCorrectStrength = AutoCorrectStrength.NORMAL,
+        maxResults: Int = 3,
+        trigramTable: TrigramTable? = null
     ): List<SuggestionChip> {
         val allowAutoCorrect = autoCorrectStrength != AutoCorrectStrength.OFF
         val results = ArrayList<SuggestionChip>(4)
@@ -60,7 +62,7 @@ object SuggestionEngine {
             else -> SmartFieldType.NONE
         }
 
-        // 0. Dedicated Email Field: personal email addresses before '@', domain completions after '@'
+        // 0. Email field: personal addresses before '@', domain completions after '@'
         if (isEmailField || effectiveField == SmartFieldType.EMAIL) {
             if ('@' in trailingToken) {
                 if (trailingToken.count { it == '@' } != 1) return emptyList()
@@ -72,33 +74,19 @@ object SuggestionEngine {
                     .map { SuggestionChip(it, replaceCharCount = domain.length, appendSpace = false) }
             }
             if (smartFillEnabled) {
-                val emailMatches = resolveSmartProfileSuggestions(
-                    fieldType = SmartFieldType.EMAIL,
-                    profile = personalProfile,
-                    dictionaryStore = dictionaryStore,
-                    locale = locale,
-                    prefix = trailingToken,
-                    appPackage = appPackage,
-                    limit = 3
+                val matches = resolveSmartProfileSuggestions(
+                    fieldType = SmartFieldType.EMAIL, profile = personalProfile, dictionaryStore = dictionaryStore,
+                    locale = locale, prefix = trailingToken, appPackage = appPackage, limit = 3
                 )
-                if (emailMatches.isNotEmpty()) {
-                    return emailMatches.map { email ->
-                        SuggestionChip(
-                            text = email,
-                            replaceCharCount = trailingToken.length,
-                            appendSpace = false,
-                            isSmartFill = true,
-                            smartFillKind = SmartFillKind.EMAIL,
-                            smartFieldType = SmartFieldType.EMAIL
-                        )
+                if (matches.isNotEmpty()) {
+                    return matches.map { email ->
+                        SuggestionChip(text = email, replaceCharCount = trailingToken.length, appendSpace = false, isSmartFill = true, smartFillKind = SmartFillKind.EMAIL, smartFieldType = SmartFieldType.EMAIL)
                     }
                 }
             }
             return emptyList()
         }
 
-        // 0b. Browser Omnibox / URL field: ONLY show URL TLD/slash chips when user actually types a URL!
-        // Normal searches ("wetter heute", "tapwing tastatur", "rezept") fall through to full Gboard-level intelligence.
         if (isUrlField && isExplicitUrlInput(textBeforeCursor, trailingToken)) {
             val tlds = if (baseLocale == "de") listOf(".de", ".com", ".org") else listOf(".com", ".org", ".net")
             val hostPart = trailingToken.substringAfter("://").substringBefore('/')
@@ -141,14 +129,7 @@ object SuggestionEngine {
                 val fillKind = effectiveField.fillKind()
                 for (value in matches) {
                     if (results.size >= 3) break
-                    results += SuggestionChip(
-                        text = value,
-                        replaceCharCount = fieldPrefix.length,
-                        appendSpace = false,
-                        isSmartFill = true,
-                        smartFillKind = fillKind,
-                        smartFieldType = effectiveField
-                    )
+                    results += SuggestionChip(text = value, replaceCharCount = fieldPrefix.length, appendSpace = false, isSmartFill = true, smartFillKind = fillKind, smartFieldType = effectiveField)
                 }
                 // For structured-only fields (phone, postal code, birthdate, age), return exclusively smart fill chips
                 if (effectiveField in setOf(
@@ -249,7 +230,7 @@ object SuggestionEngine {
         val atSentenceStart = isAtSentenceStart(textBeforeCursor, currentWord)
         val prefixEndIdx = textBeforeCursor.length - currentWord.length
         val (prevWord, prevTwoWord) = CandidateRanker.extractPreviousTwoWordsRange(textBeforeCursor, prefixEndIdx)
-        val candidateLimit = 3
+        val candidateLimit = maxResults.coerceAtLeast(3)
 
         // Dynamic bilingual language detection for the current sentence (including current prefix & learned word language)
         val activeLangOrder = CandidateRanker.resolveActiveLocaleOrder(
@@ -299,6 +280,13 @@ object SuggestionEngine {
                         staticNgramTable = staticNgramTable,
                         staticNgramProvider = staticNgramProvider
                     )
+                    val staticCombined = blendTrigramAndBigramScores(
+                        trigramTable = trigramTable,
+                        prevTwoWord = prevTwoWord,
+                        prevWord = prevWord,
+                        bigrams = staticBigrams,
+                        limit = maxOf(candidateLimit, 10)
+                    )
                     // AdaptiveDictionaryStore does not expose per-pair bigram counts directly;
                     // use isKnownWord (custom word or learnedUnigrams >= 2) as the confirmation gate
                     // when blending with static bigrams so 1-time observations stay below Day-1 static context.
@@ -312,7 +300,7 @@ object SuggestionEngine {
                     CandidateRanker.blendNextWordCandidates(
                         learnedScored = learnedScored,
                         contextual = combinedContextual,
-                        staticBigrams = staticBigrams,
+                        staticBigrams = staticCombined,
                         confirmedPersonalKeys = confirmedPersonalKeys
                     )
                 }
@@ -330,7 +318,7 @@ object SuggestionEngine {
                 else -> emptyList()
             }
             for (word in candidates) {
-                if (results.size >= 3) break
+                if (results.size >= candidateLimit) break
                 val cased = CandidateRanker.enforceMidSentenceCasingRule(word, primaryLang, atSentenceStart, dictionaryStore)
                 if (dictionaryStore?.isBlockedWord(cased) == true) continue
                 if (blockOffensiveWords && LanguageVocabularies.isOffensiveWord(cased)) continue
@@ -486,7 +474,8 @@ object SuggestionEngine {
             offlinePack = offlinePack,
             tapSamples = tapSamples,
             personalTouchOffsets = personalTouchOffsets,
-            staticNgramProvider = staticNgramProvider
+            staticNgramProvider = staticNgramProvider,
+            trigramTable = trigramTable
         )
 
         val sanitized = results
@@ -509,8 +498,7 @@ object SuggestionEngine {
             }
             .distinctBy { it.text }
             .toList()
-
-        return sanitized.take(3)
+        return sanitized.take(candidateLimit)
     }
 
 

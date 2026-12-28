@@ -31,7 +31,8 @@ internal fun SuggestionEngine.fillPrefixAndFuzzyCandidates(
     offlinePack: LoadedDictionaryPack?,
     tapSamples: List<TapSample>,
     personalTouchOffsets: Map<Char, Pair<Float, Float>>,
-    staticNgramProvider: ((String) -> StaticNgramTable?)?
+    staticNgramProvider: ((String) -> StaticNgramTable?)?,
+    trigramTable: TrigramTable? = null
 ) {
     // Session topic context: words already typed earlier in this message get immediate prefix completion!
     val sessionWords = CandidateRanker.extractSessionContextWords(textBeforeCursor, prefixEndIdx)
@@ -119,14 +120,41 @@ internal fun SuggestionEngine.fillPrefixAndFuzzyCandidates(
         found
     } else emptyList()
 
+    val activeStaticForRank = resolveStaticNgramTable(
+        language = primaryLang,
+        staticNgramTable = staticNgramTable,
+        staticNgramProvider = staticNgramProvider
+    )
     val prefixMatches = LinkedHashSet<String>(16).apply {
         addAll(bavarianPrefixMatches)
         addAll(vocabPrefixMatches)
         addAll(packPrefixes)
         addAll(diacriticMatches)
     }.let { set ->
-        if (contextualBoostWords.isEmpty()) set.toList()
-        else set.sortedByDescending { if (it.lowercase() in contextualBoostWords) 1 else 0 }
+        if (set.size <= 1 || (activeOfflinePack == null && contextualBoostWords.isEmpty() && activeStaticForRank == null && trigramTable == null)) {
+            set.toList()
+        } else {
+            val bavSet = if (bavarianPrefixMatches.isEmpty()) emptySet() else bavarianPrefixMatches.mapTo(HashSet()) { it.lowercase() }
+            set.sortedByDescending { cand ->
+                val cl = cand.lowercase()
+                val packFreq = activeOfflinePack?.frequencyOf(cl) ?: 0
+                val freq = if (packFreq > 0) {
+                    packFreq.toDouble()
+                } else {
+                    primaryIndex.frequencyRank[cl]?.let { (1500 - it).coerceAtLeast(10).toDouble() } ?: 10.0
+                }
+                val freqScore = kotlin.math.ln1p(freq) * 0.45
+                val bgScore = if (prevWord.isNotEmpty() && activeStaticForRank != null) {
+                    (activeStaticForRank.bigramScore(prevWord, cl) / 255.0) * 6.0
+                } else 0.0
+                val triScore = if (prevWord.isNotEmpty() && prevTwoWord.isNotEmpty() && trigramTable != null) {
+                    (trigramTable.trigramScore(prevTwoWord, prevWord, cl) / 255.0) * 7.5
+                } else 0.0
+                val ctxBonus = if (cl in contextualBoostWords) 1.5 else 0.0
+                val bavBonus = if (cl in bavSet) 2.0 else 0.0
+                freqScore + bgScore + triScore + ctxBonus + bavBonus
+            }
+        }
     }
 
     for (match in prefixMatches) {
@@ -303,9 +331,18 @@ internal fun SuggestionEngine.fillPrefixAndFuzzyCandidates(
     }
 
     // Ultra-fast SymSpell 1-delete + Keyboard-Proximity weighted Damerau-Levenshtein fuzzy matching
-    if (results.size < candidateLimit && lower.length >= 3 && !isKnownInVocab) {
+    val needCorrectionFromFuzzy = allowCorrectionHere && !isTrustedInVocab && results.none { it.isCorrection }
+    if ((results.size < candidateLimit || needCorrectionFromFuzzy) && lower.length >= 3 && !isTrustedInVocab) {
         val seen = HashSet<String>(128)
-        val fuzzy = ArrayList<Triple<String, Double, Int>>(24)
+        // (word, adjustedDist, combinedLinearScore, rawFreq, rawBigram)
+        data class FuzzyHit(
+            val word: String,
+            val dist: Double,
+            val score: Double,
+            val freq: Int,
+            val bigram: Int
+        )
+        val fuzzy = ArrayList<FuzzyHit>(24)
         val maxDist = 2.15
         val useTouchModel = tapSamples.size == currentWord.length && liveKeyCenters.isNotEmpty()
         val typedTouchLL = if (useTouchModel) {
@@ -326,15 +363,26 @@ internal fun SuggestionEngine.fillPrefixAndFuzzyCandidates(
                 } else {
                     0.0
                 }
-                val touchBoost = if (useTouchModel) (deltaLL * 12.0).coerceIn(-60.0, 60.0).toInt() else 0
                 val adjustedDist = if (useTouchModel) {
                     (dist - (deltaLL * 0.12).coerceIn(-0.6, 0.6)).coerceAtLeast(0.01)
                 } else {
                     dist
                 }
-                val contextBonus = if (wl in contextualBoostWords) 95 else 0
-                val personalBoost = (dictionaryStore?.wordScore(word) ?: 0) + contextBonus + rankBonus + touchBoost
-                fuzzy += Triple(word, adjustedDist, personalBoost)
+                val rawFreq = activeOfflinePack?.frequencyOf(wl)
+                    ?: primaryIndex.frequencyRank[wl]?.let { (2000 - it * 2).coerceAtLeast(10) }
+                    ?: 1
+                val bgRaw = if (prevWord.isNotEmpty() && activeStaticForRank != null) {
+                    activeStaticForRank.bigramScore(prevWord, wl)
+                } else 0
+                val triRaw = if (prevWord.isNotEmpty() && prevTwoWord.isNotEmpty() && trigramTable != null) {
+                    trigramTable.trigramScore(prevTwoWord, prevWord, wl)
+                } else 0
+                val freqTerm = kotlin.math.ln1p(rawFreq.toDouble()) * 0.55
+                val bigramTerm = (bgRaw / 255.0) * 3.8 + (triRaw / 255.0) * 4.5 + if (wl in contextualBoostWords) 1.0 else 0.0
+                val touchTerm = if (useTouchModel) (deltaLL * 0.85).coerceIn(-6.0, 6.0) else 0.0
+                val personalTerm = (dictionaryStore?.wordScore(word) ?: 0) * 0.05 + rankBonus * 0.01
+                val linearScore = -4.2 * adjustedDist + freqTerm + bigramTerm + touchTerm + personalTerm
+                fuzzy += FuzzyHit(word, adjustedDist, linearScore, rawFreq, bgRaw)
             }
         }
 
@@ -399,19 +447,74 @@ internal fun SuggestionEngine.fillPrefixAndFuzzyCandidates(
             }
         }
 
-        fuzzy.sortWith(compareBy<Triple<String, Double, Int>> { it.second }.thenByDescending { it.third })
+        fuzzy.sortWith(compareByDescending<FuzzyHit> { it.score }.thenBy { it.dist })
 
-        for ((word, _, _) in fuzzy) {
+        val topFuzzy = fuzzy.firstOrNull()
+        val typedPackFreq = packFreqCurrent
+        val strongOverRare = !isKnownInVocab || (topFuzzy != null && topFuzzy.dist <= 1.05 && topFuzzy.freq >= maxOf(typedPackFreq * 100, 1000))
+        val hasStrongPrefixMatch = results.any { chip ->
+            val cl = chip.text.lowercase()
+            primaryIndex.lowerToCanonical.containsKey(cl) || (activeOfflinePack?.frequencyOf(cl) ?: 0) >= 500
+        }
+        if (needCorrectionFromFuzzy && topFuzzy != null && results.size >= candidateLimit && strongOverRare && !hasStrongPrefixMatch &&
+            (topFuzzy.dist <= 1.25 && (topFuzzy.freq >= 50 || topFuzzy.bigram > 0 || primaryIndex.lowerToCanonical.containsKey(topFuzzy.word.lowercase())))
+        ) {
+            val adjusted = CandidateRanker.adjustCandidateCase(currentWord, topFuzzy.word, primaryLang, atSentenceStart, dictionaryStore)
+            if (adjusted != currentWord && results.none { it.text == adjusted }) {
+                results.add(
+                    0,
+                    SuggestionChip(
+                        text = adjusted,
+                        isCorrection = true,
+                        replaceCharCount = currentWord.length
+                    )
+                )
+            }
+        }
+
+        for (hit in fuzzy) {
             if (results.size >= candidateLimit) break
-            val adjusted = CandidateRanker.adjustCandidateCase(currentWord, word, primaryLang, atSentenceStart, dictionaryStore)
+            val allowRareAuto = !isKnownInVocab || (hit.dist <= 1.05 && hit.freq >= maxOf(typedPackFreq * 100, 1000))
+            if (isKnownInVocab && !allowRareAuto) continue
+            val adjusted = CandidateRanker.adjustCandidateCase(currentWord, hit.word, primaryLang, atSentenceStart, dictionaryStore)
             if (adjusted != currentWord && results.none { it.text == adjusted }) {
                 results += SuggestionChip(
                     text = adjusted,
-                    isCorrection = allowCorrectionHere,
+                    isCorrection = allowCorrectionHere && allowRareAuto,
                     replaceCharCount = currentWord.length
                 )
             }
         }
     }
 
+}
+
+internal fun blendTrigramAndBigramScores(
+    trigramTable: TrigramTable?,
+    prevTwoWord: String,
+    prevWord: String,
+    bigrams: List<BigramScore>,
+    limit: Int
+): List<BigramScore> {
+    if (trigramTable == null || trigramTable.isEmpty || prevTwoWord.isEmpty() || prevWord.isEmpty()) {
+        return bigrams
+    }
+    val trigrams = trigramTable.nextWordScores(prevTwoWord, prevWord, limit = limit)
+    if (trigrams.isEmpty()) return bigrams
+    val merged = LinkedHashMap<String, Int>(trigrams.size + bigrams.size)
+    // Backoff bigrams occupy the lower band (scaled by BACKOFF_ALPHA); exact trigram matches rank above.
+    for (bg in bigrams) {
+        val k = bg.nextWord.lowercase()
+        val backedOff = (bg.score * TrigramModel.BACKOFF_ALPHA).toInt().coerceAtLeast(1)
+        merged[k] = maxOf(merged[k] ?: 0, backedOff)
+    }
+    for (tri in trigrams) {
+        val k = tri.nextWord.lowercase()
+        val boosted = (tri.score + 120).coerceAtMost(StaticNgramStore.MAX_SCORE)
+        merged[k] = maxOf(merged[k] ?: 0, boosted)
+    }
+    return merged.entries
+        .map { BigramScore(it.key, it.value) }
+        .sortedWith(compareByDescending<BigramScore> { it.score }.thenBy { it.nextWord })
+        .take(maxOf(limit, bigrams.size))
 }

@@ -20,6 +20,8 @@ Stand: `2026-12-27` · Harness: [`QualityHarnessTest.kt`](../app/src/test/java/c
 | **T1.3 Vertrauensregeln** | **EN** | **6,83 %** | **−50,9 %** | **0,42 %** | 30,28 % | 31,60 % | 36,34 % | 0,032 / 0,212 ms | **PASS** (FC < 0,5 %) |
 | **T1.4 150k/60k + Trigramme** | **DE** | **7,48 %** | **−54,7 %** | **0,10 %** | 33,27 % | 33,68 % | 36,83 % | 0,038 / 0,337 ms | **PASS** (Space 84,38 % / 0,025 %, p95 < 20 ms, +4,6 MB) |
 | **T1.4 150k/60k + Trigramme** | **EN** | **5,54 %** | **−60,1 %** | **0,19 %** | 28,02 % | 28,53 % | 36,46 % | 0,033 / 0,211 ms | **PASS** (Space 93,20 % / 0,026 %, p95 < 20 ms, +4,6 MB) |
+| **v2.12 Linear-Rerank + Trigramm-Wire** | **DE** | **7,25 %** | **−56,0 %** | **0,13 %** | 33,50 % | 33,88 % | **39,16 %** | 0,040 / 0,340 ms | **PASS** (FC < 0,4 %, p95 < 20 ms, +0 Bytes) |
+| **v2.12 Linear-Rerank + Trigramm-Wire** | **EN** | **5,30 %** | **−61,9 %** | **0,21 %** | 28,24 % | 28,75 % | **39,09 %** | 0,035 / 0,215 ms | **PASS** (FC < 0,4 %, p95 < 20 ms, +0 Bytes) |
 
 *Hinweis T1.4 (D0.2):* Ab T1.4 sind die Bigramm- und Trigramm-Tabellen sowie das DE/EN-Truecasing **streng leak-frei** (`excluded=2000` Held-Out-Satz-IDs aus T0.2). `MicroNeuralReranker` (C2) wurde vollständig entfernt. Asset-Größen: `dictionaries/` 5,1 MB (DE/EN 150k, 11 weitere 60k), `ngrams/` 1,5 MB (DE/EN Bigramme + 13 Trigramm-Tabellen) — zusammen **+4,6 MB** gegenüber T0.2 (Budget ≤ +15 MB).
 
@@ -49,3 +51,29 @@ Verbleibende Hauptfehlerquellen vor T1.2:
 | T1.5 Neural-Swipe (SKNN v1) | **EN** | Synthetisch | 20 | 95,00 % (−5,00 pp) | 100,00 % | 10,68 / 12,38 ms | Info (echter FUTO-EN-Datensatz maßgeblich) |
 
 *Hinweis T1.5 / v2.12:* Das MIT-lizenzierte `SKNN`-v1-Modell (`swipe-model.bin`, 2.115.260 Bytes, SHA-256 `941272a7…6110`) ist in `play` und `foss` offline gebündelt, wird erst beim ersten Wischen geladen (`ACTION_SCREEN_OFF` entlädt sofort) und per SHA-256/Größe geprüft. Freigeschaltet in `DEFAULT_ENABLED_LOCALES` sind **`en`** und (ab v2.12) **`de`**. Das Tuning (`beamWidth = 32`, `lengthNormAlpha = 0.0`, `priorWeight = 0.8`, Trie-Cap `80k` EN / `150k` DE, `IdentityHashMap<TrieNode, BeamState>` ohne String-Allokationen im Beam-Loop, Vor-1996-Kurz-Vokal-`ß`-Filter für DE) erfolgte ausschließlich auf strikt disjunkten FUTO-`swipe-5`-Splits (`n=986` EN: 73,23 % → 77,48 % Top-1; `n=1.094` DE: 64,35 % → 71,57 % Top-1). Einmalige Messung auf den unberührten Held-Out-Sets (`futo_swipe_en_300` / `futo_swipe_de_300`): **EN 75,67 % Top-1 / 84,67 % Top-3** (`p95 = 13,56 ms`), **DE 77,00 % Top-1 / 85,33 % Top-3** (`p95 = 13,51 ms`). `es` und `fr` bleiben auf geometrischem DTW, bis reale Datensätze das Gate belegen. Live-Vorschau und Commit nutzen identisch `decodeFused(...)`.
+
+---
+
+## 3. Getrennte Vorhersage- & Recall@10-Metriken (`v2.12`, Held-Out 2k DE/EN)
+
+| Aufgabe | Sprache | Stand | Top-1 | Top-3 | Recall@10 | Delta Top-1 |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| Nächstes Wort (`NEXT`) | **DE** | Vorher (nur Bigramme) | 11,31 % | 19,69 % | 29,31 % | — |
+| Nächstes Wort (`NEXT`) | **DE** | **v2.12 (+ Trigramm-Wire)** | **14,40 %** | **23,35 %** | **32,98 %** | **+3,09 pp** |
+| Präfix 2 Zeichen (`PREFIX2`) | **DE** | Vorher | 17,65 % | 37,52 % | 53,20 % | — |
+| Präfix 2 Zeichen (`PREFIX2`) | **DE** | **v2.12 (Linear-Rerank + Tri)** | **22,37 %** | **43,44 %** | **53,24 %** | **+4,72 pp** |
+| Auslassung (`OMIT`) | **DE** | Vorher | 30,60 % | 48,09 % | 54,10 % | — |
+| Auslassung (`OMIT`) | **DE** | **v2.12 (Linear-Rerank + Guard)** | **40,98 %** | **53,01 %** | **66,12 %** | **+10,38 pp** |
+| Buchstabendreher (`TRANSP`) | **DE** | Vorher → **v2.12** | 63,48 % → **66,29 %** | — | 68,54 % → **70,22 %** | **+2,81 pp** |
+| Nächstes Wort (`NEXT`) | **EN** | Vorher (nur Bigramme) | 12,84 % | 22,76 % | 33,56 % | — |
+| Nächstes Wort (`NEXT`) | **EN** | **v2.12 (+ Trigramm-Wire)** | **16,57 %** | **26,90 %** | **37,76 %** | **+3,73 pp** |
+| Präfix 2 Zeichen (`PREFIX2`) | **EN** | Vorher | 16,99 % | 37,70 % | 56,99 % | — |
+| Präfix 2 Zeichen (`PREFIX2`) | **EN** | **v2.12 (Linear-Rerank + Tri)** | **23,66 %** | **47,34 %** | **57,20 %** | **+6,67 pp** |
+| Auslassung (`OMIT`) | **EN** | Vorher | 27,01 % | 47,70 % | 52,30 % | — |
+| Auslassung (`OMIT`) | **EN** | **v2.12 (Linear-Rerank + Guard)** | **37,36 %** | **60,34 %** | **70,69 %** | **+10,35 pp** |
+| Buchstabendreher (`TRANSP`) | **EN** | Vorher → **v2.12** | 65,38 % → **73,08 %** | — | 80,77 % → **85,16 %** | **+7,70 pp** |
+
+## 4. Gemischtsprachiges Diktat DE/EN (`MixedDeEnDictationEvalTest`, 25 Fälle)
+
+- Vorher (`24/25`, **96,0 %**): `mx_19` ließ den Stotterer `"ich ich habe das das Review"` wegen pauschaler Erhaltung von `"das das"` durch.
+- Nachher (`25/25`, **100,0 %**): `"das das"` bleibt nur noch unmittelbar nach `"dass"` erhalten (`"dass das das Ziel ist"`). Bestehende 30+30 Diktat-Eval-Suite (`DictationEvalSuiteTest`): 100 % Entitäten, 0 % Halluzinationen, 0 % Füllwörter, 100 % Selbstkorrektur, 100 % Prompt-Injection-Block (`p50 = 0,37 ms`).

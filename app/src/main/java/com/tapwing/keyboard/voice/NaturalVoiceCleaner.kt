@@ -351,9 +351,10 @@ object NaturalVoiceCleaner {
             val word = match.groupValues[1]
             val lower = word.lowercase()
             val atSentenceStart = isSentenceStartBefore(withoutPhraseStutters, match.range.first)
+            val prevLower = precedingWordLower(withoutPhraseStutters, match.range.first)
             when {
                 lower in NaturalVoiceCleanerRules.intentionalRepeatedWords -> match.value
-                lower in NaturalVoiceCleanerRules.midSentenceGrammaticalRepeats && !atSentenceStart -> match.value
+                lower in NaturalVoiceCleanerRules.midSentenceGrammaticalRepeats && !atSentenceStart && prevLower == "dass" -> match.value
                 else -> word
             }
         }
