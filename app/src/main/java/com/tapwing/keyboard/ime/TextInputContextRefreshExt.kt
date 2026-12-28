@@ -211,6 +211,7 @@ internal fun TextInputCoordinator.refreshContextAndSuggestionsImpl(host: TextInp
     val appPkgSnapshot = if (prefs.perAppLearningEnabled) editor.packageName else null
     val latestClipText = host.latestClipboardText()
     val staticNgramTableSnapshot = staticNgramTableProvider?.invoke(prefs.activeLocale)
+    val trigramTableSnapshot = trigramTableProvider?.invoke(prefs.activeLocale)
     val tapSnapshot = if (trailing.isNotEmpty() && currentWordTaps.size == trailing.length && lastLiveKeyCenters.isNotEmpty()) {
         ArrayList(currentWordTaps)
     } else {
@@ -259,7 +260,8 @@ internal fun TextInputCoordinator.refreshContextAndSuggestionsImpl(host: TextInp
                 tapSamples = tapSnapshot,
                 liveKeyCenters = keyCentersSnapshot,
                 personalTouchOffsets = offsetsSnapshot,
-                autoCorrectStrength = if (prefs.autoCorrect) prefs.autoCorrectStrength else AutoCorrectStrength.OFF
+                autoCorrectStrength = if (prefs.autoCorrect) prefs.autoCorrectStrength else AutoCorrectStrength.OFF,
+                trigramTable = trigramTableSnapshot
             )
         }
         if (suggestionGeneration.get() == gen && host.editorSnapshot.generation == editorGen) {
