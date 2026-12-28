@@ -4,6 +4,8 @@ package com.tapwing.keyboard.data
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.os.Build
+import android.os.LocaleList
 import android.os.UserManager
 import androidx.compose.runtime.Immutable
 import androidx.core.content.ContextCompat
@@ -146,15 +148,43 @@ enum class ClipboardRetention(val durationMs: Long) {
     NEVER(-1L)
 }
 
-fun defaultActiveLocale(systemLanguage: String = java.util.Locale.getDefault().language): String {
+fun defaultThemeMode(sdkInt: Int = Build.VERSION.SDK_INT): ThemeMode =
+    if (sdkInt >= Build.VERSION_CODES.S) ThemeMode.DYNAMIC else ThemeMode.SLATE
+
+fun defaultEnabledLocalesFromList(systemLanguages: List<String>): List<String> {
+    val mapped = systemLanguages.mapNotNull { raw ->
+        val lang = raw.lowercase(java.util.Locale.ROOT).trim().replace('-', '_')
+        if (lang.isEmpty()) return@mapNotNull null
+        val exact = KeyboardLocales.allTypingLocales.firstOrNull { it.code.lowercase(java.util.Locale.ROOT) == lang }
+        if (exact != null) return@mapNotNull exact.code
+        val base = lang.substringBefore('_')
+        KeyboardLocales.allTypingLocales.firstOrNull { it.baseLanguage == base || it.code == base }?.code
+    }.distinct()
+    return mapped.ifEmpty { listOf("en") }
+}
+
+private fun systemLanguageTagsOrFallback(): List<String> = runCatching {
+    val list = LocaleList.getDefault()
+    (0 until list.size()).mapNotNull { idx -> list.get(idx)?.language?.takeIf { it.isNotBlank() } }
+}.getOrDefault(emptyList()).ifEmpty {
+    listOf(java.util.Locale.getDefault().language)
+}
+
+fun defaultActiveLocale(systemLanguage: String = systemLanguageTagsOrFallback().first()): String {
     val lang = systemLanguage.lowercase(java.util.Locale.ROOT).trim()
     val supported = KeyboardLocales.allTypingLocales.firstOrNull { it.baseLanguage == lang || it.code == lang }
     return supported?.code ?: "en"
 }
 
 fun defaultEnabledLocales(primaryLocale: String = defaultActiveLocale()): List<String> {
-    val secondary = if (KeyboardLocales.baseLang(primaryLocale) == "en") "de" else "en"
-    return listOf(primaryLocale, secondary).distinct()
+    val fromSystem = defaultEnabledLocalesFromList(systemLanguageTagsOrFallback())
+    return if (fromSystem.size > 1 && primaryLocale in fromSystem) {
+        (listOf(primaryLocale) + fromSystem).distinct()
+    } else if (fromSystem.size > 1) {
+        fromSystem
+    } else {
+        listOf(primaryLocale)
+    }
 }
 
 @Immutable
@@ -165,7 +195,7 @@ data class TapwingPrefs(
     val multilingualPredictions: Boolean = true,
     val showNumberRow: Boolean = true,
     val showGermanUmlautKeys: Boolean = false,
-    val showSpacebarLanguageLabel: Boolean = false,
+    val showSpacebarLanguageLabel: Boolean = enabledLocales.size > 1,
     val enterKeyAlwaysNewline: Boolean = false,
     val roundedExpressiveKeys: Boolean = true,
     val classicRectKeys: Boolean = false,
@@ -187,8 +217,8 @@ data class TapwingPrefs(
     val hapticUseRichComposition: Boolean = false,
     val soundOnKeypress: Boolean = false,
 
-    val themeMode: ThemeMode = ThemeMode.SLATE,
-    val darkMode: DarkModePreference = DarkModePreference.DARK,
+    val themeMode: ThemeMode = defaultThemeMode(),
+    val darkMode: DarkModePreference = DarkModePreference.SYSTEM,
     val appleModeEnabled: Boolean = false,
     val customBackgroundImagePath: String = "",
     val customBackgroundDimPercent: Int = 55,

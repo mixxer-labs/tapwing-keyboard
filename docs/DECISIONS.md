@@ -44,3 +44,10 @@ Verbindliche Prioritätenfolge bei Mehrdeutigkeiten (`TAPWING_AUDIT_2026-12-27.m
   - Paket-Splits 1–7/7: `ime/` (`#525`), `ui/keyboard/` (`#526`), `dictionary/` (`#527`), `voice/` (`#528`), `ai/` (`#529`), `settings/` (`#530`), `data/` + `clipboard/` (`#531`).
 - **Allowlist-Invarianten erhalten:** `HttpURLConnection` / `OkHttpClient` verbleiben strikt in den zentralen Allowlist-Dateien (`CloudConsentEnforcementTest.kt`); `KeyCap.kt`/`KeyCapTouchModifiers.kt` halten `pointerInput` stabil auf `keyIdentity`; Lazy-Loading und `ACTION_SCREEN_OFF`-Entladung bleiben unverändert.
 - **Toter Code / Ressourcen (`#532`):** 158 in `playDebug` und `fossDebug` verifiziert ungenutzte `strings.xml`-Einträge über alle 9 Locales entfernt (1.422 Einträge; Lint-Warnungen Debug 241 → 78, Release 239 → 76 bei 0 Fehlern und leerer `app/lint-baseline.xml`).
+
+## D4.1 — Systemadaptive Defaults & Upgrade-Erhalt (`2.12.0`)
+
+- **Neuinstallationen:** `darkMode = DarkModePreference.SYSTEM`, `themeMode = ThemeMode.DYNAMIC` ab Android 12 (API 31+, sonst `ThemeMode.SLATE`), `enabledLocales` aus `LocaleList.getDefault()` und `showSpacebarLanguageLabel = (enabledLocales.size > 1)`.
+- **Bestandsnutzer (2.11.1):** Über `DEFAULTS_MIGRATION_VERSION = 1` bleiben bestehende Nutzer unverändert: Bei nicht-leerem DataStore ohne Migrations-Stempel werden fehlende Alt-Schlüssel auf `SLATE`, `DARK`, `showSpacebarLanguageLabel = false` gesetzt; explizit gespeicherte Werte werden niemals überschrieben.
+- **Gemessen belassen:** `showGermanUmlautKeys = false` (−9 % Tastenbreite auf 400 dp bei 11 statt 10 Tasten), `roundedExpressiveKeys = true` (identische Slot-Hitbox von 53 dp wie klassische Rechtecke; `classicRectKeys` bleibt 1-Tap-Option), `longPressDelayMs = 280 ms` (über Rollover-Dauer, unter AOSP-Standard).
+- **`dictationProvider = GROQ_API`:** Verifiziert fail-closed über `CloudProviderPolicy.consentOrNull(...)` + API-Key-Prüfung; Test `defaultGroqDictationProviderNeverSendsDataWithoutConsent` sichert dies dauerhaft ab. Vollständige Tabelle: [`docs/DEFAULTS.md`](DEFAULTS.md).

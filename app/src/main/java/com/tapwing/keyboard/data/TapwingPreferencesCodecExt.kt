@@ -57,6 +57,16 @@ internal fun TapwingPreferencesRepository.fromPreferences(p: Preferences, profil
     val cleanupProvider = TapwingPreferencesRepository.resolveLegacyCleanupProvider(p[TapwingPreferencesRepository.Keys.CLEANUP_PROVIDER], aiProvider)
     val cleanupFallbackProvider = parseEnumImpl(p[TapwingPreferencesRepository.Keys.CLEANUP_FALLBACK_PROVIDER], AiProviderType.LOCAL_RULES)
 
+    val isLegacyUpgrade = (p[TapwingPreferencesRepository.Keys.DEFAULTS_MIGRATION_VERSION] ?: 0) <
+        TapwingPreferencesRepository.CURRENT_DEFAULTS_MIGRATION_VERSION &&
+        p.asMap().keys.any { key ->
+            key != TapwingPreferencesRepository.Keys.CONSENT_INSTALL_ID &&
+                key != TapwingPreferencesRepository.Keys.DEFAULTS_MIGRATION_VERSION
+        }
+    val fallbackTheme = if (isLegacyUpgrade) ThemeMode.SLATE else defaultThemeMode()
+    val fallbackDarkMode = if (isLegacyUpgrade) DarkModePreference.DARK else DarkModePreference.SYSTEM
+    val fallbackSpacebarLabel = if (isLegacyUpgrade) false else enabledLocales.size > 1
+
     return TapwingPrefs(
         activeLocale = activeLocale,
         enabledLocales = enabledLocales,
@@ -64,7 +74,7 @@ internal fun TapwingPreferencesRepository.fromPreferences(p: Preferences, profil
         multilingualPredictions = p[TapwingPreferencesRepository.Keys.MULTILINGUAL_PREDICTIONS] ?: true,
         showNumberRow = p[TapwingPreferencesRepository.Keys.SHOW_NUMBER_ROW] ?: true,
         showGermanUmlautKeys = p[TapwingPreferencesRepository.Keys.SHOW_GERMAN_UMLAUTS] ?: false,
-        showSpacebarLanguageLabel = p[TapwingPreferencesRepository.Keys.SHOW_SPACEBAR_LABEL] ?: false,
+        showSpacebarLanguageLabel = p[TapwingPreferencesRepository.Keys.SHOW_SPACEBAR_LABEL] ?: fallbackSpacebarLabel,
         enterKeyAlwaysNewline = p[TapwingPreferencesRepository.Keys.ENTER_KEY_ALWAYS_NEWLINE] ?: false,
         roundedExpressiveKeys = p[TapwingPreferencesRepository.Keys.ROUNDED_EXPRESSIVE_KEYS] ?: true,
         classicRectKeys = p[TapwingPreferencesRepository.Keys.CLASSIC_RECT_KEYS] ?: false,
@@ -86,8 +96,11 @@ internal fun TapwingPreferencesRepository.fromPreferences(p: Preferences, profil
         hapticUseRichComposition = p[TapwingPreferencesRepository.Keys.HAPTIC_USE_RICH_COMPOSITION] ?: false,
         soundOnKeypress = p[TapwingPreferencesRepository.Keys.SOUND_ON_KEYPRESS] ?: false,
 
-        themeMode = TapwingPreferencesRepository.parseThemeMode(p[TapwingPreferencesRepository.Keys.THEME_MODE]),
-        darkMode = parseEnumImpl(p[TapwingPreferencesRepository.Keys.DARK_MODE], DarkModePreference.DARK),
+        themeMode = TapwingPreferencesRepository.parseThemeMode(
+            p[TapwingPreferencesRepository.Keys.THEME_MODE],
+            default = fallbackTheme
+        ),
+        darkMode = parseEnumImpl(p[TapwingPreferencesRepository.Keys.DARK_MODE], fallbackDarkMode),
         appleModeEnabled = p[TapwingPreferencesRepository.Keys.APPLE_MODE_ENABLED] ?: false,
         customBackgroundImagePath = p[TapwingPreferencesRepository.Keys.CUSTOM_BACKGROUND_IMAGE_PATH].orEmpty(),
         customBackgroundDimPercent = (p[TapwingPreferencesRepository.Keys.CUSTOM_BACKGROUND_DIM_PERCENT] ?: 55).coerceIn(30, 85),
@@ -257,6 +270,8 @@ internal fun TapwingPreferencesRepository.writePreferences(
     mutable[TapwingPreferencesRepository.Keys.SOUND_ON_KEYPRESS] = next.soundOnKeypress
     mutable[TapwingPreferencesRepository.Keys.THEME_MODE] = next.themeMode.name
     mutable[TapwingPreferencesRepository.Keys.DARK_MODE] = next.darkMode.name
+    mutable[TapwingPreferencesRepository.Keys.DEFAULTS_MIGRATION_VERSION] =
+        TapwingPreferencesRepository.CURRENT_DEFAULTS_MIGRATION_VERSION
     mutable[TapwingPreferencesRepository.Keys.APPLE_MODE_ENABLED] = next.appleModeEnabled
     mutable[TapwingPreferencesRepository.Keys.CUSTOM_BACKGROUND_IMAGE_PATH] = next.customBackgroundImagePath
     mutable[TapwingPreferencesRepository.Keys.CUSTOM_BACKGROUND_DIM_PERCENT] = next.customBackgroundDimPercent.coerceIn(30, 85)
@@ -457,11 +472,11 @@ fun applyConsumerProcessingModeImpl(
     )
 }
 
-internal fun parseThemeModeImpl(raw: String?): ThemeMode = when (raw?.trim()) {
-    null, "" -> ThemeMode.SLATE
+internal fun parseThemeModeImpl(raw: String?, default: ThemeMode = ThemeMode.SLATE): ThemeMode = when (raw?.trim()) {
+    null, "" -> default
     "PIXEL_SLATE" -> ThemeMode.SLATE
     "PIXEL_BLUE" -> ThemeMode.COBALT
-    else -> parseEnumImpl(raw, ThemeMode.SLATE)
+    else -> parseEnumImpl(raw, default)
 }
 
 internal fun parseStringSetImpl(raw: String?): Set<String> =
