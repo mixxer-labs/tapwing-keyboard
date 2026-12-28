@@ -2,64 +2,12 @@
 
 package com.tapwing.keyboard.dictionary
 
-import androidx.compose.runtime.Immutable
 import com.tapwing.keyboard.data.AutoCorrectStrength
 import com.tapwing.keyboard.data.KeyboardLocales
 import com.tapwing.keyboard.data.PersonalProfile
 import com.tapwing.keyboard.data.SmartFieldType
 import com.tapwing.keyboard.data.SmartFillKind
 import com.tapwing.keyboard.ime.SmartFieldDetector
-import kotlin.math.abs
-
-@Immutable
-data class SuggestionChip(
-    val text: String,
-    val isCorrection: Boolean = false,
-    val isGrammarFix: Boolean = false,
-    val isEmoji: Boolean = false,
-    val isShortcut: Boolean = false,
-    val isMath: Boolean = false,
-    val isOtp: Boolean = false,
-    val isNextWord: Boolean = false,
-    val replaceCharCount: Int = 0,
-    val appendSpace: Boolean = true,
-    val isSmartFill: Boolean = false,
-    val smartFillKind: SmartFillKind? = null,
-    val smartFieldType: SmartFieldType? = null,
-    /** Plain-text provenance shown in the long-press "Why?" sheet (e.g. "correction", "next_word"). */
-    val source: String = "",
-    /** Ranking score shown in the long-press "Why?" sheet when available. */
-    val score: Double = 0.0
-)
-
-/**
- * Formats a plain-text explanation of why [chip] was suggested.
- */
-fun explainSuggestionPlainText(chip: SuggestionChip, de: Boolean): String {
-    val origin = chip.source.ifBlank {
-        when {
-            chip.isSmartFill -> if (de) "Persönliches Profil" else "Personal profile"
-            chip.isCorrection -> if (de) "Autokorrektur (Touch/Wörterbuch)" else "Autocorrect (touch/dictionary)"
-            chip.isGrammarFix -> if (de) "Grammatikregel" else "Grammar rule"
-            chip.isNextWord -> if (de) "Nächstes Wort (N-Gramm)" else "Next word (n-gram)"
-            chip.isShortcut -> if (de) "Kurzbefehl" else "Shortcut"
-            chip.isMath -> if (de) "Rechner" else "Calculator"
-            else -> if (de) "Wörterbuch / gelernt" else "Dictionary / learned"
-        }
-    }
-    return if (chip.score > 0.0) {
-        val scoreStr = "%.2f".format(java.util.Locale.ROOT, chip.score)
-        if (de) "Quelle: $origin · Score: $scoreStr" else "Source: $origin · Score: $scoreStr"
-    } else {
-        if (de) "Quelle: $origin" else "Source: $origin"
-    }
-}
-
-data class GrammarHint(
-    val description: String,
-    val replaceCharCount: Int,
-    val replacement: String
-)
 
 object SuggestionEngine {
     private val emailDomainsDe = listOf("gmail.com", "gmx.de", "web.de", "icloud.com", "outlook.com", "t-online.de", "proton.me", "yahoo.com")
@@ -251,51 +199,17 @@ object SuggestionEngine {
             }
         }
 
-        // 1. Text shortcuts & Multi-line Snippets with Placeholders (e.g. "mfg", "/sig", "/termin")
-        if (trailingToken.isNotEmpty() && dictionaryStore != null) {
-            val snippet = dictionaryStore.lookupSnippet(trailingToken)
-            if (snippet != null) {
-                val resolved = SnippetPlaceholderResolver.resolve(
-                    template = snippet.body,
-                    locale = locale,
-                    latestClipboardText = latestClipboardText,
-                    userName = userName,
-                    userEmail = userEmail,
-                    profile = personalProfile
-                )
-                results += SuggestionChip(
-                    text = resolved,
-                    isShortcut = true,
-                    replaceCharCount = trailingToken.length
-                )
-            } else {
-                val expansion = dictionaryStore.lookupShortcut(trailingToken, locale)
-                if (!expansion.isNullOrBlank()) {
-                    results += SuggestionChip(
-                        text = expansion,
-                        isShortcut = true,
-                        replaceCharCount = trailingToken.length
-                    )
-                }
-            }
-        }
-
-        // 1b. Built-in everyday natural shortcuts without '/' prefix (never overrides user-defined shortcuts)
-        if (includeNaturalShortcuts && trailingToken.isNotEmpty() && results.none { it.isShortcut }) {
-            NaturalShortcuts.resolve(
-                token = trailingToken,
-                locale = locale,
-                profile = personalProfile ?: PersonalProfile(),
-                userName = userName,
-                userEmail = userEmail
-            ).forEach { match ->
-                results += SuggestionChip(
-                    text = match.expansion,
-                    isShortcut = true,
-                    replaceCharCount = trailingToken.length
-                )
-            }
-        }
+        fillShortcutAndSnippetSuggestions(
+            trailingToken = trailingToken,
+            locale = locale,
+            dictionaryStore = dictionaryStore,
+            latestClipboardText = latestClipboardText,
+            userName = userName,
+            userEmail = userEmail,
+            personalProfile = personalProfile,
+            includeNaturalShortcuts = includeNaturalShortcuts,
+            results = results
+        )
 
         // 2. Inline Math Evaluator (e.g. "24*7=" -> "168", "150+19%=" -> "178,5")
         if (includeMath) {
@@ -545,386 +459,35 @@ object SuggestionEngine {
             }
         }
 
-        // Session topic context: words already typed earlier in this message get immediate prefix completion!
-        val sessionWords = CandidateRanker.extractSessionContextWords(textBeforeCursor, prefixEndIdx)
-        if (results.size < candidateLimit && lower.length >= 2 && sessionWords.isNotEmpty()) {
-            for (sw in sessionWords) {
-                if (results.size >= candidateLimit) break
-                if (sw.length > lower.length && sw.startsWith(lower, ignoreCase = true) && !sw.equals(currentWord, ignoreCase = true)) {
-                    val adjusted = CandidateRanker.adjustCandidateCase(currentWord, sw, primaryLang, atSentenceStart, dictionaryStore)
-                    if (results.none { it.text == adjusted }) {
-                        results += SuggestionChip(text = adjusted, replaceCharCount = currentWord.length)
-                    }
-                }
-            }
-        }
-
-        // Prioritize context-aware learned vocabulary, per-app words & custom dictionary (O(1) bucket lookup!)
-        if (dictionaryStore != null && results.size < candidateLimit) {
-            dictionaryStore.rankedPrefixCandidates(
-                prefix = currentWord,
-                limit = 4,
-                previousWord = prevWord.takeIf { it.isNotEmpty() },
-                previousTwoWord = prevTwoWord.takeIf { it.isNotEmpty() },
-                atSentenceStart = atSentenceStart,
-                appPackage = appPackage,
-                locale = primaryLang
-            ).forEach { match ->
-                val adjusted = CandidateRanker.adjustCandidateCase(currentWord, match, primaryLang, atSentenceStart, dictionaryStore)
-                if (results.size < candidateLimit && adjusted != currentWord && results.none { it.text == adjusted }) {
-                    results += SuggestionChip(
-                        text = adjusted,
-                        isCorrection = false,
-                        replaceCharCount = currentWord.length
-                    )
-                }
-            }
-        }
-
-        // O(1) indexed prefix completions + diacritic-insensitive matches across active vocab & 50k offline pack
-        val contextualBoostWords = if (prevWord.isNotEmpty()) {
-            val boosts = HashSet<String>(16)
-            LanguageVocabularies.commonNextWords(primaryLang, prevWord, prevTwoWord)
-                .forEach { boosts += it.lowercase() }
-            resolveStaticBigramScores(
-                langOrder = activeLangOrder,
-                prevWord = prevWord,
-                staticNgramTable = staticNgramTable,
-                staticNgramProvider = staticNgramProvider
-            ).forEach { boosts += it.nextWord.lowercase() }
-            boosts
-        } else emptySet()
-
-        val prefixFetchLimit = 6
-        val vocabPrefixMatches = primaryIndex.prefixMatches(lower, limit = prefixFetchLimit)
-        val bavarianPrefixMatches = if (bavarianEnabled && primaryBase == "de") {
-            val typo = BavarianVocabulary.typoFixes[lower]?.takeIf { !it.equals(currentWord, ignoreCase = true) }
-            val prefixes = BavarianVocabulary.prefixMatches(lower, limit = 4)
-            listOfNotNull(typo) + prefixes
-        } else emptyList()
-        val packPrefixes = activeOfflinePack?.prefixMatches(lower, limit = prefixFetchLimit).orEmpty()
-
-        // O(1) diacritic/umlaut restoration across ALL 9 languages (e.g. "uber"->"über", "francais"->"français", "manana"->"mañana")
-        val diacriticMatches = if (lower.length >= 2) {
-            val isGerman = primaryBase == "de"
-            val normLower = LanguageVocabularies.foldDiacritics(lower, isGerman)
-            val found = ArrayList<String>(4)
-            primaryIndex.foldedExact[normLower]?.forEach { cand ->
-                if (!cand.equals(currentWord, ignoreCase = true) && found.size < 4 && cand !in found) found += cand
-            }
-            if (found.size < 4 && normLower.length >= 2) {
-                primaryIndex.foldedPrefix2[normLower.substring(0, 2)]?.forEach { cand ->
-                    if (found.size < 4 &&
-                        !cand.equals(currentWord, ignoreCase = true) &&
-                        LanguageVocabularies.foldDiacritics(cand, isGerman).startsWith(normLower) &&
-                        cand !in found
-                    ) {
-                        found += cand
-                    }
-                }
-            }
-            if (found.size < 4 && activeOfflinePack != null && normLower.length >= 3) {
-                activeOfflinePack.foldedPrefixMatches(normLower, limit = 4).forEach { cand ->
-                    if (found.size < 4 && !cand.equals(currentWord, ignoreCase = true) && cand !in found) found += cand
-                }
-            }
-            found
-        } else emptyList()
-
-        val prefixMatches = LinkedHashSet<String>(16).apply {
-            addAll(bavarianPrefixMatches)
-            addAll(vocabPrefixMatches)
-            addAll(packPrefixes)
-            addAll(diacriticMatches)
-        }.let { set ->
-            if (contextualBoostWords.isEmpty()) set.toList()
-            else set.sortedByDescending { if (it.lowercase() in contextualBoostWords) 1 else 0 }
-        }
-
-        for (match in prefixMatches) {
-            if (results.size >= candidateLimit) break
-            val adjusted = CandidateRanker.adjustCandidateCase(currentWord, match, primaryLang, atSentenceStart, dictionaryStore)
-            if (adjusted != currentWord && results.none { it.text == adjusted }) {
-                results += SuggestionChip(
-                    text = adjusted,
-                    isCorrection = false,
-                    replaceCharCount = currentWord.length
-                )
-            }
-        }
-
-        // Secondary enabled languages for seamless bilingual typing without switching layouts
-        if (results.size < candidateLimit && activeLangOrder.size > 1) {
-            for (i in 1 until activeLangOrder.size) {
-                val sec = activeLangOrder[i]
-                val secTypo = if (knownByUser) null else LanguageVocabularies.typoMapFor(sec)[lower]
-                if (secTypo != null && secTypo != currentWord && results.size < candidateLimit) {
-                    val adjusted = CandidateRanker.preserveLeadingCase(currentWord, secTypo)
-                    if (results.none { it.text == adjusted }) {
-                        results += SuggestionChip(
-                            text = adjusted,
-                            isCorrection = true,
-                            replaceCharCount = currentWord.length
-                        )
-                    }
-                }
-                val secIndex = LanguageVocabularies.indexFor(sec)
-                for (match in secIndex.prefixMatches(lower, limit = 4)) {
-                    if (results.size >= candidateLimit) break
-                    val adjusted = CandidateRanker.adjustCandidateCase(currentWord, match, sec, atSentenceStart, dictionaryStore)
-                    if (adjusted != currentWord && results.none { it.text == adjusted }) {
-                        results += SuggestionChip(
-                            text = adjusted,
-                            isCorrection = false,
-                            replaceCharCount = currentWord.length
-                        )
-                    }
-                }
-            }
-        }
-
-        // Algorithmic Missing-Space Word Split (Gboard-grade: "ichbin" -> "ich bin", "thankyou" -> "thank you")
-        val packFreqCurrent = activeOfflinePack?.frequencyOf(lower) ?: 0
-        val isTrustedInVocab = knownByUser ||
-            primaryIndex.lowerToCanonical.containsKey(lower) ||
-            packFreqCurrent >= 250 ||
-            (primaryBase == "de" && isLikelyValidGermanCompoundOrInflection(lower, primaryIndex, activeOfflinePack, dictionaryStore))
-        val isKnownInVocab = isTrustedInVocab || activeOfflinePack?.contains(lower) == true
-
-        // Spatial Noisy Channel correction for short/unknown or strongly off-center Gaussian tap typos
-        if (allowCorrectionHere &&
-            tapSamples.size == currentWord.length &&
-            liveKeyCenters.isNotEmpty() &&
-            !knownByUser &&
-            currentWord.length >= 2 &&
-            results.none { it.isCorrection }
-        ) {
-            val typedLL = TouchModel.logLikelihood(tapSamples, lower, liveKeyCenters, personalTouchOffsets)
-            val typedKnown = isTrustedInVocab
-            // Only consider replacing a known word if the tap coordinates clearly favor a higher-probability neighbor.
-            if (!typedKnown || typedLL < -1.8) {
-                val spatialCands = TouchModel.spatialNeighborWords(
-                    taps = tapSamples,
-                    keyCenters = liveKeyCenters,
-                    personalOffsets = personalTouchOffsets,
-                    isKnownWord = { w ->
-                        primaryIndex.lowerToCanonical.containsKey(w) ||
-                            activeOfflinePack?.contains(w) == true ||
-                            dictionaryStore?.isKnownWord(w) == true
-                    }
-                )
-                val typedFreq = activeOfflinePack?.frequencyOf(lower)?.coerceAtLeast(1) ?: 1
-                val typedPrior = kotlin.math.ln(typedFreq.toDouble())
-                val typedScore = typedLL + 0.55 * typedPrior
-
-                var bestWord: String? = null
-                var bestScore = if (typedKnown) typedScore + 1.8 else Double.NEGATIVE_INFINITY
-                for (cand in spatialCands) {
-                    if (cand == lower) continue
-                    if (dictionaryStore?.isBlockedWord(cand) == true) continue
-                    if (blockOffensiveWords && LanguageVocabularies.isOffensiveWord(cand)) continue
-                    val candLL = TouchModel.logLikelihood(tapSamples, cand, liveKeyCenters, personalTouchOffsets)
-                    val candFreq = activeOfflinePack?.frequencyOf(cand)?.coerceAtLeast(1)
-                        ?: if (primaryIndex.lowerToCanonical.containsKey(cand)) 50 else 1
-                    val bigramBoost = if (cand in contextualBoostWords) 2.2 else 0.0
-                    val score = candLL + 0.55 * kotlin.math.ln(candFreq.toDouble()) + bigramBoost
-                    if (score > bestScore) {
-                        bestScore = score
-                        bestWord = activeOfflinePack?.canonicalOf(cand)
-                            ?: primaryIndex.lowerToCanonical[cand]
-                            ?: cand
-                    }
-                }
-                if (bestWord != null) {
-                    val adjusted = CandidateRanker.adjustCandidateCase(
-                        currentWord, bestWord, primaryLang, atSentenceStart, dictionaryStore
-                    )
-                    if (adjusted != currentWord) {
-                        results.add(
-                            0,
-                            SuggestionChip(
-                                text = adjusted,
-                                isCorrection = true,
-                                replaceCharCount = currentWord.length
-                            )
-                        )
-                    }
-                }
-            }
-        }
-
-        // Missing-space / missed-spacebar repair & accidental-space merge (T1.2 SpaceRepair)
-        // Runs after spatial TouchModel so off-center single-word typos are not prematurely split.
-        if (allowCorrectionHere && !knownByUser && !isTrustedInVocab && currentWord.length in 4..26 &&
-            results.none { it.isCorrection }
-        ) {
-            val activeStatic = resolveStaticNgramTable(
-                language = primaryLang,
-                staticNgramTable = staticNgramTable,
-                staticNgramProvider = staticNgramProvider
-            )
-            val spaceFix = SpaceRepair.findSplitOrMissedSpacebar(
-                word = currentWord,
-                locale = primaryLang,
-                primaryIndex = primaryIndex,
-                offlinePack = activeOfflinePack,
-                dictionaryStore = dictionaryStore,
-                staticNgramTable = activeStatic
-            )
-            if (spaceFix != null) {
-                val cased = CandidateRanker.preserveLeadingCase(currentWord, spaceFix.replacement)
-                if (results.none { it.text.equals(cased, ignoreCase = true) }) {
-                    results.add(
-                        0,
-                        SuggestionChip(
-                            text = cased,
-                            isCorrection = true,
-                            replaceCharCount = spaceFix.replaceCharCount
-                        )
-                    )
-                }
-            }
-        }
-        if (allowCorrectionHere && !knownByUser && prevWord.isNotEmpty() && currentWord.isNotEmpty() &&
-            results.none { it.isCorrection }
-        ) {
-            val activeStatic = resolveStaticNgramTable(
-                language = primaryLang,
-                staticNgramTable = staticNgramTable,
-                staticNgramProvider = staticNgramProvider
-            )
-            val mergeFix = SpaceRepair.findAccidentalSpaceMerge(
-                previousWord = prevWord,
-                currentWord = currentWord,
-                locale = primaryLang,
-                primaryIndex = primaryIndex,
-                offlinePack = activeOfflinePack,
-                dictionaryStore = dictionaryStore,
-                staticNgramTable = activeStatic
-            )
-            if (mergeFix != null && textBeforeCursor.endsWith("$prevWord $currentWord")) {
-                results.add(
-                    0,
-                    SuggestionChip(
-                        text = mergeFix.replacement,
-                        isCorrection = true,
-                        replaceCharCount = mergeFix.replaceCharCount
-                    )
-                )
-            }
-        }
-
-        // Ultra-fast SymSpell 1-delete + Keyboard-Proximity weighted Damerau-Levenshtein fuzzy matching
-        if (results.size < candidateLimit && lower.length >= 3 && !isKnownInVocab) {
-            val seen = HashSet<String>(128)
-            val fuzzy = ArrayList<Triple<String, Double, Int>>(24)
-            val maxDist = 2.15
-            val useTouchModel = tapSamples.size == currentWord.length && liveKeyCenters.isNotEmpty()
-            val typedTouchLL = if (useTouchModel) {
-                TouchModel.logLikelihood(tapSamples, lower, liveKeyCenters, personalTouchOffsets)
-            } else {
-                0.0
-            }
-
-            fun considerCandidate(word: String, rankBonus: Int) {
-                if (abs(word.length - lower.length) > 2) return
-                if (word == currentWord) return
-                val wl = word.lowercase()
-                if (!seen.add(wl)) return
-                val dist = weightedKeyboardDistance(lower, wl, primaryLang, maxDistance = maxDist)
-                if (dist > 0.0 && dist <= maxDist) {
-                    val deltaLL = if (useTouchModel) {
-                        TouchModel.logLikelihood(tapSamples, wl, liveKeyCenters, personalTouchOffsets) - typedTouchLL
-                    } else {
-                        0.0
-                    }
-                    val touchBoost = if (useTouchModel) (deltaLL * 12.0).coerceIn(-60.0, 60.0).toInt() else 0
-                    val adjustedDist = if (useTouchModel) {
-                        (dist - (deltaLL * 0.12).coerceIn(-0.6, 0.6)).coerceAtLeast(0.01)
-                    } else {
-                        dist
-                    }
-                    val contextBonus = if (wl in contextualBoostWords) 95 else 0
-                    val personalBoost = (dictionaryStore?.wordScore(word) ?: 0) + contextBonus + rankBonus + touchBoost
-                    fuzzy += Triple(word, adjustedDist, personalBoost)
-                }
-            }
-
-            // 1. O(1) SymSpell candidates from primary vocab + 50k pack
-            for (cand in primaryIndex.symSpellCandidates(lower)) {
-                val rank = primaryIndex.frequencyRank[cand.lowercase()] ?: 500
-                considerCandidate(cand, (40 - rank / 20).coerceAtLeast(0))
-            }
-            if (activeOfflinePack != null) {
-                for (cand in activeOfflinePack.symSpellCandidates(lower, limit = 48)) {
-                    val freq = activeOfflinePack.frequencyOf(cand).coerceAtLeast(1)
-                    considerCandidate(cand, (kotlin.math.ln1p(freq.toDouble()) * 3.0).toInt())
-                }
-            }
-            // 1b. Spatial Noisy Channel 1- and 2-substitution neighbors from actual tap coordinates
-            if (useTouchModel) {
-                val spatialCands = TouchModel.spatialNeighborWords(
-                    taps = tapSamples,
-                    keyCenters = liveKeyCenters,
-                    personalOffsets = personalTouchOffsets,
-                    isKnownWord = { w ->
-                        primaryIndex.lowerToCanonical.containsKey(w) ||
-                            activeOfflinePack?.contains(w) == true ||
-                            dictionaryStore?.isKnownWord(w) == true
-                    }
-                )
-                for (cand in spatialCands) {
-                    val canonical = activeOfflinePack?.canonicalOf(cand)
-                        ?: primaryIndex.lowerToCanonical[cand]
-                        ?: cand
-                    val freq = activeOfflinePack?.frequencyOf(cand)?.coerceAtLeast(1) ?: 10
-                    val rankBonus = (kotlin.math.ln1p(freq.toDouble()) * 4.0).toInt()
-                    considerCandidate(canonical, rankBonus)
-                }
-            }
-            // 2. Repeated-letter collapsed query lookup (e.g. "hallllo" -> "hallo", "hellooo" -> "hello")
-            val collapsed = AutoCorrectAndGrammarRules.collapseRepeatedLetters(lower)
-            if (collapsed != lower && collapsed.length >= 2) {
-                primaryIndex.lowerToCanonical[collapsed]?.let { considerCandidate(it, 55) }
-                if (activeOfflinePack?.contains(collapsed) == true) {
-                    considerCandidate(activeOfflinePack.canonicalOf(collapsed), 45)
-                }
-                for (cand in primaryIndex.symSpellCandidates(collapsed)) {
-                    considerCandidate(cand, 25)
-                }
-            }
-            // 3. User's learned vocabulary via O(1) SymSpell 1-delete index (no 8,000-word set copy)
-            dictionaryStore?.symSpellCandidates(lower, limit = 32)
-                ?.filter { dictionaryStore.isKnownWord(it) }
-                ?.forEach { w ->
-                    considerCandidate(w, 30)
-                }
-            // 4. Primary built-in vocab fallback for distance ~2 typos not caught by 1-delete SymSpell
-            for (w in primaryIndex.words) {
-                considerCandidate(w, 10)
-            }
-            // 5. Secondary languages SymSpell
-            for (i in 1 until activeLangOrder.size) {
-                val secIndex = LanguageVocabularies.indexFor(activeLangOrder[i])
-                for (cand in secIndex.symSpellCandidates(lower)) {
-                    considerCandidate(cand, 8)
-                }
-            }
-
-            fuzzy.sortWith(compareBy<Triple<String, Double, Int>> { it.second }.thenByDescending { it.third })
-
-            for ((word, _, _) in fuzzy) {
-                if (results.size >= candidateLimit) break
-                val adjusted = CandidateRanker.adjustCandidateCase(currentWord, word, primaryLang, atSentenceStart, dictionaryStore)
-                if (adjusted != currentWord && results.none { it.text == adjusted }) {
-                    results += SuggestionChip(
-                        text = adjusted,
-                        isCorrection = allowCorrectionHere,
-                        replaceCharCount = currentWord.length
-                    )
-                }
-            }
-        }
+        fillPrefixAndFuzzyCandidates(
+            textBeforeCursor = textBeforeCursor,
+            prefixEndIdx = prefixEndIdx,
+            lower = lower,
+            currentWord = currentWord,
+            primaryLang = primaryLang,
+            primaryBase = primaryBase,
+            primaryIndex = primaryIndex,
+            activeOfflinePack = activeOfflinePack,
+            activeLangOrder = activeLangOrder,
+            atSentenceStart = atSentenceStart,
+            prevWord = prevWord,
+            prevTwoWord = prevTwoWord,
+            dictionaryStore = dictionaryStore,
+            bavarianEnabled = bavarianEnabled,
+            allowCorrectionHere = allowCorrectionHere,
+            knownByUser = knownByUser,
+            candidateLimit = candidateLimit,
+            results = results,
+            appPackage = appPackage,
+            staticNgramTable = staticNgramTable,
+            liveKeyCenters = liveKeyCenters,
+            locale = locale,
+            blockOffensiveWords = blockOffensiveWords,
+            offlinePack = offlinePack,
+            tapSamples = tapSamples,
+            personalTouchOffsets = personalTouchOffsets,
+            staticNgramProvider = staticNgramProvider
+        )
 
         val sanitized = results
             .asSequence()
@@ -950,96 +513,6 @@ object SuggestionEngine {
         return sanitized.take(3)
     }
 
-    private fun resolveStaticNgramTable(
-        language: String,
-        staticNgramTable: StaticNgramTable?,
-        staticNgramProvider: ((String) -> StaticNgramTable?)?
-    ): StaticNgramTable? {
-        if (staticNgramTable == null && staticNgramProvider == null) return null
-        val targetBase = KeyboardLocales.baseLang(language)
-        return staticNgramTable?.takeIf {
-            !it.isEmpty && KeyboardLocales.baseLang(it.langCode) == targetBase
-        } ?: staticNgramProvider?.invoke(language)?.takeIf {
-            !it.isEmpty && KeyboardLocales.baseLang(it.langCode) == targetBase
-        }
-    }
-
-    private fun resolveStaticBigramScores(
-        langOrder: List<String>,
-        prevWord: String,
-        staticNgramTable: StaticNgramTable?,
-        staticNgramProvider: ((String) -> StaticNgramTable?)?
-    ): List<BigramScore> {
-        if (prevWord.isEmpty() || (staticNgramTable == null && staticNgramProvider == null)) {
-            return emptyList()
-        }
-        return langOrder.firstNotNullOfOrNull { language ->
-            resolveStaticNgramTable(
-                language = language,
-                staticNgramTable = staticNgramTable,
-                staticNgramProvider = staticNgramProvider
-            )?.nextWordScores(prevWord, limit = StaticNgramStore.DEFAULT_NEXT_WORD_LIMIT)
-                ?.takeIf { it.isNotEmpty() }
-        }.orEmpty()
-    }
-
-    private fun resolveSmartProfileSuggestions(
-        fieldType: SmartFieldType,
-        profile: PersonalProfile?,
-        dictionaryStore: AdaptiveDictionaryStore?,
-        locale: String,
-        prefix: String,
-        appPackage: String?,
-        limit: Int
-    ): List<String> {
-        if (dictionaryStore != null) {
-            return dictionaryStore.suggestProfileValues(
-                fieldType = fieldType,
-                profile = profile,
-                locale = locale,
-                prefix = prefix,
-                appPackage = appPackage,
-                limit = limit
-            )
-        }
-        if (profile == null || profile.isEmpty) return emptyList()
-        val raw = when (fieldType) {
-            SmartFieldType.FIRST_NAME -> listOfNotNull(
-                profile.firstName.takeIf { it.isNotBlank() },
-                profile.fullName.takeIf { it.isNotBlank() && it != profile.firstName }
-            )
-            SmartFieldType.LAST_NAME -> listOfNotNull(profile.lastName.takeIf { it.isNotBlank() })
-            SmartFieldType.FULL_NAME -> listOfNotNull(
-                profile.fullName.takeIf { it.isNotBlank() },
-                profile.firstName.takeIf { it.isNotBlank() && it != profile.fullName }
-            )
-            SmartFieldType.EMAIL -> profile.emails.filter { it.isNotBlank() }
-            SmartFieldType.PHONE -> profile.phones.filter { it.isNotBlank() }
-            SmartFieldType.STREET_ADDRESS -> listOfNotNull(
-                profile.fullAddress.takeIf { it.isNotBlank() && it != profile.street },
-                profile.street.takeIf { it.isNotBlank() }
-            )
-            SmartFieldType.POSTAL_CODE -> listOfNotNull(profile.postalCode.takeIf { it.isNotBlank() })
-            SmartFieldType.CITY -> listOfNotNull(profile.city.takeIf { it.isNotBlank() })
-            SmartFieldType.COUNTRY -> listOfNotNull(profile.country.takeIf { it.isNotBlank() })
-            SmartFieldType.BIRTHDATE -> listOfNotNull(profile.formattedBirthDate(locale).takeIf { it.isNotBlank() })
-            SmartFieldType.AGE -> listOfNotNull(profile.computedAgeYears()?.toString())
-            SmartFieldType.COMPANY -> listOfNotNull(profile.company.takeIf { it.isNotBlank() })
-            SmartFieldType.WEBSITE -> listOfNotNull(profile.website.takeIf { it.isNotBlank() })
-            SmartFieldType.NONE -> emptyList()
-        }
-        val cleanPrefix = prefix.trim()
-        val filtered = if (cleanPrefix.isEmpty()) raw else {
-            val digitsPrefix = if (fieldType == SmartFieldType.PHONE) cleanPrefix.filter(Char::isDigit) else ""
-            raw.filter { cand ->
-                !cand.equals(cleanPrefix, ignoreCase = true) && (
-                    cand.startsWith(cleanPrefix, ignoreCase = true) ||
-                        (fieldType == SmartFieldType.PHONE && digitsPrefix.isNotEmpty() && cand.filter(Char::isDigit).contains(digitsPrefix))
-                    )
-            }
-        }
-        return filtered.distinctBy { it.lowercase() }.take(limit)
-    }
 
     internal fun detectSentenceLocale(
         primaryLocale: String,
@@ -1048,26 +521,14 @@ object SuggestionEngine {
         prevTwoWord: String = "",
         currentWord: String = "",
         dictionaryStore: AdaptiveDictionaryStore? = null
-    ): String = CandidateRanker.detectSentenceLocale(
-        primaryLocale = primaryLocale,
-        secondaryLocales = secondaryLocales,
-        prevWord = prevWord,
-        prevTwoWord = prevTwoWord,
-        currentWord = currentWord,
-        dictionaryStore = dictionaryStore
-    )
+    ): String = detectSentenceLocaleImpl(primaryLocale, secondaryLocales, prevWord, prevTwoWord, currentWord, dictionaryStore)
 
     internal fun isLikelyValidGermanCompoundOrInflection(
         lower: String,
         primaryIndex: LanguageVocabularies.VocabIndex,
         offlinePack: LoadedDictionaryPack?,
         dictionaryStore: AdaptiveDictionaryStore?
-    ): Boolean = AutoCorrectAndGrammarRules.isLikelyValidGermanCompoundOrInflection(
-        lower = lower,
-        primaryIndex = primaryIndex,
-        offlinePack = offlinePack,
-        dictionaryStore = dictionaryStore
-    )
+    ): Boolean = isLikelyValidGermanCompoundOrInflectionImpl(lower, primaryIndex, offlinePack, dictionaryStore)
 
     internal fun findWordSplitCorrection(
         lower: String,
@@ -1075,16 +536,9 @@ object SuggestionEngine {
         primaryIndex: LanguageVocabularies.VocabIndex = LanguageVocabularies.indexFor(locale),
         offlinePack: LoadedDictionaryPack? = null,
         dictionaryStore: AdaptiveDictionaryStore? = null
-    ): String? = AutoCorrectAndGrammarRules.findWordSplitCorrection(
-        lower = lower,
-        locale = locale,
-        primaryIndex = primaryIndex,
-        offlinePack = offlinePack,
-        dictionaryStore = dictionaryStore
-    )
+    ): String? = findWordSplitCorrectionImpl(lower, locale, primaryIndex, offlinePack, dictionaryStore)
 
-    internal fun shouldSkipAutoCorrectToken(word: String, locale: String = ""): Boolean =
-        AutoCorrectAndGrammarRules.shouldSkipAutoCorrectToken(word, locale)
+    internal fun shouldSkipAutoCorrectToken(word: String, locale: String = ""): Boolean = shouldSkipAutoCorrectTokenImpl(word, locale)
 
     fun autoCorrectionFor(
         word: String,
@@ -1105,106 +559,27 @@ object SuggestionEngine {
         tapSamples: List<TapSample> = emptyList(),
         personalTouchOffsets: Map<Char, Pair<Float, Float>> = emptyMap(),
         autoCorrectStrength: AutoCorrectStrength = AutoCorrectStrength.NORMAL
-    ): String? {
-        if (autoCorrectStrength == AutoCorrectStrength.OFF) return null
-        val baseResult = AutoCorrectAndGrammarRules.autoCorrectionFor(
-            word = word,
-            locale = locale,
-            dictionaryStore = dictionaryStore,
-            atSentenceStart = atSentenceStart,
-            secondaryLocales = secondaryLocales,
-            offlinePack = offlinePack,
-            previousWord = previousWord,
-            previousTwoWord = previousTwoWord,
-            appPackage = appPackage,
-            secondaryOfflinePacks = secondaryOfflinePacks,
-            blockOffensiveWords = blockOffensiveWords,
-            liveKeyCenters = liveKeyCenters,
-            bavarianEnabled = bavarianEnabled,
-            staticNgramTable = staticNgramTable,
-            nextWord = nextWord,
-            tapSamples = tapSamples,
-            personalTouchOffsets = personalTouchOffsets,
-            autoCorrectStrength = autoCorrectStrength
-        )
-        if (baseResult != null) return baseResult
-        return canonicalPackAutoCorrection(
-            word = word,
-            locale = locale,
-            dictionaryStore = dictionaryStore,
-            secondaryLocales = secondaryLocales,
-            offlinePack = offlinePack,
-            secondaryOfflinePacks = secondaryOfflinePacks,
-            blockOffensiveWords = blockOffensiveWords,
-            bavarianEnabled = bavarianEnabled
-        )
-    }
-
-    private fun canonicalPackAutoCorrection(
-        word: String,
-        locale: String,
-        dictionaryStore: AdaptiveDictionaryStore?,
-        secondaryLocales: List<String>,
-        offlinePack: LoadedDictionaryPack?,
-        secondaryOfflinePacks: Map<String, LoadedDictionaryPack>,
-        blockOffensiveWords: Boolean,
-        bavarianEnabled: Boolean
-    ): String? {
-        if (offlinePack == null || offlinePack.lowerToCanonical.isEmpty()) return null
-        if (word.length < 2 || !word.first().isLowerCase()) return null
-        if (shouldSkipAutoCorrectToken(word, locale)) return null
-        if (dictionaryStore?.isKnownWord(word) == true) return null
-        if (dictionaryStore?.canonicalMidSentenceCasingFor(word, locale) != null) return null
-        val baseLocale = KeyboardLocales.baseLang(locale)
-        if (bavarianEnabled && baseLocale == "de" && BavarianVocabulary.contains(word)) return null
-        val lower = BundledDictionaryLoader.normalizeKey(word, baseLocale)
-        if (LanguageVocabularies.isNeverAutoCapitalizeMidSentence(lower, locale)) return null
-        val validLowerInSecondary = secondaryLocales.any { sec ->
-            val secBase = KeyboardLocales.baseLang(sec)
-            if (secBase == baseLocale) return@any false
-            val secIdx = LanguageVocabularies.indexFor(sec)
-            val secCanon = secIdx.lowerToCanonical[lower]
-            (secCanon != null && secCanon.first().isLowerCase()) ||
-                (secondaryOfflinePacks[secBase]?.let {
-                    it.contains(lower) && it.canonicalOf(lower).first().isLowerCase()
-                } == true)
-        }
-        if (validLowerInSecondary) return null
-        val canonical = offlinePack.canonicalOf(word)
-        if (canonical == word) return null
-        if (dictionaryStore?.isBlockedWord(canonical) == true) return null
-        if (blockOffensiveWords && LanguageVocabularies.isOffensiveWord(canonical)) return null
-        val localized = LanguageVocabularies.applySwissGermanOrthography(canonical, locale)
-        return if (localized == word) null else localized
-    }
+    ): String? = autoCorrectionForImpl(word, locale, dictionaryStore, atSentenceStart, secondaryLocales, offlinePack, previousWord, previousTwoWord, appPackage, secondaryOfflinePacks, blockOffensiveWords, liveKeyCenters, bavarianEnabled, staticNgramTable, nextWord, tapSamples, personalTouchOffsets, autoCorrectStrength)
 
     fun detectGrammarHint(
         textBeforeCursor: String,
         locale: String,
         staticNgramTable: StaticNgramTable? = null
-    ): GrammarHint? =
-        AutoCorrectAndGrammarRules.detectGrammarHint(textBeforeCursor, locale, staticNgramTable)
+    ): GrammarHint? = detectGrammarHintImpl(textBeforeCursor, locale, staticNgramTable)
 
-    fun extractOtpFromClipboard(clipText: String): String? =
-        AutoCorrectAndGrammarRules.extractOtpFromClipboard(clipText)
+    fun extractOtpFromClipboard(clipText: String): String? = extractOtpFromClipboardImpl(clipText)
 
-    fun isAtSentenceStart(textBeforeCursor: String, currentWord: String = extractTrailingWord(textBeforeCursor)): Boolean =
-        CandidateRanker.isAtSentenceStart(textBeforeCursor, currentWord)
+    fun isAtSentenceStart(textBeforeCursor: String, currentWord: String = extractTrailingWord(textBeforeCursor)): Boolean = isAtSentenceStartImpl(textBeforeCursor, currentWord)
 
-    fun extractTrailingWord(textBeforeCursor: String): String =
-        CandidateRanker.extractTrailingWord(textBeforeCursor)
+    fun extractTrailingWord(textBeforeCursor: String): String = extractTrailingWordImpl(textBeforeCursor)
 
-    fun extractTrailingToken(textBeforeCursor: String): String =
-        CandidateRanker.extractTrailingToken(textBeforeCursor)
+    fun extractTrailingToken(textBeforeCursor: String): String = extractTrailingTokenImpl(textBeforeCursor)
 
-    fun extractPreviousWord(textBeforeCursor: String): String =
-        CandidateRanker.extractPreviousWord(textBeforeCursor)
+    fun extractPreviousWord(textBeforeCursor: String): String = extractPreviousWordImpl(textBeforeCursor)
 
-    fun extractPreviousTwoWords(textBeforeCurrentWord: String): Pair<String, String> =
-        CandidateRanker.extractPreviousTwoWords(textBeforeCurrentWord)
+    fun extractPreviousTwoWords(textBeforeCurrentWord: String): Pair<String, String> = extractPreviousTwoWordsImpl(textBeforeCurrentWord)
 
-    fun normalizeForUmlautMatch(raw: String, baseLocale: String): String =
-        CandidateRanker.normalizeForUmlautMatch(raw, baseLocale)
+    fun normalizeForUmlautMatch(raw: String, baseLocale: String): String = normalizeForUmlautMatchImpl(raw, baseLocale)
 
     fun weightedKeyboardDistance(
         a: String,
@@ -1213,45 +588,13 @@ object SuggestionEngine {
         maxDistance: Double = Double.MAX_VALUE,
         liveKeyCenters: List<KeyCenter> = emptyList(),
         precomputedCoordTable: FloatArray? = null
-    ): Double = CandidateRanker.weightedKeyboardDistance(
-        a = a,
-        b = b,
-        locale = locale,
-        maxDistance = maxDistance,
-        liveKeyCenters = liveKeyCenters,
-        precomputedCoordTable = precomputedCoordTable
-    )
+    ): Double = weightedKeyboardDistanceImpl(a, b, locale, maxDistance, liveKeyCenters, precomputedCoordTable)
 
-    fun damerauLevenshtein(a: String, b: String): Int =
-        CandidateRanker.damerauLevenshtein(a, b)
+    fun damerauLevenshtein(a: String, b: String): Int = damerauLevenshteinImpl(a, b)
 
-    /**
-     * Computes normalized `[0f..0.75f]` probability weights for likely next characters
-     * following [prefix] in [locale] using the bundled local vocabulary index.
-     */
     internal fun prefixNextCharWeights(
         prefix: String,
         locale: String,
         limit: Int = 12
-    ): Map<Char, Float> {
-        val clean = prefix.trim().lowercase()
-        if (clean.isEmpty() || clean.length > 24) return emptyMap()
-        val index = LanguageVocabularies.indexFor(locale)
-        val matches = index.prefixMatches(clean, limit = limit)
-        if (matches.isEmpty()) return emptyMap()
-        val rawScores = HashMap<Char, Float>(8)
-        matches.forEachIndexed { idx, word ->
-            if (word.length > clean.length) {
-                val nextCh = word[clean.length].lowercaseChar()
-                if (nextCh.isLetter()) {
-                    val freqRank = index.frequencyRank[word.lowercase()] ?: 300
-                    val score = (1f / (idx + 1.5f)) * (1f / (1f + freqRank / 120f))
-                    rawScores[nextCh] = (rawScores[nextCh] ?: 0f) + score
-                }
-            }
-        }
-        val maxScore = rawScores.values.maxOrNull() ?: return emptyMap()
-        if (maxScore <= 0f) return emptyMap()
-        return rawScores.mapValues { (_, v) -> ((v / maxScore) * 0.75f).coerceIn(0f, 0.75f) }
-    }
+    ): Map<Char, Float> = prefixNextCharWeightsImpl(prefix, locale, limit)
 }
