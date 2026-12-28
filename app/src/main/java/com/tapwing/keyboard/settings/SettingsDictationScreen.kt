@@ -536,55 +536,12 @@ internal fun VoiceSettingsScreen(
             }
         }
 
-        item {
-            Column {
-                AppleSectionHeader(stringResource(R.string.voice_consumer_lang_dict_header))
-                AppleGroupedSurface {
-                    MinimalToggleRow(
-                        stringResource(R.string.voice_multilingual_dictation),
-                        prefs.voiceMultilingualCodeSwitching
-                    ) { enabled ->
-                        onUpdatePrefs {
-                            it.copy(
-                                voiceMultilingualCodeSwitching = enabled,
-                                voiceStrictLanguageLock = if (enabled) false else it.voiceStrictLanguageLock
-                            )
-                        }
-                    }
-                    AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalToggleRow(
-                        stringResource(R.string.voice_auto_bullets),
-                        prefs.voiceAutoBulletLists
-                    ) { enabled -> onUpdatePrefs { it.copy(voiceAutoBulletLists = enabled) } }
-                    AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalActionRow(stringResource(R.string.nav_languages_short), MaterialTheme.colorScheme.primary, onClick = onOpenLanguages)
-                    AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalActionRow(stringResource(R.string.nav_dictionary_short), MaterialTheme.colorScheme.primary, onClick = onOpenDictionary)
-                }
-                AppleSectionFooter(stringResource(R.string.voice_dialect_text_only_note))
-            }
-        }
-
-        item {
-            Column {
-                AppleSectionHeader(stringResource(R.string.voice_silence_autostop))
-                AppleGroupedSurface {
-                    listOf(
-                        SilenceAutoStop.OFF to R.string.voice_silence_off,
-                        SilenceAutoStop.SECONDS_3 to R.string.voice_silence_3s,
-                        SilenceAutoStop.SECONDS_6 to R.string.voice_silence_6s,
-                        SilenceAutoStop.SECONDS_10 to R.string.voice_silence_10s
-                    ).forEachIndexed { index, (option, titleRes) ->
-                        if (index > 0) AppleHairlineDivider(startIndent = 16.dp)
-                        SimpleModeRow(
-                            title = stringResource(titleRes),
-                            subtitle = stringResource(R.string.voice_silence_autostop_desc),
-                            selected = prefs.voiceSilenceAutoStop == option
-                        ) { onUpdatePrefs { it.copy(voiceSilenceAutoStop = option) } }
-                    }
-                }
-            }
-        }
+        voiceLangAndSilenceSections(
+            prefs = prefs,
+            onUpdatePrefs = onUpdatePrefs,
+            onOpenLanguages = onOpenLanguages,
+            onOpenDictionary = onOpenDictionary
+        )
 
         item {
             AppleGroupedSurface {
@@ -624,80 +581,6 @@ internal fun VoiceSettingsScreen(
                         onUpdatePrefs = onUpdatePrefs
                     )
                 }
-            }
-        }
-    }
-}
-
-/** One selectable row of the simple speech-recognition / cleanup choosers. */
-@Composable
-internal fun SimpleModeRow(
-    title: String,
-    subtitle: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = title,
-                fontSize = 15.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(text = subtitle, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        if (selected) {
-            Icon(
-                imageVector = Icons.Rounded.Check,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun CreatorRecommendationCard() {
-    Column {
-        AppleSectionHeader(stringResource(R.string.voice_creator_pick_title))
-        AppleGroupedSurface {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Star,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.voice_creator_pick_offline),
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.voice_creator_pick_cleanup),
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(R.string.voice_creator_pick_dict),
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
     }

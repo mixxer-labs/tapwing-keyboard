@@ -80,19 +80,25 @@ internal fun DictionaryLearningScreen(
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val packStates by packManager.states.collectAsState()
-    var revision by remember { mutableIntStateOf(0) }
+    val revisionState = remember { mutableIntStateOf(0) }
+    var revision by revisionState
     val effectiveRevision = revision + externalRevision
-    var statusMessage by remember { mutableStateOf<String?>(null) }
+    val statusMessageState = remember { mutableStateOf<String?>(null) }
+    var statusMessage by statusMessageState
     var searchQuery by remember { mutableStateOf("") }
     var showAllCustomWords by remember { mutableStateOf(false) }
     var showAllShortcuts by remember { mutableStateOf(false) }
-    var showAllLearned by remember { mutableStateOf(false) }
+    val showAllLearnedState = remember { mutableStateOf(false) }
+    var showAllLearned by showAllLearnedState
     var newWordInput by remember { mutableStateOf("") }
     var newShortcutTrigger by remember { mutableStateOf("") }
     var newShortcutExpansion by remember { mutableStateOf("") }
-    var newSnippetTrigger by remember { mutableStateOf("") }
-    var newSnippetTitle by remember { mutableStateOf("") }
-    var newSnippetBody by remember { mutableStateOf("") }
+    val newSnippetTriggerState = remember { mutableStateOf("") }
+    var newSnippetTrigger by newSnippetTriggerState
+    val newSnippetTitleState = remember { mutableStateOf("") }
+    var newSnippetTitle by newSnippetTitleState
+    val newSnippetBodyState = remember { mutableStateOf("") }
+    var newSnippetBody by newSnippetBodyState
 
     val stats = remember(effectiveRevision) { dictionaryStore.stats() }
     val allCustomWords = remember(effectiveRevision) { dictionaryStore.listCustomWords() }
@@ -499,324 +505,25 @@ internal fun DictionaryLearningScreen(
                 AppleSectionFooter(stringResource(R.string.dict_builtin_triggers_footer))
             }
         }
-
-        item {
-            Column {
-                AppleSectionHeader(stringResource(R.string.dict_packs_header))
-                AppleGroupedSurface {
-                    OfflineDictionaryPackManager.availablePacks.forEachIndexed { idx, spec ->
-                        if (idx > 0) AppleHairlineDivider(startIndent = 16.dp)
-                        val state = packStates[spec.langCode] ?: PackInstallState.NotInstalled
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(spec.displayName, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                                    val sub = when (state) {
-                                        PackInstallState.NotInstalled -> "~${spec.approxSizeKb} KB · Offline"
-                                        is PackInstallState.Downloading -> "${(state.progress * 100).roundToInt()}%"
-                                        is PackInstallState.Installed -> stringResource(R.string.dict_pack_installed_fmt, state.wordCount)
-                                        is PackInstallState.Error -> state.message
-                                    }
-                                    Text(
-                                        text = sub,
-                                        fontSize = 12.sp,
-                                        color = if (state is PackInstallState.Error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                when (state) {
-                                    is PackInstallState.Downloading -> {
-                                        TextButton(onClick = { packManager.cancelDownload(spec.langCode) }) {
-                                            Text(stringResource(R.string.dict_pack_stop), fontSize = 12.sp)
-                                        }
-                                    }
-                                    is PackInstallState.Installed -> {
-                                        IconButton(
-                                            onClick = { packManager.deletePack(spec.langCode) },
-                                            modifier = Modifier.size(32.dp)
-                                        ) {
-                                            Icon(
-                                                Icons.Rounded.DeleteOutline,
-                                                contentDescription = stringResource(R.string.dict_cd_delete_word, spec.displayName),
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                        }
-                                    }
-                                    else -> {
-                                        FilledTonalButton(
-                                            onClick = { packManager.startDownload(spec) },
-                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                                            modifier = Modifier.height(34.dp)
-                                        ) {
-                                            Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(15.dp))
-                                            Spacer(Modifier.width(4.dp))
-                                            Text(stringResource(R.string.dict_pack_download), fontSize = 12.sp)
-                                        }
-                                    }
-                                }
-                            }
-                            if (state is PackInstallState.Downloading) {
-                                LinearProgressIndicator(
-                                    progress = { state.progress },
-                                    modifier = Modifier.fillMaxWidth().height(4.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-                AppleSectionFooter(stringResource(R.string.dict_packs_footer))
-            }
-        }
-
-        item {
-            Column {
-                AppleSectionHeader(stringResource(R.string.dict_snippets_header))
-                AppleGroupedSurface {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        val hasProfilePlaceholders = prefs.personalProfile.fullName.isNotBlank() ||
-                            prefs.personalProfile.primaryEmail.isNotBlank()
-                        Text(
-                            text = stringResource(
-                                if (hasProfilePlaceholders) R.string.dict_snippets_profile_ready
-                                else R.string.dict_snippets_profile_hint
-                            ),
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AppleInlineField(
-                                value = newSnippetTrigger,
-                                onValueChange = { newSnippetTrigger = it },
-                                placeholder = stringResource(R.string.dict_snippet_trigger_hint),
-                                modifier = Modifier.weight(0.4f)
-                            )
-                            AppleInlineField(
-                                value = newSnippetTitle,
-                                onValueChange = { newSnippetTitle = it },
-                                placeholder = stringResource(R.string.dict_snippet_title_hint),
-                                modifier = Modifier.weight(0.6f)
-                            )
-                        }
-                        OutlinedTextField(
-                            value = newSnippetBody,
-                            onValueChange = { newSnippetBody = it },
-                            placeholder = {
-                                Text(
-                                    stringResource(R.string.dict_snippet_body_hint),
-                                    fontSize = 13.sp
-                                )
-                            },
-                            minLines = 3,
-                            maxLines = 6,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        FilledTonalButton(
-                            onClick = {
-                                dictionaryStore.addOrUpdateSnippet(
-                                    trigger = newSnippetTrigger,
-                                    title = newSnippetTitle,
-                                    body = newSnippetBody
-                                )
-                                newSnippetTrigger = ""
-                                newSnippetTitle = ""
-                                newSnippetBody = ""
-                                revision++
-                                onDictionaryChanged()
-                            },
-                            enabled = newSnippetTrigger.isNotBlank() && newSnippetBody.isNotBlank(),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(stringResource(R.string.dict_save_snippet), fontSize = 13.sp)
-                        }
-                    }
-                    snippets.forEach { snippet ->
-                        AppleHairlineDivider(startIndent = 16.dp)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text("${snippet.trigger} · ${snippet.title}", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                                Text(
-                                    text = snippet.body,
-                                    fontSize = 12.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 3,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            IconButton(
-                                onClick = {
-                                    dictionaryStore.deleteSnippet(snippet.id)
-                                    revision++
-                                    onDictionaryChanged()
-                                },
-                                modifier = Modifier.size(32.dp)
-                            ) {
-                                Icon(
-                                    Icons.Rounded.DeleteOutline,
-                                    contentDescription = stringResource(R.string.dict_cd_delete_snippet, snippet.title),
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-                AppleSectionFooter(stringResource(R.string.dict_snippets_footer))
-            }
-        }
-
-        if (learnedWords.isNotEmpty() || voiceCorrections.isNotEmpty() || rejectedWords.isNotEmpty()) {
-            item {
-                Column {
-                    if (learnedWords.isNotEmpty()) {
-                        AppleSectionHeader(stringResource(R.string.dict_top_learned_header))
-                        AppleGroupedSurface {
-                            learnedWords.forEachIndexed { idx, (word, count) ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(42.dp)
-                                        .padding(horizontal = 16.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text("$word ($count×)", modifier = Modifier.weight(1f), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    IconButton(
-                                        onClick = {
-                                            dictionaryStore.removeLearnedWord(word)
-                                            revision++
-                                            onDictionaryChanged()
-                                        },
-                                        modifier = Modifier.size(32.dp)
-                                    ) {
-                                        Icon(
-                                            Icons.Rounded.DeleteOutline,
-                                            contentDescription = stringResource(R.string.dict_cd_remove_word, word),
-                                            modifier = Modifier.size(17.dp)
-                                        )
-                                    }
-                                }
-                                if (idx < learnedWords.lastIndex) AppleHairlineDivider(startIndent = 16.dp)
-                            }
-                            if (query.isEmpty() && filteredLearnedWords.size > 12) {
-                                AppleHairlineDivider(startIndent = 16.dp)
-                                MinimalActionRow(
-                                    title = if (showAllLearned) {
-                                        stringResource(R.string.dict_show_less)
-                                    } else {
-                                        stringResource(R.string.dict_show_all, filteredLearnedWords.size)
-                                    },
-                                    textColor = MaterialTheme.colorScheme.primary
-                                ) {
-                                    showAllLearned = !showAllLearned
-                                }
-                            }
-                        }
-                    }
-                    if (voiceCorrections.isNotEmpty()) {
-                        if (learnedWords.isNotEmpty()) Spacer(Modifier.height(14.dp))
-                        AppleSectionHeader(stringResource(R.string.dict_voice_corrections_header))
-                        AppleGroupedSurface {
-                            voiceCorrections.forEachIndexed { idx, (heard, corrected) ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(42.dp)
-                                        .padding(horizontal = 16.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "$heard → $corrected",
-                                        modifier = Modifier.weight(1f),
-                                        fontSize = 14.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    IconButton(
-                                        onClick = {
-                                            dictionaryStore.removeVoiceCorrection(heard)
-                                            revision++
-                                            onDictionaryChanged()
-                                        },
-                                        modifier = Modifier.size(32.dp)
-                                    ) {
-                                        Icon(
-                                            Icons.Rounded.DeleteOutline,
-                                            contentDescription = stringResource(R.string.dict_cd_remove_word, heard),
-                                            modifier = Modifier.size(17.dp)
-                                        )
-                                    }
-                                }
-                                if (idx < voiceCorrections.lastIndex) AppleHairlineDivider(startIndent = 16.dp)
-                            }
-                        }
-                        AppleSectionFooter(stringResource(R.string.dict_voice_corrections_footer))
-                    }
-                    if (rejectedWords.isNotEmpty()) {
-                        if (learnedWords.isNotEmpty() || voiceCorrections.isNotEmpty()) Spacer(Modifier.height(14.dp))
-                        AppleSectionHeader(stringResource(R.string.dict_ignored_header))
-                        AppleGroupedSurface {
-                            rejectedWords.forEachIndexed { idx, word ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(42.dp)
-                                        .padding(horizontal = 16.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(word, modifier = Modifier.weight(1f), fontSize = 14.sp)
-                                    TextButton(onClick = {
-                                        dictionaryStore.unrejectCorrection(word)
-                                        revision++
-                                        onDictionaryChanged()
-                                    }) {
-                                        Text(stringResource(R.string.dict_allow), fontSize = 12.sp)
-                                    }
-                                }
-                                if (idx < rejectedWords.lastIndex) AppleHairlineDivider(startIndent = 16.dp)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        item {
-            AppleGroupedSurface {
-                MinimalActionRow(
-                    title = stringResource(R.string.dict_reset_learned),
-                    textColor = MaterialTheme.colorScheme.error
-                ) {
-                    dictionaryStore.clearLearnedData()
-                    revision++
-                    onDictionaryChanged()
-                    statusMessage = resources.getString(R.string.dict_learned_cleared)
-                }
-                AppleHairlineDivider(startIndent = 16.dp)
-                MinimalActionRow(
-                    title = stringResource(R.string.dict_clear_custom),
-                    textColor = MaterialTheme.colorScheme.error
-                ) {
-                    dictionaryStore.clearCustomWords()
-                    revision++
-                    onDictionaryChanged()
-                    statusMessage = resources.getString(R.string.dict_custom_cleared)
-                }
-            }
-        }
+        dictionaryPacksAndSnippetsSections(
+            prefs = prefs,
+            dictionaryStore = dictionaryStore,
+            packManager = packManager,
+            packStates = packStates,
+            snippets = snippets,
+            filteredLearnedWords = filteredLearnedWords,
+            learnedWords = learnedWords,
+            voiceCorrections = voiceCorrections,
+            rejectedWords = rejectedWords,
+            query = query,
+            resources = resources,
+            revisionState = revisionState,
+            statusMessageState = statusMessageState,
+            showAllLearnedState = showAllLearnedState,
+            newSnippetTriggerState = newSnippetTriggerState,
+            newSnippetTitleState = newSnippetTitleState,
+            newSnippetBodyState = newSnippetBodyState,
+            onDictionaryChanged = onDictionaryChanged
+        )
     }
 }

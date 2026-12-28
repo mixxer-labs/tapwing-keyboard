@@ -275,104 +275,39 @@ internal fun PrivacySettingsScreen(
     }
 
     if (showFullExportDialog) {
-        val trimmedPass = exportPassphrase.trim()
-        val canExport = trimmedPass.length >= FullBackupArchiveCodec.MIN_PASSPHRASE_LENGTH &&
-            exportPassphrase == exportPassphraseConfirm
-        AlertDialog(
-            onDismissRequest = {
+        FullBackupExportDialog(
+            exportPassphrase = exportPassphrase,
+            exportPassphraseConfirm = exportPassphraseConfirm,
+            onExportPassphraseChange = { exportPassphrase = it },
+            onExportPassphraseConfirmChange = { exportPassphraseConfirm = it },
+            onDismiss = {
                 showFullExportDialog = false
                 exportPassphrase = ""
                 exportPassphraseConfirm = ""
             },
-            title = { Text(stringResource(R.string.privacy_full_backup_export_dialog_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(R.string.privacy_full_backup_export_dialog_body))
-                    AppleInlineField(
-                        value = exportPassphrase,
-                        onValueChange = { exportPassphrase = it },
-                        placeholder = stringResource(R.string.privacy_full_backup_passphrase_label),
-                        isPassword = true
-                    )
-                    AppleInlineField(
-                        value = exportPassphraseConfirm,
-                        onValueChange = { exportPassphraseConfirm = it },
-                        placeholder = stringResource(R.string.privacy_full_backup_passphrase_confirm_label),
-                        isPassword = true
-                    )
-                    if (exportPassphrase.isNotEmpty() && trimmedPass.length < FullBackupArchiveCodec.MIN_PASSPHRASE_LENGTH) {
-                        Text(
-                            text = stringResource(R.string.privacy_full_backup_passphrase_too_short),
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    } else if (exportPassphraseConfirm.isNotEmpty() && exportPassphrase != exportPassphraseConfirm) {
-                        Text(
-                            text = stringResource(R.string.privacy_full_backup_passphrase_mismatch),
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = canExport,
-                    onClick = {
-                        pendingExportPassphrase = trimmedPass
-                        showFullExportDialog = false
-                        exportPassphrase = ""
-                        exportPassphraseConfirm = ""
-                        fullExportLauncher.launch("tapwing-full-backup.json")
-                    }
-                ) { Text(stringResource(R.string.privacy_full_backup_export_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    showFullExportDialog = false
-                    exportPassphrase = ""
-                    exportPassphraseConfirm = ""
-                }) {
-                    Text(stringResource(R.string.btn_cancel))
-                }
+            onLaunchExport = { trimmedPass ->
+                pendingExportPassphrase = trimmedPass
+                showFullExportDialog = false
+                exportPassphrase = ""
+                exportPassphraseConfirm = ""
+                fullExportLauncher.launch("tapwing-full-backup.json")
             }
         )
     }
 
     if (pendingEncryptedBackup != null) {
-        AlertDialog(
-            onDismissRequest = {
+        FullBackupImportPassphraseDialog(
+            passphrase = fullBackupPassphrase,
+            onPassphraseChange = { fullBackupPassphrase = it },
+            onDismiss = {
                 pendingEncryptedBackup = null
                 fullBackupPassphrase = ""
             },
-            title = { Text(stringResource(R.string.privacy_full_backup_passphrase_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(R.string.privacy_full_backup_passphrase_body))
-                    AppleInlineField(
-                        value = fullBackupPassphrase,
-                        onValueChange = { fullBackupPassphrase = it },
-                        placeholder = stringResource(R.string.privacy_full_backup_passphrase_label),
-                        isPassword = true
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    val raw = pendingEncryptedBackup
-                    val pass = fullBackupPassphrase
-                    pendingEncryptedBackup = null
-                    fullBackupPassphrase = ""
-                    if (raw != null) applyFullBackup(raw, pass)
-                }) { Text(stringResource(R.string.btn_done)) }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    pendingEncryptedBackup = null
-                    fullBackupPassphrase = ""
-                }) {
-                    Text(stringResource(R.string.btn_cancel))
-                }
+            onConfirm = { pass ->
+                val raw = pendingEncryptedBackup
+                pendingEncryptedBackup = null
+                fullBackupPassphrase = ""
+                if (raw != null) applyFullBackup(raw, pass)
             }
         )
     }
@@ -392,36 +327,23 @@ internal fun PrivacySettingsScreen(
     }
 
     if (showWipeConfirmDialog) {
-        AlertDialog(
-            onDismissRequest = { showWipeConfirmDialog = false },
-            title = { Text(stringResource(R.string.privacy_wipe_confirm_title)) },
-            text = { Text(stringResource(R.string.privacy_wipe_confirm_body)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showWipeConfirmDialog = false
-                        scope.launch {
-                            withContext(Dispatchers.IO) {
-                                LocalDataWiper.wipeAllLocalData(
-                                    context = context,
-                                    dictionaryStore = dictionaryStore,
-                                    statsStore = statsStore,
-                                    secureKeyStorage = secureKeyStorage,
-                                    onUpdatePrefs = onUpdatePrefs
-                                )
-                            }
-                            escrowConfigured = secureKeyStorage.isBackupEscrowConfigured()
-                            logEntries = CloudTransparencyLog.instanceOrNull()?.entries().orEmpty()
-                            wipeStatus = resources.getString(R.string.privacy_wipe_done)
-                        }
+        WipeAllDataConfirmDialog(
+            onDismiss = { showWipeConfirmDialog = false },
+            onConfirm = {
+                showWipeConfirmDialog = false
+                scope.launch {
+                    withContext(Dispatchers.IO) {
+                        LocalDataWiper.wipeAllLocalData(
+                            context = context,
+                            dictionaryStore = dictionaryStore,
+                            statsStore = statsStore,
+                            secureKeyStorage = secureKeyStorage,
+                            onUpdatePrefs = onUpdatePrefs
+                        )
                     }
-                ) {
-                    Text(stringResource(R.string.cd_delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showWipeConfirmDialog = false }) {
-                    Text(stringResource(R.string.btn_cancel))
+                    escrowConfigured = secureKeyStorage.isBackupEscrowConfigured()
+                    logEntries = CloudTransparencyLog.instanceOrNull()?.entries().orEmpty()
+                    wipeStatus = resources.getString(R.string.privacy_wipe_done)
                 }
             }
         )
@@ -621,143 +543,23 @@ internal fun PrivacySettingsScreen(
             }
         }
 
-        item {
-            Column {
-                AppleSectionHeader(stringResource(R.string.privacy_consents_header))
-                if (consentedList.isEmpty()) {
-                    AppleGroupedSurface {
-                        MinimalValueRow(
-                            title = stringResource(R.string.privacy_active_permissions),
-                            value = stringResource(R.string.privacy_none_offline)
-                        )
-                    }
-                } else {
-                    AppleGroupedSurface {
-                        consentedList.forEachIndexed { index, provider ->
-                            if (index > 0) AppleHairlineDivider(startIndent = 16.dp)
-                            val disclosure = CloudProviderPolicy.disclosureFor(provider)
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = disclosure?.displayName ?: provider.name,
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.privacy_consented_use),
-                                        fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                TextButton(onClick = {
-                                    onUpdatePrefs { current ->
-                                        current.copy(consentedCloudProviders = current.consentedCloudProviders - provider.name)
-                                    }
-                                }) {
-                                    Text(stringResource(R.string.privacy_revoke), color = MaterialTheme.colorScheme.error)
-                                }
-                            }
-                        }
-                        AppleHairlineDivider(startIndent = 16.dp)
-                        MinimalActionRow(
-                            title = stringResource(R.string.privacy_revoke_all),
-                            textColor = MaterialTheme.colorScheme.error
-                        ) {
-                            onUpdatePrefs { it.copy(consentedCloudProviders = emptySet()) }
-                        }
-                    }
-                }
-                AppleSectionFooter(stringResource(R.string.privacy_consents_footer))
-            }
-        }
-
-        item {
-            Column {
-                AppleSectionHeader(stringResource(R.string.privacy_cloud_log_header))
-                AppleGroupedSurface {
-                    MinimalActionRow(
-                        title = if (showCloudLog) {
-                            stringResource(R.string.privacy_cloud_log_hide)
-                        } else {
-                            stringResource(R.string.privacy_cloud_log_show, logEntries.size)
-                        },
-                        textColor = MaterialTheme.colorScheme.primary
-                    ) {
-                        logEntries = CloudTransparencyLog.instanceOrNull()?.entries().orEmpty()
-                        showCloudLog = !showCloudLog
-                    }
-                    if (showCloudLog) {
-                        AppleHairlineDivider(startIndent = 16.dp)
-                        if (logEntries.isEmpty()) {
-                            Text(
-                                text = stringResource(R.string.privacy_cloud_log_empty),
-                                fontSize = 13.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
-                            )
-                        } else {
-                            val dateFmt = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
-                            logEntries.forEachIndexed { idx, entry ->
-                                if (idx > 0) AppleHairlineDivider(startIndent = 16.dp)
-                                MinimalValueRow(
-                                    title = "${entry.providerLabel} · ${entry.requestKind}",
-                                    value = dateFmt.format(Date(entry.timestampMs))
-                                )
-                            }
-                            AppleHairlineDivider(startIndent = 16.dp)
-                            MinimalActionRow(
-                                title = stringResource(R.string.privacy_cloud_log_clear),
-                                textColor = MaterialTheme.colorScheme.error
-                            ) {
-                                CloudTransparencyLog.instanceOrNull()?.clear()
-                                logEntries = emptyList()
-                            }
-                        }
-                    }
-                }
-                AppleSectionFooter(stringResource(R.string.privacy_cloud_log_footer))
-            }
-        }
-
-        item {
-            Column {
-                AppleSectionHeader(stringResource(R.string.privacy_wipe_header))
-                AppleGroupedSurface {
-                    MinimalActionRow(
-                        title = stringResource(R.string.privacy_wipe_all_btn),
-                        textColor = MaterialTheme.colorScheme.error
-                    ) {
-                        showWipeConfirmDialog = true
-                    }
-                }
-                AppleSectionFooter(wipeStatus ?: stringResource(R.string.privacy_wipe_footer))
-            }
-        }
-
-        item {
-            Column {
-                AppleSectionHeader(stringResource(R.string.privacy_docs_header))
-                AppleGroupedSurface {
-                    MinimalActionRow(
-                        title = stringResource(R.string.privacy_open_online),
-                        textColor = MaterialTheme.colorScheme.primary
-                    ) {
-                        context.openSettingsLink(ONLINE_PRIVACY_URL)
-                    }
-                    AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalActionRow(
-                        title = stringResource(R.string.privacy_view_licenses),
-                        textColor = MaterialTheme.colorScheme.primary,
-                        onClick = onOpenLicenses
-                    )
-                }
-            }
-        }
+        privacyFooterSections(
+            consentedList = consentedList,
+            showCloudLog = showCloudLog,
+            logEntries = logEntries,
+            wipeStatus = wipeStatus,
+            onToggleCloudLog = {
+                logEntries = CloudTransparencyLog.instanceOrNull()?.entries().orEmpty()
+                showCloudLog = !showCloudLog
+            },
+            onClearCloudLog = {
+                CloudTransparencyLog.instanceOrNull()?.clear()
+                logEntries = emptyList()
+            },
+            onRequestWipe = { showWipeConfirmDialog = true },
+            onOpenPrivacyOnline = { context.openSettingsLink(ONLINE_PRIVACY_URL) },
+            onOpenLicenses = onOpenLicenses,
+            onUpdatePrefs = onUpdatePrefs
+        )
     }
 }
