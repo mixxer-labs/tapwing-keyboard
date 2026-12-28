@@ -77,3 +77,17 @@ Verbleibende Hauptfehlerquellen vor T1.2:
 
 - Vorher (`24/25`, **96,0 %**): `mx_19` ließ den Stotterer `"ich ich habe das das Review"` wegen pauschaler Erhaltung von `"das das"` durch.
 - Nachher (`25/25`, **100,0 %**): `"das das"` bleibt nur noch unmittelbar nach `"dass"` erhalten (`"dass das das Ziel ist"`). Bestehende 30+30 Diktat-Eval-Suite (`DictationEvalSuiteTest`): 100 % Entitäten, 0 % Halluzinationen, 0 % Füllwörter, 100 % Selbstkorrektur, 100 % Prompt-Injection-Block (`p50 = 0,37 ms`).
+
+---
+
+## 5. Alltagsdetails & Gefühlte Geschwindigkeit (`v2.12`, Schritt 2.5)
+
+- **Main-Thread-Entlastung (`TextInputContextRefreshExt.kt`):**
+  - *Vorher:* `trigramTableProvider` (lädt & entpackt `assets/ngrams/*_tri.tsv.gz`) und `touchOffsetStoreProvider?.offsetsSnapshot()` liefen synchron auf dem UI-/Main-Thread vor `withContext(Dispatchers.Default)` (`EverydayPolishAndPerfTest` belegte `1` synchronen Aufruf).
+  - *Nachher:* Beide Provider laufen strikt innerhalb von `withContext(Dispatchers.Default)` (`0` Aufrufe auf dem Caller-/Main-Thread).
+- **Allokationsreduktion auf dem Tasten-Hot-Path:**
+  - `secondaryOfflinePacksSnapshot`: gibt `emptyMap()` zurück, wenn keine Zweitsprache aktiv ist (kein `buildMap` pro Tastendruck).
+  - `contextKey`: vor dimensionierter `StringBuilder(256)` ohne `enabledLocales.joinToString(",")`-Zwischenstring.
+  - `TextInputTypingAndKeysExt.kt`: indizierte Schleife statt `firstOrNull { ... }`-Closure bei jedem Buchstabendruck.
+- **Laufzeiten (`EverydayPolishAndPerfTest`):** `TextInputCoordinator`-Init `p50 = 0,036 ms`, `SuggestionEngine` `p50 = 0,116 ms / p95 = 0,639 ms` (Steady-State 2k-Satz-Harness: DE `p50 = 0,040 ms / p95 = 0,340 ms`, EN `p50 = 0,035 ms / p95 = 0,215 ms`).
+- **Audit Alltagsfunktionen:** OTP-Chip (`extractOtpFromClipboard`), Clipboard-Chip nach Kopieren (`ClipboardSessionController`), Leertasten-Cursorsteuerung (`moveCursor2D`), Backspace-Wort-Wischen (`adjustBackspaceSwipeSelection`), Undo/Redo (`performUndo`/`performRedo`), Auto-Space/Doppelleertasten-Punkt (`handleSpace`) alle vorhanden, verdrahtet und per Unit-Tests grün. Lazy-Loading, `ON_STOP` und `ACTION_SCREEN_OFF`-Entladung unverändert.

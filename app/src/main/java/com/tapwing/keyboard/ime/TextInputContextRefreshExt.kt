@@ -136,13 +136,17 @@ internal fun TextInputCoordinator.refreshContextAndSuggestionsImpl(host: TextInp
     val noPersonalizedLearning =
         (editor.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
     val isPowerSaveMode = host.uiState.isPowerSaveMode
-    val contextKey = buildString {
+    val contextKey = buildString(256) {
         append(prefs.activeLocale).append('|')
         append(prefs.incognitoMode).append('|')
         append(prefs.learningEnabled).append('|')
         append(prefs.perAppLearningEnabled).append('|')
         append(prefs.multilingualPredictions).append('|')
-        append(prefs.enabledLocales.joinToString(",")).append('|')
+        for (i in prefs.enabledLocales.indices) {
+            if (i > 0) append(',')
+            append(prefs.enabledLocales[i])
+        }
+        append('|')
         append(prefs.candidateEmojiSuggestions).append('|')
         append(prefs.spellGrammarChips).append('|')
         append(prefs.inlineMathEnabled).append('|')
@@ -201,36 +205,40 @@ internal fun TextInputCoordinator.refreshContextAndSuggestionsImpl(host: TextInp
     val dictSnapshot = host.dictionaryStoreOrNull()?.takeUnless { prefs.incognitoMode }
     val secondarySnapshot = secondaryLocales(prefs)
     val offlinePackSnapshot = host.offlinePack(prefs.activeLocale)
-    val secondaryOfflinePacksSnapshot = buildMap<String, LoadedDictionaryPack> {
-        for (sec in secondarySnapshot) {
-            host.offlinePack(sec)?.let { pack ->
-                put(KeyboardLocales.baseLang(sec), pack)
+    val secondaryOfflinePacksSnapshot = if (secondarySnapshot.isEmpty()) {
+        emptyMap()
+    } else {
+        HashMap<String, LoadedDictionaryPack>(secondarySnapshot.size).apply {
+            for (sec in secondarySnapshot) {
+                host.offlinePack(sec)?.let { pack ->
+                    put(KeyboardLocales.baseLang(sec), pack)
+                }
             }
         }
     }
     val appPkgSnapshot = if (prefs.perAppLearningEnabled) editor.packageName else null
     val latestClipText = host.latestClipboardText()
     val staticNgramTableSnapshot = staticNgramTableProvider?.invoke(prefs.activeLocale)
-    val trigramTableSnapshot = trigramTableProvider?.invoke(prefs.activeLocale)
+    val trigramProviderSnapshot = trigramTableProvider
+    val activeLocaleSnapshot = prefs.activeLocale
     val tapSnapshot = if (trailing.isNotEmpty() && currentWordTaps.size == trailing.length && lastLiveKeyCenters.isNotEmpty()) {
         ArrayList(currentWordTaps)
     } else {
         emptyList()
     }
     val keyCentersSnapshot = if (tapSnapshot.isNotEmpty()) lastLiveKeyCenters else emptyList()
-    val offsetsSnapshot = if (tapSnapshot.isNotEmpty() && !editor.privateEditor && !editor.isPasswordField &&
+    val needTouchOffsets = tapSnapshot.isNotEmpty() && !editor.privateEditor && !editor.isPasswordField &&
         !prefs.incognitoMode && !noPersonalizedLearning
-    ) {
-        touchOffsetStoreProvider?.invoke()?.offsetsSnapshot().orEmpty()
-    } else {
-        emptyMap()
-    }
+    val touchProviderSnapshot = if (needTouchOffsets) touchOffsetStoreProvider else null
 
     host.scope.launch {
         val nextSuggestions = withContext(Dispatchers.Default) {
+            // Load trigram assets & personal touch offsets strictly off the main/IME thread.
+            val trigramTableSnapshot = trigramProviderSnapshot?.invoke(activeLocaleSnapshot)
+            val offsetsSnapshot = touchProviderSnapshot?.invoke()?.offsetsSnapshot().orEmpty()
             SuggestionEngine.suggestionsFor(
                 textBeforeCursor = before,
-                locale = prefs.activeLocale,
+                locale = activeLocaleSnapshot,
                 includeEmoji = prefs.candidateEmojiSuggestions,
                 includeGrammarChips = prefs.spellGrammarChips,
                 includeMath = prefs.inlineMathEnabled,

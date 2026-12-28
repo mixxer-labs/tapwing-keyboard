@@ -48,8 +48,13 @@ internal fun TextInputCoordinator.handleKeyPressImpl(
                 !noPersonalized &&
                 prefs.learningEnabled
             if (allowOffsetLearning) {
-                val kc = lastLiveKeyCenters.firstOrNull {
-                    it.char.equals(ch, ignoreCase = true)
+                var kc: KeyCenter? = null
+                for (i in lastLiveKeyCenters.indices) {
+                    val candidate = lastLiveKeyCenters[i]
+                    if (candidate.char.equals(ch, ignoreCase = true)) {
+                        kc = candidate
+                        break
+                    }
                 }
                 if (kc != null) {
                     touchOffsetStoreProvider?.invoke()?.recordTapOffset(
