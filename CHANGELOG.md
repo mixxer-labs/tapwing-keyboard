@@ -4,7 +4,9 @@ All notable changes to Tapwing are documented in this file.
 
 ## [Unreleased]
 
-## [2.12.0] — `versionCode = 32` (2026-12-28)
+## [2.12.0] — `versionCode = 33` (2026-12-28)
+
+> Hinweis: `versionCode = 32` wurde bereits am `2026-12-26` durch den Play-Upload `v2.11.2` belegt (Workflow-Run `51933478147`).
 
 ### Neu
 - **Deutsches Neural-Swipe (`SKNN` v1 + Umlaut/ß-Fallback, `#535`):** `de` ist standardmäßig in `DEFAULT_ENABLED_LOCALES` freigeschaltet. Auf dem unberührten Held-Out-Set `futo_swipe_de_300.jsonl.gz` (MIT, echte menschliche Spuren) steigt Top-1 von `59,00 %` (DTW) auf **`77,00 %`** (+18,00 pp; Top-3 **`85,33 %`**, in-Pack **`81,91 %` / `90,78 %`**) bei `p95 = 13,51 ms`.

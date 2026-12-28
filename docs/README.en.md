@@ -6,7 +6,7 @@
 
 **Fast, privacy-first Android keyboard with 15 layouts (incl. RTL/Arabic, Cyrillic & Greek), intent-based offline dictation, free-form voice editing, inline autofill/passkeys, on-device Audio-LLM, text OCR — and zero tracking.**
 
-![Version 2.11.1](https://img.shields.io/badge/Version-2.11.1-6750A4?style=flat-square)
+![Version 2.12.0](https://img.shields.io/badge/Version-2.12.0-6750A4?style=flat-square)
 ![Android 10+](https://img.shields.io/badge/Android-10%2B-307D5D?style=flat-square&logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7451BD?style=flat-square&logo=kotlin&logoColor=white)
 ![License Open Source (GPL-3.0-or-later)](https://img.shields.io/badge/License-Open%20Source%20(GPL--3.0--or--later)-307D5D?style=flat-square)
@@ -21,7 +21,7 @@
 
 </div>
 
-Tapwing `2.11.1` (`versionCode = 31`) supports Android 10–17 (`arm64-v8a`) with verified 16 KB ELF page alignment, focusing on private on-device dictation, reliable DE/EN typing, modern Inline Autofill & Passkeys, local AI writing tools, and strict data isolation. Tapwing is free and open-source software (GPL-3.0-or-later); see [licensing](licensing.md).
+Tapwing `2.12.0` (`versionCode = 33`) supports Android 10–17 (`arm64-v8a`) with verified 16 KB ELF page alignment, focusing on private on-device dictation, reliable DE/EN typing, modern Inline Autofill & Passkeys, local AI writing tools, and strict data isolation. Tapwing is free and open-source software (GPL-3.0-or-later); see [licensing](licensing.md).
 
 <!-- auto:latest-changes:start -->
 ### Latest Changes
@@ -55,7 +55,7 @@ Tapwing `2.11.1` (`versionCode = 31`) supports Android 10–17 (`arm64-v8a`) wit
 
 _Status: December 2026, deliberately simplified — vendors may change features._
 
-## Highlights in `2.11.x`
+## Highlights in `2.12.x`
 - **R8 Release Crash Fixes**: Explicit ProGuard keep rules under AGP 9 / R8 full mode prevent minified-release startup crashes ([details in the architecture doc](ARCHITECTURE.md)).
 - **Voice Quality & Security Benchmarks (`docs/dictation-vs-rambler.md`)**: In the deterministic `scripts/dictation-eval/` benchmark, entity preservation improved from `98.75%` to **`100%`**, DE/EN self-correction accuracy from `31.25%` to **`100%`**, offline voice editing accuracy from `36.67%` to **`100%`**, and `<FIELD_DATA>` prompt-injection blocking from `66.67%` to **`100%`** at `0.41 ms` p50 rules latency. *(Note: Live acoustic cloud WER requires a user API key and local audio, marked `SKIPPED_NO_API_KEY_OR_WAV_MANIFEST` in headless CI.)*
 - **On-Device Audio-LLM, GenAI Prompt & Cloud Fixes**: Commit-pinned Apache-2.0 **Gemma 4 E2B / E4B** (`.litertlm`, verified exact byte size & SHA-256), **ML Kit GenAI Prompt API**, **Gemini 3.5 Transcribe** via `/v1beta/interactions` (`custom_vocabulary`) with automatic `:generateContent` fallback, and `customVocabulary` for **Gemini Live**.
