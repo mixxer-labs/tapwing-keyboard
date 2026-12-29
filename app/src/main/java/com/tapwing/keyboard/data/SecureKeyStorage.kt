@@ -161,8 +161,11 @@ class SecureKeyStorage internal constructor(
                 removals[DICTATION_PROVIDER] = null
             }
             kvStore.putStrings(removals)
-            keyCache.remove(provider)
-            legacyDictationCache.keys.removeIf { legacyMatchesProvider(it, provider) }
+            synchronized(this) {
+                cacheEpoch.incrementAndGet()
+                keyCache.remove(provider)
+                legacyDictationCache.keys.removeIf { legacyMatchesProvider(it, provider) }
+            }
             removeEscrowEntry(provider)
             return true
         }
@@ -173,7 +176,11 @@ class SecureKeyStorage internal constructor(
                 ivField to ivB64
             )
         )
-        keyCache[provider] = trimmed
+        synchronized(this) {
+            cacheEpoch.incrementAndGet()
+            keyCache[provider] = trimmed
+            legacyDictationCache.keys.removeIf { legacyMatchesProvider(it, provider) }
+        }
         escrowProviderKey(provider, trimmed)
         return true
     }

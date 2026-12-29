@@ -137,11 +137,10 @@ class TapwingInputMethodService :
         },
         trigramTableProvider = { locale ->
             val base = KeyboardLocales.baseLang(locale)
-            synchronized(trigramCache) {
-                trigramCache[base] ?: TrigramModel.loadFromAsset(this@TapwingInputMethodService, base).also {
-                    trigramCache[base] = it
-                }
-            }.takeUnless { it.isEmpty }
+            val cached = synchronized(trigramCache) { trigramCache[base] }
+            (cached ?: TrigramModel.loadFromAsset(this@TapwingInputMethodService, base).also { loaded ->
+                synchronized(trigramCache) { if (base !in trigramCache) trigramCache[base] = loaded }
+            }).takeUnless { it.isEmpty }
         }
     ).also { coordinator ->
         coordinator.touchOffsetStoreProvider = {
@@ -575,10 +574,9 @@ class TapwingInputMethodService :
         val baseLang = KeyboardLocales.baseLang(locale)
         serviceScope.launch(Dispatchers.IO) {
             staticNgramStore.load(baseLang)
-            synchronized(trigramCache) {
-                if (baseLang !in trigramCache) {
-                    trigramCache[baseLang] = TrigramModel.loadFromAsset(this@TapwingInputMethodService, baseLang)
-                }
+            if (synchronized(trigramCache) { baseLang !in trigramCache }) {
+                val loaded = TrigramModel.loadFromAsset(this@TapwingInputMethodService, baseLang)
+                synchronized(trigramCache) { if (baseLang !in trigramCache) trigramCache[baseLang] = loaded }
             }
         }
     }

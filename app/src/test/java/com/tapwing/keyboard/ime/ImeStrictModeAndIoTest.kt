@@ -189,6 +189,53 @@ class ImeStrictModeAndIoTest {
     }
 
     @Test
+    fun saveKeyAndDeleteKeyDuringInFlightWarmCacheAreNotOverwritten() {
+        val backing = mutableMapOf<String, String?>()
+        val warmDecryptStarted = CountDownLatch(1)
+        val allowWarmDecryptFinish = CountDownLatch(1)
+        val blockFirstDecrypt = java.util.concurrent.atomic.AtomicBoolean(false)
+        val kv = object : SecureKeyStorage.KvStore {
+            override fun getAll(): Map<String, *> = HashMap(backing)
+            override fun getString(key: String): String? = backing[key]
+            override fun putStrings(values: Map<String, String?>) {
+                values.forEach { (k, v) -> if (v == null) backing.remove(k) else backing[k] = v }
+            }
+        }
+        val cipher = object : SecureKeyStorage.CipherBackend {
+            override fun encrypt(plainText: String): Pair<String, String> = "enc:$plainText" to "iv"
+            override fun decrypt(cipherB64: String, ivB64: String): String {
+                if (blockFirstDecrypt.compareAndSet(true, false)) {
+                    warmDecryptStarted.countDown()
+                    allowWarmDecryptFinish.await(2, TimeUnit.SECONDS)
+                }
+                return cipherB64.removePrefix("enc:")
+            }
+        }
+        val storage = SecureKeyStorage(isUnlocked = { true }, kvStore = kv, cipherBackend = cipher)
+        assertTrue(storage.saveKey(AiProviderType.GROQ_API, "sk-old-stale"))
+        storage.clearMemoryCache()
+
+        // Start warmCache() on background thread and pause it mid-decrypt of "sk-old-stale"
+        blockFirstDecrypt.set(true)
+        val warmFinished = CountDownLatch(1)
+        val warmThread = Thread {
+            storage.warmCache()
+            warmFinished.countDown()
+        }.apply { start() }
+
+        assertTrue(warmDecryptStarted.await(2, TimeUnit.SECONDS))
+        // Save a new key while warmCache() holds the stale snapshot
+        assertTrue(storage.saveKey(AiProviderType.GROQ_API, "sk-new-fresh"))
+        allowWarmDecryptFinish.countDown()
+        assertTrue(warmFinished.await(2, TimeUnit.SECONDS))
+        warmThread.join(1_000L)
+
+        // Stale warm snapshot must NOT overwrite "sk-new-fresh"
+        assertEquals("sk-new-fresh", storage.readKeyIfCached(AiProviderType.GROQ_API))
+        assertEquals("sk-new-fresh", storage.readKey(AiProviderType.GROQ_API))
+    }
+
+    @Test
     fun spacebarRetroactiveCorrectionNeverCallsBlockingTrigramProviderWhenIfLoadedWired() {
         val blockingCalls = AtomicInteger(0)
         val nonBlockingCalls = AtomicInteger(0)
