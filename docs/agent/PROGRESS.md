@@ -1,27 +1,23 @@
 # Progress Tracker (`docs/agent/PROGRESS.md`)
 
-Stand: `2026-12-29` · Basis: `origin/main` @ `6df32a9` (`v2.12.1`, `versionCode = 34`)
+Stand: `2026-12-29` · Release: **`v2.13.0`** (`versionCode = 35`, Tag `v2.13.0`) · Play-Track **`alpha`** veröffentlicht ([`52607458350`](https://github.com/mixxermannipro/tapwing-keyboard/actions/runs/52607458350))
 
 | Task | Track | Branch | PR | Status | Metric / Ergebnis |
 | --- | --- | --- | --- | --- | --- |
 | Phase 0 — Baseline, Ownership, Tracking | `baseline` | `chore/agent-phase0-baseline` | `#549` (`382ebcf`) | `MERGED` | Checklist/Bundle/16KB/Release-Manifest `PASS`; Kover Instr `71.14%`; DE WER `7.37%` / EN `5.30%`; `REAL_FUTO_DE` Fused `77.00%`; AAB play `60.40 MiB` / foss `53.72 MiB`; Emulator `BLOCKED` (`SIGSEGV`) |
-| Site License Metadata Fix | `site` | `fix/site-license-meta` | `#553` (`4249ec0`) | `MERGED` | Canonical `GPL-3.0-or-later` in website meta descriptions |
-| Track D (1/2) — Reproducible DE/EN Dictation Eval | `track-d-dictation` | `feat/track-d-dictation-eval` | `#552` (`b7109b5`) | `MERGED` | Reproducible DE/EN engine comparison summary & unit tests under `scripts/dictation-eval/` |
-| Track D (2/2) — Dictation Hardening & Zero-Loss Drafts | `track-d-dictation` | `feat/track-d-dictation-hardening` | `#550` (`d675721`) | `MERGED` | Hardened offline defaults, zero-loss voice draft recovery, RAM/storage model selector, pausable verified downloads, screen-off unload |
-| Track B — Autocorrect, False Splits & DE Compounds | `track-b-autocorrect` | `feat/track-b-autocorrect` | `#554` (`732b036`) | `MERGED` | Prevented false splits & rare casing hijacks, tightened DE 3-part compound guard |
-| Track C (1/2) — Swipe SKNN/CTC Latency Optimization | `track-c-swipe` | `perf/track-c-swipe-latency` | `#555` (`d751b30`) | `MERGED` | Vectorized SKNN row-major GEMV & optimized CTC prefix beam search |
-| Track C (2/2) — Accidental Tap-Glide Guard & 1-Tap Alternatives | `track-c-swipe` | `feat/track-c-swipe-quality` | `#556` (`6df32a9`) | `MERGED` | Accidental tap-glide guard & reliable 1-tap post-swipe alternatives |
-| Track A — StrictMode, KeyStore Main-Thread, Soak & Latency | `track-a-stability` | `feat/track-a-strictmode-soak` | `#551` | `IN_REVIEW` | StrictMode/Main-Thread IO audit, native crash isolation, 20k-keystroke soak test; fixing 1 Track D interaction test |
-| Track E — Onboarding, Settings Hierarchy, Quiet Toolbar & A11y | `track-e-ui-a11y` | `feat/track-e-ui-a11y` | `#557` | `IN_REVIEW` | Simplified onboarding, Basic/Advanced settings + search, quiet toolbar, A11y/200% font & RTL checks |
-| Track F (Wave 2a, 1/2) — Flavor Network/FOSS Audit & E2E Privacy Tests | `track-f-trust-size-qa` | `feat/track-f-trust-privacy-audit` | `#558` | `IN_REVIEW` | `scripts/check-flavor-network-audit.py` + CI gate + `FlavorNetworkAuditTest` + `SensitiveEditorEndToEndPrivacyTest` (`play` 8 hosts, `foss` 0 hosts / 0 proprietary `.so`) |
-| Track F (Wave 2a, 2/2) — AAB Size Analysis, Blindtest Kit & Progress | `track-f-trust-size-qa` | `feat/track-f-size-blindtest-progress` | *pending* | `IN_PROGRESS` | `SIZE_ANALYSIS.md` (`play` `60.41 MiB` / `foss` `53.73 MiB`, `-109 KiB` safe packaging request), `BLINDTEST.md` + `scripts/score_blindtest.py` |
-| Track F (Wave 2b) — Dead-Code & Stale-Doc Cleanup | `track-f-trust-size-qa` | *not started* | — | `QUEUED (after #551 & #557 merge)` | Strictly waits until Tracks A & E merge to `main` |
-| Phase 6 — Integration, API 29/36 QA, Version Bump, Alpha Dry-Run, `REPORT.md` | `@coordinator` | *not started* | — | `PENDING` | Blocked on Tracks A–F + Emulator/API 29 availability (`OWNER.md`) |
-
----
-
-## Wave Plan
-
-1. **Wave 1 (parallel, max 3 workers + `@verifier`):** Track A (`#551`), Track B (`#554` merged), Track D (`#552`, `#550` merged)
-2. **Wave 2 (as Wave 1 slots free up):** Track C (`#555`, `#556` merged), Track E (`#557`), Track F Wave 2a (`#558`, size/blindtest PR); Wave 2b dead-code/doc cleanup strictly after `#551` & `#557` merge
-3. **Phase 6:** Full checklist + benchmarks on `main`, upgrade test `2.12.1 → new`, emulator API 29 & 36/37 QA, release bump + `dry_run` + Track `alpha` only, final `docs/agent/REPORT.md`.
+| Site License Metadata Fix | `site` | `fix/site-license-meta` | `#553` (`4249ec0`) | `MERGED` | Canonical `GPL-3.0-or-later` in `site/public/{,en/}index.html` |
+| Track D (1/2) — Reproducible DE/EN Dictation Eval | `track-d-dictation` | `feat/track-d-dictation-eval` | `#552` (`b7109b5`) | `MERGED` | `scripts/dictation-eval/benchmark_summary.py`, `engine_comparison.md`, tests |
+| Track D (2/2) — Dictation Hardening & Zero-Loss Drafts | `track-d-dictation` | `feat/track-d-dictation-hardening` | `#550` (`d675721`) | `MERGED` | Offline defaults, zero-loss draft recovery, RAM/storage model advisor, pausable verified downloads, screen-off unload |
+| Track B — Autocorrect, False Splits & DE Compounds | `track-b-autocorrect` | `feat/track-b-autocorrect` | `#554` (`732b036`) | `MERGED` | DE WER `7.37% -> 6.72%` (`FC 0.1325%`), EN WER `5.30% -> 4.62%` (`FC 0.2055%`), `p95 < 0.4 ms` |
+| Track C (1/2) — Swipe SKNN/CTC Latency Optimization | `track-c-swipe` | `perf/track-c-swipe-latency` | `#555` (`d751b30`) | `MERGED` | `REAL_FUTO_DE` `p95 14.64 -> 6.70 ms`, `REAL_FUTO_EN` `p95 14.79 -> 6.69 ms` (Top-1/Top-3 parity) |
+| Track C (2/2) — Accidental Tap-Glide Guard & 1-Tap Alternatives | `track-c-swipe` | `feat/track-c-swipe-quality` | `#556` (`6df32a9`) | `MERGED` | `isLikelyAccidentalTapGlide` (0% false reject on 600 real FUTO traces), 1-tap alternatives race fix, `FakeHost` sync |
+| Track A — StrictMode, KeyStore Main-Thread, Soak & Latency | `track-a-stability` | `feat/track-a-strictmode-soak` | `#551` (`52d4c6f`) | `MERGED` | Debug `StrictMode`, off-main KeyStore/disk/trigram IO, `saveKey`/`warmCache` race fix, native crash isolation, 20k soak (`p95 = 0.057 ms`) |
+| Track E — Onboarding, Settings Hierarchy, Quiet Toolbar & A11y | `track-e-ui-a11y` | `feat/track-e-ui-a11y` | `#557` (`4a4e0c3`) | `MERGED` | 200% font-scale onboarding fix, keycap clamp `<=1.35x`, `Liquid Glass Light` WCAG AA, 48dp/36dp targets, floating double-padding fix, umlaut-folded search |
+| Track F (Wave 2a, 1/2) — Flavor Network/FOSS Audit & E2E Privacy Tests | `track-f-trust-size-qa` | `feat/track-f-trust-privacy-audit` | `#558` (`1d92944`) | `MERGED` | `check-flavor-network-audit.py` in CI (`play` 8 hosts, `foss` 0 hosts), 7-case `SensitiveEditorEndToEndPrivacyTest` |
+| Track F (Wave 2a, 2/2) — AAB Size Analysis, Blindtest Kit & Progress | `track-f-trust-size-qa` | `feat/track-f-size-blindtest-progress` | `#559` (`3147a25`) | `MERGED` | `SIZE_ANALYSIS.md`, `BLINDTEST.md`, `scripts/score_blindtest.py` + tests |
+| Track F (Wave 2b) — Dead-Code & Stale-Doc Cleanup | `track-f-trust-size-qa` | `chore/track-f-cleanup` | `#560` (`038ac9b`) | `MERGED` | Broken link fix, updated `REPO_CLEANUP_INVENTORY.md` & `FLAVOR_PERMISSIONS_AND_COMPONENTS.md`; 0 unused Kotlin files |
+| Coordinator `#67` — Size Excludes & `GeminiLiveDictation` FOSS Guard | `@coordinator` | `fix/size-excludes-and-gemini-live-foss-guard` | `#561` (`0201b94`) | `MERGED` | `playRelease.aab` `-108.5 KiB` (`60.29 MiB`), `fossRelease.aab` `-139.9 KiB` (`53.59 MiB`), `!CLOUD_ENABLED` fail-closed guard + test |
+| Phase 6.1 — Integration & Upgrade QA | `release-qa` | `main` @ `0201b94` | — | `PASS` | `playDebug` `1157/1157` (1 skip), `fossDebug` `1130/1130` (2 skip), `0` lint err, Kover Instr `71.46%`, 16KB OK, 10/72 migration tests PASS |
+| Phase 6.2 — Version Bump `v2.13.0` (`versionCode=35`) | `@coordinator` | `chore/release-v2.13.0-c35` | `#562` (`80f39f9`) | `MERGED` | `version.properties`, synced docs/site, `CHANGELOG.md`, DE/EN Store & Fastlane `35.txt` (`<=500` chars) |
+| Phase 6.3 — Play Store Release (`dry_run` → `alpha`) | `@coordinator` | `main` (`v2.13.0`) | — | `SUCCESS` | `dry_run`: [`52604733475`](https://github.com/mixxermannipro/tapwing-keyboard/actions/runs/52604733475); `alpha`: [`52607458350`](https://github.com/mixxermannipro/tapwing-keyboard/actions/runs/52607458350) |
+| Phase 6.4 — Final `REPORT.md` & `PROGRESS.md` | `@coordinator` | `docs/agent-final-report` | *pending* | `IN_REVIEW` | Full before/after table, merged PRs, honest gaps, max 10 owner steps |
