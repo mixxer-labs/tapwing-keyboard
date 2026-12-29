@@ -271,6 +271,9 @@ internal fun SuggestionEngine.fillPrefixAndFuzzyCandidates(
 
     // Missing-space / missed-spacebar repair & accidental-space merge (T1.2 SpaceRepair)
     // Runs after spatial TouchModel so off-center single-word typos are not prematurely split.
+    // Zero-bigram splits are deferred until after fuzzy matching so OOV single-word typos
+    // (e.g. "happned" -> "happened", "Nohting" -> "Nothing") are not split into rare fragments.
+    var deferredWeakSpaceFix: SpaceRepairResult? = null
     if (allowCorrectionHere && !knownByUser && !isTrustedInVocab && currentWord.length in 4..26 &&
         results.none { it.isCorrection }
     ) {
@@ -288,21 +291,25 @@ internal fun SuggestionEngine.fillPrefixAndFuzzyCandidates(
             staticNgramTable = activeStatic
         )
         if (spaceFix != null) {
-            val cased = CandidateRanker.preserveLeadingCase(currentWord, spaceFix.replacement)
-            if (results.none { it.text.equals(cased, ignoreCase = true) }) {
-                results.add(
-                    0,
-                    SuggestionChip(
-                        text = cased,
-                        isCorrection = true,
-                        replaceCharCount = spaceFix.replaceCharCount
+            if (spaceFix.hasBigramEvidence) {
+                val cased = CandidateRanker.preserveLeadingCase(currentWord, spaceFix.replacement)
+                if (results.none { it.text.equals(cased, ignoreCase = true) }) {
+                    results.add(
+                        0,
+                        SuggestionChip(
+                            text = cased,
+                            isCorrection = true,
+                            replaceCharCount = spaceFix.replaceCharCount
+                        )
                     )
-                )
+                }
+            } else {
+                deferredWeakSpaceFix = spaceFix
             }
         }
     }
     if (allowCorrectionHere && !knownByUser && prevWord.isNotEmpty() && currentWord.isNotEmpty() &&
-        results.none { it.isCorrection }
+        results.none { it.isCorrection && !it.text.equals(currentWord, ignoreCase = true) }
     ) {
         val activeStatic = resolveStaticNgramTable(
             language = primaryLang,
@@ -327,6 +334,7 @@ internal fun SuggestionEngine.fillPrefixAndFuzzyCandidates(
                     replaceCharCount = mergeFix.replaceCharCount
                 )
             )
+            deferredWeakSpaceFix = null
         }
     }
 
@@ -456,7 +464,24 @@ internal fun SuggestionEngine.fillPrefixAndFuzzyCandidates(
             val cl = chip.text.lowercase()
             primaryIndex.lowerToCanonical.containsKey(cl) || (activeOfflinePack?.frequencyOf(cl) ?: 0) >= 500
         }
-        if (needCorrectionFromFuzzy && topFuzzy != null && results.size >= candidateLimit && strongOverRare && !hasStrongPrefixMatch &&
+        val strongSingleWordBeatsWeakSplit = deferredWeakSpaceFix != null &&
+            topFuzzy != null &&
+            topFuzzy.dist <= 1.05 &&
+            (topFuzzy.freq >= 100 || primaryIndex.lowerToCanonical.containsKey(topFuzzy.word.lowercase()))
+        if (strongSingleWordBeatsWeakSplit) {
+            val adjusted = CandidateRanker.adjustCandidateCase(currentWord, topFuzzy.word, primaryLang, atSentenceStart, dictionaryStore)
+            if (adjusted != currentWord && results.none { it.text == adjusted }) {
+                results.add(
+                    0,
+                    SuggestionChip(
+                        text = adjusted,
+                        isCorrection = true,
+                        replaceCharCount = currentWord.length
+                    )
+                )
+                deferredWeakSpaceFix = null
+            }
+        } else if (needCorrectionFromFuzzy && topFuzzy != null && results.size >= candidateLimit && strongOverRare && !hasStrongPrefixMatch &&
             (topFuzzy.dist <= 1.25 && (topFuzzy.freq >= 50 || topFuzzy.bigram > 0 || primaryIndex.lowerToCanonical.containsKey(topFuzzy.word.lowercase())))
         ) {
             val adjusted = CandidateRanker.adjustCandidateCase(currentWord, topFuzzy.word, primaryLang, atSentenceStart, dictionaryStore)
@@ -469,6 +494,7 @@ internal fun SuggestionEngine.fillPrefixAndFuzzyCandidates(
                         replaceCharCount = currentWord.length
                     )
                 )
+                deferredWeakSpaceFix = null
             }
         }
 
@@ -482,6 +508,23 @@ internal fun SuggestionEngine.fillPrefixAndFuzzyCandidates(
                     text = adjusted,
                     isCorrection = allowCorrectionHere && allowRareAuto,
                     replaceCharCount = currentWord.length
+                )
+                if (allowCorrectionHere && allowRareAuto) deferredWeakSpaceFix = null
+            }
+        }
+    }
+
+    deferredWeakSpaceFix?.let { spaceFix ->
+        if (results.none { it.isCorrection }) {
+            val cased = CandidateRanker.preserveLeadingCase(currentWord, spaceFix.replacement)
+            if (results.none { it.text.equals(cased, ignoreCase = true) }) {
+                results.add(
+                    0,
+                    SuggestionChip(
+                        text = cased,
+                        isCorrection = true,
+                        replaceCharCount = spaceFix.replaceCharCount
+                    )
                 )
             }
         }
