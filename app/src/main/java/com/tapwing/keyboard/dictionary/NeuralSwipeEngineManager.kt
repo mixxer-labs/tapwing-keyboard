@@ -121,6 +121,9 @@ class NeuralSwipeEngineManager(
         blockOffensiveWords: Boolean = true,
         forceNeuralForEval: Boolean = false
     ): List<String> {
+        if (SwipeGestureDecoder.isLikelyAccidentalTapGlide(points, keyCenters)) {
+            return emptyList()
+        }
         val dtwCandidates = SwipeGestureDecoder.decodeSwipe(
             points = points,
             keyCenters = keyCenters,
@@ -153,7 +156,7 @@ class NeuralSwipeEngineManager(
                     points = points,
                     keyCenters = keyCenters,
                     locale = base,
-                    maxResults = 5,
+                    maxResults = 8,
                     atSentenceStart = atSentenceStart,
                     previousWord = previousWord,
                     blockOffensiveWords = blockOffensiveWords
@@ -218,7 +221,7 @@ class NeuralSwipeEngineManager(
                 val key = BundledDictionaryLoader.normalizeKey(cand.word, base)
                 forms.putIfAbsent(key, cand.word)
                 val rel = (cand.score - maxNeural).coerceIn(-6.0, 0.0)
-                val rankBonus = (neuralCandidates.size - idx) * 0.25
+                val rankBonus = (5 - idx).coerceAtLeast(0) * 0.25
                 scores[key] = (scores[key] ?: 0.0) + 3.0 + rel * 0.45 + rankBonus
             }
 

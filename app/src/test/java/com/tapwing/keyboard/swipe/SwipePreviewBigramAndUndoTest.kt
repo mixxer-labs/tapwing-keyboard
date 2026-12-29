@@ -306,6 +306,69 @@ class SwipePreviewBigramAndUndoTest {
         )
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun accidentalTapGlideDuringFastTypingDoesNotCommitOrShowPreview() {
+        val centers = buildKeyCenters(qwertz = true)
+        val aKey = centers.first { it.char == 'a' }
+        val host = FakeHost()
+        val target = FakeTextTarget("hallo ")
+        val decodeDispatcher = StandardTestDispatcher()
+        val coord = TextInputCoordinator(swipeDecodeDispatcher = decodeDispatcher)
+
+        // Micro-drift on a single key (18px total travel, ~0.2 key width)
+        val microDrift = listOf(
+            SwipePoint(aKey.x, aKey.y, 100L),
+            SwipePoint(aKey.x + 10f, aKey.y + 4f, 118L),
+            SwipePoint(aKey.x + 18f, aKey.y + 6f, 134L)
+        )
+        coord.handleSwipePreview(host, microDrift, centers, target)
+        coord.handleSwipeWord(host, target, microDrift, centers)
+        decodeDispatcher.scheduler.advanceUntilIdle()
+        assertEquals("Accidental micro-drift must not commit a swipe word", "hallo ", target.text)
+        assertTrue("Accidental micro-drift must not show preview suggestions", host.uiState.suggestions.isEmpty())
+
+        // Ultra-brief same-key rollover slip (30ms, 55px < 0.85 * 90px, starts & ends on 'a')
+        val fastSlip = listOf(
+            SwipePoint(aKey.x - 15f, aKey.y, 200L),
+            SwipePoint(aKey.x + 35f, aKey.y + 5f, 215L),
+            SwipePoint(aKey.x + 15f, aKey.y, 230L)
+        )
+        coord.handleSwipeWord(host, target, fastSlip, centers)
+        decodeDispatcher.scheduler.advanceUntilIdle()
+        assertEquals("Fast same-key slip must not commit a swipe word", "hallo ", target.text)
+
+        host.close()
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun oneTapPostSwipeAlternativeSurvivesAsyncRefreshAndReplacesSwipedWord() {
+        val centers = buildKeyCenters(qwertz = true)
+        val schonPath = glidePathFor("schon", centers)
+        val host = FakeHost()
+        val target = FakeTextTarget("sehr ")
+        val decodeDispatcher = StandardTestDispatcher()
+        val coord = TextInputCoordinator(swipeDecodeDispatcher = decodeDispatcher)
+
+        coord.handleSwipeWord(host, target, schonPath, centers)
+        decodeDispatcher.scheduler.advanceUntilIdle()
+        // Allow any stray background suggestion refresh to settle and prove it did not clobber alternatives.
+        Thread.sleep(40L)
+
+        val committedBeforeTap = target.text
+        assertTrue("Expected committed word after 'sehr ', got '$committedBeforeTap'", committedBeforeTap.length > "sehr ".length)
+        val alternatives = host.uiState.suggestions
+        assertTrue("Expected 1-tap post-swipe alternatives to remain populated, got $alternatives", alternatives.isNotEmpty())
+
+        val chosenAlt = alternatives.first()
+        assertTrue("Post-swipe alternative must carry replaceCharCount > 0", chosenAlt.replaceCharCount > 0)
+        coord.applySuggestionChip(host, target, chosenAlt)
+        assertEquals("sehr ${chosenAlt.text} ", target.text)
+
+        host.close()
+    }
+
     private fun awaitCondition(timeoutMs: Long = 3_000L, condition: () -> Boolean) {
         val deadlineNanos = System.nanoTime() + timeoutMs * 1_000_000L
         while (System.nanoTime() < deadlineNanos) {

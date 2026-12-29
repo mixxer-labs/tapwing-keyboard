@@ -358,6 +358,7 @@ object SwipeGestureDecoder {
         blockOffensiveWords: Boolean = true
     ): List<String> {
         if (points.size < 2 || keyCenters.isEmpty()) return emptyList()
+        if (isLikelyAccidentalTapGlide(points, keyCenters)) return emptyList()
 
         val startPt = points.first()
         val endPt = points.last()
@@ -538,6 +539,9 @@ object SwipeGestureDecoder {
             .distinct()
             .take(3)
     }
+
+    fun isLikelyAccidentalTapGlide(points: List<SwipePoint>, keyCenters: List<KeyCenter>): Boolean =
+        isLikelyAccidentalTapGlideImpl(points, keyCenters)
 
     fun turningPoints(path: List<SwipePoint>, minSegmentPx: Float) : List<SwipePoint> = turningPointsImpl(path, minSegmentPx)
 
