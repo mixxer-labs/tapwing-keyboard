@@ -2,7 +2,9 @@
 
 package com.tapwing.keyboard.voice
 
+import com.tapwing.keyboard.ai.CloudConsentRequiredException
 import com.tapwing.keyboard.ai.CloudProviderPolicy
+import com.tapwing.keyboard.ai.DistributionCapabilities
 import com.tapwing.keyboard.data.AiProviderType
 import com.tapwing.keyboard.data.SecureKeyStorage
 import kotlinx.coroutines.CoroutineStart
@@ -23,6 +25,7 @@ import org.junit.Test
 class GeminiLiveDictationTest {
     @Test
     fun sendsAudioDuringRecordingAndFinalizesWithoutAnotherUpload() = runTest {
+        org.junit.Assume.assumeTrue(DistributionCapabilities.CLOUD_ENABLED)
         val server = FakeSocketFactory()
         val previews = mutableListOf<String>()
         val consent = CloudProviderPolicy.requireConsent(setOf(AiProviderType.GEMINI_API.name), AiProviderType.GEMINI_API)
@@ -90,7 +93,28 @@ class GeminiLiveDictationTest {
         assertFalse(config.setup().contains("fixture-key"))
         assertFalse(config.toString().contains("fixture-key"))
     }
+    @Test
+    fun blocksSocketCreationWhenCloudDisabledInFossFlavor() = runTest {
+        org.junit.Assume.assumeFalse(DistributionCapabilities.CLOUD_ENABLED)
+        val server = FakeSocketFactory()
+        var failureNotified = false
+        val consent = CloudProviderPolicy.requireConsent(setOf(AiProviderType.GEMINI_API.name), AiProviderType.GEMINI_API)
+        GeminiLiveDictation(
+            GeminiLiveConfig("fixture-key", smartFormatting = true, languageCode = "de-DE", consent = consent),
+            onPreview = {},
+            onFailure = { failureNotified = true },
+            socketFactory = server
+        ).use { live ->
+            assertFalse(server.created)
+            assertTrue(failureNotified)
+            val result = live.finish()
+            assertTrue(result.isFailure)
+            assertTrue(result.exceptionOrNull() is CloudConsentRequiredException)
+        }
+    }
+
     private class FakeSocketFactory : WebSocket.Factory {
+        var created = false
         lateinit var request: Request
         private lateinit var listener: WebSocketListener
         private lateinit var socket: WebSocket
@@ -98,6 +122,7 @@ class GeminiLiveDictationTest {
         var cancelled = false
 
         override fun newWebSocket(request: Request, listener: WebSocketListener): WebSocket {
+            created = true
             this.request = request
             this.listener = listener
             socket = object : WebSocket {
