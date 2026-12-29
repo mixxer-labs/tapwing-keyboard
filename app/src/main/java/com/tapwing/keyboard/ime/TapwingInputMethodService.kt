@@ -342,7 +342,11 @@ class TapwingInputMethodService :
                         }
                     },
                     unloadLocalEngines = {
-                        unloadNativeEngines(whisperOnly = false, includeNeuralSwipe = true)
+                        runNativeUnloadSafely("inference") { LocalInferenceEngine.unloadAll() }
+                        runNativeUnloadSafely("llm") { LocalLlmEngine.unloadAll() }
+                        runNativeUnloadSafely("audio-llm") { LocalAudioLlmEngine.unloadAll() }
+                        runNativeUnloadSafely("sherpa") { SherpaOnnxEngine.unloadAll() }
+                        runNativeUnloadSafely("neural-swipe") { neuralSwipeManager?.unload() }
                     }
                 )
             }
