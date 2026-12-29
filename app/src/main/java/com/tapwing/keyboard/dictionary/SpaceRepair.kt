@@ -15,7 +15,8 @@ data class SpaceRepairResult(
     val replacement: String,
     val replaceCharCount: Int,
     val kind: SpaceRepairKind,
-    val margin: Double
+    val margin: Double,
+    val hasBigramEvidence: Boolean = false
 )
 
 /**
@@ -131,7 +132,8 @@ object SpaceRepair {
         data class ScoredCandidate(
             val text: String,
             val kind: SpaceRepairKind,
-            val score: Double
+            val score: Double,
+            val hasBigramEvidence: Boolean
         )
 
         var best: ScoredCandidate? = null
@@ -222,7 +224,7 @@ object SpaceRepair {
 
             if (best == null || totalScore > (best?.score ?: Double.NEGATIVE_INFINITY)) {
                 secondScore = best?.score ?: Double.NEGATIVE_INFINITY
-                best = ScoredCandidate(formatted, kind, totalScore)
+                best = ScoredCandidate(formatted, kind, totalScore, hasBigramEvidence = hasBigram)
             } else if (totalScore > secondScore) {
                 secondScore = totalScore
             }
@@ -249,7 +251,8 @@ object SpaceRepair {
             replacement = winner.text,
             replaceCharCount = word.length,
             kind = winner.kind,
-            margin = margin
+            margin = margin,
+            hasBigramEvidence = winner.hasBigramEvidence
         )
     }
 
@@ -289,14 +292,23 @@ object SpaceRepair {
 
         val prevFreq = offlinePack?.frequencyOf(prevLower) ?: 0
         val curFreq = offlinePack?.frequencyOf(curLower) ?: 0
-        val prevKnown = primaryIndex.lowerToCanonical.containsKey(prevLower) ||
-            dictionaryStore?.isKnownWord(prevLower) == true ||
-            prevFreq >= MIN_BLOCKING_PACK_FREQ
-        val curKnown = primaryIndex.lowerToCanonical.containsKey(curLower) ||
-            dictionaryStore?.isKnownWord(curLower) == true ||
-            curFreq >= MIN_BLOCKING_PACK_FREQ
+        fun isTrustedFragment(frag: String, freq: Int): Boolean {
+            if (frag.length == 1) {
+                return baseLang == "en" && (frag == "i" || frag == "a")
+            }
+            if (primaryIndex.lowerToCanonical.containsKey(frag) || dictionaryStore?.isKnownWord(frag) == true) {
+                return true
+            }
+            val minFragFreq = if (frag.length == 2) 1_500 else MIN_BLOCKING_PACK_FREQ
+            return freq >= minFragFreq
+        }
+        val prevKnown = isTrustedFragment(prevLower, prevFreq)
+        val curKnown = isTrustedFragment(curLower, curFreq)
         // At least one fragment must be unknown (or a non-word short fragment like "ha" / "mor").
         if (prevKnown && curKnown) return null
+        // Require a stronger merged word score when merging past a rare/short pack fragment.
+        val hadPackFragment = prevLower.length == 1 || prevFreq >= MIN_BLOCKING_PACK_FREQ || curFreq >= MIN_BLOCKING_PACK_FREQ
+        if (hadPackFragment && mergedScore < 6.0) return null
 
         // Guard against merging a valid common word with a real short typo.
         if (baseLang == "en" && (prevLower == "i" || prevLower == "a")) return null
