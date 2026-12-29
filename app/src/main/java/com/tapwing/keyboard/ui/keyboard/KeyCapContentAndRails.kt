@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -140,6 +141,23 @@ internal class KeyPressAnimState(
     }
 }
 
+internal const val MAX_KEYCAP_FONT_SCALE: Float = 1.35f
+
+/**
+ * Computes an sp value for in-keycap glyphs so keys scale up legibly with system font
+ * size (up to [MAX_KEYCAP_FONT_SCALE]) without overflowing fixed-height keycap pills
+ * at 200% system font scale.
+ */
+internal fun computeClampedKeyFontSizeSp(
+    baseSp: Float,
+    systemFontScale: Float,
+    maxEffectiveScale: Float = MAX_KEYCAP_FONT_SCALE
+): Float {
+    val safeScale = systemFontScale.coerceAtLeast(0.01f)
+    val effectiveScale = safeScale.coerceAtMost(maxEffectiveScale)
+    return baseSp * (effectiveScale / safeScale)
+}
+
 @Composable
 internal fun OneHandedSideRail(
     onSwapSide: () -> Unit,
@@ -157,7 +175,7 @@ internal fun OneHandedSideRail(
             shape = CircleShape,
             color = kbColors.modifierSurface,
             modifier = Modifier
-                .size(40.dp)
+                .size(48.dp)
                 .clickable(role = Role.Button, onClick = onExpand)
         ) {
             Box(contentAlignment = Alignment.Center) {
@@ -165,7 +183,7 @@ internal fun OneHandedSideRail(
                     Icons.Rounded.OpenInFull,
                     contentDescription = "Vollbild-Tastatur / Full-width keyboard",
                     tint = kbColors.modifierText,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
@@ -173,7 +191,7 @@ internal fun OneHandedSideRail(
             shape = CircleShape,
             color = kbColors.modifierSurface,
             modifier = Modifier
-                .size(40.dp)
+                .size(48.dp)
                 .clickable(role = Role.Button, onClick = onSwapSide)
         ) {
             Box(contentAlignment = Alignment.Center) {
@@ -181,7 +199,7 @@ internal fun OneHandedSideRail(
                     Icons.Rounded.SwapHoriz,
                     contentDescription = "Einhandmodus Seite wechseln / Switch one-handed side",
                     tint = kbColors.modifierText,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(22.dp)
                 )
             }
         }
@@ -257,6 +275,7 @@ internal fun KeyCapContent(
     largeLabels: Boolean,
     iconSize: Dp
 ) {
+    val systemFontScale = LocalDensity.current.fontScale
     when (key.type) {
         KeyActionType.SHIFT -> ShiftArrowGlyph(
             shiftState = shiftState,
@@ -296,7 +315,7 @@ internal fun KeyCapContent(
                 Text(
                     text = displayText,
                     color = hintTextColor,
-                    fontSize = if (largeLabels) 13.5.sp else 12.sp,
+                    fontSize = computeClampedKeyFontSizeSp(if (largeLabels) 13.5f else 12f, systemFontScale).sp,
                     fontWeight = FontWeight.Medium
                 )
             } else {
@@ -306,44 +325,50 @@ internal fun KeyCapContent(
         KeyActionType.SYMBOLS_TOGGLE, KeyActionType.SYMBOLS_EXT_TOGGLE -> Text(
             text = displayText,
             color = fgColor,
-            fontSize = if (largeLabels) 14.5.sp else 13.5.sp,
+            fontSize = computeClampedKeyFontSizeSp(if (largeLabels) 14.5f else 13.5f, systemFontScale).sp,
             fontWeight = FontWeight.Medium
         )
-        KeyActionType.NUMPAD_TOGGLE -> Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
+        KeyActionType.NUMPAD_TOGGLE -> {
+            val numpadToggleSp = computeClampedKeyFontSizeSp(if (largeLabels) 11f else 10f, systemFontScale).sp
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "12",
+                    color = fgColor,
+                    fontSize = numpadToggleSp,
+                    lineHeight = numpadToggleSp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = "34",
+                    color = fgColor,
+                    fontSize = numpadToggleSp,
+                    lineHeight = numpadToggleSp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+        else -> {
+            val baseSp = when {
+                isNumpadKey && largeLabels -> 27f
+                isNumpadKey -> 24f
+                isNumberRowKey && largeLabels -> 22f
+                isNumberRowKey -> 20f
+                largeLabels -> 24f
+                else -> 22f
+            }
             Text(
-                text = "12",
+                text = displayText,
                 color = fgColor,
-                fontSize = if (largeLabels) 11.sp else 10.sp,
-                lineHeight = if (largeLabels) 11.sp else 10.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                text = "34",
-                color = fgColor,
-                fontSize = if (largeLabels) 11.sp else 10.sp,
-                lineHeight = if (largeLabels) 11.sp else 10.sp,
-                fontWeight = FontWeight.SemiBold
+                fontSize = computeClampedKeyFontSizeSp(baseSp, systemFontScale).sp,
+                fontWeight = if (isNumpadKey || largeLabels) FontWeight.Medium else FontWeight.Normal,
+                modifier = Modifier.padding(
+                    top = if (key.hint != null && key.type == KeyActionType.CHAR) 7.dp else 0.dp
+                )
             )
         }
-        else -> Text(
-            text = displayText,
-            color = fgColor,
-            fontSize = when {
-                isNumpadKey && largeLabels -> 27.sp
-                isNumpadKey -> 24.sp
-                isNumberRowKey && largeLabels -> 22.sp
-                isNumberRowKey -> 20.sp
-                largeLabels -> 24.sp
-                else -> 22.sp
-            },
-            fontWeight = if (isNumpadKey || largeLabels) FontWeight.Medium else FontWeight.Normal,
-            modifier = Modifier.padding(
-                top = if (key.hint != null && key.type == KeyActionType.CHAR) 7.dp else 0.dp
-            )
-        )
     }
 }
 

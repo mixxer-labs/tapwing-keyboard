@@ -225,7 +225,7 @@ fun SuggestionStrip(
         showSuggestions -> 2
         else -> 0
     }
-    val stripHeight = if (showAutofill || showClipboard) {
+    val stripHeight = if (showAutofill || showClipboard || density.fontScale > 1.3f) {
         InlineAutofillCoordinator.computeStripHeightDp(density.fontScale).dp
     } else {
         44.dp

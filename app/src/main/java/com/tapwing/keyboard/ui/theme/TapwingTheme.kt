@@ -760,7 +760,7 @@ fun TapwingTheme(
     }
 }
 
-private fun applyHighContrast(base: TapwingKeyboardColors): TapwingKeyboardColors {
+internal fun applyHighContrast(base: TapwingKeyboardColors): TapwingKeyboardColors {
     return if (base.isDark) {
         base.copy(
             appleLiquidGlass = false,
@@ -812,7 +812,7 @@ private fun applyHighContrast(base: TapwingKeyboardColors): TapwingKeyboardColor
     }
 }
 
-private fun buildKeyboardColors(
+internal fun buildKeyboardColors(
     themeMode: ThemeMode,
     useDark: Boolean,
     appleModeEnabled: Boolean,
@@ -860,13 +860,13 @@ private fun buildKeyboardColors(
                 modifierSurface = Color(0xB8CDD6E6),
                 modifierText = Color(0xFF1D2230),
                 spacebarSurface = Color(0xDEFFFFFF),
-                actionSurface = Color(0xE6007AFF),
+                actionSurface = Color(0xF0005EC4),
                 actionText = Color(0xFFFFFFFF),
                 stripChipSurface = Color(0xC7F3F6FB),
                 stripChipText = Color(0xFF151924),
                 cardSurface = Color(0xE8FFFFFF),
                 cardAltSurface = Color(0xCCDDE4F0),
-                enterKeySurface = Color(0xE6007AFF),
+                enterKeySurface = Color(0xF0005EC4),
                 enterKeyText = Color(0xFFFFFFFF),
                 emojiPanelBackground = Color(0xE8DFE5F0),
                 toolsTileSurface = Color(0xE8FFFFFF)
