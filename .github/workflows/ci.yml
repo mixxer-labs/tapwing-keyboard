@@ -102,6 +102,12 @@ jobs:
         if: needs.scope.outputs.android == 'true'
         run: ./scripts/check-spdx-headers.sh
 
+      - name: Verify Per-Flavor Network Destination & FOSS Freedom Audit
+        if: needs.scope.outputs.android == 'true'
+        run: |
+          python3 scripts/check-flavor-network-audit.py
+          python3 -m unittest scripts/test_manifest_allowlist.py scripts/test_flavor_network_audit.py
+
       - name: Build Debug, Unit Tests, AndroidTest APK & Kover Verification
         if: needs.scope.outputs.android == 'true'
         run: ./gradlew :app:assemblePlayDebug :app:assembleFossDebug :app:testPlayDebugUnitTest :app:testFossDebugUnitTest :app:assemblePlayDebugAndroidTest :app:koverXmlReport :app:koverVerify --max-workers=2
@@ -211,6 +217,9 @@ jobs:
           python3 scripts/check-manifest-allowlist.py \
             --flavor play app/build/intermediates/merged_manifest/playRelease/processPlayReleaseMainManifest/AndroidManifest.xml \
             --flavor foss app/build/intermediates/merged_manifest/fossRelease/processFossReleaseMainManifest/AndroidManifest.xml
+
+      - name: Verify FOSS Release AAB Proprietary-SDK & Network Audit
+        run: python3 scripts/check-flavor-network-audit.py --foss-aab app/build/outputs/bundle/fossRelease/app-foss-release.aab
 
       - name: Upload Unsigned Release AAB Size Artifact
         uses: actions/upload-artifact@v7
