@@ -21,3 +21,17 @@ Stand: `2026-12-29` · Release: **`v2.13.0`** (`versionCode = 35`, Tag `v2.13.0`
 | Phase 6.2 — Version Bump `v2.13.0` (`versionCode=35`) | `@coordinator` | `chore/release-v2.13.0-c35` | `#562` (`80f39f9`) | `MERGED` | `version.properties`, synced docs/site, `CHANGELOG.md`, DE/EN Store & Fastlane `35.txt` (`<=500` chars) |
 | Phase 6.3 — Play Store Release (`dry_run` → `alpha`) | `@coordinator` | `main` (`v2.13.0`) | — | `SUCCESS` | `dry_run`: [`52604733475`](https://github.com/mixxermannipro/tapwing-keyboard/actions/runs/52604733475); `alpha`: [`52607458350`](https://github.com/mixxermannipro/tapwing-keyboard/actions/runs/52607458350) |
 | Phase 6.4 — Final `REPORT.md` & `PROGRESS.md` | `@coordinator` | `docs/agent-final-report` | *pending* | `IN_REVIEW` | Full before/after table, merged PRs, honest gaps, max 10 owner steps |
+
+---
+
+## Abschlussauftrag `v2.14.0` (Start: `2026-12-29`, Basis `v2.13.0` / `versionCode = 35`)
+
+| Phase / Spur | Branch | Status | Ergebnis / Notiz |
+| --- | --- | --- | --- |
+| Phase 0 — Handy-Verbindung, Basislinie & Inventar | `chore/v2.14-phase0-baseline` | `DONE` | HONOR `WKL-AN20` (Android 17/API 37, 15 GiB RAM, 120 Hz); Kaltstart `356 ms` Median; `mInputShown=true` `73 ms`; `gfxinfo` Debug `30.50%` janky (141 Frames); `PSS 324.3 MiB`; `playRelease.aab` `60.29 MiB`, `fossRelease.aab` `53.59 MiB`; `19` `allModels` + `13` Moonshine + `2` Infra; `54` `MinimalToggleRow`-Aufrufe (`55` inkl. Def.); `94,595` LOC in `app/src/main` |
+| Spur A — Modelle radikal reduzieren (3 sichtbare Downloads, Llamatik weg, Gemini+Groq) | — | `PENDING` | — |
+| Spur B — Einstellungen minimieren (≤ 6 Bereiche, ≤ 20 Schalter, Onboarding ≤ 3 Schritte) | — | `PENDING` | — |
+| Spur C — Butterweiche, federnde Bewegung (3 Feder-Tokens, < 5% Jank, p95 < 16 ms) | — | `PENDING` | — |
+| Spur D — Aufräumen & Tempo (Dead Code, Baseline Profile, Qualitäts-Gates) | — | `PENDING` | — |
+| Komplett-Test (`TESTMATRIX.md` + R8 `.rtest` auf Handy + 20k Soak) | — | `PENDING` | — |
+| Release `v2.14.0` (`dry_run` → `alpha` + GitHub Release) | — | `PENDING` | — |
