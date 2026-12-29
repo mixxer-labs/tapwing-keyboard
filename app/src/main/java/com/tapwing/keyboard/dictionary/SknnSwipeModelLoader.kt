@@ -164,23 +164,23 @@ internal object SknnSwipeModelLoader {
 
             reader.isHalf = dtypeInt == DTYPE_FLOAT16
 
-            // Conv layers: exported as [cout][cin][k], transposed to [k][cin][cout].
+            // Conv layers: exported as [cout][cin][k], transposed to row-major [k * cin][cout].
             var cin = IN_FEATURES
             val convLayers = Array(nConvInt) { i ->
                 val cout = convChannels[i]
                 val rawCount = cout * cin * kernelInt
                 val rawW = reader.readFiniteTensor(rawCount) ?: return nonFiniteOrTruncated("conv[$i].w")
                 val bias = reader.readFiniteTensor(cout) ?: return nonFiniteOrTruncated("conv[$i].b")
-                val transposed = FloatArray(rawW.size)
+                val wRows = Array(kernelInt * cin) { FloatArray(cout) }
                 for (co in 0 until cout) {
                     for (ci in 0 until cin) {
+                        val rawBase = (co * cin + ci) * kernelInt
                         for (k in 0 until kernelInt) {
-                            transposed[(k * cin + ci) * cout + co] =
-                                rawW[(co * cin + ci) * kernelInt + k]
+                            wRows[k * cin + ci][co] = rawW[rawBase + k]
                         }
                     }
                 }
-                val layer = ConvLayer(cin, cout, transposed, bias)
+                val layer = ConvLayer(cin, cout, wRows, bias)
                 cin = cout
                 layer
             }
@@ -201,8 +201,8 @@ internal object SknnSwipeModelLoader {
                     val bhh = reader.readFiniteTensor(hidden3)
                         ?: return nonFiniteOrTruncated("gru[$l,$d].bhh")
                     gruDirs += GruDirection(
-                        wih = transpose(rawWih, hidden3, gruInDim),
-                        whh = transpose(rawWhh, hidden3, hiddenInt),
+                        wihRows = transposeToRows(rawWih, hidden3, gruInDim),
+                        whhRows = transposeToRows(rawWhh, hidden3, hiddenInt),
                         bih = bih,
                         bhh = bhh
                     )
@@ -237,15 +237,15 @@ internal object SknnSwipeModelLoader {
                 pointerWidth = pointerInt,
                 parameterCount = expectedParams.toInt()
             )
+            val pointerAbPlusBb = FloatArray(pointerInt) { p -> ab[p] + bb[p] }
             return Result.success(
                 SknnSwipeModelRunner(
                     config = config,
                     convs = convLayers,
                     dirs = gruDirs.toTypedArray(),
-                    pointerA = transpose(rawA, pointerInt, hidden2),
-                    pointerAb = ab,
+                    pointerARows = transposeToRows(rawA, pointerInt, hidden2),
+                    pointerAbPlusBb = pointerAbPlusBb,
                     pointerB = transpose(rawB, pointerInt, KEY_FEATURES),
-                    pointerBb = bb,
                     pointerW = w,
                     pointerWb = wb[0],
                     blankW = blankW,
@@ -303,40 +303,46 @@ internal object SknnSwipeModelLoader {
             return out
         }
 
-        internal fun gemvAccum(
+        internal fun transposeToRows(matrix: FloatArray, rows: Int, cols: Int): Array<FloatArray> {
+            val out = Array(cols) { FloatArray(rows) }
+            for (r in 0 until rows) {
+                val rowBase = r * cols
+                for (c in 0 until cols) {
+                    out[c][r] = matrix[rowBase + c]
+                }
+            }
+            return out
+        }
+
+        internal fun gemvRowsAccum(
             out: FloatArray,
-            outOffset: Int,
             nOut: Int,
             x: FloatArray,
-            xOffset: Int,
             nIn: Int,
-            w: FloatArray,
-            wOffset: Int
+            wRows: Array<FloatArray>,
+            wRowOffset: Int = 0
         ) {
             var i = 0
             while (i + 4 <= nIn) {
-                val x0 = x[xOffset + i]
-                val x1 = x[xOffset + i + 1]
-                val x2 = x[xOffset + i + 2]
-                val x3 = x[xOffset + i + 3]
-                val w0 = wOffset + i * nOut
-                val w1 = w0 + nOut
-                val w2 = w1 + nOut
-                val w3 = w2 + nOut
+                val x0 = x[i]
+                val x1 = x[i + 1]
+                val x2 = x[i + 2]
+                val x3 = x[i + 3]
+                val wIdx = wRowOffset + i
+                val r0 = wRows[wIdx]
+                val r1 = wRows[wIdx + 1]
+                val r2 = wRows[wIdx + 2]
+                val r3 = wRows[wIdx + 3]
                 for (o in 0 until nOut) {
-                    out[outOffset + o] +=
-                        x0 * w[w0 + o] +
-                        x1 * w[w1 + o] +
-                        x2 * w[w2 + o] +
-                        x3 * w[w3 + o]
+                    out[o] += x0 * r0[o] + x1 * r1[o] + x2 * r2[o] + x3 * r3[o]
                 }
                 i += 4
             }
             while (i < nIn) {
-                val xv = x[xOffset + i]
-                val wRow = wOffset + i * nOut
+                val xv = x[i]
+                val r = wRows[wRowOffset + i]
                 for (o in 0 until nOut) {
-                    out[outOffset + o] += xv * w[wRow + o]
+                    out[o] += xv * r[o]
                 }
                 i++
             }

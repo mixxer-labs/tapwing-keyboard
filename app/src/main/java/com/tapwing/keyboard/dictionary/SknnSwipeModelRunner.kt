@@ -13,10 +13,9 @@ class SknnSwipeModelRunner internal constructor(
     val config: SknnModelConfig,
     internal val convs: Array<ConvLayer>,
     internal val dirs: Array<GruDirection>,
-    internal val pointerA: FloatArray, // [2H][P]
-    internal val pointerAb: FloatArray, // [P]
+    internal val pointerARows: Array<FloatArray>, // [2H][P]
+    internal val pointerAbPlusBb: FloatArray, // [P] (Ab + Bb pre-summed)
     internal val pointerB: FloatArray, // [4][P]
-    internal val pointerBb: FloatArray, // [P]
     internal val pointerW: FloatArray, // [P]
     internal val pointerWb: Float,
     internal val blankW: FloatArray, // [2H]
@@ -164,7 +163,7 @@ class SknnSwipeModelRunner internal constructor(
         }
 
         // Build per-step input features (steps x 8) and pointer positions (steps x 2).
-        val curInit = ws.bufA
+        val curInitRows = ws.bufARows
         val posX = ws.posX
         val posY = ws.posY
         val globalLen = ln1p(totalLength) / 3.0
@@ -173,15 +172,15 @@ class SknnSwipeModelRunner internal constructor(
             val dx = if (j > 0) px[j] - px[j - 1] else 0.0
             val dy = if (j > 0) py[j] - py[j - 1] else 0.0
             val dt = if (j > 0) pt[j] - pt[j - 1] else 0.0
-            val base = j * IN_FEATURES
-            curInit[base] = (px[j] / unit).toFloat()
-            curInit[base + 1] = (py[j] / unitAspect).toFloat()
-            curInit[base + 2] = dx.toFloat()
-            curInit[base + 3] = dy.toFloat()
-            curInit[base + 4] = (ln1p(max(dt, 0.0)) / 4.0).toFloat()
-            curInit[base + 5] = if (totalLength >= 1e-6) (j / denomSteps).toFloat() else 0f
-            curInit[base + 6] = (hypot(dx, dy) / 2.0).toFloat()
-            curInit[base + 7] = globalLen.toFloat()
+            val row = curInitRows[j]
+            row[0] = (px[j] / unit).toFloat()
+            row[1] = (py[j] / unitAspect).toFloat()
+            row[2] = dx.toFloat()
+            row[3] = dy.toFloat()
+            row[4] = (ln1p(max(dt, 0.0)) / 4.0).toFloat()
+            row[5] = if (totalLength >= 1e-6) (j / denomSteps).toFloat() else 0f
+            row[6] = (hypot(dx, dy) / 2.0).toFloat()
+            row[7] = globalLen.toFloat()
             posX[j] = px[j].toFloat()
             posY[j] = py[j].toFloat()
         }
@@ -214,34 +213,33 @@ class SknnSwipeModelRunner internal constructor(
         val hidden3 = 3 * hidden
         val pointer = config.pointerWidth
 
-        var cur = ws.bufA
-        var nxt = ws.bufB
+        var cur = ws.bufARows
+        var nxt = ws.bufBRows
         var channels = IN_FEATURES
 
-        // 1. Conv1D stack (same padding, ReLU), channels innermost.
+        // 1. Conv1D stack (same padding, ReLU), zero-offset per-row GEMV for C2 SuperWord SIMD.
         for (conv in convs) {
             val cin = conv.cin
             val cout = conv.cout
+            val wRows = conv.wRows
+            val bias = conv.b
             for (t in 0 until steps) {
-                val outOffset = t * cout
-                System.arraycopy(conv.b, 0, nxt, outOffset, cout)
+                val outRow = nxt[t]
+                System.arraycopy(bias, 0, outRow, 0, cout)
                 for (k in 0 until kernel) {
                     val tt = t + k - pad
                     if (tt < 0 || tt >= steps) continue
-                    SknnSwipeModelLoader.gemvAccum(
-                        out = nxt,
-                        outOffset = outOffset,
+                    SknnSwipeModelLoader.gemvRowsAccum(
+                        out = outRow,
                         nOut = cout,
-                        x = cur,
-                        xOffset = tt * cin,
+                        x = cur[tt],
                         nIn = cin,
-                        w = conv.w,
-                        wOffset = k * cin * cout
+                        wRows = wRows,
+                        wRowOffset = k * cin
                     )
                 }
                 for (co in 0 until cout) {
-                    val idx = outOffset + co
-                    if (nxt[idx] < 0f) nxt[idx] = 0f
+                    if (outRow[co] < 0f) outRow[co] = 0f
                 }
             }
             val tmp = cur
@@ -251,55 +249,50 @@ class SknnSwipeModelRunner internal constructor(
         }
 
         // 2. Bidirectional GRU stack (PyTorch gate order r, z, n; r scales recurrent term only).
-        val gi = ws.gi
+        val giRows = ws.giRows
         val gh = ws.gh
         val h = ws.h
         for (layer in 0 until config.gruLayers) {
             for (d in 0 until 2) {
                 val dir = dirs[layer * 2 + d]
-                val wih = dir.wih
-                val whh = dir.whh
+                val wihRows = dir.wihRows
+                val whhRows = dir.whhRows
                 val bih = dir.bih
                 val bhh = dir.bhh
 
                 for (t in 0 until steps) {
-                    val gOffset = t * hidden3
-                    System.arraycopy(bih, 0, gi, gOffset, hidden3)
-                    SknnSwipeModelLoader.gemvAccum(
-                        out = gi,
-                        outOffset = gOffset,
+                    val giRow = giRows[t]
+                    System.arraycopy(bih, 0, giRow, 0, hidden3)
+                    SknnSwipeModelLoader.gemvRowsAccum(
+                        out = giRow,
                         nOut = hidden3,
-                        x = cur,
-                        xOffset = t * channels,
+                        x = cur[t],
                         nIn = channels,
-                        w = wih,
-                        wOffset = 0
+                        wRows = wihRows
                     )
                 }
 
                 h.fill(0f, 0, hidden)
+                val dstBase = d * hidden
                 for (s in 0 until steps) {
                     val t = if (d == 0) s else steps - 1 - s
                     System.arraycopy(bhh, 0, gh, 0, hidden3)
-                    SknnSwipeModelLoader.gemvAccum(
+                    SknnSwipeModelLoader.gemvRowsAccum(
                         out = gh,
-                        outOffset = 0,
                         nOut = hidden3,
                         x = h,
-                        xOffset = 0,
                         nIn = hidden,
-                        w = whh,
-                        wOffset = 0
+                        wRows = whhRows
                     )
-                    val gOffset = t * hidden3
-                    val dstOffset = t * hidden2 + d * hidden
+                    val giRow = giRows[t]
+                    val dstRow = nxt[t]
                     for (j in 0 until hidden) {
-                        val r = sigmoid(gi[gOffset + j] + gh[j])
-                        val z = sigmoid(gi[gOffset + hidden + j] + gh[hidden + j])
-                        val nn = fastTanh(gi[gOffset + hidden2 + j] + r * gh[hidden2 + j])
+                        val r = sigmoid(giRow[j] + gh[j])
+                        val z = sigmoid(giRow[hidden + j] + gh[hidden + j])
+                        val nn = fastTanh(giRow[hidden2 + j] + r * gh[hidden2 + j])
                         val nextH = (1f - z) * nn + z * h[j]
                         h[j] = nextH
-                        nxt[dstOffset + j] = nextH
+                        dstRow[dstBase + j] = nextH
                     }
                 }
             }
@@ -310,10 +303,22 @@ class SknnSwipeModelRunner internal constructor(
         }
 
         // 3. Shared pointer head + linear blank scorer.
+        // Precompute A*h + Ab + Bb per time step via SIMD-friendly row GEMV and hoist key-only terms.
+        val ptrARows = ws.ptrARows
+        for (t in 0 until steps) {
+            val ptrRow = ptrARows[t]
+            System.arraycopy(pointerAbPlusBb, 0, ptrRow, 0, pointer)
+            SknnSwipeModelLoader.gemvRowsAccum(
+                out = ptrRow,
+                nOut = pointer,
+                x = cur[t],
+                nIn = hidden2,
+                wRows = pointerARows
+            )
+        }
+
         val charLogits = Array(steps) { FloatArray(keyCount) }
         val blankLogits = FloatArray(steps)
-        val a = ws.ptrA
-        val ab = ws.ptrAb
         val b = pointerB
         val posX = ws.posX
         val posY = ws.posY
@@ -321,51 +326,50 @@ class SknnSwipeModelRunner internal constructor(
         val keyY = ws.keyY
         val keyW = ws.keyW
         val keyH = ws.keyH
+        val posTerm = ws.posTerm
+        val keyTerm = ws.keyTerm
         val b0Offset = 0
         val b1Offset = pointer
         val b2Offset = 2 * pointer
         val b3Offset = 3 * pointer
 
-        for (t in 0 until steps) {
-            val zOffset = t * hidden2
-            System.arraycopy(pointerAb, 0, a, 0, pointer)
-            SknnSwipeModelLoader.gemvAccum(
-                out = a,
-                outOffset = 0,
-                nOut = pointer,
-                x = cur,
-                xOffset = zOffset,
-                nIn = hidden2,
-                w = pointerA,
-                wOffset = 0
-            )
+        for (k in 0 until keyCount) {
+            val negKx = -keyX[k]
+            val negKy = -keyY[k]
+            val kw = keyW[k]
+            val kh = keyH[k]
+            val kBase = k * pointer
             for (p in 0 until pointer) {
-                ab[p] = a[p] + pointerBb[p]
+                keyTerm[kBase + p] =
+                    negKx * b[b0Offset + p] +
+                    negKy * b[b1Offset + p] +
+                    kw * b[b2Offset + p] +
+                    kh * b[b3Offset + p]
             }
+        }
 
+        for (t in 0 until steps) {
+            val curRow = cur[t]
             var bl = blankB
             for (i in 0 until hidden2) {
-                bl += cur[zOffset + i] * blankW[i]
+                bl += curRow[i] * blankW[i]
             }
             if (!bl.isFinite()) return null
             blankLogits[t] = bl
 
             val pxT = posX[t]
             val pyT = posY[t]
+            val abRow = ptrARows[t]
+            for (p in 0 until pointer) {
+                posTerm[p] = abRow[p] + pxT * b[b0Offset + p] + pyT * b[b1Offset + p]
+            }
+
             val row = charLogits[t]
             for (k in 0 until keyCount) {
-                val f0 = pxT - keyX[k]
-                val f1 = pyT - keyY[k]
-                val f2 = keyW[k]
-                val f3 = keyH[k]
+                val kBase = k * pointer
                 var acc = pointerWb
                 for (p in 0 until pointer) {
-                    val pre = ab[p] +
-                        f0 * b[b0Offset + p] +
-                        f1 * b[b1Offset + p] +
-                        f2 * b[b2Offset + p] +
-                        f3 * b[b3Offset + p]
-                    acc += pointerW[p] * fastTanh(pre)
+                    acc += pointerW[p] * fastTanh(posTerm[p] + keyTerm[kBase + p])
                 }
                 if (!acc.isFinite()) return null
                 row[k] = acc
