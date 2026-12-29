@@ -11,18 +11,18 @@ const sitemapPath = path.join(publicDir, 'sitemap.xml');
 const baseUrl = 'https://tapwing.pages.dev';
 
 const ROUTE_META = {
-  'index.html': { route: '/', changefreq: 'weekly', priority: '1.0', hreflang: true },
-  'en/index.html': { route: '/en/', changefreq: 'weekly', priority: '1.0', hreflang: true },
-  'gboard-alternative.html': { route: '/gboard-alternative', changefreq: 'monthly', priority: '0.9', hreflang: false },
-  'offline-diktat.html': { route: '/offline-diktat', changefreq: 'monthly', priority: '0.9', hreflang: false },
-  'privacy.html': { route: '/privacy', changefreq: 'yearly', priority: '0.8', hreflang: false },
-  'kontakt.html': { route: '/kontakt', changefreq: 'yearly', priority: '0.6', hreflang: false },
-  'impressum.html': { route: '/impressum', changefreq: 'yearly', priority: '0.4', hreflang: false },
+  'index.html': { route: '/', changefreq: 'weekly', priority: '1.0', lastmod: '2026-12-29', hreflang: true },
+  'en/index.html': { route: '/en/', changefreq: 'weekly', priority: '1.0', lastmod: '2026-12-29', hreflang: true },
+  'gboard-alternative.html': { route: '/gboard-alternative', changefreq: 'monthly', priority: '0.9', lastmod: '2026-12-29', hreflang: false },
+  'offline-diktat.html': { route: '/offline-diktat', changefreq: 'monthly', priority: '0.9', lastmod: '2026-12-29', hreflang: false },
+  'privacy.html': { route: '/privacy', changefreq: 'yearly', priority: '0.8', lastmod: '2026-12-27', hreflang: false },
+  'kontakt.html': { route: '/kontakt', changefreq: 'yearly', priority: '0.6', lastmod: '2026-12-21', hreflang: false },
+  'impressum.html': { route: '/impressum', changefreq: 'yearly', priority: '0.4', lastmod: '2026-12-21', hreflang: false },
 };
 
 const EXTRA_DOCS = [
-  { route: '/llms.txt', changefreq: 'monthly', priority: '0.7' },
-  { route: '/llms-full.txt', changefreq: 'monthly', priority: '0.7' },
+  { route: '/llms.txt', changefreq: 'monthly', priority: '0.7', lastmod: '2026-12-29' },
+  { route: '/llms-full.txt', changefreq: 'monthly', priority: '0.7', lastmod: '2026-12-27' },
 ];
 
 function collectHtmlFiles(dir, prefix = '') {
@@ -56,6 +56,7 @@ for (const file of htmlFiles) {
   const lines = [
     '  <url>',
     `    <loc>${baseUrl}${meta.route}</loc>`,
+    ...(meta.lastmod ? [`    <lastmod>${meta.lastmod}</lastmod>`] : []),
     `    <changefreq>${meta.changefreq}</changefreq>`,
     `    <priority>${meta.priority}</priority>`,
   ];
@@ -77,6 +78,7 @@ for (const doc of EXTRA_DOCS) {
     [
       '  <url>',
       `    <loc>${baseUrl}${doc.route}</loc>`,
+      ...(doc.lastmod ? [`    <lastmod>${doc.lastmod}</lastmod>`] : []),
       `    <changefreq>${doc.changefreq}</changefreq>`,
       `    <priority>${doc.priority}</priority>`,
       '  </url>',

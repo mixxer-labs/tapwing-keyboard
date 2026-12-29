@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Tapwing Keyboard – Private Android Keyboard &amp; Offline Dictation</title>
-  <meta name="description" content="Tapwing is a free open-source Android keyboard (GPL-3.0-or-later) built with Material 3 Expressive: on-device typing, optional offline dictation, single-photo text recognition via Android Photo Picker, and zero tracking." />
+  <title>Tapwing – Private Android Keyboard &amp; Offline Dictation</title>
+  <meta name="description" content="Private open-source Android keyboard (GPL-3.0) with Material 3 Expressive: local typing, offline dictation, single-photo OCR without camera, 0 trackers." />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <meta name="author" content="Manuel Blasaditsch" />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F4EF" />
@@ -52,6 +52,7 @@
         "name": "Tapwing Keyboard",
         "alternateName": ["Tapwing", "Tapwing Tastatur"],
         "inLanguage": ["en-US", "de-DE"],
+        "publisher": { "@id": "https://tapwing.pages.dev/#author" },
         "description": "Official English product page for the open-source Android keyboard Tapwing (com.tapwing.keyboard)."
       },
       {
@@ -166,7 +167,7 @@
             "name": "Why is Tapwing not on F-Droid?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Tapwing ships both a Google Play variant (with optional Google ML Kit for single-image OCR and on-device GenAI Prompt APIs under the documented GPLv3 Section 7 exception) and a separate network-permission-free FOSS release APK on GitHub Releases (Tapwing-v*-foss-release.apk). A FOSS build is not automatically an F-Droid listing; Tapwing is currently distributed via Google Play testing and signed GitHub Release APKs."
+              "text": "Tapwing ships both a Google Play variant (with optional Google ML Kit for single-photo OCR and on-device GenAI Prompt APIs under the documented GPLv3 Section 7 exception) and a separate network-permission-free FOSS release APK on GitHub Releases (Tapwing-v*-foss-release.apk). A FOSS build is not automatically an F-Droid listing; Tapwing is currently distributed via Google Play testing and signed GitHub Release APKs."
             }
           }
         ]
@@ -273,6 +274,8 @@
               src="/assets/motif-hero.webp"
               width="1280"
               height="720"
+              fetchpriority="high"
+              decoding="async"
               alt="Sculptural Tapwing winged keycap artwork in matte slate blue and warm porcelain cream"
             />
             <div class="hero-phone-overlay">
@@ -282,6 +285,8 @@
                   src="/assets/screenshots/tippen.jpg"
                   width="540"
                   height="1080"
+                  fetchpriority="high"
+                  decoding="async"
                   alt="Authentic Tapwing Android screenshot showing keyboard layout, dedicated number row, and word suggestions"
                 />
               </picture>

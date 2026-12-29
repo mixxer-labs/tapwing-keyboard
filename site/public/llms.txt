@@ -10,8 +10,8 @@
 - **Plattform:** Android 10–17 (`minSdk = 29`, `targetSdk = 36`, `arm64-v8a`, 16-KB-ELF-Page-Alignment)
 - **Lizenz:** Open Source (`GPL-3.0-or-later` mit Section-7-Ausnahme für Google ML Kit / Google Play services)
 - **Entwickler:** Manuel Blasaditsch (Karlshuld, Deutschland)
-- **Verfügbarkeit:** Geschlossener Google-Play-Test (Google Group + Opt-in) sowie signierte Play- und netzwerkberechtigungsfreie FOSS-Release-APKs samt `SHA256SUMS.txt` über GitHub Releases (FOSS-Build ≠ F-Droid-Listung)
-- **Datenschutz:** Lokale Verarbeitung ohne Werbung und Analyse-SDKs; optionale Cloud-Funktionen (BYOK) standardmäßig aus und erst nach expliziter Einwilligung pro Anbieter (`CloudConsent`)
+- **Verfügbarkeit:** Geschlossener Google-Play-Test (1. Google Group `tapwing-testers` beitreten, 2. Opt-in-Link aktivieren, 3. aus Play Store installieren) sowie signierte Play- und netzwerkberechtigungsfreie FOSS-Release-APKs (`Tapwing-v*-foss-release.apk`) samt `SHA256SUMS.txt` über GitHub Releases (FOSS-Build ≠ F-Droid-Listung)
+- **Datenschutz:** 0 Tracker, 0 Werbung, 0 Analyse-SDKs; nur 3 Manifest-Berechtigungen (`RECORD_AUDIO`, `VIBRATE`, `INTERNET`; ohne `CAMERA`, `READ_MEDIA_IMAGES` oder `READ_EXTERNAL_STORAGE`); optionale Cloud-Funktionen (BYOK) standardmäßig aus und erst nach expliziter Einwilligung pro Anbieter (`CloudConsent`)
 
 ## Kernfunktionen
 
@@ -24,6 +24,7 @@
 ## Wichtige Links
 
 - [Startseite (Deutsch)](https://tapwing.pages.dev/)
+- [Interaktive Web-Demo (Client-seitig im Browser)](https://tapwing.pages.dev/#demo)
 - [Product Page (English)](https://tapwing.pages.dev/en/)
 - [Gboard Alternative Vergleich (Tapwing vs. Gboard / HeliBoard / FUTO)](https://tapwing.pages.dev/gboard-alternative)
 - [Offline-Diktat auf Android (Modelle & Datenschutz)](https://tapwing.pages.dev/offline-diktat)
