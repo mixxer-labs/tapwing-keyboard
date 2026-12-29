@@ -16,3 +16,8 @@ change-title-escapes: '<*_&'
 template: |
   ## Änderungen
   $CHANGES
+
+  ---
+  - Website & Web-Demo: https://tapwing.pages.dev
+  - Google Play (geschlossener Test): https://play.google.com/apps/testing/com.tapwing.keyboard
+  - APK-Integrität: siehe `SHA256SUMS.txt` in den Release-Assets
