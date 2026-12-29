@@ -48,6 +48,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -83,6 +85,7 @@ internal fun FlatStripButton(
             .clickable(
                 interactionSource = interactionSource,
                 indication = ripple(bounded = true),
+                role = Role.Button,
                 onClick = {
                     view.tapHaptic(hapticEnabled)
                     onClick()
@@ -312,7 +315,7 @@ internal fun QuickBarRow(
             Surface(
                 shape = RoundedCornerShape(18.dp),
                 color = kbColors.modifierSurface.copy(alpha = 0.45f),
-                modifier = Modifier.clickable(onClick = onLongPressQuickBar)
+                modifier = Modifier.clickable(role = Role.Button, onClick = onLongPressQuickBar)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -381,9 +384,15 @@ internal fun QuickIconPill(
                 if (highlighted) kbColors.actionSurface.copy(alpha = 0.24f)
                 else Color.Transparent
             )
+            .semantics {
+                if (highlighted) {
+                    selected = true
+                }
+            }
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = ripple(bounded = true),
+                role = Role.Button,
                 onClick = onClick,
                 onLongClick = onLongClick
             ),

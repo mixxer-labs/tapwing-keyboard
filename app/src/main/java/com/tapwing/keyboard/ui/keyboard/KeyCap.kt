@@ -31,6 +31,7 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -432,12 +433,10 @@ internal fun ExpressiveKeyCap(
                 Text(
                     text = key.hint,
                     color = kbColors.keyHintText,
-                    fontSize = if (largeLabels) 10.5.sp else 9.sp,
-                    lineHeight = if (largeLabels) 11.sp else 10.sp,
+                    fontSize = computeClampedKeyFontSizeSp(if (largeLabels) 10.5f else 9f, LocalDensity.current.fontScale).sp,
+                    lineHeight = computeClampedKeyFontSizeSp(if (largeLabels) 11f else 10f, LocalDensity.current.fontScale).sp,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 2.dp)
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 2.dp)
                 )
             }
 

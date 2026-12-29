@@ -7,12 +7,14 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -161,30 +163,40 @@ internal fun VoiceOneClickDownloadBanner(
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                             )
                         }
-                        Icon(
-                            imageVector = Icons.Rounded.Tune,
-                            contentDescription = stringResource(R.string.nav_voice_typing),
-                            tint = contentColor,
+                        Box(
                             modifier = Modifier
-                                .size(18.dp)
+                                .sizeIn(minWidth = 36.dp, minHeight = 36.dp)
                                 .clip(CircleShape)
                                 .clickable(role = Role.Button) {
                                     view.tapHaptic(hapticEnabled)
                                     onOpenSettings()
-                                }
-                        )
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = stringResource(R.string.cd_close),
-                            tint = contentColor,
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Tune,
+                                contentDescription = stringResource(R.string.nav_voice_typing),
+                                tint = contentColor,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Box(
                             modifier = Modifier
-                                .size(18.dp)
+                                .sizeIn(minWidth = 36.dp, minHeight = 36.dp)
                                 .clip(CircleShape)
                                 .clickable(role = Role.Button) {
                                     view.tapHaptic(hapticEnabled)
                                     onDismiss(bannerState.modelId)
-                                }
-                        )
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = stringResource(R.string.cd_close),
+                                tint = contentColor,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                     is VoiceBannerDownloadState.Downloading -> {
                         Surface(
@@ -208,18 +220,23 @@ internal fun VoiceOneClickDownloadBanner(
                     }
                     is VoiceBannerDownloadState.Extracting -> Unit
                     is VoiceBannerDownloadState.Installed -> {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = stringResource(R.string.cd_close),
-                            tint = contentColor,
+                        Box(
                             modifier = Modifier
-                                .size(18.dp)
+                                .sizeIn(minWidth = 36.dp, minHeight = 36.dp)
                                 .clip(CircleShape)
                                 .clickable(role = Role.Button) {
                                     view.tapHaptic(hapticEnabled)
                                     onDismiss(bannerState.modelId)
-                                }
-                        )
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = stringResource(R.string.cd_close),
+                                tint = contentColor,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                     is VoiceBannerDownloadState.Error -> {
                         Surface(
@@ -240,18 +257,23 @@ internal fun VoiceOneClickDownloadBanner(
                                 modifier = Modifier.padding(horizontal = 9.dp, vertical = 2.dp)
                             )
                         }
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = stringResource(R.string.cd_close),
-                            tint = contentColor,
+                        Box(
                             modifier = Modifier
-                                .size(18.dp)
+                                .sizeIn(minWidth = 36.dp, minHeight = 36.dp)
                                 .clip(CircleShape)
                                 .clickable(role = Role.Button) {
                                     view.tapHaptic(hapticEnabled)
                                     onDismiss(bannerState.modelId)
-                                }
-                        )
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = stringResource(R.string.cd_close),
+                                tint = contentColor,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -372,16 +394,22 @@ internal fun ScreenshotPreviewStripChip(
             }
         }
 
-        Icon(
-            imageVector = Icons.Rounded.Close,
-            contentDescription = null,
-            tint = kbColors.keyHintText,
+        Box(
             modifier = Modifier
-                .size(16.dp)
-                .clickable {
+                .sizeIn(minWidth = 36.dp, minHeight = 36.dp)
+                .clip(CircleShape)
+                .clickable(role = Role.Button) {
                     view.tapHaptic(hapticEnabled)
                     onDismiss()
-                }
-        )
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Close,
+                contentDescription = stringResource(R.string.cd_close),
+                tint = kbColors.keyHintText,
+                modifier = Modifier.size(16.dp)
+            )
+        }
     }
 }

@@ -9,11 +9,14 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -61,7 +64,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -89,6 +94,7 @@ import com.tapwing.keyboard.data.TapwingPrefs
 import com.tapwing.keyboard.data.VoiceProcessingMode
 import com.tapwing.keyboard.ui.theme.pixelCanvasColor
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun GuidedPlaygroundCard(
     state: PlaygroundState,
@@ -133,15 +139,22 @@ internal fun GuidedPlaygroundCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(
+            val density = LocalDensity.current
+            val screenWidthDp = LocalConfiguration.current.screenWidthDp.toFloat()
+            val stackControls = OnboardingLayoutPolicy.shouldStackOnboardingControls(
+                fontScale = density.fontScale,
+                availableWidthDp = screenWidthDp
+            )
+
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
             ) {
                 Row(
                     modifier = Modifier
-                        .weight(1f)
-                        .semantics { heading() },
+                        .semantics { heading() }
+                        .align(Alignment.CenterVertically),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -203,42 +216,82 @@ internal fun GuidedPlaygroundCard(
                 strokeCap = StrokeCap.Round
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                PlaygroundPromptChip(
-                    label = stringResource(R.string.onboarding_playground_prompt1_tab),
-                    icon = Icons.Rounded.Swipe,
-                    isSelected = state.activePrompt == PlaygroundPrompt.SWIPE_OR_TYPE,
-                    isDone = PlaygroundPrompt.SWIPE_OR_TYPE in state.completedPrompts,
-                    onClick = {
-                        onStateChange(
-                            OnboardingPlayground.selectPrompt(
-                                state = state,
-                                prompt = PlaygroundPrompt.SWIPE_OR_TYPE,
-                                nowMs = monotonicClockMs()
+            if (stackControls) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PlaygroundPromptChip(
+                        label = stringResource(R.string.onboarding_playground_prompt1_tab),
+                        icon = Icons.Rounded.Swipe,
+                        isSelected = state.activePrompt == PlaygroundPrompt.SWIPE_OR_TYPE,
+                        isDone = PlaygroundPrompt.SWIPE_OR_TYPE in state.completedPrompts,
+                        onClick = {
+                            onStateChange(
+                                OnboardingPlayground.selectPrompt(
+                                    state = state,
+                                    prompt = PlaygroundPrompt.SWIPE_OR_TYPE,
+                                    nowMs = monotonicClockMs()
+                                )
                             )
-                        )
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-                PlaygroundPromptChip(
-                    label = stringResource(R.string.onboarding_playground_prompt2_tab),
-                    icon = Icons.Rounded.Mic,
-                    isSelected = state.activePrompt == PlaygroundPrompt.DICTATE_SELF_CORRECTION,
-                    isDone = PlaygroundPrompt.DICTATE_SELF_CORRECTION in state.completedPrompts,
-                    onClick = {
-                        onStateChange(
-                            OnboardingPlayground.selectPrompt(
-                                state = state,
-                                prompt = PlaygroundPrompt.DICTATE_SELF_CORRECTION,
-                                nowMs = monotonicClockMs()
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    PlaygroundPromptChip(
+                        label = stringResource(R.string.onboarding_playground_prompt2_tab),
+                        icon = Icons.Rounded.Mic,
+                        isSelected = state.activePrompt == PlaygroundPrompt.DICTATE_SELF_CORRECTION,
+                        isDone = PlaygroundPrompt.DICTATE_SELF_CORRECTION in state.completedPrompts,
+                        onClick = {
+                            onStateChange(
+                                OnboardingPlayground.selectPrompt(
+                                    state = state,
+                                    prompt = PlaygroundPrompt.DICTATE_SELF_CORRECTION,
+                                    nowMs = monotonicClockMs()
+                                )
                             )
-                        )
-                    },
-                    modifier = Modifier.weight(1f)
-                )
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PlaygroundPromptChip(
+                        label = stringResource(R.string.onboarding_playground_prompt1_tab),
+                        icon = Icons.Rounded.Swipe,
+                        isSelected = state.activePrompt == PlaygroundPrompt.SWIPE_OR_TYPE,
+                        isDone = PlaygroundPrompt.SWIPE_OR_TYPE in state.completedPrompts,
+                        onClick = {
+                            onStateChange(
+                                OnboardingPlayground.selectPrompt(
+                                    state = state,
+                                    prompt = PlaygroundPrompt.SWIPE_OR_TYPE,
+                                    nowMs = monotonicClockMs()
+                                )
+                            )
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                    PlaygroundPromptChip(
+                        label = stringResource(R.string.onboarding_playground_prompt2_tab),
+                        icon = Icons.Rounded.Mic,
+                        isSelected = state.activePrompt == PlaygroundPrompt.DICTATE_SELF_CORRECTION,
+                        isDone = PlaygroundPrompt.DICTATE_SELF_CORRECTION in state.completedPrompts,
+                        onClick = {
+                            onStateChange(
+                                OnboardingPlayground.selectPrompt(
+                                    state = state,
+                                    prompt = PlaygroundPrompt.DICTATE_SELF_CORRECTION,
+                                    nowMs = monotonicClockMs()
+                                )
+                            )
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
 
             val isSwipePrompt = state.activePrompt == PlaygroundPrompt.SWIPE_OR_TYPE
@@ -355,16 +408,17 @@ internal fun GuidedPlaygroundCard(
                 }
             }
 
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
             ) {
                 when (state.status) {
                     PlaygroundStatus.IDLE -> TextButton(
                         onClick = {
                             onStateChange(OnboardingPlayground.start(state, monotonicClockMs()))
-                        }
+                        },
+                        modifier = Modifier.heightIn(min = OnboardingLayoutPolicy.MIN_TOUCH_TARGET_DP.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.PlayArrow,
@@ -377,7 +431,8 @@ internal fun GuidedPlaygroundCard(
                     PlaygroundStatus.RUNNING, PlaygroundStatus.COMPLETED -> TextButton(
                         onClick = {
                             onStateChange(OnboardingPlayground.reset())
-                        }
+                        },
+                        modifier = Modifier.heightIn(min = OnboardingLayoutPolicy.MIN_TOUCH_TARGET_DP.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
@@ -400,7 +455,8 @@ internal fun GuidedPlaygroundCard(
                                 )
                             )
                         },
-                        shape = RoundedCornerShape(999.dp)
+                        shape = RoundedCornerShape(999.dp),
+                        modifier = Modifier.heightIn(min = OnboardingLayoutPolicy.MIN_TOUCH_TARGET_DP.dp)
                     ) {
                         Text(
                             if (isSwipePrompt) {
@@ -438,6 +494,7 @@ internal fun PlaygroundPromptChip(
             BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         },
         modifier = modifier
+            .heightIn(min = OnboardingLayoutPolicy.MIN_TOUCH_TARGET_DP.dp)
             .semantics {
                 role = Role.Tab
                 selected = isSelected
@@ -468,7 +525,7 @@ internal fun PlaygroundPromptChip(
                     isDone -> MaterialTheme.colorScheme.onTertiaryContainer
                     else -> MaterialTheme.colorScheme.onSurface
                 },
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }
