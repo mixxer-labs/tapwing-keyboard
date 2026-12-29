@@ -5,6 +5,7 @@ package com.tapwing.keyboard.voice
 import com.tapwing.keyboard.ai.CloudConsent
 import com.tapwing.keyboard.ai.CloudConsentRequiredException
 import com.tapwing.keyboard.ai.CloudProviderPolicy
+import com.tapwing.keyboard.ai.DistributionCapabilities
 import com.tapwing.keyboard.data.AiProviderType
 import com.tapwing.keyboard.data.DialectProfile
 import kotlinx.coroutines.CompletableDeferred
@@ -96,7 +97,10 @@ internal class GeminiLiveDictation(
     private var ended = false
     private var closed = false
 
-    private val socket: WebSocket? = if (!CloudProviderPolicy.isConsentValid(config.consent, AiProviderType.GEMINI_API)) {
+    private val socket: WebSocket? = if (
+        !DistributionCapabilities.CLOUD_ENABLED ||
+        !CloudProviderPolicy.isConsentValid(config.consent, AiProviderType.GEMINI_API)
+    ) {
         closed = true
         outcome.complete(Result.failure(CloudConsentRequiredException(AiProviderType.GEMINI_API)))
         onFailure()

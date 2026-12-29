@@ -195,7 +195,9 @@ android {
                 "/META-INF/proguard/**",
                 "/META-INF/maven/**",
                 "DebugProbesKt.bin",
-                "kotlin-tooling-metadata.json"
+                "kotlin-tooling-metadata.json",
+                "kotlin/**/*.kotlin_builtins",
+                "org/apache/commons/codec/language/bm/**"
             )
             merges += setOf(
                 "META-INF/NOTICE*",
