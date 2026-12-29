@@ -70,6 +70,53 @@ internal fun resolveWindowBackgroundBlurRadiusPx(
     }
 }
 
+internal fun runNativeUnloadSafely(label: String, block: () -> Unit): Boolean =
+    try {
+        block()
+        true
+    } catch (e: Exception) {
+        android.util.Log.w("TapwingIME", "Native teardown failed ($label): ${e.javaClass.simpleName}")
+        false
+    } catch (e: LinkageError) {
+        android.util.Log.w("TapwingIME", "Native linkage error during teardown ($label): ${e.javaClass.simpleName}")
+        false
+    }
+
+internal fun unloadAllNativeEnginesSafely(
+    whisperOnly: Boolean = false,
+    unloadWhisper: () -> Unit,
+    unloadInferenceAll: () -> Unit,
+    unloadLlm: () -> Unit,
+    unloadAudioLlm: () -> Unit,
+    unloadSherpa: () -> Unit,
+    unloadNeuralSwipe: (() -> Unit)? = null
+) {
+    if (whisperOnly) {
+        runNativeUnloadSafely("whisper", unloadWhisper)
+    } else {
+        runNativeUnloadSafely("inference", unloadInferenceAll)
+    }
+    runNativeUnloadSafely("llm", unloadLlm)
+    runNativeUnloadSafely("audio-llm", unloadAudioLlm)
+    runNativeUnloadSafely("sherpa", unloadSherpa)
+    if (unloadNeuralSwipe != null) {
+        runNativeUnloadSafely("neural-swipe", unloadNeuralSwipe)
+    }
+}
+
+internal fun TapwingInputMethodService.unloadNativeEngines(
+    whisperOnly: Boolean = false,
+    includeNeuralSwipe: Boolean = false
+) = unloadAllNativeEnginesSafely(
+    whisperOnly = whisperOnly,
+    unloadWhisper = { com.tapwing.keyboard.ai.LocalInferenceEngine.unloadWhisper() },
+    unloadInferenceAll = { com.tapwing.keyboard.ai.LocalInferenceEngine.unloadAll() },
+    unloadLlm = { com.tapwing.keyboard.ai.LocalLlmEngine.unloadAll() },
+    unloadAudioLlm = { com.tapwing.keyboard.ai.LocalAudioLlmEngine.unloadAll() },
+    unloadSherpa = { com.tapwing.keyboard.ai.SherpaOnnxEngine.unloadAll() },
+    unloadNeuralSwipe = if (includeNeuralSwipe) ({ neuralSwipeManager?.unload() }) else null
+)
+
 internal fun teardownEnginesForScreenOff(
     isolatedAiClient: IsolatedAiClient?,
     cancelVoice: () -> Unit = {},
@@ -77,9 +124,9 @@ internal fun teardownEnginesForScreenOff(
     clearKeyCache: () -> Unit = {},
     unloadLocalEngines: () -> Unit
 ) {
-    cancelVoice()
-    clearSensitiveClipboard()
-    clearKeyCache()
-    isolatedAiClient?.disconnect()
-    unloadLocalEngines()
+    runNativeUnloadSafely("cancel-voice", cancelVoice)
+    runNativeUnloadSafely("clear-clipboard", clearSensitiveClipboard)
+    runNativeUnloadSafely("clear-key-cache", clearKeyCache)
+    runNativeUnloadSafely("isolated-ai-disconnect") { isolatedAiClient?.disconnect() }
+    runNativeUnloadSafely("unload-local-engines", unloadLocalEngines)
 }

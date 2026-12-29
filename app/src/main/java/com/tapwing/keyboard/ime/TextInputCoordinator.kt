@@ -117,6 +117,7 @@ class TextInputCoordinator(
     internal var lastLiveKeyCenters: List<KeyCenter> = emptyList()
     var touchOffsetStoreProvider: (() -> PersonalTouchOffsetStore?)? = null
     var neuralSwipeManagerProvider: (() -> NeuralSwipeEngineManager?)? = null
+    var trigramTableIfLoadedProvider: ((String) -> TrigramTable?)? = null
 
 
     // automatically teach personal typing corrections & voice corrections ("Remember Corrected Words").

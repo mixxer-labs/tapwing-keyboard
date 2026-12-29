@@ -56,9 +56,94 @@ class SecureKeyStorage internal constructor(
     )
 
     private val keyCache = java.util.concurrent.ConcurrentHashMap<AiProviderType, String>()
+    private val legacyDictationCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private val cacheEpoch = java.util.concurrent.atomic.AtomicLong(0L)
+    @Volatile
+    private var cacheWarmed: Boolean = false
 
     @Volatile
     private var backupPassphrase: String? = null
+
+    fun isCacheWarmed(): Boolean = cacheWarmed
+
+    /**
+     * Reads a provider API key strictly from memory without touching SharedPreferences
+     * or AndroidKeyStore. Returns `""` when locked or warmed-and-absent; returns `null`
+     * only when unlocked and the cache is still cold.
+     */
+    fun readKeyIfCached(provider: AiProviderType): String? {
+        if (!isUnlocked()) return ""
+        keyCache[provider]?.let { return it }
+        return if (cacheWarmed) "" else null
+    }
+
+    /**
+     * Reads a legacy dictation API key strictly from memory without disk/KeyStore I/O.
+     * Returns `""` when locked or warmed-and-absent; returns `null` when cold.
+     */
+    fun readDictationKeyIfCached(provider: String): String? {
+        if (!isUnlocked()) return ""
+        providerFromLegacyName(provider)?.let { mapped ->
+            keyCache[mapped]?.let { return it }
+        }
+        legacyDictationCache[provider]?.let { return it }
+        return if (cacheWarmed) "" else null
+    }
+
+    /**
+     * Decrypts all stored cloud keys into the in-memory cache. Must be called off the
+     * main thread. Guarded by [cacheEpoch] so a racing [clearMemoryCache] (screen off)
+     * can never have stale keys restored into RAM.
+     */
+    fun warmCache() {
+        if (!isUnlocked() || cacheWarmed) return
+        val epoch = cacheEpoch.get()
+        val entries = runCatching { kvStore.getAll() }.getOrNull() ?: return
+        val resolvedProviders = LinkedHashMap<AiProviderType, String>(CLOUD_PROVIDERS.size)
+        val resolvedLegacy = LinkedHashMap<String, String>(2)
+        val legacyProv = entries[DICTATION_PROVIDER] as? String
+        val legCipher = entries[KEY_CIPHER] as? String
+        val legIv = entries[KEY_IV] as? String
+        val legacyPlain = if (!legCipher.isNullOrBlank() && !legIv.isNullOrBlank()) {
+            decryptSafe(legCipher, legIv).getOrDefault("")
+        } else {
+            ""
+        }
+        if (!legacyProv.isNullOrBlank() && legacyPlain.isNotBlank()) {
+            resolvedLegacy[legacyProv] = legacyPlain
+        }
+        for (provider in CLOUD_PROVIDERS) {
+            val cipherB64 = entries["cipher_${provider.name}"] as? String
+            val ivB64 = entries["iv_${provider.name}"] as? String
+            val resolved = if (!cipherB64.isNullOrBlank() && !ivB64.isNullOrBlank()) {
+                decryptSafe(cipherB64, ivB64).getOrDefault("")
+            } else if (!legacyProv.isNullOrBlank() && legacyMatchesProvider(legacyProv, provider)) {
+                legacyPlain
+            } else {
+                ""
+            }
+            if (resolved.isNotBlank()) {
+                resolvedProviders[provider] = resolved
+            }
+        }
+        synchronized(this) {
+            if (cacheEpoch.get() != epoch || !isUnlocked()) return
+            keyCache.putAll(resolvedProviders)
+            legacyDictationCache.putAll(resolvedLegacy)
+            cacheWarmed = true
+        }
+    }
+
+    fun warmCacheAsync(onComplete: (() -> Unit)? = null) {
+        if (!isUnlocked() || cacheWarmed) {
+            onComplete?.invoke()
+            return
+        }
+        warmExecutor.execute {
+            runCatching { warmCache() }
+            onComplete?.invoke()
+        }
+    }
 
     fun saveKey(provider: AiProviderType, rawKey: String): Boolean {
         if (!isUnlocked()) return false
@@ -76,7 +161,11 @@ class SecureKeyStorage internal constructor(
                 removals[DICTATION_PROVIDER] = null
             }
             kvStore.putStrings(removals)
-            keyCache.remove(provider)
+            synchronized(this) {
+                cacheEpoch.incrementAndGet()
+                keyCache.remove(provider)
+                legacyDictationCache.keys.removeIf { legacyMatchesProvider(it, provider) }
+            }
             removeEscrowEntry(provider)
             return true
         }
@@ -87,7 +176,11 @@ class SecureKeyStorage internal constructor(
                 ivField to ivB64
             )
         )
-        keyCache[provider] = trimmed
+        synchronized(this) {
+            cacheEpoch.incrementAndGet()
+            keyCache[provider] = trimmed
+            legacyDictationCache.keys.removeIf { legacyMatchesProvider(it, provider) }
+        }
         escrowProviderKey(provider, trimmed)
         return true
     }
@@ -136,7 +229,10 @@ class SecureKeyStorage internal constructor(
 
     @Synchronized
     fun clearMemoryCache() {
+        cacheEpoch.incrementAndGet()
+        cacheWarmed = false
         keyCache.clear()
+        legacyDictationCache.clear()
         backupPassphrase = null
     }
 
@@ -164,7 +260,10 @@ class SecureKeyStorage internal constructor(
                     DICTATION_PROVIDER to null
                 )
             )
+            cacheEpoch.incrementAndGet()
+            cacheWarmed = false
             keyCache.clear()
+            legacyDictationCache.clear()
             return true
         }
         val (cipherB64, ivB64) = encryptWithRecovery(trimmed).getOrNull() ?: return false
@@ -175,7 +274,10 @@ class SecureKeyStorage internal constructor(
                 DICTATION_PROVIDER to dictationProvider
             )
         )
+        cacheEpoch.incrementAndGet()
+        cacheWarmed = false
         keyCache.clear()
+        legacyDictationCache.clear()
         providerFromLegacyName(dictationProvider)?.let { mapped ->
             return saveKey(mapped, trimmed)
         }
@@ -413,6 +515,10 @@ class SecureKeyStorage internal constructor(
     }
 
     companion object {
+        private val warmExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+            Thread(r, "tapwing-secure-keys").apply { isDaemon = true }
+        }
+
         @Volatile
         private var instance: SecureKeyStorage? = null
 
