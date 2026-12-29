@@ -1,0 +1,6 @@
+Neu in Tapwing 2.13.0:
+• Treffsicherer: DE WER 6,72 % (vorher 7,37 %), EN 4,62 % (vorher 5,30 %), gleiche Fehlkorrekturrate
+• Wischen >2x schneller (p95 ca. 6,7 ms), weniger Fehlauslösungen & 1-Tap-Alternativen
+• Stabiler: KeyStore/Disk-I/O off-main-thread & isolierte Modell-Teardowns
+• Diktat: Null-Textverlust-Entwürfe, Modell-Empfehlung & pausierbare Downloads
+• Onboarding-Fix bei 200 % Schrift, besserer Kontrast & Barrierefreiheit

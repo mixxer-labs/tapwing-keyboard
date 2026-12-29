@@ -1,0 +1,6 @@
+New in Tapwing 2.13.0:
+• More accurate typing: DE WER 6.72% (was 7.37%), EN 4.62% (was 5.30%), false-correction rate unchanged
+• 2x+ faster swipe decoding (p95 ~6.7 ms DE/EN), fewer accidental glides & reliable 1-tap alternatives
+• Higher stability: KeyStore/disk I/O moved off the main thread & isolated native teardown
+• Dictation: zero-loss draft recovery, RAM/storage model advisor & pausable verified downloads
+• Fixed 200% font-scale onboarding clipping, WCAG contrast & TalkBack targets
