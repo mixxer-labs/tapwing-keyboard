@@ -421,4 +421,29 @@ class NeuralSwipeDecoderTest {
             // Expected.
         }
     }
+
+    @Test
+    fun prefixTrieCompactSortedChildrenHandleManyOutOfOrderInsertionsAndWeightUpdates() {
+        val trie = SwipePrefixTrie("en")
+        val words = ('z' downTo 'a').map { ch -> "${ch}a" }
+        for ((idx, w) in words.withIndex()) {
+            trie.insert(w, weight = idx.toDouble(), displayForm = w.uppercase())
+        }
+        assertEquals(26, trie.wordCount)
+        for ((idx, w) in words.withIndex()) {
+            assertTrue("Expected trie to contain $w", trie.contains(w))
+            val node = trie.findNode(w)
+            assertNotNull(node)
+            assertEquals(idx.toDouble(), node!!.weight, 1e-9)
+            assertEquals(w.uppercase(), node.displayForm)
+        }
+        // Higher weight overwrites displayForm; lower weight preserves existing displayForm.
+        trie.insert("aa", weight = 100.0, displayForm = "Aa")
+        assertEquals("Aa", trie.findNode("aa")!!.displayForm)
+        trie.insert("aa", weight = 1.0, displayForm = "ignored")
+        assertEquals("Aa", trie.findNode("aa")!!.displayForm)
+        assertEquals(26, trie.wordCount)
+        assertFalse(trie.contains("zz"))
+        assertNull(trie.findNode("123"))
+    }
 }
