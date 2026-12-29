@@ -156,7 +156,6 @@ fun EmojiPanel(
     val currentHaptic by rememberUpdatedState(prefs.hapticFeedback)
 
     if (searchMode) {
-    if (searchMode) {
         EmojiPanelSearchView(
             prefs = prefs,
             isDe = isDe,
@@ -406,5 +405,4 @@ fun EmojiPanel(
             }
         }
     }
-}
 }
