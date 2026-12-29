@@ -27,7 +27,8 @@ data class VoiceUiState(
     val isMultilingual: Boolean = false,
     val multilingualLabel: String? = null,
     val isSystemCloudFallback: Boolean = false,
-    val missingModelNotice: MissingLocalModelNotice? = null
+    val missingModelNotice: MissingLocalModelNotice? = null,
+    val recoverableDraft: RecoverableDictationDraft? = null
 )
 
 /**
@@ -305,4 +306,24 @@ internal object VoiceControllerCore {
         finalLocal: Pair<LocalModelSpec, File>?,
         streaming: Pair<LocalModelSpec, File>?
     ): Pair<LocalModelSpec, File>? = activeFallbackLocal ?: finalLocal ?: streaming
+
+    fun mapStopReasonToDraftReason(stopReason: WavStopReason): DraftRecoveryReason = when (stopReason) {
+        WavStopReason.USER_STOP -> DraftRecoveryReason.CANCELLED
+        WavStopReason.AUDIO_FOCUS_LOST -> DraftRecoveryReason.FOCUS_LOSS
+        WavStopReason.DEVICE_DISCONNECTED -> DraftRecoveryReason.DEVICE_DISCONNECTED
+        WavStopReason.MAX_DURATION_REACHED,
+        WavStopReason.SILENCE_TIMEOUT -> DraftRecoveryReason.TIMEOUT
+        WavStopReason.RECORD_ERROR -> DraftRecoveryReason.FINAL_PASS_FAILED
+    }
+
+    fun resolveCancelDraft(
+        allowRecoverableDraft: Boolean,
+        previewText: String,
+        stopReason: WavStopReason
+    ): Pair<String, DraftRecoveryReason>? {
+        if (!allowRecoverableDraft) return null
+        val clean = previewText.trim()
+        if (clean.isEmpty()) return null
+        return clean to mapStopReasonToDraftReason(stopReason)
+    }
 }

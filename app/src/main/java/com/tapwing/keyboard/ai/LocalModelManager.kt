@@ -42,9 +42,15 @@ class LocalModelManager(
     }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val activeJobs = ConcurrentHashMap<String, Job>()
+    internal val pausedModelIds: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     private val _states = MutableStateFlow<Map<String, ModelInstallState>>(emptyMap())
     val states: StateFlow<Map<String, ModelInstallState>> = _states.asStateFlow()
+
+    private val _pausedDownloads = MutableStateFlow<Map<String, PausedDownloadState>>(emptyMap())
+    val pausedDownloads: StateFlow<Map<String, PausedDownloadState>> = _pausedDownloads.asStateFlow()
+
+    fun isDownloadPaused(modelId: String): Boolean = modelId in pausedModelIds
 
     init {
         NativeModelMemoryGuard.init(appContext)
@@ -114,15 +120,18 @@ class LocalModelManager(
     }
 
     internal fun cleanupOrphanArtifactsFor(spec: LocalModelSpec) {
+        if (spec.id in pausedModelIds) return
         if (spec.kind.isSherpa) {
             val dir = sherpaModelDirFor(spec)
             val parent = dir.parentFile ?: return
+            if (File(parent, "${spec.id}.tar.bz2.part.paused").isFile) return
             File(parent, "${spec.id}.tar.bz2.part").delete()
             File(parent, "${spec.id}.tar.bz2.part.etag").delete()
             File(parent, "${spec.id}.tmp").deleteRecursively()
         } else {
             val target = modelFileFor(spec)
             val parent = target.parentFile ?: return
+            if (File(parent, "${spec.fileName}.part.paused").isFile) return
             File(parent, "${spec.fileName}.part").delete()
             File(parent, "${spec.fileName}.part.etag").delete()
         }
@@ -250,6 +259,7 @@ class LocalModelManager(
             return
         }
         if (activeJobs[spec.id]?.isActive == true) return
+        clearPausedState(spec.id)
         val totalRam = NativeModelMemoryGuard.deviceTotalRamBytes()
         if (totalRam != null && !NativeModelMemoryGuard.hasEnoughRam(totalRam, spec.minRamGb)) {
             updateState(
@@ -281,7 +291,12 @@ class LocalModelManager(
         activeJobs[spec.id] = job
     }
 
+    fun resumeDownload(spec: LocalModelSpec) = startDownload(spec)
+
+    fun pauseDownload(modelId: String) = pauseDownloadImpl(modelId)
+
     fun cancelDownload(modelId: String) {
+        clearPausedState(modelId)
         activeJobs.remove(modelId)?.cancel()
         val spec = LocalModelCatalog.findById(modelId)
         if (spec != null) {
@@ -496,6 +511,19 @@ class LocalModelManager(
             conn.disconnect()
         }
     }
+
+    internal fun clearPausedState(modelId: String) {
+        pausedModelIds.remove(modelId)
+        LocalModelCatalog.findById(modelId)?.let { clearPausedMarker(it) }
+        _pausedDownloads.update { cur -> if (modelId in cur) cur - modelId else cur }
+    }
+
+    internal fun recordPausedState(modelId: String, state: PausedDownloadState) {
+        pausedModelIds.add(modelId)
+        _pausedDownloads.update { cur -> cur + (modelId to state) }
+    }
+
+    internal fun removeActiveJob(modelId: String): Job? = activeJobs.remove(modelId)
 
     internal fun updateState(id: String, state: ModelInstallState) {
         _states.update { current ->

@@ -18,6 +18,13 @@ internal fun AutoCorrectAndGrammarRules.isLikelyValidGermanCompoundOrInflectionI
             dictionaryStore?.isKnownWord(stem) == true
     }
 
+    fun isFrequentStem(stem: String): Boolean {
+        if (stem.length < 3) return false
+        return primaryIndex.lowerToCanonical.containsKey(stem) ||
+            (offlinePack?.frequencyOf(stem) ?: 0) >= 250 ||
+            dictionaryStore?.isKnownWord(stem) == true
+    }
+
     val suffixes = arrayOf(
         "ungen", "heiten", "keiten", "schaften", "lichen", "licher", "liches",
         "baren", "barer", "bares", "eten", "eren", "eres", "erem", "enen",
@@ -49,16 +56,24 @@ internal fun AutoCorrectAndGrammarRules.isLikelyValidGermanCompoundOrInflectionI
                 return true
             }
         }
-        // Support 3-part German compounds (e.g. "sprach" + "modell" + "datei", "kunden" + "service" + "team").
-        if (lower.length >= 13 && right.length >= 7) {
+        // Support 3-part German compounds (e.g. "sprach" + "modell" + "datei", "kunden" + "service" + "team")
+        // while requiring frequent non-function-word parts and a noun tail so missed spaces/typos are not masked.
+        if (lower.length >= 13 && right.length >= 7 &&
+            left !in LanguageVocabularies.germanNeverAutoCapMidSentence &&
+            (isFrequentStem(left) || hasKnownFugenStem(left, ::isFrequentStem))
+        ) {
             for (j in 3..(right.length - 3)) {
                 val mid = right.substring(0, j)
                 val tail = right.substring(j)
                 if (mid in LanguageVocabularies.germanNeverAutoCapMidSentence ||
                     tail in LanguageVocabularies.germanNeverAutoCapMidSentence
                 ) continue
-                val midValid = isKnownStem(mid) || hasKnownFugenStem(mid, ::isKnownStem)
-                if (midValid && isKnownStem(tail)) return true
+                val tailIsNoun = primaryIndex.lowerToCanonical[tail]?.firstOrNull()?.isUpperCase() == true ||
+                    tail in LanguageVocabularies.germanCapitalNouns ||
+                    offlinePack?.canonicalOf(tail)?.firstOrNull()?.isUpperCase() == true
+                if (!tailIsNoun) continue
+                val midValid = isFrequentStem(mid) || hasKnownFugenStem(mid, ::isFrequentStem)
+                if (midValid && isFrequentStem(tail)) return true
             }
         }
     }
@@ -67,10 +82,12 @@ internal fun AutoCorrectAndGrammarRules.isLikelyValidGermanCompoundOrInflectionI
 
 private fun hasKnownFugenStem(part: String, isKnownStem: (String) -> Boolean): Boolean {
     for (fuge in arrayOf("s", "n", "en", "es", "er")) {
-        if (part.endsWith(fuge) && part.length - fuge.length >= 3 &&
-            isKnownStem(part.substring(0, part.length - fuge.length))
-        ) {
-            return true
+        if (part.endsWith(fuge) && part.length - fuge.length >= 3) {
+            val base = part.substring(0, part.length - fuge.length)
+            if (base in AutoCorrectAndGrammarRules.GERMAN_NON_COMPOUND_STARTS ||
+                base in LanguageVocabularies.germanNeverAutoCapMidSentence
+            ) continue
+            if (isKnownStem(base)) return true
         }
     }
     return false

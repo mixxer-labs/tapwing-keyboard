@@ -100,6 +100,7 @@ internal class TapwingVoiceController(
     internal var lastStopReason: WavStopReason = WavStopReason.USER_STOP
 
     internal var activeAllowRetryArtifact: Boolean = true
+    internal var activeAllowRecoverableDraft: Boolean = true
 
     internal data class PendingCloudRetry(
         val cloud: CloudDictation?,
@@ -240,9 +241,9 @@ internal class TapwingVoiceController(
         }
     }
 
-    fun clearPendingRetryAudio() {
-        clearPendingRetry()
-    }
+    fun clearPendingRetryAudio() = clearPendingRetry()
+    fun restoreRecoverableDraft(): Boolean = restoreRecoverableDraftImpl()
+    fun discardRecoverableDraft() = discardRecoverableDraftImpl()
 
     internal fun clearPendingRetry() {
         lifecycleGuard.clearRetryArtifact()
@@ -284,9 +285,9 @@ internal class TapwingVoiceController(
         allowSystemSpeechFallbackConsent: Boolean = false
     ) = startListeningImpl(locale, strictLanguageLock, engineMode, offlineOnly, whisperModelId, formatText, cloud, live, fallbackCloud, vocabularyHint, multilingual, multilingualLabel, audioLlmModel, voiceMode, dialectProfile, customVocabulary, cursorContextForLocal, sessionPlan, missingModelNotice, gesture, allowRetryArtifact, allowSystemSpeechFallbackConsent)
 
-    internal fun showError(message: String, canRetry: Boolean = false) {
+    internal fun showError(message: String, canRetry: Boolean = false, recoverableDraft: RecoverableDictationDraft? = null) {
         sttStateMachine.onError(retryable = canRetry)
-        _state.value = VoiceUiState(errorMessage = message, canRetry = canRetry)
+        _state.value = VoiceUiState(errorMessage = message, canRetry = canRetry, recoverableDraft = recoverableDraft)
     }
 
     internal fun resolveInstalledPairById(modelId: String?): Pair<LocalModelSpec, File>? {
@@ -366,8 +367,9 @@ internal class TapwingVoiceController(
 
             if (recording == null || recording.isTooShort || recording.isSilent) {
                 recording?.file?.delete()
+                val draft = captureRecoverableDraftIfAllowed(sessionId, bestPreviewText, recording?.stopReason ?: lastStopReason)
                 finishSession(clearComposing = true)
-                showError(VoiceControllerCore.resolveTwoPassEmptyCaptureError(recording?.stopReason ?: lastStopReason, de))
+                showError(VoiceControllerCore.resolveTwoPassEmptyCaptureError(recording?.stopReason ?: lastStopReason, de), recoverableDraft = draft)
                 return@launch
             }
 
@@ -490,6 +492,7 @@ internal class TapwingVoiceController(
                     }
                 }
                 is VoiceControllerCore.CaptureOutcome.RetryableError -> {
+                    val draft = captureRecoverableDraftIfAllowed(sessionId, bestPreviewText, lastStopReason, DraftRecoveryReason.FINAL_PASS_FAILED)
                     finishSession(clearComposing = true)
                     pendingCloudRetry = PendingCloudRetry(
                         cloud = cloud,
@@ -500,11 +503,12 @@ internal class TapwingVoiceController(
                         locale = activeLocale,
                         sessionId = sessionId
                     )
-                    showError(message = outcome.message, canRetry = true)
+                    showError(message = outcome.message, canRetry = true, recoverableDraft = draft)
                 }
                 is VoiceControllerCore.CaptureOutcome.Error -> {
+                    val draft = captureRecoverableDraftIfAllowed(sessionId, bestPreviewText, lastStopReason, DraftRecoveryReason.FINAL_PASS_FAILED)
                     finishSession(clearComposing = true)
-                    showError(outcome.message)
+                    showError(outcome.message, recoverableDraft = draft)
                 }
             }
         }

@@ -95,25 +95,26 @@ data class SknnModelConfig(
 internal class ConvLayer(
     val cin: Int,
     val cout: Int,
-    val w: FloatArray, // [kernel][cin][cout]
+    val wRows: Array<FloatArray>, // [kernel * cin][cout]
     val b: FloatArray // [cout]
 )
 
 internal class GruDirection(
-    val wih: FloatArray, // [in][3H]
-    val whh: FloatArray, // [H][3H]
+    val wihRows: Array<FloatArray>, // [in][3H]
+    val whhRows: Array<FloatArray>, // [H][3H]
     val bih: FloatArray, // [3H]
     val bhh: FloatArray // [3H]
 )
 
 internal class Workspace {
-    var bufA = FloatArray(0)
-    var bufB = FloatArray(0)
-    var gi = FloatArray(0)
+    var bufARows: Array<FloatArray> = emptyArray()
+    var bufBRows: Array<FloatArray> = emptyArray()
+    var giRows: Array<FloatArray> = emptyArray()
+    var ptrARows: Array<FloatArray> = emptyArray()
     var gh = FloatArray(0)
     var h = FloatArray(0)
-    var ptrA = FloatArray(0)
-    var ptrAb = FloatArray(0)
+    var posTerm = FloatArray(0)
+    var keyTerm = FloatArray(0)
     var posX = FloatArray(0)
     var posY = FloatArray(0)
     var px = DoubleArray(0)
@@ -141,15 +142,22 @@ internal class Workspace {
         pointer: Int,
         traceLen: Int
     ) {
-        val featSize = steps * maxFeatWidth
-        if (bufA.size < featSize) bufA = FloatArray(featSize)
-        if (bufB.size < featSize) bufB = FloatArray(featSize)
-        val giSize = steps * 3 * hidden
-        if (gi.size < giSize) gi = FloatArray(giSize)
-        if (gh.size < 3 * hidden) gh = FloatArray(3 * hidden)
+        if (bufARows.size < steps || (steps > 0 && bufARows[0].size < maxFeatWidth)) {
+            bufARows = Array(steps) { FloatArray(maxFeatWidth) }
+            bufBRows = Array(steps) { FloatArray(maxFeatWidth) }
+        }
+        val hidden3 = 3 * hidden
+        if (giRows.size < steps || (steps > 0 && giRows[0].size < hidden3)) {
+            giRows = Array(steps) { FloatArray(hidden3) }
+        }
+        if (ptrARows.size < steps || (steps > 0 && ptrARows[0].size < pointer)) {
+            ptrARows = Array(steps) { FloatArray(pointer) }
+        }
+        if (gh.size < hidden3) gh = FloatArray(hidden3)
         if (h.size < hidden) h = FloatArray(hidden)
-        if (ptrA.size < pointer) ptrA = FloatArray(pointer)
-        if (ptrAb.size < pointer) ptrAb = FloatArray(pointer)
+        if (posTerm.size < pointer) posTerm = FloatArray(pointer)
+        val keyTermSize = keyCount * pointer
+        if (keyTerm.size < keyTermSize) keyTerm = FloatArray(keyTermSize)
         if (posX.size < steps) {
             posX = FloatArray(steps)
             posY = FloatArray(steps)
