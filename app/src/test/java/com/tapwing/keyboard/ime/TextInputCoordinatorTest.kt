@@ -215,6 +215,9 @@ class TextInputCoordinatorTest {
             assertEquals("", target.composingText)
 
             val chip = SuggestionChip(text = "computer", replaceCharCount = 6, appendSpace = true, isCorrection = true)
+            // Prevent the async suggestion refresh launched by onSelectionChanged() from overwriting the test chip.
+            coord.suggestionJob?.cancel()
+            coord.suggestionGeneration.incrementAndGet()
             host.updateUiState { it.copy(suggestions = listOf(chip)) }
             coord.applySuggestionChip(host, target, chip)
 

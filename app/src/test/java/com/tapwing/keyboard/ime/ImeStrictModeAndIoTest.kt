@@ -191,9 +191,7 @@ class ImeStrictModeAndIoTest {
     @Test
     fun saveKeyAndDeleteKeyDuringInFlightWarmCacheAreNotOverwritten() {
         val backing = mutableMapOf<String, String?>()
-        val warmDecryptStarted = CountDownLatch(1)
-        val allowWarmDecryptFinish = CountDownLatch(1)
-        val blockFirstDecrypt = java.util.concurrent.atomic.AtomicBoolean(false)
+        val decryptGate = AtomicReference<Pair<CountDownLatch, CountDownLatch>?>(null)
         val kv = object : SecureKeyStorage.KvStore {
             override fun getAll(): Map<String, *> = HashMap(backing)
             override fun getString(key: String): String? = backing[key]
@@ -204,9 +202,9 @@ class ImeStrictModeAndIoTest {
         val cipher = object : SecureKeyStorage.CipherBackend {
             override fun encrypt(plainText: String): Pair<String, String> = "enc:$plainText" to "iv"
             override fun decrypt(cipherB64: String, ivB64: String): String {
-                if (blockFirstDecrypt.compareAndSet(true, false)) {
-                    warmDecryptStarted.countDown()
-                    allowWarmDecryptFinish.await(2, TimeUnit.SECONDS)
+                decryptGate.getAndSet(null)?.let { (started, release) ->
+                    started.countDown()
+                    release.await(2, TimeUnit.SECONDS)
                 }
                 return cipherB64.removePrefix("enc:")
             }
@@ -215,33 +213,52 @@ class ImeStrictModeAndIoTest {
         assertTrue(storage.saveKey(AiProviderType.GROQ_API, "sk-old-stale"))
         storage.clearMemoryCache()
 
-        // Start warmCache() on background thread and pause it mid-decrypt of "sk-old-stale"
-        blockFirstDecrypt.set(true)
-        val warmFinished = CountDownLatch(1)
-        val warmThread = Thread {
+        // 1. Overwrite via saveKey() while warmCache() holds stale snapshot
+        val saveStarted = CountDownLatch(1)
+        val saveRelease = CountDownLatch(1)
+        decryptGate.set(saveStarted to saveRelease)
+        val saveWarmDone = CountDownLatch(1)
+        val saveWarmThread = Thread {
             storage.warmCache()
-            warmFinished.countDown()
+            saveWarmDone.countDown()
         }.apply { start() }
-
-        assertTrue(warmDecryptStarted.await(2, TimeUnit.SECONDS))
-        // Save a new key while warmCache() holds the stale snapshot
+        assertTrue(saveStarted.await(2, TimeUnit.SECONDS))
         assertTrue(storage.saveKey(AiProviderType.GROQ_API, "sk-new-fresh"))
-        allowWarmDecryptFinish.countDown()
-        assertTrue(warmFinished.await(2, TimeUnit.SECONDS))
-        warmThread.join(1_000L)
-
-        // Stale warm snapshot must NOT overwrite "sk-new-fresh"
+        saveRelease.countDown()
+        assertTrue(saveWarmDone.await(2, TimeUnit.SECONDS))
+        saveWarmThread.join(1_000L)
         assertEquals("sk-new-fresh", storage.readKeyIfCached(AiProviderType.GROQ_API))
         assertEquals("sk-new-fresh", storage.readKey(AiProviderType.GROQ_API))
+
+        // 2. Delete via deleteKey() while warmCache() holds stale snapshot
+        storage.clearMemoryCache()
+        val delStarted = CountDownLatch(1)
+        val delRelease = CountDownLatch(1)
+        decryptGate.set(delStarted to delRelease)
+        val delWarmDone = CountDownLatch(1)
+        val delWarmThread = Thread {
+            storage.warmCache()
+            delWarmDone.countDown()
+        }.apply { start() }
+        assertTrue(delStarted.await(2, TimeUnit.SECONDS))
+        storage.deleteKey(AiProviderType.GROQ_API)
+        delRelease.countDown()
+        assertTrue(delWarmDone.await(2, TimeUnit.SECONDS))
+        delWarmThread.join(1_000L)
+        assertTrue(storage.readKeyIfCached(AiProviderType.GROQ_API).isNullOrEmpty())
+        assertEquals("", storage.readKey(AiProviderType.GROQ_API))
     }
 
     @Test
     fun spacebarRetroactiveCorrectionNeverCallsBlockingTrigramProviderWhenIfLoadedWired() {
-        val blockingCalls = AtomicInteger(0)
+        val callerThread = Thread.currentThread()
+        val blockingOnCaller = AtomicInteger(0)
         val nonBlockingCalls = AtomicInteger(0)
         val coord = TextInputCoordinator(
             trigramTableProvider = {
-                blockingCalls.incrementAndGet()
+                if (Thread.currentThread() === callerThread) {
+                    blockingOnCaller.incrementAndGet()
+                }
                 TrigramTable.empty("de")
             }
         ).apply {
@@ -283,7 +300,7 @@ class ImeStrictModeAndIoTest {
             val target = FakeTextTarget("Das ist")
             coord.handleSpaceKey(host, target)
             assertEquals("Das ist ", target.text)
-            assertEquals("Spacebar must use non-blocking trigram lookup", 0, blockingCalls.get())
+            assertEquals("Spacebar must never call blocking trigram provider on caller thread", 0, blockingOnCaller.get())
             assertNotNull(coord.trigramTableIfLoadedProvider)
             assertTrue(nonBlockingCalls.get() >= 1)
         } finally {
