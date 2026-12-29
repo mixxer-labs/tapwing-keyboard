@@ -4,6 +4,7 @@ package com.tapwing.keyboard.voice
 
 import com.tapwing.keyboard.ai.AiModelCatalog
 import com.tapwing.keyboard.ai.LocalModelCatalog
+import com.tapwing.keyboard.ai.LocalModelManager
 import com.tapwing.keyboard.ai.LocalModelSpec
 import com.tapwing.keyboard.ai.WritingToolsEngine
 import com.tapwing.keyboard.data.AiProviderType
@@ -27,6 +28,24 @@ enum class DictationSetupProfile {
     CLOUD_FREE_TIER,
     HYBRID_LOCAL_CLOUD
 }
+
+enum class FirstRunModelStatus {
+    RECOMMENDED,
+    FALLBACK_FOR_STORAGE,
+    INSUFFICIENT_STORAGE
+}
+
+data class FirstRunModelRecommendation(
+    val model: LocalModelSpec?,
+    val exactSizeBytes: Long,
+    val requiredFreeBytes: Long,
+    val approxSizeMb: Int,
+    val fitsRam: Boolean,
+    val fitsStorage: Boolean,
+    val status: FirstRunModelStatus,
+    val summaryDe: String,
+    val summaryEn: String
+)
 
 data class DictationSetupRecommendation(
     val recommendedProfile: DictationSetupProfile,
@@ -83,6 +102,70 @@ object DictationSetupAdvisor {
             totalRamGb >= 6 -> LocalModelCatalog.recommendedForLocale(locale, false)
             else -> LocalModelCatalog.recommendedWhisper()
         }
+    }
+
+    /**
+     * Deterministic first-run selector returning ONE offline speech model suited to both
+     * device RAM and free storage, surfacing upfront [LocalModelSpec.exactSizeBytes] and
+     * extraction headroom (`requiredFreeBytes`). Never recommends a model exceeding RAM
+     * or free disk space when a smaller compatible model exists.
+     */
+    fun recommendFirstRunModel(
+        locale: String,
+        multilingual: Boolean,
+        totalRamGb: Int,
+        freeStorageBytes: Long
+    ): FirstRunModelRecommendation {
+        val primary = recommendedLocalStt(locale, multilingual, totalRamGb)
+        val compatible = LocalModelCatalog.speechModels
+            .filter { it.supportsLocale(locale) && it.minRamGb <= totalRamGb }
+            .filter { !multilingual || it.supportsMultilingualCodeSwitching }
+            .sortedBy { LocalModelManager.requiredSpaceMbFor(it) }
+        val candidates = (listOf(primary) + compatible.filter { it.id != primary.id })
+            .distinctBy { it.id }
+        val selected = candidates.firstOrNull { spec ->
+            LocalModelManager.hasEnoughStorageForDownload(freeStorageBytes, spec)
+        }
+        if (selected != null) {
+            val isPrimary = selected.id == primary.id
+            val requiredBytes = LocalModelManager.requiredSpaceMbFor(selected) * 1_000_000L
+            val fitsRam = selected.minRamGb <= totalRamGb
+            val sizeMb = selected.approxSizeMb
+            val shortName = selected.displayName.substringBefore(" (")
+            return FirstRunModelRecommendation(
+                model = selected,
+                exactSizeBytes = selected.exactSizeBytes,
+                requiredFreeBytes = requiredBytes,
+                approxSizeMb = sizeMb,
+                fitsRam = fitsRam,
+                fitsStorage = true,
+                status = if (isPrimary) FirstRunModelStatus.RECOMMENDED else FirstRunModelStatus.FALLBACK_FOR_STORAGE,
+                summaryDe = if (isPrimary) {
+                    "Empfohlen: $shortName ($sizeMb MB Download, ${selected.minRamGb} GB RAM)."
+                } else {
+                    "Kompakte Alternative wegen wenig Speicher: $shortName ($sizeMb MB Download)."
+                },
+                summaryEn = if (isPrimary) {
+                    "Recommended: $shortName ($sizeMb MB download, ${selected.minRamGb} GB RAM)."
+                } else {
+                    "Compact alternative for low free storage: $shortName ($sizeMb MB download)."
+                }
+            )
+        }
+        val smallest = candidates.minByOrNull { LocalModelManager.requiredSpaceMbFor(it) } ?: primary
+        val minRequiredBytes = LocalModelManager.requiredSpaceMbFor(smallest) * 1_000_000L
+        val needMb = LocalModelManager.requiredSpaceMbFor(smallest)
+        return FirstRunModelRecommendation(
+            model = null,
+            exactSizeBytes = smallest.exactSizeBytes,
+            requiredFreeBytes = minRequiredBytes,
+            approxSizeMb = smallest.approxSizeMb,
+            fitsRam = smallest.minRamGb <= totalRamGb,
+            fitsStorage = false,
+            status = FirstRunModelStatus.INSUFFICIENT_STORAGE,
+            summaryDe = "Zu wenig freier Speicher: mindestens ~${needMb} MB benötigt (${smallest.displayName.substringBefore(" (")}).",
+            summaryEn = "Not enough free storage: at least ~${needMb} MB required (${smallest.displayName.substringBefore(" (")})."
+        )
     }
 
     fun recommendedLocalLlm(totalRamGb: Int): LocalModelSpec = when {

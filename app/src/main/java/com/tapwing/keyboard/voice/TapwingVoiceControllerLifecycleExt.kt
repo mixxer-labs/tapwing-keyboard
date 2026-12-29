@@ -120,23 +120,68 @@ internal fun TapwingVoiceController.cancelImpl(keepRotationResume: Boolean) {
     if (VoiceControllerCore.shouldRetainActiveSessionOnCancel(keepRotationResume, usingLocalAudioCapture, sessionActive, stopRequested)) {
         return
     }
+    val draftSpec = if (!keepRotationResume) {
+        VoiceControllerCore.resolveCancelDraft(
+            allowRecoverableDraft = activeAllowRecoverableDraft,
+            previewText = lastPreviewText,
+            stopReason = lastStopReason
+        )
+    } else null
+    val savedDraft = if (draftSpec != null && activeSessionId > 0L) {
+        lifecycleGuard.registerRecoverableDraft(activeSessionId, draftSpec.first, draftSpec.second)
+        lifecycleGuard.peekRecoverableDraft()
+    } else {
+        null
+    }
     stopStartedAt = 0L
     clearPendingRetry()
     sttStateMachine.onCancel()
     if (!keepRotationResume) wasListeningBeforeConfigChange = false
     sessionGeneration++
-    lifecycleGuard.invalidateActiveSession()
+    lifecycleGuard.invalidateActiveSession(preserveDraft = savedDraft != null)
     activeSessionId = 0L
     transcriptionJob?.cancel()
     transcriptionJob = null
     wavRecorder.cancelAndDelete()
     systemSpeechRunner.resetSegmentBuffers()
     finishSession(clearComposing = true)
-    _state.value = VoiceUiState()
+    _state.value = VoiceUiState(recoverableDraft = savedDraft)
+}
+
+internal fun TapwingVoiceController.captureRecoverableDraftIfAllowed(
+    sessionId: Long,
+    previewText: String,
+    stopReason: WavStopReason,
+    overrideReason: DraftRecoveryReason? = null
+): RecoverableDictationDraft? {
+    if (!activeAllowRecoverableDraft) return null
+    val clean = previewText.trim()
+    if (clean.isEmpty()) return null
+    val reason = overrideReason ?: VoiceControllerCore.mapStopReasonToDraftReason(stopReason)
+    return if (lifecycleGuard.registerRecoverableDraft(sessionId, clean, reason)) {
+        lifecycleGuard.peekRecoverableDraft()
+    } else {
+        null
+    }
+}
+
+internal fun TapwingVoiceController.restoreRecoverableDraftImpl(): Boolean {
+    val draft = lifecycleGuard.consumeRecoverableDraft() ?: return false
+    _state.value = _state.value.copy(recoverableDraft = null, errorMessage = null, canRetry = false)
+    onTranscriptReady(draft.text, false)
+    return true
+}
+
+internal fun TapwingVoiceController.discardRecoverableDraftImpl() {
+    lifecycleGuard.clearRecoverableDraft()
+    if (_state.value.recoverableDraft != null) {
+        _state.value = _state.value.copy(recoverableDraft = null)
+    }
 }
 
 internal fun TapwingVoiceController.destroyImpl() {
     cancel(keepRotationResume = false)
+    lifecycleGuard.clearRecoverableDraft()
     wavRecorder.close()
     warmJob?.cancel()
     systemSpeechRunner.destroy()
