@@ -86,15 +86,15 @@ internal object SettingsCatalog {
 
     private val keywordsByRoute: Map<SettingsRoute, String> = mapOf(
         SettingsRoute.LANGUAGES to "languages sprachen sprache qwertz qwerty azerty layout multilingual zweisprachig deutsch english swiss schweiz umlaut umlaute ä ö ü",
-        SettingsRoute.PREFERENCES to "preferences einstellungen keyboard tastatur layout height höhe size größe offset abstand bottom haptic haptik vibration sound ton klick long press haltedauer one handed einhand split geteilt tablet foldable enter newline zeile zahlenreihe number row umlaut",
-        SettingsRoute.APPEARANCE to "theme design look colors aussehen farben farbschema color farbe dark dunkel light hell system amoled slate cobalt schiefer kobalt lavender material you borders umrandung pill capsule tasten glass mode glas kontrast contrast barrierefreiheit accessibility large labels große tasten",
+        SettingsRoute.PREFERENCES to "preferences einstellungen basis basic keyboard tastatur layout height höhe size größe offset abstand bottom haptic haptik vibration sound ton klick long press haltedauer one handed einhand split geteilt tablet foldable floating schwebend enter newline zeile zahlenreihe number row umlaut",
+        SettingsRoute.APPEARANCE to "theme design look colors aussehen farben farbschema color farbe dark dunkel light hell system amoled slate cobalt schiefer kobalt lavender material you borders umrandung pill capsule tasten glass mode glas kontrast contrast barrierefreiheit accessibility talkback font schrift large labels große tasten",
         SettingsRoute.CORRECTIONS to "text correction textkorrektur schreibhilfe autocorrect autokorrektur undo rückgängig backspace double space doppeltipp punkt period grammar grammatik spell rechtschreibung chips math taschenrechner",
         SettingsRoute.GLIDE_TYPING to "glide typing swipe wischen wisch schreiben tippen gesture geste delete word wort löschen cursor trackpad spacebar leertaste verschieben",
         SettingsRoute.VOICE to "voice typing spracheingabe sprechen diktat diktieren dictation speech mikrofon mic whisper sherpa nvidia nemotron fastconformer parakeet tdt kroko canary natural cleanup streaming live local offline android cloud gemini audio multilingual mehrsprachig stichpunkte bullet lists",
         SettingsRoute.DICTIONARY to "dictionary wörterbuch eigene wörter personal persönlich words wörter learn lernen adaptive per app pro app pack paket offline 50k import export zip snippets textbausteine kürzel shortcuts",
         SettingsRoute.CLIPBOARD to "clipboard zwischenablage kopierte texte copy kopieren paste einfügen history verlauf retention aufbewahrung screenshot ocr",
         SettingsRoute.EMOJI to "emoji emojis smileys stickers scale größe suggestions vorschläge",
-        SettingsRoute.QUICK_BAR to "quick bar schnellleiste leiste oben anpassen toolbar leiste shortcuts kurzbefehle order reihenfolge customize anpassen",
+        SettingsRoute.QUICK_BAR to "quick bar schnellleiste leiste oben anpassen toolbar leiste shortcuts kurzbefehle order reihenfolge customize anpassen calm quiet ruhig",
         SettingsRoute.WRITING_TOOLS to "writing tools text assistent schreibhilfe ai ki proofread korrigieren rewrite umformulieren summarize zusammenfassen bullet stichpunkte translate übersetzen tone tonfall local model llm gguf lfm qwen gemma ollama",
         SettingsRoute.API_KEYS to "api keys schlüssel anbieter cloud dienst tresor provider anbieter openai groq gemini grok openrouter anthropic claude ollama",
         SettingsRoute.AUTOFILL to "autofill passwords passwörter passkeys bitwarden google password manager login anmelden credentials 2fa otp inline profil profile vorname nachname name first last telefon telefonnummer handy phone email mail adresse address strasse street plz zip stadt city geburtsdatum birthday alter age firma company website smart fill",
@@ -106,15 +106,29 @@ internal object SettingsCatalog {
 
     fun keywordsFor(route: SettingsRoute): String = keywordsByRoute[route].orEmpty()
 
+    private fun foldForSearch(input: String): String = input
+        .lowercase()
+        .replace("ä", "a")
+        .replace("ö", "o")
+        .replace("ü", "u")
+        .replace("ß", "ss")
+        .replace("ae", "a")
+        .replace("oe", "o")
+        .replace("ue", "u")
+
     fun search(
         query: String,
         labelProvider: (SettingsRoute) -> String
     ): List<SettingsRoute> {
-        val tokens = query.trim().lowercase().split(QUERY_SPLIT_REGEX).filter { it.isNotBlank() }
-        if (tokens.isEmpty()) return allRoutes
+        val rawTokens = query.trim().lowercase().split(QUERY_SPLIT_REGEX).filter { it.isNotBlank() }
+        if (rawTokens.isEmpty()) return allRoutes
+        val foldedTokens = rawTokens.map(::foldForSearch)
         return allRoutes.filter { route ->
-            val haystack = "${labelProvider(route).lowercase()} ${keywordsFor(route)}"
-            tokens.all { token -> haystack.contains(token) }
+            val rawHaystack = "${labelProvider(route).lowercase()} ${keywordsFor(route)}"
+            val foldedHaystack = foldForSearch(rawHaystack)
+            rawTokens.indices.all { idx ->
+                rawHaystack.contains(rawTokens[idx]) || foldedHaystack.contains(foldedTokens[idx])
+            }
         }
     }
 }
