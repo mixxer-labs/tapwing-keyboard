@@ -51,14 +51,14 @@ LICENSE & SOURCE CODE
 Free and open-source software (GPL-3.0-or-later), with a GPLv3 Section 7 additional permission for Google ML Kit / Google Play services libraries. Source code: https://github.com/mixxermannipro/tapwing-keyboard — The name and logo "Tapwing" are trademarks and are not licensed under the GPL (see TRADEMARKS.md in the repository).
 ```
 
-## Release Notes (`2.12.x` — max 500 chars)
+## Release Notes (`2.13.x` — max 500 chars)
 ```text
-New in Tapwing 2.12.0:
-• System-adaptive defaults out of the box (System theme, Material You on Android 12+, system locales) with upgrade preservation
-• German neural swipe enabled & EN/DE tuned (DE 77% Top-1 / 85% Top-3, EN 76% / 85% on real FUTO traces)
-• Trigram next-word prediction & linear reranking (WER −56% DE / −62% EN, +10 pp on omissions)
-• Stronger German rules (3-part compounds, seid/seit, du/Sie, ß→ss) & mixed DE/EN dictation
-• Off-main-thread trigram loading & faster keystrokes
+New in Tapwing 2.13.0:
+• More accurate typing: DE WER 6.72% (was 7.37%), EN 4.62% (was 5.30%), false-correction rate unchanged
+• 2x+ faster swipe decoding (p95 ~6.7 ms DE/EN), fewer accidental glides & reliable 1-tap alternatives
+• Higher stability: KeyStore/disk I/O moved off the main thread & isolated native teardown
+• Dictation: zero-loss draft recovery, RAM/storage model advisor & pausable verified downloads
+• Fixed 200% font-scale onboarding clipping, WCAG contrast & TalkBack targets
 ```
 
 ## Category & Tags
