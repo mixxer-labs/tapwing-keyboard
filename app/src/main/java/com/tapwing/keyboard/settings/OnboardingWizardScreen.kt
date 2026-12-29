@@ -9,11 +9,14 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -89,6 +92,7 @@ import com.tapwing.keyboard.data.TapwingPrefs
 import com.tapwing.keyboard.data.VoiceProcessingMode
 import com.tapwing.keyboard.ui.theme.pixelCanvasColor
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun OnboardingWizardScreen(
     prefs: TapwingPrefs,
@@ -134,18 +138,22 @@ internal fun OnboardingWizardScreen(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
             ) {
                 Text(
                     text = stringResource(R.string.onboarding_step_fmt, step + 1, OnboardingFlow.TOTAL_STEPS),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.align(Alignment.CenterVertically)
                 )
-                TextButton(onClick = onFinish) {
+                TextButton(
+                    onClick = onFinish,
+                    modifier = Modifier.heightIn(min = OnboardingLayoutPolicy.MIN_TOUCH_TARGET_DP.dp)
+                ) {
                     Text(stringResource(R.string.onboarding_skip_all))
                 }
             }
@@ -216,37 +224,42 @@ internal fun OnboardingWizardScreen(
                 }
             }
 
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 if (step > 0) {
                     OutlinedButton(
                         onClick = { step-- },
-                        shape = RoundedCornerShape(999.dp)
+                        shape = RoundedCornerShape(999.dp),
+                        modifier = Modifier.heightIn(min = OnboardingLayoutPolicy.MIN_TOUCH_TARGET_DP.dp)
                     ) {
                         Text(stringResource(R.string.onboarding_back))
                     }
                 }
-                Spacer(modifier = Modifier.weight(1f))
                 if (step < OnboardingFlow.TOTAL_STEPS - 1) {
                     val stepSatisfied = (step == 0 && imeEnabled) || (step == 1 && imeSelected)
                     if (!stepSatisfied) {
-                        TextButton(onClick = { step++ }) {
+                        TextButton(
+                            onClick = { step++ },
+                            modifier = Modifier.heightIn(min = OnboardingLayoutPolicy.MIN_TOUCH_TARGET_DP.dp)
+                        ) {
                             Text(stringResource(R.string.onboarding_skip_step))
                         }
                     }
                     Button(
                         onClick = { step++ },
-                        shape = RoundedCornerShape(999.dp)
+                        shape = RoundedCornerShape(999.dp),
+                        modifier = Modifier.heightIn(min = OnboardingLayoutPolicy.MIN_TOUCH_TARGET_DP.dp)
                     ) {
                         Text(stringResource(R.string.onboarding_next))
                     }
                 } else {
                     Button(
                         onClick = onFinish,
-                        shape = RoundedCornerShape(999.dp)
+                        shape = RoundedCornerShape(999.dp),
+                        modifier = Modifier.heightIn(min = OnboardingLayoutPolicy.MIN_TOUCH_TARGET_DP.dp)
                     ) {
                         Text(stringResource(R.string.onboarding_finish))
                     }

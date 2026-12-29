@@ -95,6 +95,23 @@ internal enum class OnboardingStep {
     READY
 }
 
+/**
+ * Pure JVM-testable responsive layout policy for Onboarding under large font scales
+ * (up to 200%+) and narrow viewports so buttons, chips, and badges never clip or truncate.
+ */
+internal object OnboardingLayoutPolicy {
+    const val LARGE_FONT_SCALE_THRESHOLD: Float = 1.5f
+    const val LANGUAGE_GRID_FONT_SCALE_THRESHOLD: Float = 1.4f
+    const val NARROW_WIDTH_DP: Float = 340f
+    const val MIN_TOUCH_TARGET_DP: Float = 48f
+
+    fun shouldStackOnboardingControls(fontScale: Float, availableWidthDp: Float): Boolean =
+        fontScale >= LARGE_FONT_SCALE_THRESHOLD || availableWidthDp < NARROW_WIDTH_DP
+
+    fun resolveLanguagePillColumns(fontScale: Float, availableWidthDp: Float): Int =
+        if (fontScale >= LANGUAGE_GRID_FONT_SCALE_THRESHOLD || availableWidthDp < NARROW_WIDTH_DP) 2 else 4
+}
+
 internal enum class EnableKeyboardExplainerState {
     NOT_SHOWN,
     VISIBLE,
