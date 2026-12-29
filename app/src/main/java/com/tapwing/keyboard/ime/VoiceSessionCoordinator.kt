@@ -91,6 +91,7 @@ internal class VoiceSessionCoordinator(
     internal var voicePrefs: TapwingPrefs? = null
     internal var voiceTierChain: List<ResolvedVoiceTier> = listOf(ResolvedVoiceTier.LOCAL_BASIC)
     internal var voiceEditJob: Job? = null
+    internal var pendingWarmStartJob: Job? = null
     internal var voiceEditGeneration = 0
     @Volatile
     internal var cachedNanoPromptAvailable: Boolean = false
@@ -381,6 +382,8 @@ internal class VoiceSessionCoordinator(
         detachedErrorJob = null
         detachedDictation.clear()
         voiceEditGeneration++
+        pendingWarmStartJob?.cancel()
+        pendingWarmStartJob = null
         voiceEditJob?.cancel()
         voiceEditJob = null
         onCloudBadgeChange(null)

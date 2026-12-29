@@ -18,6 +18,7 @@ import com.tapwing.keyboard.ai.WritingToolsEngine
 import com.tapwing.keyboard.data.AiProviderType
 import com.tapwing.keyboard.data.KeyboardLocales
 import com.tapwing.keyboard.data.SecureKeyStorage
+import com.tapwing.keyboard.data.TapwingPreferencesRepository
 import com.tapwing.keyboard.data.TapwingPrefs
 import com.tapwing.keyboard.data.TypingStatsStore
 import com.tapwing.keyboard.data.VoiceDictationMode
@@ -55,13 +56,46 @@ import com.tapwing.keyboard.voice.VoicePolicyInput
 import com.tapwing.keyboard.voice.VoiceSessionPlan
 import com.tapwing.keyboard.util.runCatchingCancellable
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 
 internal fun VoiceSessionCoordinator.startVoiceImpl(gesture: SttGesture, detached: Boolean) {
+    val snapshot = editorSnapshotProvider()
+    if (!VoiceCoordinatorCore.canStartVoice(snapshot.privateEditor, snapshot.interactiveTypingAllowed)) return
+    val prefs = prefsProvider()
+    val needsKeyWarm = prefs.sttPipelineMode != SttPipelineMode.LOCAL_ONLY &&
+        !snapshot.privateEditor &&
+        !prefs.incognitoMode &&
+        prefs.consentedCloudProviders.isNotEmpty() &&
+        !secureKeyStorage.isCacheWarmed() &&
+        TapwingPreferencesRepository.isUserUnlocked(context)
+    if (needsKeyWarm) {
+        val expectedGen = snapshot.generation
+        pendingWarmStartJob?.cancel()
+        pendingWarmStartJob = scope.launch {
+            withContext(Dispatchers.IO) {
+                secureKeyStorage.warmCache()
+            }
+            pendingWarmStartJob = null
+            val latest = editorSnapshotProvider()
+            if (latest.generation == expectedGen &&
+                VoiceCoordinatorCore.canStartVoice(latest.privateEditor, latest.interactiveTypingAllowed) &&
+                (detached || inputViewActiveProvider())
+            ) {
+                startVoiceInternal(gesture, detached)
+            }
+        }
+        return
+    }
+    startVoiceInternal(gesture, detached)
+}
+
+private fun VoiceSessionCoordinator.startVoiceInternal(gesture: SttGesture, detached: Boolean) {
     val snapshot = editorSnapshotProvider()
     if (!VoiceCoordinatorCore.canStartVoice(snapshot.privateEditor, snapshot.interactiveTypingAllowed)) return
     val prefs = prefsProvider()
@@ -76,8 +110,8 @@ internal fun VoiceSessionCoordinator.startVoiceImpl(gesture: SttGesture, detache
     fun hasKeyFor(providerType: AiProviderType): Boolean {
         if (!CloudProviderPolicy.isCloudProvider(providerType)) return false
         val speechProv = CloudSpeechProvider.from(providerType, prefs.aiCustomEndpoint) ?: return false
-        val mainKey = secureKeyStorage.readKey(providerType)
-        val dictKey = secureKeyStorage.readDictationKey(speechProv.name)
+        val mainKey = secureKeyStorage.readKeyIfCached(providerType).orEmpty()
+        val dictKey = secureKeyStorage.readDictationKeyIfCached(speechProv.name).orEmpty()
         return SecureKeyStorage.isValidApiKey(mainKey) || SecureKeyStorage.isValidApiKey(dictKey)
     }
 
@@ -201,8 +235,8 @@ internal fun VoiceSessionCoordinator.startVoiceImpl(gesture: SttGesture, detache
     ): CloudDictation? {
         val consent = CloudProviderPolicy.consentOrNull(prefs.consentedCloudProviders, providerType) ?: return null
         val speechProv = CloudSpeechProvider.from(providerType, prefs.aiCustomEndpoint) ?: return null
-        val key = secureKeyStorage.readKey(providerType).ifBlank {
-            secureKeyStorage.readDictationKey(speechProv.name)
+        val key = secureKeyStorage.readKeyIfCached(providerType).orEmpty().ifBlank {
+            secureKeyStorage.readDictationKeyIfCached(speechProv.name).orEmpty()
         }
         if (key.isBlank()) return null
         val effectiveModel = modelId.trim().ifEmpty { AiModelCatalog.defaultAudioModelFor(providerType) }
@@ -239,8 +273,8 @@ internal fun VoiceSessionCoordinator.startVoiceImpl(gesture: SttGesture, detache
     val geminiConsent = CloudProviderPolicy.consentOrNull(prefs.consentedCloudProviders, AiProviderType.GEMINI_API)
     val allowLiveInit = VoiceCoordinatorCore.resolveAllowLiveInit(sessionPlan, sttMode)
     val geminiKey = if (allowLiveInit && geminiConsent != null) {
-        secureKeyStorage.readKey(AiProviderType.GEMINI_API)
-            .ifBlank { secureKeyStorage.readDictationKey(CloudSpeechProvider.GEMINI.name) }
+        secureKeyStorage.readKeyIfCached(AiProviderType.GEMINI_API).orEmpty()
+            .ifBlank { secureKeyStorage.readDictationKeyIfCached(CloudSpeechProvider.GEMINI.name).orEmpty() }
             .takeIf(SecureKeyStorage::isValidApiKey)
     } else null
     val live = if (geminiKey != null && geminiConsent != null) {

@@ -69,6 +69,12 @@ internal fun TapwingInputMethodService.collectPreferencesImpl() {
             }
             if (inputViewActive) textCoordinator.refreshContextAndSuggestions(textInputHost, currentTarget())
             if (!nextPrefs.inlineAutofillEnabled) autofillCoordinator.clear()
+            if (nextPrefs.consentedCloudProviders.isNotEmpty() &&
+                !secureKeyStorage.isCacheWarmed() &&
+                TapwingPreferencesRepository.isUserUnlocked(this@collectPreferencesImpl)
+            ) {
+                secureKeyStorage.warmCacheAsync()
+            }
             val languageChanged = !hadPrefs || previous.activeLocale != nextPrefs.activeLocale
             if (languageChanged) {
                 offlinePackManager.preloadLocaleAsync(nextPrefs.activeLocale)

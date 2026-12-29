@@ -513,12 +513,22 @@ internal object SpeechTranslationRouter {
 
         val candidates = listOf(plan.route) + plan.fallbackRoutes
         var lastError: Throwable? = null
+        suspend fun invokeRoute(block: suspend () -> Result<String>): Result<String> =
+            try {
+                block()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
+            } catch (e: LinkageError) {
+                Result.failure(e)
+            }
         for ((index, candidate) in candidates.withIndex()) {
             val result: Result<String>? = when (candidate) {
-                SpeechTranslationRoute.LOCAL_MLKIT_GENAI_SPEECH_TRANSLATION -> onMlKitGenAi?.invoke()
-                SpeechTranslationRoute.LOCAL_WHISPER_DIRECT_ENGLISH -> onWhisperDirectEnglish?.invoke()
-                SpeechTranslationRoute.LOCAL_ASR_PLUS_GEMINI_NANO -> onGeminiNano?.invoke()
-                SpeechTranslationRoute.LOCAL_ASR_PLUS_LOCAL_LLM -> onLocalLlm?.invoke()
+                SpeechTranslationRoute.LOCAL_MLKIT_GENAI_SPEECH_TRANSLATION -> onMlKitGenAi?.let { invokeRoute(it) }
+                SpeechTranslationRoute.LOCAL_WHISPER_DIRECT_ENGLISH -> onWhisperDirectEnglish?.let { invokeRoute(it) }
+                SpeechTranslationRoute.LOCAL_ASR_PLUS_GEMINI_NANO -> onGeminiNano?.let { invokeRoute(it) }
+                SpeechTranslationRoute.LOCAL_ASR_PLUS_LOCAL_LLM -> onLocalLlm?.let { invokeRoute(it) }
                 SpeechTranslationRoute.CLOUD_CONSENTED_TRANSLATION -> {
                     val provider = plan.cloudProvider
                     val consent = plan.cloudConsent
@@ -527,7 +537,7 @@ internal object SpeechTranslationRouter {
                         consent != null &&
                         CloudProviderPolicy.isConsentValid(consent, provider)
                     ) {
-                        onCloud?.invoke(provider, consent)
+                        onCloud?.let { fn -> invokeRoute { fn(provider, consent) } }
                     } else {
                         null
                     }

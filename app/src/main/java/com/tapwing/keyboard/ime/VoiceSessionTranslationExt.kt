@@ -55,9 +55,11 @@ import com.tapwing.keyboard.voice.VoicePolicyInput
 import com.tapwing.keyboard.voice.VoiceSessionPlan
 import com.tapwing.keyboard.util.runCatchingCancellable
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 
@@ -73,8 +75,16 @@ internal fun VoiceSessionCoordinator.resolveSpeechTranslationPlanImpl(
     val cloudProvider = prefs.aiProvider.takeIf(CloudProviderPolicy::isCloudProvider)
         ?: prefs.aiFallbackProvider.takeIf(CloudProviderPolicy::isCloudProvider)
         ?: AiProviderType.LOCAL_RULES
+    val cachedCloudKey = if (CloudProviderPolicy.isCloudProvider(cloudProvider)) {
+        secureKeyStorage.readKeyIfCached(cloudProvider)
+    } else {
+        ""
+    }
+    if (cachedCloudKey == null && CloudProviderPolicy.consentOrNull(prefs.consentedCloudProviders, cloudProvider) != null) {
+        secureKeyStorage.warmCacheAsync()
+    }
     val hasCloudKey = CloudProviderPolicy.isCloudProvider(cloudProvider) &&
-        SecureKeyStorage.isValidApiKey(secureKeyStorage.readKey(cloudProvider))
+        SecureKeyStorage.isValidApiKey(cachedCloudKey.orEmpty())
     val installedWhisper = if (forWavAudio) {
         modelManager.firstInstalledModel(
             kind = com.tapwing.keyboard.ai.LocalModelKind.WHISPER_STT,
@@ -132,6 +142,12 @@ internal suspend fun VoiceSessionCoordinator.translateSpeechTranscriptImpl(
     onMlKitGenAi: (suspend () -> Result<String>)? = null
 ): Result<SpeechTranslationExecutionResult> {
     val cleanInput = transcript.trim()
+    val prePrefs = prefsProvider()
+    if (!secureKeyStorage.isCacheWarmed() && prePrefs.consentedCloudProviders.isNotEmpty()) {
+        withContext(Dispatchers.IO) {
+            secureKeyStorage.warmCache()
+        }
+    }
     val plan = resolveSpeechTranslationPlan(
         sourceLanguage = sourceLanguage,
         targetLanguage = targetLanguage,

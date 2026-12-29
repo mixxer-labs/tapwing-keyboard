@@ -405,12 +405,14 @@ internal fun TextInputCoordinator.maybeRetroactiveCorrectPreviousWordImpl(
     if (prev1.isBlank()) return null
     val expectedSpan = "$prev1 $committedWord"
     if (!beforeSpace.endsWith(expectedSpan)) return null
+    val trigramForRetro = trigramTableIfLoadedProvider?.let { it(prefs.activeLocale) }
+        ?: if (trigramTableIfLoadedProvider == null) trigramTableProvider?.invoke(prefs.activeLocale) else null
     val replacement = TrigramModel.retroactivePreviousWordCorrection(
         prevTwoWord = prev2,
         previousWord = prev1,
         committedWord = committedWord,
         locale = prefs.activeLocale,
-        trigramTable = trigramTableProvider?.invoke(prefs.activeLocale),
+        trigramTable = trigramForRetro,
         bigramTable = staticNgramTableProvider?.invoke(prefs.activeLocale)
     ) ?: return null
     if ((prev1.lowercase() to replacement.lowercase()) in sessionRejectedCorrections) return null
