@@ -4,6 +4,23 @@ All notable changes to Tapwing are documented in this file.
 
 ## [Unreleased]
 
+## [2.13.0] — `versionCode = 35` (2026-12-29)
+
+### Behoben
+- **Stabilität & Main-Thread-I/O (Spur A, `#551`):** `readKey()`/`readDictationKey()` (`VoiceSessionStartExt`, `VoiceSessionTranslationExt`) auf epoch-geschützten In-Memory-Cache umgestellt; `saveKey()`/`warmCache()`-Race geschlossen; `CloudTransparencyLog.init()` und `trigramCache`-Asset-Laden aus dem Main-Thread-/Lock-Pfad entfernt; Debug-`StrictMode` (log-only) aktiviert und native Modell-Teardowns sowie `SpeechTranslationRouter.execute` crash-isoliert.
+- **Autokorrektur-Qualität & DE/EN-Genauigkeit (Spur B, `#554`):** Ursache der DE-WER-Verschiebung (`7,25 % → 7,37 %`) auf den 3-teiligen Komposita-Guard aus `d34df43` zurückgeführt und behoben; falsche `SpaceRepair`-Splits, seltene `packCanonical`-Großschreibungs-Übernahmen und versehentliche Leerzeichen-Splits reduziert. DE WER **`7,37 % → 6,72 %`** (`FC 0,1325 %` unverändert, `p95 = 0,352 ms`), EN WER **`5,30 % → 4,62 %`** (`FC 0,2055 %` unverändert, `p95 = 0,213 ms`).
+- **Offline-Diktat & Fail-Closed-FOSS-Schutz (Spur D, `#550`, `#552`, `#561`):** Null-Textverlust-Entwurfspuffer (RAM-only, privatheitsgeschützt) bei Abbruch, Fokusverlust, Timeout und Final-Pass-Fehlern; `DictationDefaultsPolicy` (lokal, ohne Zensur, 1-Tap-Wortwörtlich); RAM-/Speicher-basierte Erststart-Modell-Empfehlung (`exactSizeBytes`); pausierbare/verifizierte Downloads; `!DistributionCapabilities.CLOUD_ENABLED`-Guard in `GeminiLiveDictation`.
+- **Wischen: Schutz vor Fehlauslösungen & 1-Tap-Alternativen (Spur C, `#556`):** `isLikelyAccidentalTapGlide` filtert schnelle Tipp-Mikrodrifts (0 % Fehlabweisungen auf 600 realen FUTO-Spuren); Race bei 1-Tap-Alternativen nach dem Wischen behoben; Fusionspool auf Top-8 erweitert; `SwipePreviewBigramAndUndoTest.FakeHost` threadsicher synchronisiert.
+- **Oberfläche, 200 %-Schriftgrad & Barrierefreiheit (Spur E, `#557`):** Kürzung im Onboarding bei 200 % Schriftgröße behoben; Tasten-Schriftgrad auf `<= 1,35x` begrenzt; WCAG-AA-Kontrast in `Liquid Glass Light` korrigiert (`> 5,5:1`); Touch-Targets (`48 dp`/`36 dp`) und TalkBack-Semantik ergänzt; doppeltes `navBarBottom`-Padding im Floating-Modus behoben; Umlaut-Faltung in `SettingsCatalog.search`.
+- **Website-Lizenzmetadaten (`#553`):** Kanonische Angabe `GPL-3.0-or-later` in `site/public/{,en/}index.html`.
+
+### Geändert
+- **Neural-Swipe-Latenz halbiert (Spur C, `#555`):** Row-major `Array<FloatArray>`-Gewichte, `gemvRowsAccum`, kompaktes `CharArray`-Trie und vorgespeicherte Pointer-Terme senken die Latenz auf echten FUTO-Spuren bei identischer Top-1/Top-3-Genauigkeit (`DE 77,00 % / 85,33 %`, `EN 75,67 % / 84,67 %`): DE `p95` **`14,64 → 6,70 ms`**, EN `p95` **`14,79 → 6,69 ms`**.
+- **Paketgröße reduziert (`#561`):** Ungenutzte `kotlin/**/*.kotlin_builtins` und `org/apache/commons/codec/language/bm/**` (Beider-Morse) ausgeschlossen — `playRelease.aab` **`-108,5 KiB`** (`60,29 MiB`), `fossRelease.aab` **`-139,9 KiB`** (`53,59 MiB`).
+
+### Tests & Dokumentation
+- Deterministischer 20.000-Anschläge-Soak-Test (`ImeSoakTest`, `p95 = 0,057 ms`), `check-flavor-network-audit.py` in CI (`play`: 8 Hosts, `foss`: 0 Hosts), 7-teiliger E2E-Privatsphäre-Test (`SensitiveEditorEndToEndPrivacyTest`), Diktat-Eval-Vergleich (`scripts/dictation-eval/engine_comparison.md`), AAB-Größenanalyse (`docs/agent/SIZE_ANALYSIS.md`), Blindtest-Kit (`docs/agent/BLINDTEST.md` + `scripts/score_blindtest.py`) und Doku-Bereinigung (`#549`, `#558`–`#560`).
+
 ## [2.12.1] — `versionCode = 34` (2026-12-28)
 
 ### Behoben

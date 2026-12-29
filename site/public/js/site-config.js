@@ -6,8 +6,8 @@
 export const TAPWING_CONFIG = {
   brandName: 'Tapwing',
   packageId: 'com.tapwing.keyboard',
-  currentVersion: '2.12.1',
-  versionCode: 34,
+  currentVersion: '2.13.0',
+  versionCode: 35,
   privacyDate: '2026-12-26',
   androidSupport: 'Android 10+ (arm64-v8a)',
   license: 'GPL-3.0-or-later',

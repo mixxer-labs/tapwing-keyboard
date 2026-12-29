@@ -8,7 +8,7 @@
 
 *Privacy-first Android keyboard — free and open-source software (GPL-3.0-or-later) with on-device offline voice dictation, Material 3 UI, and zero ads or telemetry ([English README](docs/README.en.md)).*
 
-![Version 2.12.1](https://img.shields.io/badge/Version-2.12.1-6750A4?style=flat-square)
+![Version 2.13.0](https://img.shields.io/badge/Version-2.13.0-6750A4?style=flat-square)
 ![Android 10+](https://img.shields.io/badge/Android-10%2B-307D5D?style=flat-square&logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7451BD?style=flat-square&logo=kotlin&logoColor=white)
 ![Lizenz Open Source (GPL-3.0-or-later)](https://img.shields.io/badge/Lizenz-Open%20Source%20(GPL--3.0--or--later)-307D5D?style=flat-square)
@@ -25,15 +25,16 @@
 
 ---
 
-> Tapwing `2.12.1` (`versionCode = 34`) unterstützt Android 10 bis Android 17 (`arm64-v8a`) inklusive verifiziertem 16-KB-ELF-Alignment für Google Play.
+> Tapwing `2.13.0` (`versionCode = 35`) unterstützt Android 10 bis Android 17 (`arm64-v8a`) inklusive verifiziertem 16-KB-ELF-Alignment für Google Play.
 
 <!-- auto:latest-changes:start -->
 ### Letzte Änderungen
 
-**2.12.1** · 2026-12-28 · [Vollständiges Changelog](CHANGELOG.md)
+**2.13.0** · 2026-12-29 · [Vollständiges Changelog](CHANGELOG.md)
 
 - Behoben
 - Geändert
+- Tests & Dokumentation
 <!-- auto:latest-changes:end -->
 
 ## Screenshots
@@ -72,7 +73,7 @@
 
 _Stand: Dezember 2026, bewusst vereinfacht — Hersteller können Funktionen ändern._
 
-### Highlights in `2.12.x`
+### Highlights in `2.13.x`
 - **R8-Release-Stabilität:** Behobene Startup-Crashes in R8-Release-Builds durch explizite ProGuard-Keep-Regeln ([Details in der Architektur-Doku](docs/ARCHITECTURE.md)).
 - **Absichtsbasiertes Diktat im Benchmark ([Vergleich vs. Google Rambler](docs/dictation-vs-rambler.md)):** Im deterministischen Benchmark (`scripts/dictation-eval/`) stiegen Entitäten-Erhalt auf **`100 %`** (`98,75 %` vorher), Selbstkorrektur-Auflösung (DE/EN) auf **`100 %`** (`31,25 %` vorher), freie Offline-Sprachbearbeitung auf **`100 %`** (`36,67 %` vorher) und Prompt-Injection-Blockrate auf **`100 %`** (`66,67 %` vorher) bei **`0,41 ms`** p50-Latenz der lokalen Regeln. *(Hinweis: Echte akustische Cloud-WER-Werte sind ohne hinterlegten Nutzer-API-Key in Headless-CI als `SKIPPED_NO_API_KEY_OR_WAV_MANIFEST` markiert.)*
 - **On-Device Audio-LLM & GenAI Prompt:** Commit-gepinnte **Gemma 4 E2B / E4B** (`.litertlm`, Apache-2.0) mit exakter Bytegröße & SHA-256-Prüfung, **ML Kit GenAI Prompt API** und **Gemini 3.5 Transcribe** (`/v1beta/interactions` mit `custom_vocabulary` & automatischem `:generateContent`-Fallback) sowie `customVocabulary` für **Gemini Live**.
