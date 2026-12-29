@@ -17,7 +17,8 @@ data class MissingLocalModelNotice(
     val modelId: String,
     val displayName: String,
     val approxSizeMb: Int,
-    val isWeakerFallback: Boolean
+    val isWeakerFallback: Boolean,
+    val exactSizeBytes: Long = 0L
 )
 
 data class DictationHonestyStatus(
@@ -57,7 +58,8 @@ object DictationHonestyPolicy {
                 modelId = recommendedModel.id,
                 displayName = recommendedModel.displayName,
                 approxSizeMb = recommendedModel.approxSizeMb,
-                isWeakerFallback = !isExplicitCloud
+                isWeakerFallback = !isExplicitCloud,
+                exactSizeBytes = recommendedModel.exactSizeBytes
             )
         } else {
             null

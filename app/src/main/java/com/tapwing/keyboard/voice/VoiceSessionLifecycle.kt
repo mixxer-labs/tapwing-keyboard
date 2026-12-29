@@ -32,6 +32,34 @@ internal class VoiceRetryArtifact(
     }
 }
 
+enum class DraftRecoveryReason {
+    CANCELLED,
+    FOCUS_LOSS,
+    DEVICE_DISCONNECTED,
+    TIMEOUT,
+    FINAL_PASS_FAILED
+}
+
+/**
+ * RAM-only recoverable text draft captured when a non-private dictation session ends via
+ * cancel, focus loss, device disconnect, timeout, or final-pass failure so zero dictated
+ * text is silently lost. Never persisted to disk; expires after [DEFAULT_DRAFT_TTL_MS].
+ */
+data class RecoverableDictationDraft(
+    val sessionId: Long,
+    val text: String,
+    val reason: DraftRecoveryReason,
+    val createdAtMs: Long,
+    val maxAgeMs: Long = DEFAULT_DRAFT_TTL_MS
+) {
+    fun isValid(nowMs: Long): Boolean =
+        text.isNotBlank() && nowMs - createdAtMs <= maxAgeMs
+
+    companion object {
+        const val DEFAULT_DRAFT_TTL_MS: Long = 2 * 60_000L
+    }
+}
+
 /**
  * Pure session-generation and single-commit guard for dictation sessions.
  * Prevents stale jobs/callbacks from older sessions from mutating UI state or
@@ -51,8 +79,12 @@ internal class VoiceSessionLifecycleGuard(
     @Volatile
     private var activeRetry: VoiceRetryArtifact? = null
 
+    @Volatile
+    private var activeDraft: RecoverableDictationDraft? = null
+
     fun beginSession(): Long {
         clearRetryArtifact()
+        clearRecoverableDraft()
         val next = generationCounter.incrementAndGet()
         activeSessionId = next
         return next
@@ -71,11 +103,64 @@ internal class VoiceSessionLifecycleGuard(
     }
 
     @Synchronized
-    fun invalidateActiveSession(): Long {
+    fun invalidateActiveSession(preserveDraft: Boolean = false): Long {
         clearRetryArtifact()
+        if (!preserveDraft) {
+            clearRecoverableDraft()
+        }
         val next = generationCounter.incrementAndGet()
         activeSessionId = 0L
         return next
+    }
+
+    @Synchronized
+    fun registerRecoverableDraft(
+        sessionId: Long,
+        text: String,
+        reason: DraftRecoveryReason,
+        maxAgeMs: Long = RecoverableDictationDraft.DEFAULT_DRAFT_TTL_MS
+    ): Boolean {
+        val clean = text.trim()
+        if (clean.isEmpty() || !isCurrent(sessionId)) return false
+        val cappedTtl = maxAgeMs.coerceIn(1L, RecoverableDictationDraft.DEFAULT_DRAFT_TTL_MS)
+        val draft = RecoverableDictationDraft(
+            sessionId = sessionId,
+            text = clean,
+            reason = reason,
+            createdAtMs = clockMs(),
+            maxAgeMs = cappedTtl
+        )
+        if (!draft.isValid(clockMs())) {
+            activeDraft = null
+            return false
+        }
+        activeDraft = draft
+        return true
+    }
+
+    @Synchronized
+    fun consumeRecoverableDraft(): RecoverableDictationDraft? {
+        val draft = activeDraft ?: return null
+        activeDraft = null
+        return draft.takeIf { it.isValid(clockMs()) }
+    }
+
+    @Synchronized
+    fun peekRecoverableDraft(): RecoverableDictationDraft? {
+        val draft = activeDraft ?: return null
+        if (!draft.isValid(clockMs())) {
+            activeDraft = null
+            return null
+        }
+        return draft
+    }
+
+    @Synchronized
+    fun hasRecoverableDraft(): Boolean = peekRecoverableDraft() != null
+
+    @Synchronized
+    fun clearRecoverableDraft() {
+        activeDraft = null
     }
 
     @Synchronized

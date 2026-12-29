@@ -163,6 +163,8 @@ internal fun TapwingVoiceController.startListeningImpl(
         )
     )
     activeSessionPlan = effectivePlan
+    activeAllowRecoverableDraft = effectivePlan.privacyPolicy.recoverableDraftAllowed
+    lifecycleGuard.clearRecoverableDraft()
     startTwoPassSession(
         plan = effectivePlan,
         locale = locale,

@@ -417,13 +417,16 @@ object SuggestionEngine {
             }
         }
 
-        // Canonical casing from case-preserving offline pack (e.g. DE "fenster" -> "Fenster", EN "monday" -> "Monday")
+        // Canonical casing from case-preserving offline pack (e.g. DE "fenster" -> "Fenster", EN "monday" -> "Monday").
+        // Skip rare untrusted pack-tail entries (< 250) so typos like "musa"/"noe"/"np" are not hijacked
+        // by proper-noun casing before TouchModel, SpaceRepair, or fuzzy matching run.
         if (allowAutoCorrect && !knownByUser &&
             results.size < candidateLimit &&
             currentWord.first().isLowerCase() &&
             activeOfflinePack != null &&
             activeOfflinePack.lowerToCanonical.isNotEmpty() &&
-            !LanguageVocabularies.isNeverAutoCapitalizeMidSentence(lower, primaryLang)
+            !LanguageVocabularies.isNeverAutoCapitalizeMidSentence(lower, primaryLang) &&
+            (primaryIndex.lowerToCanonical.containsKey(lower) || activeOfflinePack.frequencyOf(lower) >= 250)
         ) {
             val packCanonical = activeOfflinePack.canonicalOf(currentWord)
             if (packCanonical != currentWord && results.none { it.text == packCanonical }) {
