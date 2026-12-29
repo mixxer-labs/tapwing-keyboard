@@ -1,6 +1,6 @@
 # Play vs. FOSS Flavor Permissions, Components & SDK Inventory (A15)
 
-**Stand:** `2026-12-26` · Verified against merged Release manifests of `versionCode = 31` (`2.11.1`) on branch `fix/audit-wave-b-release-and-manifest` using [`scripts/check-manifest-allowlist.py`](../scripts/check-manifest-allowlist.py).
+**Stand:** `2026-12-29` · Verified against merged Release manifests of `versionCode = 34` (`v2.12.1`) using [`scripts/check-manifest-allowlist.py`](../scripts/check-manifest-allowlist.py) and per-flavor network/FOSS audit (`scripts/check-flavor-network-audit.py`).
 
 > **Important distinction:** A clean, network-permission-free `foss` build is **not** automatically F-Droid store approval. F-Droid has separate reproducible-build, prebuilt-binary, and metadata review criteria.
 
@@ -33,8 +33,9 @@
 | `receiver` | `androidx.work.impl.diagnostics.DiagnosticsReceiver` | `android.permission.DUMP` | Yes | No | Transitive WorkManager diagnostic receiver (system `DUMP` permission required). |
 | `service` | `androidx.work.impl.background.systemjob.SystemJobService` | `android.permission.BIND_JOB_SERVICE` | Yes | No | Transitive WorkManager JobScheduler binding (system `BIND_JOB_SERVICE` required). |
 
-## 3. Native & SDK Surface Differences
+## 3. Native, SDK & Programmatic Network Surface Differences
 
-- **Play Release AAB:** 16 `arm64-v8a` `.so` libraries (`16KB_ALIGN_OK`), includes Google Play Services ML Kit OCR + GenAI Prompt/AICore optional on-device bindings and opt-in cloud client paths.
-- **FOSS Release AAB:** 15 `arm64-v8a` `.so` libraries (`16KB_ALIGN_OK`), zero Google Play Services / ML Kit / AICore / WorkManager dependencies, zero network permissions.
-- **Both flavors** enforce HTTPS/WSS (`usesCleartextTraffic="false"`), `memtagMode="async"`, and automated CI allowlist checks via `scripts/check-manifest-allowlist.py`.
+- **Play Release AAB:** 16 `arm64-v8a` `.so` libraries (`16KB_ALIGN_OK`), includes Google Play Services ML Kit OCR, Digital Ink (`libdigitalink.so`), and GenAI Prompt/AICore optional on-device bindings plus opt-in cloud client paths.
+  - **Allowlisted programmatic network hosts (8):** opt-in cloud AI/STT APIs (`api.groq.com`, `api.openai.com`, `api.x.ai`, `generativelanguage.googleapis.com`, `openrouter.ai`, plus user-configured HTTPS custom endpoint; all require explicit per-provider `CloudConsent`) and SHA-256-pinned model/dictionary downloads (`github.com`, `huggingface.co`, `raw.githubusercontent.com`).
+- **FOSS Release AAB:** 15 `arm64-v8a` `.so` libraries (`16KB_ALIGN_OK`), zero Google Play Services / ML Kit / AICore / WorkManager dependencies, zero network permissions (`INTERNET` and `ACCESS_NETWORK_STATE` stripped via `tools:node="remove"`), and **0 programmatic network hosts**.
+- **Both flavors** enforce HTTPS/WSS (`usesCleartextTraffic="false"`), `memtagMode="async"`, and automated CI allowlist checks via `scripts/check-manifest-allowlist.py` and `scripts/check-flavor-network-audit.py`.
