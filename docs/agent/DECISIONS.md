@@ -38,3 +38,17 @@ Chronologisches Protokoll autonomer Entscheidungen ab Phase 0.
 
 - **Kontext:** Neben den expliziten Dateien aus dem Plan existieren Flavor-Implementierungen (`app/src/{play,foss}/java/...`), `util/CoroutineUtils.kt` und getrennte DataStore/Preferences-Dateien in `data/`.
 - **Entscheidung:** Flavor-Kotlin-Dateien folgen ihrem Paket-Eigentümer; Flavor-Manifeste (`app/src/{play,foss}/AndroidManifest.xml`), `util/`, ProGuard-Regeln sowie Schema-/Migrationsänderungen an `TapwingPreferences*` / `StorageMigration.kt` bleiben exklusiv beim `@coordinator`.
+
+---
+
+## Abschlussauftrag `v2.14.0` (`2026-12-29`)
+
+## D14.0 — Phase 0 Handy-Schutz & `force-stop` IME-Verhalten (`2026-12-29`)
+
+- **Kontext:** Auf dem verbundenen HONOR `WKL-AN20` (Android 17 / API 37) ist die Play-App `com.tapwing.keyboard` (`v2.12.1`, `versionCode=34`) als Standard-IME aktiv. `am force-stop com.tapwing.keyboard.debug` setzt Androids aktive IME sofort von der gestoppten `.debug`-IME zurück auf `com.tapwing.keyboard/.ime.TapwingInputMethodService` bzw. `.voice.TapwingVoiceInputMethodService`.
+- **Entscheidung:** Bei allen Gerätetests `com.tapwing.keyboard` niemals deinstallieren, `pm clear`en oder überschreiben; `ime set com.tapwing.keyboard.debug/...` erst **nach** einem `force-stop` / Start setzen, am Ende per `trap` wieder auf `com.tapwing.keyboard/.ime.TapwingInputMethodService` zurücksetzen und `default_input_method` explizit prüfen.
+
+## D14.1 — Exakte Bestandsbasis `v2.13.0` (`2026-12-29`)
+
+- **Befund:** `grep -rn "MinimalToggleRow("` ergibt `55` Zeilen = `54` Aufrufe + `1` Funktionsdefinition (`SettingsRowComponents.kt:245`). `LocalModelCatalog.kt` führt `19` Modelle in `allModels` (`7` Sherpa, `4` Whisper, `6` GGUF-LLM, `2` LiteRT-LM Audio-LLM), zusätzlich `13` separat gepinnte `moonshineModels` und `2` unsichtbare Infrastruktur-Einträge (`neuralSwipeModels`, `vadModels`).
+- **Entscheidung:** Beide Zahlen exakt in `BASELINE.md` dokumentieren; alle Vergleiche für Spur A/B beziehen sich auf diese verifizierten Ausgangswerte.
