@@ -55,7 +55,9 @@ class SwipePreviewBigramAndUndoTest {
             label = editorSnapshot.imeActionLabel,
             insertNewlineDirectly = true
         )
+        @Volatile
         override var uiState: ImeUiState = ImeUiState()
+        @Synchronized
         override fun updateUiState(transform: (ImeUiState) -> ImeUiState) {
             uiState = transform(uiState)
         }
