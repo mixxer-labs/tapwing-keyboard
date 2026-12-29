@@ -137,11 +137,10 @@ class TapwingInputMethodService :
         },
         trigramTableProvider = { locale ->
             val base = KeyboardLocales.baseLang(locale)
-            synchronized(trigramCache) {
-                trigramCache[base] ?: TrigramModel.loadFromAsset(this@TapwingInputMethodService, base).also {
-                    trigramCache[base] = it
-                }
-            }.takeUnless { it.isEmpty }
+            val cached = synchronized(trigramCache) { trigramCache[base] }
+            (cached ?: TrigramModel.loadFromAsset(this@TapwingInputMethodService, base).also { loaded ->
+                synchronized(trigramCache) { if (base !in trigramCache) trigramCache[base] = loaded }
+            }).takeUnless { it.isEmpty }
         }
     ).also { coordinator ->
         coordinator.touchOffsetStoreProvider = {
@@ -149,6 +148,9 @@ class TapwingInputMethodService :
         }
         coordinator.neuralSwipeManagerProvider = {
             getOrCreateNeuralSwipeManager()
+        }
+        coordinator.trigramTableIfLoadedProvider = { locale ->
+            synchronized(trigramCache) { trigramCache[KeyboardLocales.baseLang(locale)] }?.takeUnless { it.isEmpty }
         }
     }
     internal val clipboardController = ClipboardSessionController()
@@ -207,6 +209,7 @@ class TapwingInputMethodService :
 
     override fun onCreate() {
         super.onCreate()
+        ImeStrictMode.installIfDebug()
         savedStateController.performRestore(null)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
 
@@ -339,11 +342,11 @@ class TapwingInputMethodService :
                         }
                     },
                     unloadLocalEngines = {
-                        LocalInferenceEngine.unloadAll()
-                        LocalLlmEngine.unloadAll()
-                        LocalAudioLlmEngine.unloadAll()
-                        SherpaOnnxEngine.unloadAll()
-                        neuralSwipeManager?.unload()
+                        runNativeUnloadSafely("inference") { LocalInferenceEngine.unloadAll() }
+                        runNativeUnloadSafely("llm") { LocalLlmEngine.unloadAll() }
+                        runNativeUnloadSafely("audio-llm") { LocalAudioLlmEngine.unloadAll() }
+                        runNativeUnloadSafely("sherpa") { SherpaOnnxEngine.unloadAll() }
+                        runNativeUnloadSafely("neural-swipe") { neuralSwipeManager?.unload() }
                     }
                 )
             }
@@ -483,20 +486,14 @@ class TapwingInputMethodService :
         super.onTrimMemory(level)
         if (level >= TRIM_MEMORY_BACKGROUND) {
             if (::voiceCoordinator.isInitialized) voiceCoordinator.clearPendingRetryAudio()
-            if (::isolatedAiClient.isInitialized) isolatedAiClient.disconnect()
-            LocalInferenceEngine.unloadAll()
-            LocalLlmEngine.unloadAll()
-            LocalAudioLlmEngine.unloadAll()
-            SherpaOnnxEngine.unloadAll()
+            if (::isolatedAiClient.isInitialized) runNativeUnloadSafely("isolated-ai-disconnect") { isolatedAiClient.disconnect() }
+            unloadNativeEngines()
             if (::offlinePackManager.isInitialized) offlinePackManager.clearMemoryCache()
             if (::staticNgramStore.isInitialized) staticNgramStore.clear()
         } else if (level >= TRIM_MEMORY_UI_HIDDEN || level >= TRIM_MEMORY_RUNNING_LOW) {
             if (::voiceCoordinator.isInitialized) voiceCoordinator.clearPendingRetryAudio()
-            if (::isolatedAiClient.isInitialized) isolatedAiClient.unloadAll()
-            LocalInferenceEngine.unloadWhisper()
-            LocalLlmEngine.unloadAll()
-            LocalAudioLlmEngine.unloadAll()
-            SherpaOnnxEngine.unloadAll()
+            if (::isolatedAiClient.isInitialized) runNativeUnloadSafely("isolated-ai-unload") { isolatedAiClient.unloadAll() }
+            unloadNativeEngines(whisperOnly = true)
         }
     }
 
@@ -550,12 +547,9 @@ class TapwingInputMethodService :
         }
         if (::isolatedAiClient.isInitialized) {
             VoiceCaptureTranscriber.detachIsolatedAiClient(isolatedAiClient)
-            isolatedAiClient.close()
+            runNativeUnloadSafely("isolated-ai-close") { isolatedAiClient.close() }
         }
-        LocalInferenceEngine.unloadAll()
-        LocalLlmEngine.unloadAll()
-        LocalAudioLlmEngine.unloadAll()
-        SherpaOnnxEngine.unloadAll()
+        unloadNativeEngines()
         if (::secureKeyStorage.isInitialized) {
             secureKeyStorage.clearMemoryCache()
         }
@@ -584,6 +578,10 @@ class TapwingInputMethodService :
         val baseLang = KeyboardLocales.baseLang(locale)
         serviceScope.launch(Dispatchers.IO) {
             staticNgramStore.load(baseLang)
+            if (synchronized(trigramCache) { baseLang !in trigramCache }) {
+                val loaded = TrigramModel.loadFromAsset(this@TapwingInputMethodService, baseLang)
+                synchronized(trigramCache) { if (baseLang !in trigramCache) trigramCache[baseLang] = loaded }
+            }
         }
     }
 

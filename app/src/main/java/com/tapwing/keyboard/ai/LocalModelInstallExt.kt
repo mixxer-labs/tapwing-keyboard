@@ -13,7 +13,36 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 
+internal fun LocalModelManager.pauseDownloadImpl(modelId: String) {
+    val spec = LocalModelCatalog.findById(modelId) ?: return
+    val part = if (spec.kind.isSherpa) {
+        File(sherpaModelDirFor(spec).parentFile ?: modelsRoot, "${spec.id}.tar.bz2.part")
+    } else {
+        File(modelFileFor(spec).parentFile, "${spec.fileName}.part")
+    }
+    val pausedMarker = File(part.parentFile, "${part.name}.paused")
+    if (part.isFile) {
+        runCatching { pausedMarker.writeText("1") }
+    }
+    val totalBytes = if (spec.exactSizeBytes > 0L) spec.exactSizeBytes else spec.approxSizeMb * 1_000_000L
+    val downloadedBytes = if (part.isFile) part.length().coerceAtLeast(0L) else 0L
+    val progress = (downloadedBytes.toFloat() / totalBytes.coerceAtLeast(1L).toFloat()).coerceIn(0f, 0.99f)
+    recordPausedState(modelId, PausedDownloadState(progress, downloadedBytes, totalBytes))
+    removeActiveJob(modelId)?.cancel(PauseDownloadException())
+    updateState(modelId, ModelInstallState.NotInstalled)
+}
+
+internal fun LocalModelManager.clearPausedMarker(spec: LocalModelSpec) {
+    val marker = if (spec.kind.isSherpa) {
+        File(sherpaModelDirFor(spec).parentFile ?: modelsRoot, "${spec.id}.tar.bz2.part.paused")
+    } else {
+        File(modelFileFor(spec).parentFile, "${spec.fileName}.part.paused")
+    }
+    marker.delete()
+}
+
 internal suspend fun LocalModelManager.downloadAndInstallSingleFile(spec: LocalModelSpec) {
+    clearPausedMarker(spec)
     val target = modelFileFor(spec)
     val part = File(target.parentFile, "${spec.fileName}.part")
     val maxBytes = if (spec.exactSizeBytes > 0L) spec.exactSizeBytes else spec.approxSizeMb * 1_200_000L
@@ -53,9 +82,17 @@ internal suspend fun LocalModelManager.downloadAndInstallSingleFile(spec: LocalM
         File(part.parentFile, "${part.name}.etag").delete()
         updateState(spec.id, ModelInstallState.Installed(target.absolutePath, target.length()))
     } catch (ce: CancellationException) {
-        part.delete()
-        File(part.parentFile, "${part.name}.etag").delete()
-        updateState(spec.id, ModelInstallState.NotInstalled)
+        if (ce is PauseDownloadException || spec.id in pausedModelIds) {
+            val downloaded = if (part.isFile) part.length().coerceAtLeast(0L) else 0L
+            val prog = (downloaded.toFloat() / maxBytes.coerceAtLeast(1L).toFloat()).coerceIn(0f, 0.99f)
+            recordPausedState(spec.id, PausedDownloadState(prog, downloaded, maxBytes))
+            updateState(spec.id, ModelInstallState.NotInstalled)
+        } else {
+            part.delete()
+            File(part.parentFile, "${part.name}.etag").delete()
+            clearPausedState(spec.id)
+            updateState(spec.id, ModelInstallState.NotInstalled)
+        }
         throw ce
     } catch (se: SecurityException) {
         part.delete()
@@ -71,6 +108,7 @@ internal suspend fun LocalModelManager.downloadAndInstallSingleFile(spec: LocalM
 }
 
 internal suspend fun LocalModelManager.downloadAndInstallSherpa(spec: LocalModelSpec) {
+    clearPausedMarker(spec)
     val targetDir = sherpaModelDirFor(spec)
     val parentDir = targetDir.parentFile ?: modelsRoot
     val archivePart = File(parentDir, "${spec.id}.tar.bz2.part")
@@ -127,10 +165,19 @@ internal suspend fun LocalModelManager.downloadAndInstallSherpa(spec: LocalModel
         }
         updateState(spec.id, ModelInstallState.Installed(targetDir.absolutePath, directorySizeBytes(targetDir)))
     } catch (ce: CancellationException) {
-        archivePart.delete()
-        File(archivePart.parentFile, "${archivePart.name}.etag").delete()
-        extractTmpDir.deleteRecursively()
-        updateState(spec.id, ModelInstallState.NotInstalled)
+        if (ce is PauseDownloadException || spec.id in pausedModelIds) {
+            val downloaded = if (archivePart.isFile) archivePart.length().coerceAtLeast(0L) else 0L
+            val prog = ((downloaded.toFloat() / estBytes.coerceAtLeast(1L).toFloat()) * 0.85f).coerceIn(0f, 0.85f)
+            recordPausedState(spec.id, PausedDownloadState(prog, downloaded, estBytes))
+            extractTmpDir.deleteRecursively()
+            updateState(spec.id, ModelInstallState.NotInstalled)
+        } else {
+            archivePart.delete()
+            File(archivePart.parentFile, "${archivePart.name}.etag").delete()
+            extractTmpDir.deleteRecursively()
+            clearPausedState(spec.id)
+            updateState(spec.id, ModelInstallState.NotInstalled)
+        }
         throw ce
     } catch (se: SecurityException) {
         archivePart.delete()

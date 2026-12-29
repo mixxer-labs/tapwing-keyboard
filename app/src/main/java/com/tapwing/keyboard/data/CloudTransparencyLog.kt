@@ -27,9 +27,15 @@ class CloudTransparencyLog(
 ) {
     private val lock = Any()
     private val buffer = ArrayList<CloudRequestLogEntry>(maxEntries)
+    @Volatile
+    private var clearedBeforeLoad = false
 
     init {
-        loadFromDisk()
+        if (synchronousPersistence) {
+            loadFromDisk()
+        } else {
+            ioExecutor.execute { loadFromDisk() }
+        }
     }
 
     fun record(providerLabel: String, requestKind: String) {
@@ -53,6 +59,7 @@ class CloudTransparencyLog(
     fun entries(): List<CloudRequestLogEntry> = synchronized(lock) { buffer.toList() }
 
     fun clear() {
+        clearedBeforeLoad = true
         synchronized(lock) {
             buffer.clear()
         }
@@ -103,23 +110,34 @@ class CloudTransparencyLog(
 
     private fun loadFromDisk() {
         val file = storageFile ?: return
-        if (!file.isFile) return
+        if (!file.isFile || clearedBeforeLoad) return
         val decoded = EncryptedFileStore.readDecrypted(file, codec) ?: return
         val arr = runCatching { JSONArray(decoded.plaintext) }.getOrNull() ?: return
-        synchronized(lock) {
-            buffer.clear()
-            for (i in 0 until minOf(arr.length(), maxEntries)) {
-                val obj = arr.optJSONObject(i) ?: continue
-                val ts = obj.optLong("ts", 0L)
-                val p = sanitizeLabel(obj.optString("p"))
-                val k = sanitizeLabel(obj.optString("k"))
-                if (ts > 0L && p.isNotEmpty() && k.isNotEmpty()) {
-                    buffer += CloudRequestLogEntry(timestampMs = ts, providerLabel = p, requestKind = k)
-                }
+        val loaded = ArrayList<CloudRequestLogEntry>(minOf(arr.length(), maxEntries))
+        for (i in 0 until minOf(arr.length(), maxEntries)) {
+            val obj = arr.optJSONObject(i) ?: continue
+            val ts = obj.optLong("ts", 0L)
+            val p = sanitizeLabel(obj.optString("p"))
+            val k = sanitizeLabel(obj.optString("k"))
+            if (ts > 0L && p.isNotEmpty() && k.isNotEmpty()) {
+                loaded += CloudRequestLogEntry(timestampMs = ts, providerLabel = p, requestKind = k)
             }
         }
-        if (decoded.wasLegacyPlaintext) {
-            persistSnapshot(entries())
+        var shouldReencrypt = false
+        val mergedSnapshot = synchronized(lock) {
+            if (clearedBeforeLoad) return
+            val existing = buffer.toList()
+            buffer.clear()
+            buffer.addAll(existing)
+            for (entry in loaded) {
+                if (buffer.size >= maxEntries) break
+                buffer.add(entry)
+            }
+            shouldReencrypt = decoded.wasLegacyPlaintext
+            buffer.toList()
+        }
+        if (shouldReencrypt) {
+            persistSnapshot(mergedSnapshot)
         }
     }
 

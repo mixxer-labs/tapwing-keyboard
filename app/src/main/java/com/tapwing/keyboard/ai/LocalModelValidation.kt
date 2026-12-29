@@ -2,8 +2,17 @@
 
 package com.tapwing.keyboard.ai
 
+import kotlinx.coroutines.CancellationException
 import java.io.File
 import java.net.URL
+
+data class PausedDownloadState(
+    val progress: Float,
+    val downloadedBytes: Long,
+    val totalBytes: Long
+)
+
+internal class PauseDownloadException : CancellationException("Download paused")
 
 sealed interface ModelInstallState {
     data object NotInstalled : ModelInstallState

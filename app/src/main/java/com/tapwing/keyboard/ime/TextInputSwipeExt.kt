@@ -122,7 +122,8 @@ internal fun TextInputCoordinator.handleSwipePreviewImpl(
         editor.isPasswordField ||
         editor.isEmailField ||
         !editor.interactiveTypingAllowed ||
-        !prefs.glideTypingEnabled
+        !prefs.glideTypingEnabled ||
+        SwipeGestureDecoder.isLikelyAccidentalTapGlide(points, keyCenters)
     ) {
         return
     }
@@ -194,6 +195,12 @@ internal fun TextInputCoordinator.handleSwipeWordImpl(host: TextInputHost, targe
     val prefs = host.currentPrefs
     val editor = host.editorSnapshot
     if (!editor.interactiveTypingAllowed || !prefs.glideTypingEnabled) return
+    if (SwipeGestureDecoder.isLikelyAccidentalTapGlide(points, keyCenters)) {
+        swipePreviewJob?.cancel()
+        swipePreviewJob = null
+        lastSwipePreviewCache = null
+        return
+    }
     swipePreviewJob?.cancel()
     swipePreviewJob = null
     swipeCommitJob?.cancel()
@@ -391,8 +398,12 @@ internal fun TextInputCoordinator.commitSwipeWordImpl(
         )
     }
 
-    refreshContextAndSuggestions(host, target)
     if (candidates.size > 1) {
+        // Keep post-swipe 1-tap alternative chips intact instead of letting an async
+        // next-word refresh overwrite them immediately after commit.
+        suggestionJob?.cancel()
+        suggestionJob = null
+        suggestionGeneration.incrementAndGet()
         host.updateUiState {
             it.copy(
                 suggestions = candidates.drop(1).map { alt ->
@@ -405,6 +416,8 @@ internal fun TextInputCoordinator.commitSwipeWordImpl(
                 isTyping = true
             )
         }
+    } else {
+        refreshContextAndSuggestions(host, target)
     }
 }
 

@@ -361,6 +361,47 @@ internal fun SwipeGestureDecoder.computePathLength(points: List<SwipePoint>): Fl
 }
 
 /**
+ * Detects accidental finger-slips during fast tapping that should not decode as a glide word:
+ * - Micro-drift that never leaves a 0.55-key-width radius of the start point and has total
+ *   travel < 0.70 key widths (geometrically impossible to visit two distinct keys).
+ * - Ultra-brief same-key rollover slip (duration in 1..45 ms, max displacement < 0.85 key
+ *   widths, starting and ending on the exact same nearest key).
+ *
+ * Real short 2-letter swipes (e.g. "in", "es") travel >= 0.9 key widths to a different key,
+ * and same-start-end words (e.g. "that", "ende") exceed 1.5 key widths of max displacement.
+ */
+internal fun SwipeGestureDecoder.isLikelyAccidentalTapGlideImpl(
+    points: List<SwipePoint>,
+    keyCenters: List<KeyCenter>
+): Boolean {
+    if (points.size < 2 || keyCenters.isEmpty()) return true
+    val avgKeyGap = estimateKeyWidth(keyCenters).coerceAtLeast(1e-3f)
+    val start = points.first()
+    var maxDisp = 0f
+    var totalLen = 0f
+    var prev = start
+    for (i in 1 until points.size) {
+        val cur = points[i]
+        totalLen += hypot(cur.x - prev.x, cur.y - prev.y)
+        val disp = hypot(cur.x - start.x, cur.y - start.y)
+        if (disp > maxDisp) maxDisp = disp
+        prev = cur
+    }
+    if (maxDisp < avgKeyGap * 0.55f && totalLen < avgKeyGap * 0.70f) {
+        return true
+    }
+    val durationMs = points.last().timestampMs - start.timestampMs
+    if (durationMs in 1L..45L && maxDisp < avgKeyGap * 0.85f) {
+        val startKey = nearestKeys(start, keyCenters, count = 1).firstOrNull()?.first
+        val endKey = nearestKeys(points.last(), keyCenters, count = 1).firstOrNull()?.first
+        if (startKey != null && startKey == endKey) {
+            return true
+        }
+    }
+    return false
+}
+
+/**
  * Fast Sakoe-Chiba banded Dynamic Time Warping distance normalized by path length,
  * using reusable ThreadLocal scratch buffers for zero per-candidate heap allocations.
  */

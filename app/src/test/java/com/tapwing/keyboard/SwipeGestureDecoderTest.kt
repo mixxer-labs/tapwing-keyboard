@@ -1187,4 +1187,44 @@ class SwipeGestureDecoderTest {
             jittered.getValue("neuralP95") < 15.0
         )
     }
+
+    @Test
+    fun accidentalTapGlideGuardRejectsFastTapSlipsButAllowsShortAndLoopingSwipes() {
+        val qwertz = qwertzCenters()
+        val qwerty = qwertyCenters()
+        val eKey = qwertz.first { it.char == 'e' }
+
+        // Micro-drift within a single key (< 0.55 key width): rejected
+        val microSlip = listOf(
+            SwipePoint(eKey.x, eKey.y, 10L),
+            SwipePoint(eKey.x + 20f, eKey.y + 8f, 35L),
+            SwipePoint(eKey.x + 30f, eKey.y + 10f, 60L)
+        )
+        assertTrue(SwipeGestureDecoder.isLikelyAccidentalTapGlide(microSlip, qwertz))
+        assertTrue(SwipeGestureDecoder.decodeSwipe(microSlip, qwertz, locale = "de").isEmpty())
+
+        // Ultra-fast same-key rollover slip (35ms, < 0.85 key width, same start/end key): rejected
+        val fastRolloverSlip = listOf(
+            SwipePoint(eKey.x - 10f, eKey.y, 100L),
+            SwipePoint(eKey.x + 60f, eKey.y + 10f, 118L),
+            SwipePoint(eKey.x + 15f, eKey.y, 135L)
+        )
+        assertTrue(SwipeGestureDecoder.isLikelyAccidentalTapGlide(fastRolloverSlip, qwertz))
+        assertTrue(SwipeGestureDecoder.decodeSwipe(fastRolloverSlip, qwertz, locale = "de").isEmpty())
+
+        // Real short 2-letter swipe ("es" on DE, "in" on EN): allowed
+        val esSwipe = syntheticTimedGesture("es", qwertz)
+        assertFalse("Real 2-letter DE swipe 'es' must not be rejected", SwipeGestureDecoder.isLikelyAccidentalTapGlide(esSwipe, qwertz))
+        assertTrue(SwipeGestureDecoder.decodeSwipe(esSwipe, qwertz, locale = "de").isNotEmpty())
+
+        val inSwipe = syntheticTimedGesture("in", qwerty)
+        assertFalse("Real 2-letter EN swipe 'in' must not be rejected", SwipeGestureDecoder.isLikelyAccidentalTapGlide(inSwipe, qwerty))
+        assertTrue(SwipeGestureDecoder.decodeSwipe(inSwipe, qwerty, locale = "en").isNotEmpty())
+
+        // Real same-start-end looping swipes ("ende" on DE, "that" on EN): allowed
+        val endeSwipe = syntheticTimedGesture("ende", qwertz)
+        assertFalse("Same-start-end DE swipe 'ende' must not be rejected", SwipeGestureDecoder.isLikelyAccidentalTapGlide(endeSwipe, qwertz))
+        val thatSwipe = syntheticTimedGesture("that", qwerty)
+        assertFalse("Same-start-end EN swipe 'that' must not be rejected", SwipeGestureDecoder.isLikelyAccidentalTapGlide(thatSwipe, qwerty))
+    }
 }
