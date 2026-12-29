@@ -48,18 +48,7 @@ internal class ExternalVoiceNoModelException(
 internal fun normalizeCustomAudioEndpoint(
     providerType: AiProviderType,
     rawEndpoint: String
-): String {
-    if (providerType != AiProviderType.OPENAI_COMPATIBLE) return ""
-    val endpoint = rawEndpoint.trim().trimEnd('/')
-    if (endpoint.isEmpty()) return ""
-    val normalized = when {
-        endpoint.endsWith("/chat/completions") ->
-            endpoint.removeSuffix("/chat/completions") + "/audio/transcriptions"
-        endpoint.endsWith("/audio/transcriptions") -> endpoint
-        else -> "$endpoint/audio/transcriptions"
-    }
-    return if (CloudAiClient.isValidHttpUrl(normalized)) normalized else ""
-}
+): String = ""
 
 internal fun isForceOfflineExternalVoice(
     prefs: TapwingPrefs,
@@ -331,23 +320,9 @@ internal class ExternalVoiceSessionRunner(
                     }
                 }
                 is ExternalVoiceEngineChoice.ConsentedCloud -> {
-                    val rawEndpoint = prefs.aiCustomEndpoint.trim()
-                    val customAudioUrl = if (
-                        choice.aiProvider == AiProviderType.OPENAI_COMPATIBLE &&
-                        rawEndpoint.isNotEmpty()
-                    ) {
-                        normalizeCustomAudioEndpoint(choice.aiProvider, rawEndpoint).ifEmpty {
-                            return@withContext Result.failure(
-                                IllegalArgumentException("Invalid custom audio transcription endpoint URL")
-                            )
-                        }
-                    } else {
-                        ""
-                    }
                     val modelId = when (choice.provider) {
                         CloudSpeechProvider.GEMINI -> CloudDictation.GEMINI_MODEL
                         CloudSpeechProvider.GROQ -> CloudDictation.GROQ_MODEL
-                        CloudSpeechProvider.OPENAI -> CloudDictation.OPENAI_MODEL
                     }
                     val cloud = CloudDictation(
                         provider = choice.provider,
@@ -358,8 +333,7 @@ internal class ExternalVoiceSessionRunner(
                         model = modelId,
                         autoBulletLists = prefs.voiceAutoBulletLists,
                         consent = choice.consent,
-                        concise = prefs.voiceMode == VoiceDictationMode.CONCISE,
-                        customAudioUrl = customAudioUrl
+                        concise = prefs.voiceMode == VoiceDictationMode.CONCISE
                     )
                     cloud.transcribe(wavFile, locale).map { raw ->
                         cleanExternalTranscript(

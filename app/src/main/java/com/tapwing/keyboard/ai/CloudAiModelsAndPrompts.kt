@@ -188,23 +188,6 @@ object ConnectionPreWarmer {
         when (provider) {
             AiProviderType.GROQ_API -> "https://api.groq.com/"
             AiProviderType.GEMINI_API -> "https://generativelanguage.googleapis.com/"
-            AiProviderType.XAI_API -> "https://api.x.ai/"
-            AiProviderType.OPENROUTER_API -> "https://openrouter.ai/"
-            AiProviderType.OPENAI_COMPATIBLE -> {
-                val endpoint = customEndpoint.trim()
-                if (endpoint.isEmpty()) {
-                    "https://api.openai.com/"
-                } else {
-                    runCatching {
-                        val url = java.net.URL(endpoint)
-                        if (url.protocol.equals("https", ignoreCase = true) && url.host.isNotBlank()) {
-                            "https://${url.host}/"
-                        } else {
-                            null
-                        }
-                    }.getOrNull()
-                }
-            }
             else -> null
         }
 
@@ -253,57 +236,4 @@ internal suspend fun CloudAiClient.callGroq(apiKey: String, model: String, parts
         if (fallbackResult is CloudAiResult.Success) return fallbackResult
     }
     return primaryResult
-}
-
-internal suspend fun CloudAiClient.callOpenRouter(apiKey: String, model: String, parts: CloudPromptParts, fastMode: Boolean): CloudAiResult {
-    val cleanModel = model.trim().ifEmpty { AiModelCatalog.defaultTextModelFor(AiProviderType.OPENROUTER_API) }
-    return this.callOpenAiCompatible(
-        apiKey = apiKey,
-        model = cleanModel,
-        endpoint = CloudAiClient.OPENROUTER_ENDPOINT,
-        parts = parts,
-        fastMode = fastMode,
-        label = "OpenRouter ($cleanModel)",
-        extraHeaders = mapOf(
-            "HTTP-Referer" to CloudAiClient.OPENROUTER_REFERER,
-            "X-Title" to "Tapwing Keyboard"
-        ),
-        rateLimitKey = "OPENROUTER_API"
-    )
-}
-
-internal suspend fun CloudAiClient.callXai(apiKey: String, model: String, parts: CloudPromptParts, fastMode: Boolean): CloudAiResult {
-    val cleanModel = model.trim().ifEmpty { AiModelCatalog.defaultTextModelFor(AiProviderType.XAI_API) }
-    return this.callOpenAiCompatible(
-        apiKey = apiKey,
-        model = cleanModel,
-        endpoint = CloudAiClient.XAI_ENDPOINT,
-        parts = parts,
-        fastMode = fastMode,
-        label = "Grok ($cleanModel)",
-        rateLimitKey = "XAI_API"
-    )
-}
-
-internal suspend fun CloudAiClient.callOpenAi(
-    apiKey: String,
-    model: String,
-    customEndpoint: String,
-    parts: CloudPromptParts,
-    fastMode: Boolean
-): CloudAiResult {
-    val cleanModel = model.trim().ifEmpty { AiModelCatalog.defaultTextModelFor(AiProviderType.OPENAI_COMPATIBLE) }
-    val base = customEndpoint.trim().ifEmpty { CloudAiClient.OPENAI_ENDPOINT }
-    if (!isValidHttpUrl(base)) {
-        return CloudAiResult.Failure("Invalid custom endpoint URL (HTTPS required; HTTP only for localhost)")
-    }
-    return this.callOpenAiCompatible(
-        apiKey = apiKey,
-        model = cleanModel,
-        endpoint = base,
-        parts = parts,
-        fastMode = fastMode,
-        label = "API ($cleanModel)",
-        rateLimitKey = "OPENAI_COMPATIBLE"
-    )
 }

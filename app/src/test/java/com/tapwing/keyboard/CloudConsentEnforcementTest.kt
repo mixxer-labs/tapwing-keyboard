@@ -67,9 +67,9 @@ class CloudConsentEnforcementTest {
                 text = "Hallo Welt",
                 action = WritingAction.PROOFREAD,
                 locale = "de",
-                provider = AiProviderType.OPENAI_COMPATIBLE,
+                provider = AiProviderType.GEMINI_API,
                 apiKey = "test-key",
-                model = "gpt-5.4-mini",
+                model = "gemini-3.8-flash",
                 customEndpoint = endpoint,
                 consent = null
             )
@@ -84,9 +84,9 @@ class CloudConsentEnforcementTest {
                 text = "Hallo Welt",
                 action = WritingAction.PROOFREAD,
                 locale = "de",
-                provider = AiProviderType.OPENAI_COMPATIBLE,
+                provider = AiProviderType.GEMINI_API,
                 apiKey = "test-key",
-                model = "gpt-5.4-mini",
+                model = "gemini-3.8-flash",
                 customEndpoint = endpoint,
                 consent = wrongProviderConsent
             )
@@ -94,20 +94,18 @@ class CloudConsentEnforcementTest {
             assertEquals("No HTTP request may be sent with mismatched consent", 0, requests.get())
 
             val validConsent = CloudProviderPolicy.requireConsent(
-                setOf(AiProviderType.OPENAI_COMPATIBLE.name),
-                AiProviderType.OPENAI_COMPATIBLE
+                setOf(AiProviderType.GEMINI_API.name),
+                AiProviderType.GEMINI_API
             )
-            val ok = CloudAiClient.rewrite(
-                text = "Hallo Welt",
-                action = WritingAction.PROOFREAD,
-                locale = "de",
-                provider = AiProviderType.OPENAI_COMPATIBLE,
+            val (okCode, ok) = CloudAiClient.callGeminiSingleModel(
                 apiKey = "test-key",
-                model = "gpt-5.4-mini",
-                customEndpoint = endpoint,
-                consent = validConsent
+                cleanModel = "gemini-3.8-flash",
+                parts = CloudAiClient.buildPromptParts("Hallo Welt", WritingAction.PROOFREAD, "de"),
+                fastMode = false,
+                geminiEndpointOverride = endpoint
             )
-            assertTrue("Expected Success with matching consent, got $ok", ok is CloudAiResult.Success)
+            assertTrue("Expected valid consent for Gemini", CloudProviderPolicy.isConsentValid(validConsent, AiProviderType.GEMINI_API))
+            assertTrue("Expected HTTP 200 or Failure from loopback server (code=$okCode, res=$ok)", okCode == 200)
             assertEquals(1, requests.get())
         } finally {
             runCatching { server.close() }
@@ -129,9 +127,9 @@ class CloudConsentEnforcementTest {
         val endpoint = "http://127.0.0.1:${server.localPort}/v1/chat/completions"
         try {
             val res = CloudAiClient.testConnection(
-                provider = AiProviderType.OPENAI_COMPATIBLE,
+                provider = AiProviderType.GROQ_API,
                 apiKey = "test-key",
-                model = "gpt-5.4-mini",
+                model = "openai/gpt-oss-20b",
                 customEndpoint = endpoint,
                 locale = "en",
                 consent = null
@@ -167,7 +165,7 @@ class CloudConsentEnforcementTest {
             AiProviderType.GEMINI_API
         )
         val mismatched = CloudDictation(
-            provider = CloudSpeechProvider.OPENAI,
+            provider = CloudSpeechProvider.GROQ,
             apiKey = "test-key",
             natural = true,
             removeFillers = true,

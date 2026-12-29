@@ -145,10 +145,6 @@ class DictationModeMappingTest {
             pipelineMode = SttPipelineMode.CUSTOM_BYOK
         )
         assertEquals(SimpleVoiceMode.CUSTOM_CLOUD_KEY, DictationModeMapping.voiceModeFor(byok))
-        assertEquals(
-            AiProviderType.OPENAI_COMPATIBLE,
-            DictationModeMapping.preferredCloudProviderFor(byok)
-        )
         // Enum stays strictly 3 primary options.
         assertEquals(3, SimpleVoiceMode.entries.size)
     }
@@ -329,7 +325,7 @@ class DictationModeMappingTest {
         assertEquals(
             SimpleCleanupMode.CLOUD,
             DictationModeMapping.cleanupModeFor(
-                TapwingPrefs(cleanupProvider = AiProviderType.OPENAI_COMPATIBLE)
+                TapwingPrefs(cleanupProvider = AiProviderType.GEMINI_API)
             )
         )
     }

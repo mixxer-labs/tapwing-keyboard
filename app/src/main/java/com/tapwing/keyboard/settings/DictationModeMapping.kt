@@ -94,7 +94,6 @@ internal object DictationModeMapping {
         fallbackProvider: AiProviderType = AiProviderType.GEMINI_API
     ): AiProviderType = when {
         prefs.sttPipelineMode == SttPipelineMode.RAMBLER_DIRECT_AUDIO -> AiProviderType.GEMINI_API
-        prefs.sttPipelineMode == SttPipelineMode.CUSTOM_BYOK -> AiProviderType.OPENAI_COMPATIBLE
         CloudProviderPolicy.isCloudProvider(prefs.dictationProvider) -> prefs.dictationProvider
         CloudProviderPolicy.isCloudProvider(prefs.cleanupProvider) -> prefs.cleanupProvider
         CloudProviderPolicy.isCloudProvider(fallbackProvider) -> fallbackProvider

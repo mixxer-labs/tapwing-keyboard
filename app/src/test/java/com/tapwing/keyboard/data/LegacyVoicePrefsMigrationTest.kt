@@ -75,8 +75,9 @@ class LegacyVoicePrefsMigrationTest {
                 sttPipelineMode = SttPipelineMode.RAMBLER_DIRECT_AUDIO
             )
         )
+        // Removed CUSTOM_BYOK falls back to AUTOMATIC (local-first, no silent cloud override)
         assertEquals(
-            VoiceProcessingMode.BEST_QUALITY,
+            VoiceProcessingMode.AUTOMATIC,
             TapwingPreferencesRepository.migrateVoiceProcessingMode(
                 explicitRaw = null,
                 voiceEngine = VoiceEngineMode.AUTO_LOCAL_FIRST,
@@ -133,16 +134,24 @@ class LegacyVoicePrefsMigrationTest {
             TapwingPreferencesRepository.resolveLegacyDictationProvider(null, AiProviderType.GEMINI_API)
         )
         assertEquals(
-            AiProviderType.OPENAI_COMPATIBLE,
-            TapwingPreferencesRepository.resolveLegacyDictationProvider(null, AiProviderType.OPENAI_COMPATIBLE)
+            AiProviderType.LOCAL_RULES,
+            TapwingPreferencesRepository.resolveLegacyDictationProvider("OPENAI_COMPATIBLE", AiProviderType.LOCAL_RULES)
         )
         assertEquals(
-            AiProviderType.GROQ_API,
+            AiProviderType.LOCAL_RULES,
             TapwingPreferencesRepository.resolveLegacyDictationProvider(null, AiProviderType.LOCAL_RULES)
         )
         assertEquals(
-            AiProviderType.OPENROUTER_API,
+            AiProviderType.LOCAL_RULES,
             TapwingPreferencesRepository.resolveLegacyDictationProvider("openrouter_api", AiProviderType.GEMINI_API)
+        )
+        assertEquals(
+            AiProviderType.LOCAL_RULES,
+            TapwingPreferencesRepository.resolveLegacyDictationProvider("XAI_API", AiProviderType.GROQ_API)
+        )
+        assertEquals(
+            AiProviderType.GROQ_API,
+            TapwingPreferencesRepository.resolveLegacyDictationProvider("GROQ_API", AiProviderType.LOCAL_RULES)
         )
         assertEquals(
             AiProviderType.GEMINI_API,
@@ -157,7 +166,7 @@ class LegacyVoicePrefsMigrationTest {
             TapwingPreferencesRepository.resolveLegacyCleanupModel(
                 explicitModel = "my-custom-vllm-model",
                 aiModel = "gemini-2.5-flash",
-                cleanupProvider = AiProviderType.OPENAI_COMPATIBLE
+                cleanupProvider = AiProviderType.GROQ_API
             )
         )
         assertEquals(
@@ -269,7 +278,7 @@ class LegacyVoicePrefsMigrationTest {
         dataStore.edit { mutable ->
             mutable[TapwingPreferencesRepository.Keys.STT_PIPELINE_MODE] = SttPipelineMode.RAMBLER_DIRECT_AUDIO.name
             mutable[TapwingPreferencesRepository.Keys.VOICE_MODE] = "STANDARD"
-            mutable[TapwingPreferencesRepository.Keys.AI_PROVIDER] = AiProviderType.OPENAI_COMPATIBLE.name
+            mutable[TapwingPreferencesRepository.Keys.AI_PROVIDER] = AiProviderType.GROQ_API.name
             mutable[TapwingPreferencesRepository.Keys.AI_MODEL] = "my-local-model"
         }
 
@@ -281,7 +290,7 @@ class LegacyVoicePrefsMigrationTest {
         )
         assertEquals("BEST_QUALITY", persisted[TapwingPreferencesRepository.Keys.VOICE_PROCESSING_MODE])
         assertEquals("VERBATIM", persisted[TapwingPreferencesRepository.Keys.VOICE_MODE])
-        assertEquals("OPENAI_COMPATIBLE", persisted[TapwingPreferencesRepository.Keys.DICTATION_PROVIDER])
+        assertEquals("LOCAL_RULES", persisted[TapwingPreferencesRepository.Keys.DICTATION_PROVIDER])
         assertEquals("my-local-model", persisted[TapwingPreferencesRepository.Keys.CLEANUP_MODEL])
         assertEquals(false, persisted[TapwingPreferencesRepository.Keys.HAPTIC_FEEDBACK])
     }
@@ -321,7 +330,7 @@ class LegacyVoicePrefsMigrationTest {
             aiCustomEndpoint = "https://my-host.local/v1",
             aiFallbackProvider = AiProviderType.LOCAL_RULES,
             aiFallbackModel = "rules-fallback",
-            dictationProvider = AiProviderType.OPENAI_COMPATIBLE,
+            dictationProvider = AiProviderType.GROQ_API,
             dictationModel = "custom-asr-v1",
             dictationFallbackProvider = AiProviderType.LOCAL_LLM,
             dictationFallbackModel = "fallback-asr",

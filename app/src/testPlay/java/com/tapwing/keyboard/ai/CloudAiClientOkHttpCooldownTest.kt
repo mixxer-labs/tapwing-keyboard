@@ -181,38 +181,33 @@ class CloudAiClientOkHttpCooldownTest {
                 extraHeaders = mapOf("Retry-After" to "15")
             )
         }.use { server ->
-            val consent = CloudProviderPolicy.requireConsent(
-                setOf(AiProviderType.OPENAI_COMPATIBLE.name),
-                AiProviderType.OPENAI_COMPATIBLE
-            )
             val endpoint = "${server.baseUrl}/v1/chat/completions"
+            val parts = CloudAiClient.buildPromptParts("Hallo Welt", WritingAction.PROOFREAD, "de")
 
-            val first = CloudAiClient.rewrite(
-                text = "Hallo Welt",
-                action = WritingAction.PROOFREAD,
-                locale = "de",
-                provider = AiProviderType.OPENAI_COMPATIBLE,
+            val (_, first) = CloudAiClient.callOpenAiCompatibleWithStatus(
                 apiKey = "sk-test-429",
-                model = "gpt-5.4-mini",
-                customEndpoint = endpoint,
-                consent = consent
+                model = CloudAiClient.DEFAULT_GROQ_MODEL,
+                endpoint = endpoint,
+                parts = parts,
+                fastMode = false,
+                label = "Groq",
+                rateLimitKey = AiProviderType.GROQ_API.name
             )
             assertTrue("Expected Failure on 429, got $first", first is CloudAiResult.Failure)
             assertTrue(
-                "Expected cooldown to be recorded for OPENAI_COMPATIBLE",
-                CloudRateLimitTracker.shared.isCoolingDown(AiProviderType.OPENAI_COMPATIBLE.name)
+                "Expected cooldown to be recorded for GROQ_API",
+                CloudRateLimitTracker.shared.isCoolingDown(AiProviderType.GROQ_API.name)
             )
             assertEquals("Retry loop must not hammer a 429 cooled-down provider", 1, server.requestCount.get())
 
-            val second = CloudAiClient.rewrite(
-                text = "Hallo Welt",
-                action = WritingAction.PROOFREAD,
-                locale = "de",
-                provider = AiProviderType.OPENAI_COMPATIBLE,
+            val (_, second) = CloudAiClient.callOpenAiCompatibleWithStatus(
                 apiKey = "sk-test-429",
-                model = "gpt-5.4-mini",
-                customEndpoint = endpoint,
-                consent = consent
+                model = CloudAiClient.DEFAULT_GROQ_MODEL,
+                endpoint = endpoint,
+                parts = parts,
+                fastMode = false,
+                label = "Groq",
+                rateLimitKey = AiProviderType.GROQ_API.name
             )
             assertTrue("Expected fast-fail Failure during cooldown, got $second", second is CloudAiResult.Failure)
             val msg = (second as CloudAiResult.Failure).message
@@ -234,19 +229,14 @@ class CloudAiClientOkHttpCooldownTest {
                     extraHeaders = mapOf("Location" to "${target.baseUrl}/evil")
                 )
             }.use { redirector ->
-                val consent = CloudProviderPolicy.requireConsent(
-                    setOf(AiProviderType.OPENAI_COMPATIBLE.name),
-                    AiProviderType.OPENAI_COMPATIBLE
-                )
-                val openAiRes = CloudAiClient.rewrite(
-                    text = "Test redirect",
-                    action = WritingAction.PROOFREAD,
-                    locale = "en",
-                    provider = AiProviderType.OPENAI_COMPATIBLE,
+                val (_, openAiRes) = CloudAiClient.callOpenAiCompatibleWithStatus(
                     apiKey = "sk-redirect",
-                    model = "gpt-5.4-mini",
-                    customEndpoint = "${redirector.baseUrl}/v1/chat/completions",
-                    consent = consent
+                    model = CloudAiClient.DEFAULT_GROQ_MODEL,
+                    endpoint = "${redirector.baseUrl}/v1/chat/completions",
+                    parts = CloudPromptParts("sys", "usr"),
+                    fastMode = false,
+                    label = "Groq",
+                    rateLimitKey = AiProviderType.GROQ_API.name
                 )
                 assertTrue("Expected Failure on 302, got $openAiRes", openAiRes is CloudAiResult.Failure)
                 assertTrue(
@@ -304,19 +294,14 @@ class CloudAiClientOkHttpCooldownTest {
             out.write("0\r\n\r\n".toByteArray(StandardCharsets.UTF_8))
             out.flush()
         }.use { server ->
-            val consent = CloudProviderPolicy.requireConsent(
-                setOf(AiProviderType.OPENAI_COMPATIBLE.name),
-                AiProviderType.OPENAI_COMPATIBLE
-            )
-            val result = CloudAiClient.rewrite(
-                text = "Huge payload test",
-                action = WritingAction.PROOFREAD,
-                locale = "en",
-                provider = AiProviderType.OPENAI_COMPATIBLE,
+            val (_, result) = CloudAiClient.callOpenAiCompatibleWithStatus(
                 apiKey = "sk-cap",
-                model = "gpt-5.4-mini",
-                customEndpoint = "${server.baseUrl}/v1/chat/completions",
-                consent = consent
+                model = CloudAiClient.DEFAULT_GROQ_MODEL,
+                endpoint = "${server.baseUrl}/v1/chat/completions",
+                parts = CloudPromptParts("sys", "usr"),
+                fastMode = false,
+                label = "Groq",
+                rateLimitKey = AiProviderType.GROQ_API.name
             )
             assertTrue("Expected oversize response Failure, got $result", result is CloudAiResult.Failure)
             val msg = (result as CloudAiResult.Failure).message
@@ -334,22 +319,17 @@ class CloudAiClientOkHttpCooldownTest {
             releaseServer.await(10, TimeUnit.SECONDS)
             writeResponse(socket, "200 OK", """{"choices":[{"message":{"content":"Too late"}}]}""")
         }.use { server ->
-            val consent = CloudProviderPolicy.requireConsent(
-                setOf(AiProviderType.OPENAI_COMPATIBLE.name),
-                AiProviderType.OPENAI_COMPATIBLE
-            )
             var caughtCancellation = false
             val job = launch(Dispatchers.IO) {
                 try {
-                    CloudAiClient.rewrite(
-                        text = "Slow request",
-                        action = WritingAction.PROOFREAD,
-                        locale = "en",
-                        provider = AiProviderType.OPENAI_COMPATIBLE,
+                    CloudAiClient.callOpenAiCompatibleWithStatus(
                         apiKey = "sk-cancel",
-                        model = "gpt-5.4-mini",
-                        customEndpoint = "${server.baseUrl}/v1/chat/completions",
-                        consent = consent
+                        model = CloudAiClient.DEFAULT_GROQ_MODEL,
+                        endpoint = "${server.baseUrl}/v1/chat/completions",
+                        parts = CloudPromptParts("sys", "usr"),
+                        fastMode = false,
+                        label = "Groq",
+                        rateLimitKey = AiProviderType.GROQ_API.name
                     )
                 } catch (ce: CancellationException) {
                     caughtCancellation = true
@@ -392,20 +372,15 @@ class CloudAiClientOkHttpCooldownTest {
                 )
             }
         }.use { server ->
-            // OpenAI-compatible path via rewrite + Authorization header check
-            val openAiConsent = CloudProviderPolicy.requireConsent(
-                setOf(AiProviderType.OPENAI_COMPATIBLE.name),
-                AiProviderType.OPENAI_COMPATIBLE
-            )
-            val openAiRes = CloudAiClient.rewrite(
-                text = "hallo welt",
-                action = WritingAction.PROOFREAD,
-                locale = "de",
-                provider = AiProviderType.OPENAI_COMPATIBLE,
+            // Groq/OpenAI-compatible path via internal test seam + Authorization header check
+            val (_, openAiRes) = CloudAiClient.callOpenAiCompatibleWithStatus(
                 apiKey = "sk-openai-header-check",
-                model = "gpt-5.4-mini",
-                customEndpoint = "${server.baseUrl}/v1/chat/completions",
-                consent = openAiConsent
+                model = CloudAiClient.DEFAULT_GROQ_MODEL,
+                endpoint = "${server.baseUrl}/v1/chat/completions",
+                parts = CloudPromptParts("sys", "usr"),
+                fastMode = false,
+                label = "Groq",
+                rateLimitKey = AiProviderType.GROQ_API.name
             )
             assertTrue("Expected OpenAI Success, got $openAiRes", openAiRes is CloudAiResult.Success)
             assertEquals("Bereinigter OpenAI-Text", (openAiRes as CloudAiResult.Success).text)
@@ -421,14 +396,14 @@ class CloudAiClientOkHttpCooldownTest {
                 parts = CloudPromptParts("sys", "usr"),
                 fastMode = false,
                 label = "Custom",
-                extraHeaders = mapOf("HTTP-Referer" to CloudAiClient.OPENROUTER_REFERER),
+                extraHeaders = mapOf("X-Tapwing-Test" to "tapwing-header-check"),
                 rateLimitKey = ""
             )
             assertEquals(200, extraStatus)
             assertTrue(extraRes is CloudAiResult.Success)
             assertEquals(
-                CloudAiClient.OPENROUTER_REFERER,
-                server.lastRequest.get()?.headers?.get("http-referer")
+                "tapwing-header-check",
+                server.lastRequest.get()?.headers?.get("x-tapwing-test")
             )
 
             // Gemini path via internal test seam + x-goog-api-key header check
@@ -489,21 +464,21 @@ class CloudAiClientOkHttpCooldownTest {
         LocalHttpServer { socket, _ ->
             writeResponse(socket, "200 OK", """{"choices":[{"message":{"content":"Should not be called"}}]}""")
         }.use { server ->
-            CloudRateLimitTracker.shared.recordRateLimited(AiProviderType.OPENAI_COMPATIBLE.name, 30_000L)
+            CloudRateLimitTracker.shared.recordRateLimited(AiProviderType.GEMINI_API.name, 30_000L)
             val storage = fakeSecureKeyStorage(
                 mapOf(
-                    AiProviderType.OPENAI_COMPATIBLE to "sk-primary",
+                    AiProviderType.GEMINI_API to "sk-primary",
                     AiProviderType.GROQ_API to "sk-unconsented-fallback"
                 )
             )
             val prefs = TapwingPrefs(
                 activeLocale = "en",
-                aiProvider = AiProviderType.OPENAI_COMPATIBLE,
-                aiModel = "gpt-5.4-mini",
+                aiProvider = AiProviderType.GEMINI_API,
+                aiModel = "gemini-3.8-flash",
                 aiCustomEndpoint = "${server.baseUrl}/v1/chat/completions",
                 aiFallbackProvider = AiProviderType.GROQ_API,
                 aiFallbackModel = CloudAiClient.DEFAULT_GROQ_MODEL,
-                consentedCloudProviders = setOf(AiProviderType.OPENAI_COMPATIBLE.name)
+                consentedCloudProviders = setOf(AiProviderType.GEMINI_API.name)
             )
             assertFalse(CloudProviderPolicy.isConsentValid(null, AiProviderType.GROQ_API))
 
@@ -527,7 +502,7 @@ class CloudAiClientOkHttpCooldownTest {
                 output.fallbackNote?.contains("rate-limited", ignoreCase = true) == true
             )
             assertEquals(
-                listOf(AiProviderType.OPENAI_COMPATIBLE, AiProviderType.GROQ_API, AiProviderType.LOCAL_RULES),
+                listOf(AiProviderType.GEMINI_API, AiProviderType.GROQ_API, AiProviderType.LOCAL_RULES),
                 attempted
             )
         }

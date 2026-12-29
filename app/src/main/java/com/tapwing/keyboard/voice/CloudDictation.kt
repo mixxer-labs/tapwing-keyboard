@@ -118,13 +118,6 @@ internal class CloudDictation(
                                         language = language,
                                         previousContext = previousTail
                                     )
-                                    CloudSpeechProvider.OPENAI -> requestMultipartAudio(
-                                        url = customAudioUrl.trim().ifEmpty { OPENAI_AUDIO_URL },
-                                        model = model.trim().ifEmpty { OPENAI_MODEL },
-                                        wav = part,
-                                        language = language,
-                                        previousContext = previousTail
-                                    )
                                 }
                             }
                         }
@@ -453,11 +446,9 @@ internal class CloudDictation(
         const val GEMINI_MODEL = "gemini-3.5-transcribe"
         const val GEMINI_INTERACTIONS_FALLBACK_MODEL = "gemini-3.5-flash-lite"
         const val GROQ_MODEL = "whisper-large-v3-turbo"
-        const val OPENAI_MODEL = "gpt-transcribe"
         const val MAX_CUSTOM_VOCAB_TERMS = 100
         private const val GEMINI_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
         private const val GROQ_AUDIO_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
-        private const val OPENAI_AUDIO_URL = "https://api.openai.com/v1/audio/transcriptions"
         private const val MAX_CHUNK_SECONDS = 45
         private const val MAX_RESPONSE_BYTES = 2 * 1024 * 1024
         private const val RETRY_DELAY_MS = 350L

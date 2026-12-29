@@ -52,3 +52,28 @@ Chronologisches Protokoll autonomer Entscheidungen ab Phase 0.
 
 - **Befund:** `grep -rn "MinimalToggleRow("` ergibt `55` Zeilen = `54` Aufrufe + `1` Funktionsdefinition (`SettingsRowComponents.kt:245`). `LocalModelCatalog.kt` führt `19` Modelle in `allModels` (`7` Sherpa, `4` Whisper, `6` GGUF-LLM, `2` LiteRT-LM Audio-LLM), zusätzlich `13` separat gepinnte `moonshineModels` und `2` unsichtbare Infrastruktur-Einträge (`neuralSwipeModels`, `vadModels`).
 - **Entscheidung:** Beide Zahlen exakt in `BASELINE.md` dokumentieren; alle Vergleiche für Spur A/B beziehen sich auf diese verifizierten Ausgangswerte.
+
+## D14.2 — EmojiPanel-Fix (`#565`) & Offene Inset-Beobachtung (`2026-12-29`)
+
+- **Ursache:** In `EmojiPanel.kt` Zeilen 158–159 umschloss ein versehentlich dupliziertes `if (searchMode) {` (aus Refactor-PR `#522`) die gesamte Browse-UI, sodass das IME-Fenster beim Tippen auf `☺` auf `161 px` kollabierte.
+- **Entscheidung:** Doppeltes Guard entfernt, `EmojiPanelInstrumentedTest` ergänzt und live auf HONOR `WKL-AN20` verifiziert (`🥹` eingefügt, `ABC` kehrt sauber zurück). Beobachteter Feinschliff für Spur B/C: der System-Globus unten links überlappt `ABC` leicht, da `KeyboardBottomNavBar` / Inset für `panelMode != KEYS` ausgeblendet wird.
+
+## D14.3 — Empirische Sherpa-Benchmarks & Upstream-Hash-Drift (`2026-12-29`)
+
+- **Messung (HONOR `WKL-AN20`, Android 17, 31 synthetische DE/EN/Kurz-DE-Cases, `0/31` Fehler):**
+  - `FastConformer DE` (`103 MB`, Hash OK): Cold `780 ms`, Warm p50 `142 ms`, DE lang WER `40.6%`, kurz `55.0%`, EN `90.0%`.
+  - `Parakeet Ultra 0.6B` (`465 MB`, Hash-Drift): Cold `1249 ms`, Warm p50 `148 ms`, **DE lang WER `6.2%`, kurz `40.0%` (6/10 exakt), EN `1.7%`**.
+  - `Parakeet v3 0.6B` (`466 MB`, Hash-Drift): Cold `1345 ms`, Warm p50 `202 ms`, DE lang WER `9.4%`, kurz `60.0%`, EN `1.7%`.
+- **Entscheidung:** `Parakeet Ultra` schlägt `v3` klar (schneller + weniger DE-/Kurz-DE-Fehler); `Zipformer DE` (54 MB Streaming) entfällt, da Ultra/FastConformer ~142–148 ms Warm-Latenz haben. **Wichtig für PR A2:** GitHub Release von Parakeet Ultra enthält seit 25.12.2026 `encoder.int8.weights` (583 MB) + `ort.config` (43 B) (`487,805,035 B`, SHA-256 `daf0c8a415d98707b4d0815387d9fce02449725710f7447062578a5dd823d50b`); `sherpa-onnx 2.0.3` lädt es fehlerfrei.
+
+## D14.4 — Gemma 4 E2B Probe auf HONOR `WKL-AN20` (`2026-12-29`)
+
+- **Befund (`litertlm-android:0.21.0`, `gemma-4-E2B-it.litertlm`, SHA-256 OK):**
+  - `Backend.NPU()`: Deadlock/Hang > `300 s` in `Engine.initialize()` (`0%` CPU, `2.8G` RES).
+  - `Backend.GPU()`: Deadlock/Hang > `90 s` (Timeout `EXIT=124`).
+  - `Backend.CPU(4)` mit `maxNumTokens = 512`: Init `< 3.6 s`, aber `LiteRtLmJniException` in `nativeSendMessage` (`llm_litert_compiled_model_executor.cc:1232: Failed to invoke the compiled model`).
+- **Entscheidung:** Diktat-Bereinigung bleibt regelbasiert (`NaturalVoiceCleaner`), Gemma 4 E2B wird **nicht** für automatische Diktat-Bereinigung genutzt. Backend-Härtung (kein Deadlock auf NPU/GPU) und `maxNumTokens = 2048`-Check folgen in PR A2.
+
+## D14.5 — Cloud-Anbieter auf Gemini & Groq reduziert (PR A1, `2026-12-29`)
+
+- **Entscheidung:** `OPENROUTER_API`, `XAI_API` und `OPENAI_COMPATIBLE` (inkl. Custom-Endpoint-UI & Modelllisten) entfernt. Es bleiben nur **`GEMINI_API`** (`gemini-3.8-flash` Text / `gemini-3.5-transcribe` Audio) und **`GROQ_API`** (`openai/gpt-oss-20b` Text / `whisper-large-v3-turbo` Audio). Alte Präferenzen für entfernte Anbieter fallen sicher auf `LOCAL_RULES` zurück (kein stiller Wechsel zu einem anderen Cloud-Anbieter); bestehende Gemini-/Groq-Keys und -Auswahl bleiben erhalten. `play`-Audit sinkt von `8` auf `5` programmatische Hosts, `foss` bleibt bei `0`.

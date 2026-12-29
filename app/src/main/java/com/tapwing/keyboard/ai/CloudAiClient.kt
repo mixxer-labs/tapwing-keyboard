@@ -39,7 +39,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
- * Clean REST client for user-configured Gemini, Groq, OpenRouter, xAI Grok, and OpenAI-compatible endpoints.
+ * Clean REST client for user-configured Gemini and Groq cloud APIs.
  * API keys are transmitted strictly via request headers, never logged or embedded in URLs.
  */
 object CloudAiClient {
@@ -48,11 +48,7 @@ object CloudAiClient {
     private const val FAST_CONNECT_TIMEOUT_MS = 5_000
     private const val FAST_READ_TIMEOUT_MS = 10_000
     const val GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
-    const val OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
-    const val XAI_ENDPOINT = "https://api.x.ai/api/v1/chat/completions"
-    const val OPENAI_ENDPOINT = "https://api.openai.com/v1/chat/completions"
     const val DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b"
-    const val OPENROUTER_REFERER = "https://github.com/mixxermannipro/tapwing-keyboard"
 
     internal val MODEL_NAME_REGEX = Regex("""^[a-zA-Z0-9._-]+$""")
     internal val WHITESPACE_REGEX = Regex("""\s+""")
@@ -207,9 +203,6 @@ object CloudAiClient {
         return@withContext when (provider) {
             AiProviderType.GROQ_API -> callGroq(apiKey, model, promptParts, fastMode)
             AiProviderType.GEMINI_API -> callGemini(apiKey, model, promptParts, fastMode)
-            AiProviderType.OPENROUTER_API -> callOpenRouter(apiKey, model, promptParts, fastMode)
-            AiProviderType.XAI_API -> callXai(apiKey, model, promptParts, fastMode)
-            AiProviderType.OPENAI_COMPATIBLE -> callOpenAi(apiKey, model, customEndpoint, promptParts, fastMode)
             AiProviderType.LOCAL_RULES,
             AiProviderType.GEMINI_NANO,
             AiProviderType.LOCAL_LLM -> CloudAiResult.Success(

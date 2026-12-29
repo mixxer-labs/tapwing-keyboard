@@ -84,30 +84,6 @@ internal fun ApiKeysVaultScreen(
     var escrowPassphrase by remember { mutableStateOf("") }
     var pendingTestConsent by remember { mutableStateOf<Pair<AiProviderType, () -> Unit>?>(null) }
     var pendingDeleteAction by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
-    var pendingEndpointConfirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
-
-    pendingEndpointConfirm?.let { (endpointUrl, onConfirmEndpoint) ->
-        AlertDialog(
-            onDismissRequest = { pendingEndpointConfirm = null },
-            title = { Text(stringResource(R.string.apikeys_endpoint_warn_title)) },
-            text = { Text(stringResource(R.string.apikeys_endpoint_warn_body, endpointUrl)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        pendingEndpointConfirm = null
-                        onConfirmEndpoint()
-                    }
-                ) {
-                    Text(stringResource(R.string.btn_save))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingEndpointConfirm = null }) {
-                    Text(stringResource(R.string.btn_cancel))
-                }
-            }
-        )
-    }
 
     pendingDeleteAction?.let { (providerLabel, onConfirmDelete) ->
         AlertDialog(
@@ -233,8 +209,7 @@ internal fun ApiKeysVaultScreen(
 
                 val isFreeProvider = provider in setOf(
                     AiProviderType.GEMINI_API,
-                    AiProviderType.GROQ_API,
-                    AiProviderType.OPENROUTER_API
+                    AiProviderType.GROQ_API
                 )
                 val signupUrl = AiModelCatalog.signupUrl(provider)
                 val providerLabel = provider.localizedLabel()
@@ -252,7 +227,6 @@ internal fun ApiKeysVaultScreen(
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            AiModelReference(provider)
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -359,56 +333,6 @@ internal fun ApiKeysVaultScreen(
                                 }
                             }
 
-                            if (provider == AiProviderType.OPENAI_COMPATIBLE) {
-                                var endpointDraft by remember(prefs.aiCustomEndpoint) { mutableStateOf(prefs.aiCustomEndpoint) }
-                                var endpointNotice by remember { mutableStateOf<String?>(null) }
-                                val endpointValidation = SettingsInputValidator.validateCustomEndpoint(endpointDraft)
-                                AppleInlineField(
-                                    value = endpointDraft,
-                                    onValueChange = {
-                                        endpointDraft = it
-                                        endpointNotice = null
-                                    },
-                                    placeholder = "https://api.openai.com/v1/chat/completions"
-                                )
-                                val currentEndpointNotice = endpointNotice
-                                if (endpointValidation is ValidationResult.Error) {
-                                    Text(
-                                        text = endpointValidation.reason.localizedMessage(),
-                                        fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.error
-                                    )
-                                } else if (currentEndpointNotice != null) {
-                                    Text(
-                                        text = currentEndpointNotice,
-                                        fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                                val trimmedDraft = endpointDraft.trim()
-                                if (trimmedDraft != prefs.aiCustomEndpoint.trim()) {
-                                    FilledTonalButton(
-                                        onClick = {
-                                            if (trimmedDraft.isEmpty()) {
-                                                onUpdatePrefs { it.copy(aiCustomEndpoint = "") }
-                                                endpointNotice = resources.getString(R.string.settings_saved_short)
-                                            } else {
-                                                pendingEndpointConfirm = trimmedDraft to {
-                                                    onUpdatePrefs { it.copy(aiCustomEndpoint = trimmedDraft) }
-                                                    endpointNotice = resources.getString(R.string.apikeys_endpoint_saved)
-                                                    testResult = resources.getString(R.string.apikeys_endpoint_saved)
-                                                }
-                                            }
-                                        },
-                                        enabled = endpointValidation.isValid,
-                                        shape = RoundedCornerShape(10.dp),
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Text(stringResource(R.string.apikeys_save_endpoint), fontSize = 13.sp)
-                                    }
-                                }
-                            }
-
                             AppleInlineField(
                                 value = keyInput,
                                 onValueChange = { keyInput = it },
@@ -450,16 +374,12 @@ internal fun ApiKeysVaultScreen(
                                                 testing = true
                                                 testResult = null
                                                 scope.launch {
-                                                    val modelToTest = when (provider) {
-                                                        prefs.aiProvider -> prefs.aiModel
-                                                        prefs.cleanupProvider -> prefs.cleanupModel
-                                                        else -> AiModelCatalog.defaultTextModelFor(provider)
-                                                    }.ifBlank { AiModelCatalog.defaultTextModelFor(provider) }
+                                                    val modelToTest = AiModelCatalog.defaultTextModelFor(provider)
                                                     val res = CloudAiClient.testConnection(
                                                         provider = provider,
                                                         apiKey = keyToTest,
                                                         model = modelToTest,
-                                                        customEndpoint = prefs.aiCustomEndpoint,
+                                                        customEndpoint = "",
                                                         locale = prefs.activeLocale,
                                                         consent = consent
                                                     )

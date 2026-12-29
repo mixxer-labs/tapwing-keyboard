@@ -514,10 +514,7 @@ class WritingToolsEngine(
 
         val CLOUD_PROVIDERS = setOf(
             AiProviderType.GROQ_API,
-            AiProviderType.GEMINI_API,
-            AiProviderType.OPENROUTER_API,
-            AiProviderType.XAI_API,
-            AiProviderType.OPENAI_COMPATIBLE
+            AiProviderType.GEMINI_API
         )
 
         private val BYPASS_BLOCKING_CUES = setOf(

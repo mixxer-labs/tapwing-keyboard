@@ -51,32 +51,11 @@ class AiModelCatalogTest {
 
         assertFalse(CloudDictation.GEMINI_MODEL.lowercase() in deprecatedLower)
         assertFalse(CloudDictation.GROQ_MODEL.lowercase() in deprecatedLower)
-        assertFalse(CloudDictation.OPENAI_MODEL.lowercase() in deprecatedLower)
         assertFalse(CloudAiClient.DEFAULT_GROQ_MODEL.lowercase() in deprecatedLower)
     }
 
     @Test
     fun migrateDeprecatedModelIdReplacesRetiredIdsAndPreservesCustomIds() {
-        assertEquals(
-            "gpt-5.4-mini",
-            AiModelCatalog.migrateDeprecatedModelId(AiProviderType.OPENAI_COMPATIBLE, "gpt-4.1-mini", isAudio = false)
-        )
-        assertEquals(
-            "gpt-5.4-mini",
-            AiModelCatalog.migrateDeprecatedModelId(AiProviderType.OPENAI_COMPATIBLE, "gpt-4.1-nano", isAudio = false)
-        )
-        assertEquals(
-            "gpt-5.4-mini",
-            AiModelCatalog.migrateDeprecatedModelId(AiProviderType.OPENAI_COMPATIBLE, "gpt-4o-mini", isAudio = false)
-        )
-        assertEquals(
-            "gpt-transcribe",
-            AiModelCatalog.migrateDeprecatedModelId(AiProviderType.OPENAI_COMPATIBLE, "whisper-1", isAudio = true)
-        )
-        assertEquals(
-            "gpt-transcribe",
-            AiModelCatalog.migrateDeprecatedModelId(AiProviderType.OPENAI_COMPATIBLE, "gpt-4o-mini-transcribe", isAudio = true)
-        )
         assertEquals(
             "gemini-3.8-flash",
             AiModelCatalog.migrateDeprecatedModelId(AiProviderType.GEMINI_API, "gemini-2.5-flash", isAudio = false)
@@ -86,31 +65,27 @@ class AiModelCatalogTest {
             AiModelCatalog.migrateDeprecatedModelId(AiProviderType.GEMINI_API, "gemini-2.5-flash", isAudio = true)
         )
         assertEquals(
-            "grok-4.20",
-            AiModelCatalog.migrateDeprecatedModelId(AiProviderType.XAI_API, "grok-3-mini", isAudio = false)
+            "openai/gpt-oss-20b",
+            AiModelCatalog.migrateDeprecatedModelId(AiProviderType.GROQ_API, "llama-3.3-70b-versatile", isAudio = false)
         )
         assertEquals(
-            "openrouter/free",
-            AiModelCatalog.migrateDeprecatedModelId(
-                AiProviderType.OPENROUTER_API,
-                "meta-llama/llama-3.3-70b-instruct:free",
-                isAudio = false
-            )
+            "whisper-large-v3-turbo",
+            AiModelCatalog.migrateDeprecatedModelId(AiProviderType.GROQ_API, "distil-whisper-large-v3-en", isAudio = true)
         )
 
-        // Custom user-entered IDs and blank values must never be altered
+        // Unknown/custom user-entered IDs and blank values must never be altered
         assertEquals(
-            "my-custom-vllm-model",
-            AiModelCatalog.migrateDeprecatedModelId(AiProviderType.OPENAI_COMPATIBLE, "my-custom-vllm-model", isAudio = false)
+            "my-custom-model",
+            AiModelCatalog.migrateDeprecatedModelId(AiProviderType.GROQ_API, "my-custom-model", isAudio = false)
         )
         assertEquals(
             "",
-            AiModelCatalog.migrateDeprecatedModelId(AiProviderType.OPENAI_COMPATIBLE, "", isAudio = false)
+            AiModelCatalog.migrateDeprecatedModelId(AiProviderType.GEMINI_API, "", isAudio = false)
         )
     }
 
     @Test
-    fun preferencesRepositoryMigratesDeprecatedModelsAndPreservesConsentAndCustomIds() = runTest {
+    fun preferencesRepositoryMigratesRemovedProvidersToLocalAndPreservesGeminiAndGroq() = runTest {
         val dataStoreFile = File(tempFolder.root, "model_migration_test.preferences_pb")
         val dataStore = PreferenceDataStoreFactory.create(
             scope = backgroundScope,
@@ -131,16 +106,16 @@ class AiModelCatalogTest {
         )
 
         dataStore.edit { mutable ->
-            mutable[TapwingPreferencesRepository.Keys.AI_PROVIDER] = AiProviderType.OPENAI_COMPATIBLE.name
+            mutable[TapwingPreferencesRepository.Keys.AI_PROVIDER] = "OPENAI_COMPATIBLE"
             mutable[TapwingPreferencesRepository.Keys.AI_MODEL] = "gpt-4.1-mini"
-            mutable[TapwingPreferencesRepository.Keys.AI_FALLBACK_PROVIDER] = AiProviderType.OPENAI_COMPATIBLE.name
-            mutable[TapwingPreferencesRepository.Keys.AI_FALLBACK_MODEL] = "my-custom-ollama-model"
-            mutable[TapwingPreferencesRepository.Keys.DICTATION_PROVIDER] = AiProviderType.OPENAI_COMPATIBLE.name
+            mutable[TapwingPreferencesRepository.Keys.AI_FALLBACK_PROVIDER] = "OPENROUTER_API"
+            mutable[TapwingPreferencesRepository.Keys.AI_FALLBACK_MODEL] = "openrouter/free"
+            mutable[TapwingPreferencesRepository.Keys.DICTATION_PROVIDER] = "OPENAI_COMPATIBLE"
             mutable[TapwingPreferencesRepository.Keys.DICTATION_MODEL] = "gpt-4o-mini-transcribe"
-            mutable[TapwingPreferencesRepository.Keys.CLEANUP_PROVIDER] = AiProviderType.XAI_API.name
+            mutable[TapwingPreferencesRepository.Keys.CLEANUP_PROVIDER] = "XAI_API"
             mutable[TapwingPreferencesRepository.Keys.CLEANUP_MODEL] = "grok-3-mini"
             mutable[TapwingPreferencesRepository.Keys.CLOUD_CONSENTED_PROVIDERS] =
-                "${AiProviderType.OPENAI_COMPATIBLE.name},${AiProviderType.XAI_API.name}"
+                "GEMINI_API,GROQ_API"
         }
 
         val repo = TapwingPreferencesRepository(
@@ -150,18 +125,11 @@ class AiModelCatalogTest {
         )
 
         val migrated = repo.prefsFlow.first()
-        assertEquals("gpt-5.4-mini", migrated.aiModel)
-        assertEquals("my-custom-ollama-model", migrated.aiFallbackModel)
-        assertEquals("gpt-transcribe", migrated.dictationModel)
-        assertEquals("grok-4.20", migrated.cleanupModel)
-        assertTrue(AiProviderType.OPENAI_COMPATIBLE.name in migrated.consentedCloudProviders)
-        assertTrue(AiProviderType.XAI_API.name in migrated.consentedCloudProviders)
-
-        // Verify persisted back to DataStore
-        val stored = dataStore.data.first()
-        assertEquals("gpt-5.4-mini", stored[TapwingPreferencesRepository.Keys.AI_MODEL])
-        assertEquals("my-custom-ollama-model", stored[TapwingPreferencesRepository.Keys.AI_FALLBACK_MODEL])
-        assertEquals("gpt-transcribe", stored[TapwingPreferencesRepository.Keys.DICTATION_MODEL])
-        assertEquals("grok-4.20", stored[TapwingPreferencesRepository.Keys.CLEANUP_MODEL])
+        assertEquals(AiProviderType.LOCAL_RULES, migrated.aiProvider)
+        assertEquals(AiProviderType.LOCAL_RULES, migrated.aiFallbackProvider)
+        assertEquals(AiProviderType.LOCAL_RULES, migrated.dictationProvider)
+        assertEquals(AiProviderType.LOCAL_RULES, migrated.cleanupProvider)
+        assertTrue(AiProviderType.GEMINI_API.name in migrated.consentedCloudProviders)
+        assertTrue(AiProviderType.GROQ_API.name in migrated.consentedCloudProviders)
     }
 }

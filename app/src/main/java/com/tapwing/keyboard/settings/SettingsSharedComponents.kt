@@ -96,18 +96,12 @@ internal fun AiProviderType.localizedLabel(): String = when (this) {
     AiProviderType.GEMINI_NANO -> "Gemini Nano (AICore)"
     AiProviderType.GEMINI_API -> "Google Gemini"
     AiProviderType.GROQ_API -> "Groq (LPU)"
-    AiProviderType.OPENROUTER_API -> "OpenRouter"
-    AiProviderType.XAI_API -> "xAI Grok"
-    AiProviderType.OPENAI_COMPATIBLE -> stringResource(R.string.provider_openai_custom)
 }
 
 @Composable
 internal fun AiProviderType.localizedFreeTierSummary(): String = when (this) {
     AiProviderType.GEMINI_API -> stringResource(R.string.freetier_gemini)
     AiProviderType.GROQ_API -> stringResource(R.string.freetier_groq)
-    AiProviderType.OPENROUTER_API -> stringResource(R.string.freetier_openrouter)
-    AiProviderType.XAI_API -> stringResource(R.string.freetier_xai)
-    AiProviderType.OPENAI_COMPATIBLE -> stringResource(R.string.freetier_openai)
     else -> ""
 }
 
@@ -115,9 +109,6 @@ internal fun AiProviderType.localizedFreeTierSummary(): String = when (this) {
 internal fun CloudProviderDisclosure.localizedSummary(): String = when (provider) {
     AiProviderType.GEMINI_API -> stringResource(R.string.cloud_disc_gemini)
     AiProviderType.GROQ_API -> stringResource(R.string.cloud_disc_groq)
-    AiProviderType.OPENROUTER_API -> stringResource(R.string.cloud_disc_openrouter)
-    AiProviderType.XAI_API -> stringResource(R.string.cloud_disc_xai)
-    AiProviderType.OPENAI_COMPATIBLE -> stringResource(R.string.cloud_disc_openai)
     else -> summaryEn
 }
 

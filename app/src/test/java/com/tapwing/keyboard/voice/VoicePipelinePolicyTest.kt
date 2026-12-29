@@ -198,16 +198,16 @@ class VoicePipelinePolicyTest {
                 sttPipelineMode = SttPipelineMode.CUSTOM_BYOK,
                 hasValidatedNetwork = true,
                 installedModels = InstalledVoiceModels(offlineSpeechModel = offlineMultiModel),
-                consentedCloudProviders = setOf(AiProviderType.OPENAI_COMPATIBLE.name),
-                primaryCloudAudioProvider = AiProviderType.OPENAI_COMPATIBLE,
-                primaryCloudAudioModel = "whisper-large-v3",
+                consentedCloudProviders = setOf(AiProviderType.GROQ_API.name),
+                primaryCloudAudioProvider = AiProviderType.GROQ_API,
+                primaryCloudAudioModel = "whisper-large-v3-turbo",
                 hasPrimaryCloudAudioKey = true
             )
         )
         assertTrue(byokPlan.twoPassEnabled)
         assertFalse(byokPlan.directAudioEnabled)
         assertEquals(VoiceFinalEngine.CLOUD_STT_HTTP, byokPlan.finalEngine)
-        assertEquals(AiProviderType.OPENAI_COMPATIBLE, byokPlan.preferredCloudAudioProvider)
+        assertEquals(AiProviderType.GROQ_API, byokPlan.preferredCloudAudioProvider)
         assertTrue(byokPlan.fallbackChain.contains(VoiceFinalEngine.LOCAL_OFFLINE_STT))
         assertTrue(byokPlan.diagnosticSummary.contains("custom_byok"))
     }
@@ -240,7 +240,7 @@ class VoicePipelinePolicyTest {
                 hasValidatedNetwork = true,
                 installedModels = InstalledVoiceModels(offlineSpeechModel = offlineMultiModel),
                 consentedCloudProviders = emptySet(),
-                primaryCloudAudioProvider = AiProviderType.OPENAI_COMPATIBLE,
+                primaryCloudAudioProvider = AiProviderType.GROQ_API,
                 hasPrimaryCloudAudioKey = true
             )
         )

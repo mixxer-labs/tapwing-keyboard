@@ -224,29 +224,23 @@ class SttAndAiPolicyEdgesTest {
 
         assertEquals("gemini-3.8-flash", AiModelCatalog.defaultTextModelFor(AiProviderType.GEMINI_API))
         assertEquals("openai/gpt-oss-20b", AiModelCatalog.defaultTextModelFor(AiProviderType.GROQ_API))
-        assertEquals("openrouter/free", AiModelCatalog.defaultTextModelFor(AiProviderType.OPENROUTER_API))
-        assertEquals("grok-4.20", AiModelCatalog.defaultTextModelFor(AiProviderType.XAI_API))
-        assertEquals("gpt-5.4-mini", AiModelCatalog.defaultTextModelFor(AiProviderType.OPENAI_COMPATIBLE))
         assertEquals("", AiModelCatalog.defaultTextModelFor(AiProviderType.GEMINI_NANO))
         assertEquals("", AiModelCatalog.defaultTextModelFor(AiProviderType.LOCAL_RULES))
         assertEquals(LocalModelCatalog.recommendedLlm().id, AiModelCatalog.defaultTextModelFor(AiProviderType.LOCAL_LLM))
 
         assertEquals("gemini-3.5-transcribe", AiModelCatalog.defaultAudioModelFor(AiProviderType.GEMINI_API))
         assertEquals("whisper-large-v3-turbo", AiModelCatalog.defaultAudioModelFor(AiProviderType.GROQ_API))
-        assertEquals("gpt-transcribe", AiModelCatalog.defaultAudioModelFor(AiProviderType.OPENAI_COMPATIBLE))
-        assertEquals("", AiModelCatalog.defaultAudioModelFor(AiProviderType.XAI_API))
 
         assertTrue(AiModelCatalog.isDeprecatedModelId("  GPT-4O-Mini  "))
         assertFalse(AiModelCatalog.isDeprecatedModelId("my-custom-model"))
-        assertEquals("  ", AiModelCatalog.migrateDeprecatedModelId(AiProviderType.OPENAI_COMPATIBLE, "  ", false))
-        assertEquals("custom-x", AiModelCatalog.migrateDeprecatedModelId(AiProviderType.OPENAI_COMPATIBLE, "custom-x", false))
+        assertEquals("  ", AiModelCatalog.migrateDeprecatedModelId(AiProviderType.GROQ_API, "  ", false))
+        assertEquals("custom-x", AiModelCatalog.migrateDeprecatedModelId(AiProviderType.GROQ_API, "custom-x", false))
         assertEquals("gemini-3.8-flash", AiModelCatalog.migrateDeprecatedModelId(AiProviderType.LOCAL_RULES, "gemini-2.5-flash", false))
-        assertEquals("grok-4.20", AiModelCatalog.migrateDeprecatedModelId(AiProviderType.LOCAL_LLM, "grok-3", false))
-        assertEquals("openrouter/free", AiModelCatalog.migrateDeprecatedModelId(AiProviderType.GEMINI_NANO, "deepseek/deepseek-r1:free", false))
+        assertEquals("", AiModelCatalog.migrateDeprecatedModelId(AiProviderType.LOCAL_LLM, "grok-3", false))
+        assertEquals("", AiModelCatalog.migrateDeprecatedModelId(AiProviderType.GEMINI_NANO, "deepseek/deepseek-r1:free", false))
         assertEquals("whisper-large-v3-turbo", AiModelCatalog.migrateDeprecatedModelId(AiProviderType.LOCAL_RULES, "distil-whisper-large-v3-en", false))
         assertEquals("openai/gpt-oss-20b", AiModelCatalog.migrateDeprecatedModelId(AiProviderType.LOCAL_RULES, "llama-3.3-70b-versatile", false))
-        assertEquals("gpt-5.4-mini", AiModelCatalog.migrateDeprecatedModelId(AiProviderType.LOCAL_RULES, "gpt-4.1-mini", false))
-        assertEquals("gpt-transcribe", AiModelCatalog.migrateDeprecatedModelId(AiProviderType.OPENAI_COMPATIBLE, "whisper-1", true))
+        assertEquals("", AiModelCatalog.migrateDeprecatedModelId(AiProviderType.LOCAL_RULES, "gpt-4.1-mini", false))
 
         assertNull(AiModelCatalog.modelsUrl(AiProviderType.LOCAL_LLM))
         assertNull(AiModelCatalog.modelsUrl(AiProviderType.LOCAL_RULES))
@@ -530,11 +524,6 @@ class SttAndAiPolicyEdgesTest {
         // ConnectionPreWarmer pure helpers (never trigger external network)
         assertEquals("https://api.groq.com/", ConnectionPreWarmer.warmUrlForProvider(AiProviderType.GROQ_API, ""))
         assertEquals("https://generativelanguage.googleapis.com/", ConnectionPreWarmer.warmUrlForProvider(AiProviderType.GEMINI_API, ""))
-        assertEquals("https://api.x.ai/", ConnectionPreWarmer.warmUrlForProvider(AiProviderType.XAI_API, ""))
-        assertEquals("https://openrouter.ai/", ConnectionPreWarmer.warmUrlForProvider(AiProviderType.OPENROUTER_API, ""))
-        assertEquals("https://api.openai.com/", ConnectionPreWarmer.warmUrlForProvider(AiProviderType.OPENAI_COMPATIBLE, ""))
-        assertEquals("https://my.host/", ConnectionPreWarmer.warmUrlForProvider(AiProviderType.OPENAI_COMPATIBLE, "https://my.host/v1/chat"))
-        assertNull(ConnectionPreWarmer.warmUrlForProvider(AiProviderType.OPENAI_COMPATIBLE, "http://insecure.host/v1"))
         assertNull(ConnectionPreWarmer.warmUrlForProvider(AiProviderType.LOCAL_RULES, ""))
         assertFalse(ConnectionPreWarmer.warm("http://127.0.0.1/"))
         assertFalse(ConnectionPreWarmer.warmForProvider(AiProviderType.LOCAL_RULES))
@@ -585,12 +574,12 @@ class SttAndAiPolicyEdgesTest {
 
             val (oCode, oRes) = CloudAiClient.callOpenAiCompatibleWithStatus(
                 apiKey = "test",
-                model = "gpt-5.4-mini",
+                model = "openai/gpt-oss-20b",
                 endpoint = "http://127.0.0.1:$port/openai",
                 parts = parts,
                 fastMode = false,
                 label = "TestAI",
-                rateLimitKey = "OPENAI_COMPATIBLE"
+                rateLimitKey = "GROQ_API"
             )
             assertEquals(200, oCode)
             assertEquals(CloudAiResult.Success("Cleaned OpenAI!", "TestAI"), oRes)
@@ -626,7 +615,7 @@ class SttAndAiPolicyEdgesTest {
         } finally {
             server.stop(0)
             CloudRateLimitTracker.shared.recordSuccess("GEMINI_API")
-            CloudRateLimitTracker.shared.recordSuccess("OPENAI_COMPATIBLE")
+            CloudRateLimitTracker.shared.recordSuccess("GROQ_API")
         }
     }
 

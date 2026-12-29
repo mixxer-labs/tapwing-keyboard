@@ -379,13 +379,6 @@ object VoicePipelinePolicy {
         ) {
             return AiProviderType.GEMINI_API
         }
-        if (input.sttPipelineMode == SttPipelineMode.CUSTOM_BYOK &&
-            input.primaryCloudAudioProvider == AiProviderType.OPENAI_COMPATIBLE &&
-            input.hasPrimaryCloudAudioKey &&
-            CloudProviderPolicy.hasConsent(input.consentedCloudProviders, AiProviderType.OPENAI_COMPATIBLE)
-        ) {
-            return AiProviderType.OPENAI_COMPATIBLE
-        }
         if (input.processingMode == VoiceProcessingMode.BEST_QUALITY &&
             input.hasGeminiApiKey &&
             CloudProviderPolicy.hasConsent(input.consentedCloudProviders, AiProviderType.GEMINI_API)

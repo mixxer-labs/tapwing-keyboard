@@ -148,12 +148,5 @@ class FailoverRouterTest {
             null,
             ConnectionPreWarmer.warmUrlForProvider(AiProviderType.LOCAL_RULES, "")
         )
-        assertEquals(
-            "https://mein-server.example/",
-            ConnectionPreWarmer.warmUrlForProvider(
-                AiProviderType.OPENAI_COMPATIBLE,
-                "https://mein-server.example/v1/chat/completions"
-            )
-        )
     }
 }
