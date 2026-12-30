@@ -24,8 +24,13 @@ gh api -X PUT "repos/$OWNER/$REPO/private-vulnerability-reporting" >/dev/null 2>
 
 echo "== 3. Collect check contexts from the latest commit on $BRANCH =="
 SHA=$(gh api "repos/$OWNER/$REPO/commits/$BRANCH" --jq .sha)
+# Path-filtered checks and deployment checks must not block merges: a skipped
+# workflow never reports success, and a Pages deployment is not a code gate.
 CONTEXTS=$(gh api "repos/$OWNER/$REPO/commits/$SHA/check-runs?per_page=100" \
-  --jq '[.check_runs[].name] | unique | .[]' | sed 's/.*/"&"/' | paste -sd, -)
+  --jq '[.check_runs[] | select(.conclusion != "skipped") | .name | select(test("Cloudflare Pages") | not)] | unique | .[]' \
+  | sed 's/.*/"&"/' | paste -sd, -)
+# Override with REQUIRED_CHECKS='["name", ...]' when the list needs to be explicit.
+if [ -n "${REQUIRED_CHECKS:-}" ]; then CONTEXTS="$REQUIRED_CHECKS"; fi
 if [ -z "$CONTEXTS" ]; then
   echo "No check runs found on $SHA. Run CI once, then re-run this script." >&2
   exit 1
