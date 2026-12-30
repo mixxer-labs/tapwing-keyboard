@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 package com.tapwing.keyboard.prediction
 
@@ -11,7 +11,7 @@ import org.junit.Test
 
 /**
  * Self-authored German & English prediction, next-word, autocorrect, personalization,
- * and keystroke-latency benchmark suite (GPL-3.0-or-later, zero private user data).
+ * and keystroke-latency benchmark suite (MIT, zero private user data).
  */
 class PredictionBenchmarkTest {
 

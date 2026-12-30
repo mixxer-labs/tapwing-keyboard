@@ -17,9 +17,9 @@ Before opening a PR, run `git diff --check` and say what passed or could not run
 ## Rules that affect every change
 
 - Keep changes focused; branch from `main`, never commit or push directly to it, and merge through a PR after checks pass. Sign off each commit with `git commit -s` (DCO). Do not change release or Play credentials handling.
-- Licence: `GPL-3.0-or-later` with the [Google ML Kit / Play services exception](LICENSE-EXCEPTION.md). Every Kotlin file under `app/src/` starts with
+- Licence: `MIT` with the [Google ML Kit / Play services exception](LICENSE-EXCEPTION.md). Every Kotlin file under `app/src/` starts with
 <!-- REUSE-IgnoreStart -->
-`// SPDX-License-Identifier: GPL-3.0-or-later`.
+`// SPDX-License-Identifier: MIT`.
 <!-- REUSE-IgnoreEnd -->
 Document new libraries/models in `OpenSourceLicensesCatalog.kt` and [provenance](docs/provenance.md). Follow [trademark rules](TRADEMARKS.md): provider names only in engine pickers and privacy disclosures, never as feature names.
 - Treat [version.properties](version.properties) as the current version source. Keep docs and the website privacy date in sync with the policy.

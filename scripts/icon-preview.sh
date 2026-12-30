@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Renders Tapwing adaptive launcher icon previews and the 512x512 Play Store icon
 # directly from app/src/main/res/drawable/ic_launcher_*.xml.
 set -euo pipefail

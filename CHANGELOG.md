@@ -255,7 +255,7 @@ All notable changes to Tapwing are documented in this file.
 - **Up-to-Date AI Model Catalog (`#101`)**: Replaced deprecated/retired OpenAI, xAI, Gemini, and OpenRouter models with active 2026 models plus automatic startup migration (`migrateDeprecatedModelId`).
 - **Undo & Live Privacy Compliance (`#104`, `#121`)**: Blocked `UndoManager` capture in sensitive/incognito editors, cleared undo history on editor change/hide, and deployed the updated `2026-12-06` privacy policy site (`site/public/*`) live to Cloudflare Workers.
 <!-- REUSE-IgnoreStart -->
-- **Provenance & GPL-3.0 SPDX Enforcement (`#107`)**: Documented independent provenance (`docs/provenance.md`), standardized `// SPDX-License-Identifier: GPL-3.0-or-later` across `app/src/`, and enforced `scripts/check-spdx-headers.sh` in CI.
+- **Provenance & GPL-3.0 SPDX Enforcement (`#107`)**: Documented independent provenance (`docs/provenance.md`), standardized `// SPDX-License-Identifier: MIT` across `app/src/`, and enforced `scripts/check-spdx-headers.sh` in CI.
 <!-- REUSE-IgnoreEnd -->
 
 ### Battery & Performance

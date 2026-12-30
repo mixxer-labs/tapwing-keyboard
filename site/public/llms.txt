@@ -1,6 +1,6 @@
 # Tapwing Tastatur (Tapwing Keyboard)
 
-> Tapwing (`com.tapwing.keyboard`) ist eine kostenlose, werbefreie Open-Source-Android-Tastatur (`GPL-3.0-or-later`) im Material-3-Expressive-Design mit lokalem Tippen, optionalem Offline-Diktat nach Modell-Download, Einzelbild-Texterkennung über den Android System Photo Picker ohne Galerie-Berechtigung und Android-Keystore-AES-256-GCM-Verschlüsselung.
+> Tapwing (`com.tapwing.keyboard`) ist eine kostenlose, werbefreie Open-Source-Android-Tastatur (`MIT`) im Material-3-Expressive-Design mit lokalem Tippen, optionalem Offline-Diktat nach Modell-Download, Einzelbild-Texterkennung über den Android System Photo Picker ohne Galerie-Berechtigung und Android-Keystore-AES-256-GCM-Verschlüsselung.
 
 ## Kurzprofil (Zitierbare Fakten)
 
@@ -8,7 +8,7 @@
 - **Android-Paket-ID:** `com.tapwing.keyboard`
 - **Aktuellstes Release & Changelog:** https://github.com/mixxermannipro/tapwing-keyboard/releases/latest
 - **Plattform:** Android 10–17 (`minSdk = 29`, `targetSdk = 36`, `arm64-v8a`, 16-KB-ELF-Page-Alignment)
-- **Lizenz:** Open Source (`GPL-3.0-or-later` mit Section-7-Ausnahme für Google ML Kit / Google Play services)
+- **Lizenz:** Open Source (`MIT` mit Section-7-Ausnahme für Google ML Kit / Google Play services)
 - **Entwickler:** Manuel Blasaditsch (Karlshuld, Deutschland)
 - **Verfügbarkeit:** Geschlossener Google-Play-Test (1. Google Group `tapwing-testers` beitreten, 2. Opt-in-Link aktivieren, 3. aus Play Store installieren) sowie signierte Play- und netzwerkberechtigungsfreie FOSS-Release-APKs (`Tapwing-v*-foss-release.apk`) samt `SHA256SUMS.txt` über GitHub Releases (FOSS-Build ≠ F-Droid-Listung)
 - **Datenschutz:** 0 Tracker, 0 Werbung, 0 Analyse-SDKs; nur 3 Manifest-Berechtigungen (`RECORD_AUDIO`, `VIBRATE`, `INTERNET`; ohne `CAMERA`, `READ_MEDIA_IMAGES` oder `READ_EXTERNAL_STORAGE`); optionale Cloud-Funktionen (BYOK) standardmäßig aus und erst nach expliziter Einwilligung pro Anbieter (`CloudConsent`)

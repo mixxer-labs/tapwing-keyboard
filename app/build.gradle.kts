@@ -394,7 +394,6 @@ dependencies {
     "playImplementation"(libs.play.services.mlkit.text.recognition)
     // Issue #367: on-device ML Kit Digital Ink Recognition for stylus handwriting (`play` only).
     // Declared directly to keep gradle/libs.versions.toml untouched for this scoped change;
-    // covered by LICENSE-EXCEPTION.md (GPLv3 Sec. 7 exception).
     "playImplementation"("com.google.mlkit:digital-ink-recognition:19.0.0")
     implementation(libs.sherpa.onnx) {
         artifact {

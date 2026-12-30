@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 """Generate a deterministic CycloneDX-style JSON SBOM and model/native digest inventory (A19)."""
 
 from __future__ import annotations
@@ -108,7 +108,7 @@ def build_sbom(root: Path = ROOT_DIR) -> dict[str, object]:
                 "name": "com.tapwing.keyboard",
                 "version": ver_name.group(1).strip() if ver_name else "unknown",
                 "versionCode": int(ver_code.group(1)) if ver_code else 0,
-                "license": "GPL-3.0-or-later",
+                "license": "MIT",
             }
         },
         "components": libraries,

@@ -10,7 +10,7 @@ export const TAPWING_CONFIG = {
   versionCode: 36,
   privacyDate: '2026-12-26',
   androidSupport: 'Android 10+ (arm64-v8a)',
-  license: 'GPL-3.0-or-later',
+  license: 'MIT',
   canonicalOrigin: 'https://tapwing.pages.dev',
   supportEmail: 'mixxermannipropvp@gmail.com',
   githubRepoUrl: 'https://github.com/mixxermannipro/tapwing-keyboard',

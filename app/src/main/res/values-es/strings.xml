@@ -108,8 +108,8 @@
     <string name="cd_voice_pause">Pausar dictado por voz</string>
     <string name="cd_voice_resume">Reanudar dictado por voz</string>
     <string name="license_tapwing_section">Aplicación</string>
-    <string name="license_tapwing_note">Software libre y de código abierto (GPL-3.0-or-later) con excepción de la Sección 7 para Google ML Kit / servicios de Google Play. Distribuido sin garantía.</string>
-    <string name="license_tapwing_trademark_note">El nombre y el logotipo «Tapwing» son marcas registradas y no están licenciados bajo la GPL; consulta TRADEMARKS.md en el repositorio de código fuente.</string>
+    <string name="license_tapwing_note">Software libre y de código abierto (MIT) con excepción de la Sección 7 para Google ML Kit / servicios de Google Play. Distribuido sin garantía.</string>
+    <string name="license_tapwing_trademark_note">El nombre y el logotipo «Tapwing» son marcas registradas y no están licenciados bajo la MIT; consulta TRADEMARKS.md en el repositorio de código fuente.</string>
     <string name="nav_clipboard_short">Portapapeles</string>
     <string name="nav_dictionary_short">Diccionario</string>
     <string name="nav_emojis_short">Emojis</string>

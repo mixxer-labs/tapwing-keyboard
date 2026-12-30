@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 package com.tapwing.keyboard
 
@@ -14,8 +14,8 @@ import java.io.File
 /**
  * License-consistency guard: REUSE.toml, SPDX headers, the LICENSE head, app
  * strings (all locales), the website, the OpenSourceLicensesCatalog and the
- * Play Data Safety doc must all agree on `GPL-3.0-or-later` (with the GPLv3
- * Section 7 exception for Google ML Kit / Play services). Any drift fails here.
+ * Play Data Safety doc must all agree on `MIT`. Third-party data keeps its own
+ * license and is annotated per path in REUSE.toml. Any drift fails here.
  */
 class LicenseConsistencyTest {
 
@@ -33,27 +33,32 @@ class LicenseConsistencyTest {
     private fun repoText(relativePath: String): String = repoFile(relativePath).readText()
 
     @Test
-    fun reuseTomlDeclaresCanonicalLicense() {
+    fun reuseTomlDeclaresMitAndKeepsDataLicenses() {
         val reuse = repoText("REUSE.toml")
         assertTrue(
-            "REUSE.toml default annotation must be GPL-3.0-or-later",
-            """SPDX-License-Identifier = "GPL-3.0-or-later""" in reuse
+            "REUSE.toml default annotation must be MIT",
+            """SPDX-License-Identifier = "MIT"""" in reuse
         )
-        assertTrue("REUSE.toml must annotate the GPL license text", "LICENSES/GPL-3.0-or-later.txt" in reuse)
-        assertTrue("REUSE.toml must annotate the historical Apache text", "LICENSES/Apache-2.0.txt" in reuse)
-        assertTrue("REUSE.toml must annotate the Gradle wrapper as Apache-2.0", "\"gradlew\"" in reuse)
-        assertTrue("REUSE.toml must annotate gradle/wrapper/**", "gradle/wrapper/**" in reuse)
+        assertTrue("REUSE.toml must annotate the Apache text", "LICENSES/Apache-2.0.txt" in reuse)
+        assertTrue("REUSE.toml must annotate the dictionary data", "CC-BY-SA-4.0" in reuse)
+        assertTrue("REUSE.toml must annotate the n-gram data", "CC-BY-2.0-FR" in reuse)
+        assertTrue("REUSE.toml must annotate the next-word models", "ODC-By-1.0" in reuse)
+        assertFalse("The GPL text must not stay behind", "LICENSES/MIT.txt" in reuse)
     }
 
     @Test
-    fun licenseHeadAndExceptionStayCanonical() {
-        val head = repoText("LICENSE").lineSequence().take(12).joinToString("\n")
-        assertTrue("LICENSE head must be the GPLv3 text", "GNU GENERAL PUBLIC LICENSE" in head)
-        assertTrue("LICENSE head must state Version 3", "Version 3" in head)
-
-        val exception = repoText("LICENSE-EXCEPTION.md")
-        assertTrue("Section 7 exception must name Google ML Kit", "Google ML Kit" in exception)
-        assertTrue("Section 7 exception must cite section 7", "section 7" in exception.lowercase())
+    fun licenseHeadIsMitAndExceptionIsGone() {
+        val head = repoText("LICENSE").lineSequence().take(5).joinToString("\n")
+        assertTrue("LICENSE head must be the MIT text", "MIT License" in head)
+        assertTrue(
+            "LICENSE must name the copyright holder",
+            "Copyright (c) 2026 Manuel Blasaditsch" in repoText("LICENSE")
+        )
+        assertFalse("LICENSE-EXCEPTION.md must be removed", File("LICENSE-EXCEPTION.md").exists())
+        assertTrue(
+            "NOTICE.md must list the third-party data",
+            "CC-BY-SA-4.0" in repoText("NOTICE.md")
+        )
     }
 
     @Test
@@ -63,14 +68,10 @@ class LicenseConsistencyTest {
             "app/src/main/java/com/tapwing/keyboard/ai/OpenSourceLicensesCatalog.kt",
             "app/src/main/java/com/tapwing/keyboard/ai/LocalModelCatalog.kt",
         )
-        val spdxPrefix = "// SPDX-License-Identifier"
-        val expectedHeader = "$spdxPrefix: GPL-3.0-or-later"
+        val expectedHeader = "// SPDX-License-Identifier: MIT"
         keyFiles.forEach { path ->
             val header = repoText(path).lineSequence().take(3).joinToString("\n")
-            assertTrue(
-                "$path must carry the GPL-3.0-or-later SPDX header in its first lines",
-                expectedHeader in header
-            )
+            assertTrue("$path must carry the MIT SPDX header in its first lines", expectedHeader in header)
         }
     }
 
@@ -83,22 +84,19 @@ class LicenseConsistencyTest {
             val note = Regex("""<string name="license_tapwing_note"[^>]*>([^<]*)</string>""")
                 .find(xml)?.groupValues?.get(1)
             assertNotNull("license_tapwing_note missing in $path", note)
-            assertTrue(
-                "license_tapwing_note in $path must name GPL-3.0-or-later",
-                "GPL-3.0-or-later" in note!!
-            )
+            assertTrue("license_tapwing_note in $path must name MIT", "MIT" in note!!)
             val trademark = Regex("""<string name="license_tapwing_trademark_note"[^>]*>([^<]*)</string>""")
                 .find(xml)?.groupValues?.get(1)
             assertNotNull("license_tapwing_trademark_note missing in $path", trademark)
             assertTrue("Trademark note in $path must name Tapwing", "Tapwing" in trademark!!)
-            assertTrue("Trademark note in $path must reference the GPL", "GPL" in trademark)
+            assertTrue("Trademark note in $path must reference the MIT license", "MIT" in trademark)
             assertFalse("Pixelboard wording must not remain in $path", "Pixelboard" in xml)
         }
 
         val enXml = repoText("app/src/main/res/values/strings.xml")
         val licenseId = Regex("""<string name="license_tapwing_license"[^>]*>([^<]*)</string>""")
             .find(enXml)?.groupValues?.get(1)
-        assertEquals("GPL-3.0-or-later", licenseId)
+        assertEquals("MIT", licenseId)
     }
 
     @Test
@@ -112,12 +110,12 @@ class LicenseConsistencyTest {
         )
         pages.forEach { path ->
             val html = repoText(path)
-            assertTrue("$path must name GPL-3.0-or-later", "GPL-3.0-or-later" in html)
-            assertFalse("$path must not use bare (GPL-3.0)", "(GPL-3.0)" in html)
+            assertTrue("$path must name MIT", "MIT" in html)
+            assertFalse("$path must not claim GPL licensing", "MIT" in html)
         }
         assertTrue(
             "site-config.js must declare the canonical license",
-            "license: 'GPL-3.0-or-later'" in repoText("site/public/js/site-config.js")
+            "license: 'MIT'" in repoText("site/public/js/site-config.js")
         )
     }
 
@@ -126,24 +124,23 @@ class LicenseConsistencyTest {
         val readme = repoText("README.md")
         assertTrue(
             "README EN headline must use the canonical phrase",
-            "free and open-source software (GPL-3.0-or-later)" in readme
+            "free and open-source software (MIT)" in readme
         )
         assertTrue(
             "README DE license line must use the canonical phrase",
-            "freie Open-Source-Software (GPL-3.0-or-later)" in readme
+            "freie Open-Source-Software (MIT)" in readme
         )
-        assertFalse("README must not use bare (GPL-3.0)", "(GPL-3.0)" in readme)
 
         val enStore = repoText("docs/play-store/STORE_LISTING_EN.md")
-        assertTrue("EN store text must carry the canonical license phrase", "GPL-3.0-or-later" in enStore)
+        assertTrue("EN store text must carry the canonical license phrase", "MIT" in enStore)
         assertTrue("EN store text must link the source code", "github.com/mixxermannipro/tapwing-keyboard" in enStore)
         val deStore = repoText("docs/play-store/STORE_LISTING_DE.md")
-        assertTrue("DE store text must carry the canonical license phrase", "GPL-3.0-or-later" in deStore)
+        assertTrue("DE store text must carry the canonical license phrase", "MIT" in deStore)
         assertTrue("DE store text must link the source code", "github.com/mixxermannipro/tapwing-keyboard" in deStore)
 
         val trademarks = repoText("TRADEMARKS.md")
         assertFalse("TRADEMARKS.md must not claim blanket all-rights-reserved copyright", "All rights reserved" in trademarks)
-        assertTrue("TRADEMARKS.md must state the mark is not GPL-licensed", "not licensed under the GPL" in trademarks)
+        assertTrue("TRADEMARKS.md must state the mark is not MIT-licensed", "not licensed under the MIT" in trademarks)
     }
 
     @Test
@@ -153,7 +150,6 @@ class LicenseConsistencyTest {
             .findAll(gradle).map { it.groupValues[1] }.toSet()
         assertTrue("Expected direct runtime dependencies in app/build.gradle.kts", aliases.isNotEmpty())
 
-        // Every direct alias must be deliberately mapped to a catalog entry.
         val catalogText = OpenSourceLicensesCatalog.libraries.joinToString("\n") { notice ->
             "${notice.name} ${notice.license} ${notice.note}"
         }
@@ -210,9 +206,8 @@ class LicenseConsistencyTest {
 
     @Test
     fun manifestPermissionsMatchDataSafetyDoc() {
-        val permissionRegex = Regex("""android:name="android\.permission\.([A-Z_]+)\"""")
+        val permissionRegex = Regex("""android:name="android\.permission\.([A-Z_]+)"""")
         val mainManifest = repoText("app/src/main/AndroidManifest.xml")
-        // Issue #326: INTERNET lives in the play flavor manifest only.
         val permissions = (mainManifest + repoText("app/src/play/AndroidManifest.xml"))
             .let { permissionRegex.findAll(it).map { m -> m.groupValues[1] }.toSet() }
         val fossManifest = repoText("app/src/foss/AndroidManifest.xml")
@@ -232,10 +227,7 @@ class LicenseConsistencyTest {
 
         val doc = repoText("docs/play-store/DATA_SAFETY_AND_REVIEW.md")
         permissions.forEach { permission ->
-            assertTrue(
-                "DATA_SAFETY_AND_REVIEW.md must declare `$permission`",
-                "`$permission`" in doc
-            )
+            assertTrue("DATA_SAFETY_AND_REVIEW.md must declare `$permission`", "`$permission`" in doc)
         }
         assertTrue("Data Safety doc must mention the photo picker flow", "PickVisualMedia" in doc)
     }

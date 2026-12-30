@@ -1,8 +1,8 @@
 # Trademark Policy
 
-Copyright (c) 2026 Manuel Blasaditsch. The software in this repository is licensed under GPL-3.0-or-later (see [LICENSE](LICENSE)); trademark rights in the name "Tapwing" and the Tapwing logo are reserved and are not licensed under the GPL or any other open-source license.
+Copyright (c) 2026 Manuel Blasaditsch. The software in this repository is licensed under MIT (see [LICENSE](LICENSE)); trademark rights in the name "Tapwing" and the Tapwing logo are reserved and are not licensed under the MIT license or any other open-source license.
 
-The name **"Tapwing"**, the Tapwing logo, app icon, and associated brand assets are trademarks of Manuel Blasaditsch and are **not** licensed under the GNU General Public License (GPL-3.0-or-later) or any other open-source license in this repository.
+The name **"Tapwing"**, the Tapwing logo, app icon, and associated brand assets are trademarks of Manuel Blasaditsch and are **not** licensed under the MIT license or any other open-source license in this repository.
 
 ## Forks and Redistributed Builds
 

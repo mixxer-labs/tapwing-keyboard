@@ -108,8 +108,8 @@
     <string name="cd_voice_pause">Wstrzymaj pisanie głosowe</string>
     <string name="cd_voice_resume">Wznów pisanie głosowe</string>
     <string name="license_tapwing_section">Aplikacja</string>
-    <string name="license_tapwing_note">Wolne oprogramowanie open-source (GPL-3.0-or-later) z wyjątkiem Sekcji 7 dla Google ML Kit / Usług Google Play. Dystrybuowane bez gwarancji.</string>
-    <string name="license_tapwing_trademark_note">Nazwa i logo „Tapwing” są znakami towarowymi i nie są objęte licencją GPL; zobacz TRADEMARKS.md w repozytorium kodu źródłowego.</string>
+    <string name="license_tapwing_note">Wolne oprogramowanie open-source (MIT) z wyjątkiem Sekcji 7 dla Google ML Kit / Usług Google Play. Dystrybuowane bez gwarancji.</string>
+    <string name="license_tapwing_trademark_note">Nazwa i logo „Tapwing” są znakami towarowymi i nie są objęte licencją MIT; zobacz TRADEMARKS.md w repozytorium kodu źródłowego.</string>
     <string name="nav_clipboard_short">Schowek</string>
     <string name="nav_dictionary_short">Słownik</string>
     <string name="nav_emojis_short">Emoji</string>
