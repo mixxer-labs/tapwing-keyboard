@@ -37,7 +37,7 @@ Weitere Leitfäden:
 
 | Paket | Aufgabenbereich |
 |---|---|
-| `ai/` | Lokale & optionale Cloud-KI-Clients (`LocalInferenceEngine`, `LocalLlmEngine`, `LocalAudioLlmEngine`, `SherpaOnnxEngine`, `CloudAiClient`, `WritingToolsEngine`, `LocalModelCatalog`, `DownloadIntegrityVerifier`, `NativeModelLifecycle`) |
+| `ai/` | Lokale & optionale Cloud-KI-Clients (`LocalInferenceEngine`, `LocalAudioLlmEngine` mit Gemma 4 E2B, `SherpaOnnxEngine`, `CloudAiClient`, `WritingToolsEngine`, `LocalModelCatalog`, `DownloadIntegrityVerifier`, `NativeModelLifecycle`) |
 | `clipboard/` | Zwischenablage-Verlauf mit Klassifikation, OTP-Maskierung und Keystore-Verschlüsselung (`ClipboardStore`, `ClipboardClassifier`, `ScreenshotMonitor`) |
 | `data/` | Preferences (`TapwingPreferences`, `AppLocaleMemory`), verschlüsselte Ablagen (`EncryptedFileStore`, `PersonalProfileStorage`, `SecureKeyStorage`, `TypingStatsStore`, `CloudTransparencyLog`), Auto-Backup-Agent (`TapwingBackupAgent`), Löschhelfer (`LocalDataWiper`) und JSON-Backup (`SettingsBackupCodec`) |
 | `dictionary/` | Adaptives Wörterbuch (`AdaptiveDictionaryStore`, `DictionaryIndex`, `DictionaryPersistenceCodec`, `ProfileLearningStore`), Vorschläge (`SuggestionEngine`, `CandidateRanker`, `AutoCorrectAndGrammarRules`), Swipe-Decoder (`SwipeGestureDecoder`), Sprachvokabulare (`LanguageVocabularies`) und Offline-Sprachpakete (`OfflineDictionaryPackManager`) |

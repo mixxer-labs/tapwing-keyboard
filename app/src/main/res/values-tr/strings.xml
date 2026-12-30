@@ -250,8 +250,6 @@
     <string name="appearance_dark_light">Açık</string>
     <string name="appearance_dark_dark">Koyu</string>
     <string name="appearance_key_borders">Tuş kenarlıkları</string>
-    <string name="appearance_pill_keys">Yuvarlatılmış tuşlar</string>
-    <string name="appearance_classic_rect_keys">Klasik dikdörtgen tuşlar</string>
     <string name="suggestion_action_never">Asla önerme</string>
     <string name="suggestion_action_forget">Unut</string>
     <string name="suggestion_action_why">Neden?</string>
@@ -261,7 +259,6 @@
     <string name="clip_copied_notice">Panoya kopyalandı: %1$s</string>
     <string name="clip_no_text_found">Görselde metin bulunamadı.</string>
     <string name="clip_history_toggle">Geçmiş ve yapıştırma önerileri</string>
-    <string name="clip_image_chip_toggle">Şeritte kopyalanan görsel çipi</string>
     <string name="clip_strip_footer">Kopyalanan metinler ve görseller öneri şeridinde görünür. Tapwing fotoğraf kitaplığınızı arka planda asla taramaz.</string>
     <string name="clip_retention_header">Saklama süresi</string>
     <string name="clip_ret_1h">1 saat</string>
@@ -349,77 +346,23 @@
 
     <string name="provider_local_rules">Cihaz İçi Kurallar (Çevrimdışı)</string>
     <string name="provider_local_llm">Yerel YZ Modeli (Çevrimdışı)</string>
-    <string name="provider_openai_custom">OpenAI / Özel</string>
     <string name="freetier_gemini">Kartsız ücretsiz katman (gemini-3.8-flash, gemini-3.5-flash-lite, gemma-4).</string>
     <string name="freetier_groq">Kartsız cömert ücretsiz katman: Whisper Turbo + Llama 3.3 70B + GPT-OSS 120B.</string>
-    <string name="freetier_openrouter">Birçok :free model (OpenRouter Free Router, Gemma 4, Nemotron) ücretsiz.</string>
-    <string name="freetier_xai">console.x.ai üzerinden xAI Grok API (grok-4.20, grok-4.7).</string>
-    <string name="freetier_openai">OpenAI (gpt-5.4-mini, gpt-transcribe) veya özel uç nokta (Ollama/vLLM).</string>
     <string name="cloud_disc_gemini">Yalnızca etkin seçili metni veya etkin ses kaydını şifreli olarak doğrudan Google Gemini\'ye gönderir.</string>
     <string name="cloud_disc_groq">Yalnızca etkin işlenen metni veya etkin ses kaydını şifreli olarak doğrudan Groq\'a gönderir.</string>
-    <string name="cloud_disc_openrouter">Yazım yardımı için yalnızca etkin seçili metni şifreli olarak doğrudan OpenRouter\'a gönderir.</string>
-    <string name="cloud_disc_xai">Yazım yardımı için yalnızca etkin seçili metni şifreli olarak doğrudan xAI\'ye gönderir.</string>
-    <string name="cloud_disc_openai">Yalnızca etkin seçili metni veya ses kaydını OpenAI\'ye veya yapılandırılmış HTTPS uç noktanıza gönderir.</string>
 
     <string name="model_sum_fastconformer_de">Dahili noktalama ve büyük/küçük harf ile Whisper\'dan 6–10× daha hızlı. Almanca için ideal.</string>
     <string name="model_spd_025s">⚡ ~0,25 sn</string>
     <string name="model_tag_fast_de">Hızlı · Almanca</string>
-    <string name="model_sum_nemotron">28+ dilde kesintisiz DE/EN geçişi, otomatik dil algılama ve doğal noktalama ile gerçek zamanlı akış.</string>
-    <string name="model_spd_live_multi">⚡ Canlı · Çok dilli</string>
-    <string name="model_tag_live_deen">Yeni · Canlı DE+EN</string>
-    <string name="model_sum_zipformer_de">Konuşurken kelimeleri canlı yazar, ✓ sonrası neredeyse hiç bekletmez. Her telefon için 54 MB.</string>
-    <string name="model_spd_live_01s">⚡ Canlı · &lt; 0,1 sn</string>
-    <string name="model_tag_realtime_54mb">Gerçek zamanlı · 54 MB</string>
     <string name="model_sum_parakeet_ultra">25 AB dilinde Almanca, İngilizce ve karma konuşmada en düşük hata oranına sahip geliştirilmiş NVIDIA Parakeet v3.</string>
     <string name="model_spd_035s">⚡ ~0,35 sn</string>
     <string name="model_tag_top_25langs">En iyi DE+EN · 25 dil</string>
-    <string name="model_sum_parakeet_v3">Otomatik dil algılama ve doğal noktalama özellikli 25 Avrupa dili için resmi NVIDIA modeli.</string>
-    <string name="model_tag_nvidia_25langs">NVIDIA · 25 dil</string>
-    <string name="model_sum_parakeet_en" formatted="false">Yüksek doğruluk (%6,5 WER) ve dahili noktalamalı resmi NVIDIA İngilizce modeli.</string>
-    <string name="model_tag_best_en">En iyi İngilizce kalitesi · NVIDIA</string>
-    <string name="model_sum_canary">Dahili noktalama ve büyük/küçük harfli hızlı 4 dilli model (DE, EN, FR, ES).</string>
-    <string name="model_spd_030s">⚡ ~0,30 sn</string>
-    <string name="model_tag_compact_4langs">Kompakt · DE/EN/FR/ES</string>
-    <string name="model_sum_whisper_base">Eski telefonlarda bile 99 dil için hızlı ve hafif.</string>
-    <string name="model_spd_08_15s">~0,8–1,5 sn</string>
-    <string name="model_tag_99langs_60mb">99 dil · 60 MB</string>
-    <string name="model_sum_whisper_tiny">Ultra kompakt (~32 MB), hızlı evrensel yedek.</string>
-    <string name="model_spd_05_10s">~0,5–1,0 sn</string>
-    <string name="model_tag_ultra_32mb">Ultra kompakt · 32 MB</string>
-    <string name="model_sum_whisper_small">99 dilde isimler, teknik terimler ve iki dilli dikte için güçlü.</string>
-    <string name="model_spd_15_30s">~1,5–3,0 sn</string>
-    <string name="model_tag_99langs_190mb">99 dil · 190 MB</string>
-    <string name="model_sum_whisper_turbo">99 dilde maksimum Whisper doğruluğu (8+ GB RAM).</string>
-    <string name="model_spd_25_50s">~2,5–5,0 sn</string>
-    <string name="model_tag_flagship_574mb">Amiral · 574 MB</string>
-    <string name="model_sum_lfm_12b">Akıcı yeniden yazma, düzeltme ve dikte temizleme için hibrit mobil mimari (~40–60 tok/s).</string>
-    <string name="model_spd_06_12s">⚡ ~0,6–1,2 sn</string>
-    <string name="model_tag_rec_ultrafast">Önerilen · Ultra Hızlı</string>
-    <string name="model_sum_qwen_08b">Her telefon için kompakt 2026 modeli (533 MB). 200+ dilde düzeltme, madde listesi ve yeniden yazmada çok hızlı.</string>
-    <string name="model_spd_04_09s">⚡ ~0,4–0,9 sn</string>
-    <string name="model_tag_compact_533mb">Kompakt · 533 MB</string>
-    <string name="model_sum_qwen_2b">Cihazda bulut kalitesi: üstün dilbilgisi, ton değişimi, madde listeleri ve çok dillilik (Apache-2.0).</string>
-    <string name="model_spd_10_20s">⚡ ~1,0–2,0 sn</string>
-    <string name="model_tag_best_balance">En iyi denge · Bulut kalitesi</string>
-    <string name="model_sum_gemma_1b">140+ dilde düzeltme, yeniden ifade etme ve özetleme için doğal üsluplu hafif Google modeli.</string>
-    <string name="model_spd_06_13s">⚡ ~0,6–1,3 sn</string>
-    <string name="model_tag_google_806mb">Google · 806 MB</string>
-    <string name="model_sum_lfm_26b">Modern telefonlarda ~30 tok/s hızla büyük bulut modellerine rakip 2026 amiral hibrit model.</string>
-    <string name="model_spd_12_22s">⚡ ~1,2–2,2 sn</string>
-    <string name="model_tag_flagship_fast">Amiral · Hızlı</string>
-    <string name="model_sum_qwen_4b">Amiral telefonlar (8+ GB RAM) için maksimum çevrimdışı zeka: profesyonel e-postalar ve çeviriler.</string>
-    <string name="model_spd_20_35s">~2,0–3,5 sn</string>
-    <string name="model_tag_max_quality_8gb">Maks. Kalite · 8+ GB RAM</string>
     <string name="model_sum_gemma4_e2b">Yerel çevrimdışı Audio-LLM (Gemma 4 E2B): konuşmayı bulut olmadan temizleme, düzeltmeler ve sesli düzenleme ile doğrudan anlar (6+ GB RAM).</string>
     <string name="model_spd_audio_llm_6gb">Audio-LLM · 6+ GB RAM</string>
     <string name="model_tag_rec_audio_llm">Önerilen Audio-LLM · Apache 2.0</string>
-    <string name="model_sum_gemma4_e4b">Amiral çevrimdışı Audio-LLM (Gemma 4 E4B): dikte, lehçe, terminoloji ve sesli düzenleme için en yüksek çevrimdışı doğruluk (8+ GB RAM).</string>
-    <string name="model_spd_audio_llm_8gb">Maks. Audio-LLM · 8+ GB RAM</string>
 
     <string name="glide_header">Kaydırarak yazma</string>
     <string name="glide_enable">Kaydırarak yazmayı etkinleştir</string>
-    <string name="glide_multiword_enable">Çoklu kelime kaydırma (boşlukta bekle)</string>
-    <string name="glide_gesture_delete">Jestle silmeyi etkinleştir</string>
     <string name="glide_footer">Harflerin üzerinden kaydırarak kelime yazın veya tüm kelimeleri silmek için silme tuşundan sola kaydırın.</string>
     <string name="glide_cursor_header">Hareketli imleç kontrolü (2D İzleme Dörtgeni)</string>
     <string name="glide_spacebar_title">İmleci taşımak için boşluk tuşunu basılı tutun</string>
@@ -443,10 +386,7 @@
     <string name="corr_auto_correct_conservative">Korumacı</string>
     <string name="corr_auto_correct_normal">Normal</string>
     <string name="corr_double_space_period">Çift boşlukla nokta</string>
-    <string name="corr_spell_chips">Yazım ve dilbilgisi çipleri</string>
     <string name="corr_suggestions_header">Öneriler ve bağlam</string>
-    <string name="corr_learn_per_app">Uygulamaya göre stil ve kelime öğren</string>
-    <string name="corr_inline_calc">Satır içi hesap makinesi</string>
     <string name="corr_footer" formatted="false">Öğrenilen kelimeler ve bağlam önerileri %100 cihazınızda kalır. Gizli modu ve uyarlanabilir öğrenmeyi Gizlilik bölümünden yönetin.</string>
     <string name="wa_enable">Yazım Yardımcısını etkinleştir</string>
     <string name="wa_mode">Mod</string>
@@ -456,7 +396,6 @@
     <string name="wa_mode_local_ai_sub">Telefonunuzda çalışır</string>
     <string name="wa_mode_cloud_ai">Bulut Yapay Zeka</string>
     <string name="wa_mode_cloud_ai_sub">Kendi API anahtarınızla</string>
-    <string name="wa_use_gemini_nano">Google Gemini Nano kullan</string>
     <string name="wa_downloading">İndiriliyor…</string>
     <string name="wa_download_gemini_nano">Gemini Nano\'yu indir</string>
     <string name="wa_instant_footer">Anında hazır — depolama alanı kullanmadan tamamen çevrimdışı düzeltir, kısaltır ve biçimlendirir.</string>
@@ -475,13 +414,9 @@
     <string name="basics_reset">Sıfırla</string>
     <string name="basics_keyboard_height">Klavye yüksekliği</string>
     <string name="basics_bottom_offset">Alt boşluk</string>
-    <string name="basics_always_newline">Sağ altta her zaman yeni satır ekle</string>
     <string name="basics_customize_quickbar">Hızlı Çubuğu özelleştir</string>
-    <string name="basics_enter_footer">Kapalı (Önerilen): Sağ alt tuşu otomatik olarak uyarlar (Ara, Git veya yeni satır).</string>
     <string name="basics_keypress_header">Tuş basımı</string>
     <string name="basics_haptic">Tuşa basmada dokunsal geri bildirim</string>
-    <string name="basics_haptic_intensity">Dokunsal yoğunluk</string>
-    <string name="basics_haptic_rich">Gelişmiş bileşik dokunsal geri bildirim (deneysel)</string>
     <string name="basics_haptic_test">Titreşimi test et</string>
     <string name="basics_haptic_footer">Kapalı (önerilen): cihazlar arasında güvenilir geri bildirim için standart Android sistem titreşimini kullanır. Gelişmiş efektler kapalıyken güç sistem ayarlarını izler.</string>
     <string name="basics_sound">Tuşa basmada ses</string>
@@ -507,13 +442,11 @@
     <string name="lang_multilingual_predictions">Çok dilli tahminler</string>
     <string name="lang_number_row">Sayı satırı</string>
     <string name="lang_direct_umlauts">Doğrudan Almanca umlaut tuşları</string>
-    <string name="lang_spacebar_label">Boşluk tuşunda dil etiketi</string>
     <string name="lang_multilingual_footer">Çok dilli tahminler, elle geçiş yapmadan diğer etkin dillerinizdeki kelimeleri tanır.</string>
     <string name="lang_android_settings">Android klavye ayarları</string>
     <string name="lang_choose_ime">Giriş yöntemini seç</string>
     <string name="emoji_size_header">Boyut</string>
     <string name="emoji_size_label">Emoji boyutu</string>
-    <string name="emoji_suggestions_toggle">Yazarken emoji önerileri</string>
 
     <string name="summary_haptics_on">Titreşim açık</string>
     <string name="summary_haptics_off">Titreşim kapalı</string>
@@ -554,10 +487,6 @@
     <string name="profile_notice_body">Önceden otomatik algılanan profil değerleri cihazda yerel olarak saklanıyor. Otomatik profil öğrenme artık varsayılan olarak kapalıdır.</string>
     <string name="profile_clear_all">Tümünü temizle</string>
     <string name="profile_keep_dismiss">Koru ve kapat</string>
-    <string name="profile_smartfill_header">Smart Fill ve Otomatik Algılama</string>
-    <string name="profile_suggestions_strip">Şeritte kişisel öneriler</string>
-    <string name="profile_autodetect_optin">Otomatik algıla ve güncelle (İsteğe bağlı)</string>
-    <string name="profile_smartfill_footer">İsteğe bağlı: Yazarken ad, e-posta, telefon, adres ve doğum tarihini cihazda yerel olarak algılar ve uygulama tercihlerini hatırlar. Şifre, ödeme ve gizli alanlar her zaman hariç tutulur.</string>
     <string name="profile_personal_header">Kişisel Profil</string>
     <string name="profile_first_name">Ad</string>
     <string name="profile_first_name_hint">ör. Ahmet</string>
@@ -642,7 +571,6 @@
     <string name="voice_allow_mic_now">Mikrofona şimdi izin ver</string>
     <string name="voice_download_recommended_fmt">Önerilen modeli indir (%1$d MB)</string>
     <string name="voice_multilingual_dictation">Çok dilli dikte (dilleri karıştır)</string>
-    <string name="voice_auto_bullets">Madde işaretli listeleri otomatik algıla</string>
     <string name="voice_processing_header">İşleme</string>
     <string name="voice_eng_local_title">Cihazda ve ultra hızlı</string>
     <string name="voice_eng_local_desc" formatted="false">Sherpa-ONNX veya Whisper ile %100 gizli — anında sonuç ve sınırsız süre.</string>
@@ -665,7 +593,6 @@
     <string name="voice_cloud_fallback_footer">Bağlantı kesilirse yüklü çevrimdışı modeliniz otomatik olarak devralır.</string>
     <string name="voice_sherpa_title">Cihaz İçi Konuşma Modelleri (Sherpa-ONNX)</string>
     <string name="voice_sherpa_curated_note">Önerilen çevrimdışı varsayılan: Diliniz için 1 hızlı model + 1 çok dilli model.</string>
-    <string name="voice_more_offline_models">Daha fazla çevrimdışı model (Sherpa ve Whisper)</string>
     <string name="voice_diag_header">Hız ve temizleme testi</string>
     <string name="voice_diag_download_first">Yerel olarak test etmek için önce yukarıdan bir model indirin.</string>
     <string name="voice_diag_recording">Kaydediliyor (3 sn) — şimdi konuşun!</string>
@@ -680,20 +607,14 @@
     <string name="voice_empty_marker">(boş)</string>
     <string name="voice_tts_btn">TTS Testi</string>
     <string name="voice_advanced_settings">Gelişmiş ayarlar</string>
-    <string name="voice_remove_fillers">Dolgu kelimeleri kaldır</string>
     <string name="voice_silence_autostop">Sessizlikte otomatik durdurma</string>
     <string name="voice_silence_autostop_desc">Konuşma duyulduktan sonra bu sessizlikte dikteyi durdur.</string>
     <string name="voice_silence_off">Kapalı (yalnızca manuel durdurma)</string>
     <string name="voice_silence_3s">3 saniye</string>
     <string name="voice_silence_6s">6 saniye</string>
     <string name="voice_silence_10s">10 saniye</string>
-    <string name="voice_auto_punctuate">Otomatik noktalama</string>
-    <string name="voice_prefer_kb_lang">Klavye dilini tercih et</string>
-    <string name="voice_minimize_button">Küçültme düğmesi</string>
-    <string name="voice_ai_polish">Ek Yapay Zeka temizleme adımı</string>
     <string name="voice_allow_system_speech_fallback_title">Android sistem ses tanıma yedeğine izin ver</string>
     <string name="voice_allow_system_speech_fallback_desc">Kapalı (önerilen): bulut izni olmadan yalnızca yerel modeller kullanılır. Açık olduğunda Tapwing, yerel model yoksa Android\'in varsayılan SpeechRecognizer hizmetine dönebilir; bu hizmet sesi cihaz dışında işleyebilir. Yalnızca çevrimdışı, özel, gizli veya kişiselleştirilmiş öğrenme kapalı alanlarda asla etkin değildir.</string>
-    <string name="voice_lang_system_fmt">Dil = Sistem (%1$s)</string>
     <string name="voice_custom_prompt_label">Özel temizleme talimatları (isteğe bağlı)</string>
     <string name="voice_save_prompt">İstemi kaydet</string>
     <string name="voice_default_btn">Varsayılan</string>
@@ -708,7 +629,6 @@
     <string name="dialect_swiss">İsviçre Almancası</string>
     <string name="dialect_swabian">Svabyaca (Schwäbisch)</string>
     <string name="dialect_franconian">Frankonya Lehçesi (Fränkisch)</string>
-    <string name="lang_bavarian_typing">Yazarken Bavyeraca sözcük dağarcığı (Almanca ek)</string>
     <string name="voice_mode_title">Dikte modu</string>
     <string name="voice_mode_verbatim_title">Birebir</string>
     <string name="voice_mode_verbatim_desc">Söylenen kelimeleri ve duraksamaları değiştirmeden korur.</string>
@@ -726,7 +646,6 @@
     <string name="voice_tier_title">İşleme düzeyi</string>
     <string name="voice_tier_cloud_title">Bulut API / Ücretsiz Plan</string>
     <string name="voice_tier_cloud_desc">Çevrimiçi ve onaylıyken yapılandırılan bulut anahtarınızı kullanır.</string>
-    <string name="voice_cloud_send_context">Düzenleyici bağlamını buluta gönder</string>
     <string name="voice_audio_llm_title">Cihaz İçi Audio-LLM (LiteRT-LM)</string>
     <string name="voice_audio_llm_note">Çok modlu çevrimdışı konuşma anlama ve sesli düzenleme (Gemma 4 E2B / E4B, Apache 2.0, 6+ GB RAM).</string>
     <string name="tools_hold_drag_customize">Özelleştirmek için sürükleyin veya dokunun</string>
@@ -754,8 +673,6 @@
     <string name="clipboard_no_search_results">Eşleşen öğe bulunamadı.</string>
     <string name="clipboard_sensitive_not_saved">Hassas veriler (şifreler, kartlar, IBAN, anahtarlar) geçmişe kaydedilemez.</string>
     <string name="clipboard_image_copied_fallback">Uygulama doğrudan görsel yapıştırmayı desteklemiyor — panoya kopyalandı.</string>
-    <string name="clip_sensitive_masked_toggle">Hassas öğeleri ve 2FA kodlarını kısaca maskeli göster</string>
-    <string name="clip_autoclear_system_toggle">Hassas yapıştırma sonrası sistem panosunu temizle</string>
     <string name="autofill_active_provider_fmt">Şifre Yöneticisi Aktif · %1$s</string>
     <string name="autofill_diag_os_support">Android 11+ Satır İçi Otomatik Doldurma</string>
     <string name="autofill_diag_ok">Hazır</string>
@@ -777,8 +694,6 @@
     <string name="dict_search_hint">Kelimeleri, kısayolları ve öğrenilenleri ara…</string>
     <string name="dict_show_all">Tümünü göster (%1$d)</string>
     <string name="dict_show_less">Daha az göster</string>
-    <string name="basics_show_bottom_bar">Alt gezinme çubuğunu göster</string>
-    <string name="basics_bottom_bar_footer">Tuşların altında 44 dp dil ve klavyeyi gizle çubuğunu gösterir. Ekran yüksekliği kazanmak için hareketle gezinmede kapatın.</string>
     <string name="resize_reset_all">Sıfırla</string>
     <string name="autofill_open_password_manager">Şifreler</string>
     <string name="autofill_open_password_manager_cd">Şifre yöneticisini aç</string>
@@ -870,10 +785,6 @@
     <string name="appearance_custom_bg_dim">Arka plan karartma</string>
     <string name="appearance_custom_bg_clear">Özel arka planı kaldır</string>
     <string name="appearance_custom_bg_footer">Depolama izni olmadan Android Fotoğraf Seçicisini kullanır.</string>
-    <string name="voice_cloud_send_vocab">Öğrenilen kelimeleri bulut diktesine gönder</string>
-    <string name="privacy_per_app_learning_toggle">Uygulamaya özel ton ve kelimeleri öğren</string>
-    <string name="privacy_clipboard_toggle">Pano geçmişini yerel olarak kaydet</string>
-    <string name="backup_settings_only_toggle">Android yedeğini yalnızca ayarlarla sınırla</string>
     <string name="backup_open_android_settings">Android yedekleme ayarlarını aç</string>
     <string name="backup_escrow_strength_too_short">Çok kısa (en az 12 karakter)</string>
     <string name="backup_escrow_strength_weak">Güç: Zayıf — büyük/küçük harf, rakam ve sembol karıştır</string>
@@ -891,9 +802,6 @@
     <string name="privacy_wipe_confirm_title">Tüm yerel veriler silinsin mi?</string>
     <string name="privacy_wipe_confirm_body">Bu işlem profili, öğrenilen kelimeleri, panoyu, yazma istatistiklerini, API anahtarlarını, yedek kopyaları, şeffaflık günlüğünü ve bulut izinlerini kalıcı olarak siler. Klavye ayarları korunur.</string>
     <string name="privacy_wipe_done">Tüm yerel kullanıcı verileri silindi.</string>
-    <string name="apikeys_endpoint_warn_title">Özel sunucu uç noktası kullanılsın mı?</string>
-    <string name="apikeys_endpoint_warn_body">Metinlerin ve API anahtarın %1$s adresine gönderilecek. Yalnızca güvendiğin sunucuları kullan.</string>
-    <string name="apikeys_endpoint_saved">Özel uç nokta kaydedildi.</string>
     <!-- Branch 1: Material Design & Simplified Settings -->
     <string name="theme_material_you">Material You</string>
     <string name="theme_amoled_dark">AMOLED Koyu</string>
@@ -904,17 +812,13 @@
     <string name="basics_height_compact">Kompakt</string>
     <string name="basics_height_normal">Normal</string>
     <string name="basics_height_tall">Yüksek</string>
-    <string name="corr_undo_combined">Otomatik düzeltmeleri geri al</string>
     <string name="corr_block_offensive">Rahatsız edici kelimeleri engelle</string>
-    <string name="dict_learning_header">Öğrenme ve kişiselleştirme</string>
-    <string name="dict_learning_footer">Tüm öğrenme %100 cihazınızda yerel kalır; şifre alanlarında ve gizli modda otomatik olarak duraklatılır.</string>
     <string name="dict_snippets_profile_ready">{NAME} ve {EMAIL} yer tutucuları Otomatik Doldurma ve Profil üzerinden otomatik doldurulur.</string>
     <string name="dict_snippets_profile_hint">İsteğe bağlı: Parçacıklarda {NAME} ve {EMAIL} kullanmak için Otomatik Doldurma ve Profil altında adınızı ve e-postanızı ayarlayın.</string>
     <string name="privacy_learning_nav">Sözlük ve öğrenme</string>
     <string name="privacy_status_on">Etkin</string>
     <string name="summary_incognito_active">Gizli mod etkin</string>
     <string name="home_incognito_tap_privacy">Öğrenme ve pano geçmişi duraklatıldı. Gizlilik altında yönetmek için dokunun.</string>
-    <string name="apikeys_save_endpoint">Uç noktayı kaydet</string>
     <string name="voice_dictation_fallback">Yedek sağlayıcı (ses)</string>
     <string name="voice_cleanup_fallback">Yedek sağlayıcı (düzenleme)</string>
     <string name="err_endpoint_whitespace">Uç nokta URL’si boşluk veya satır sonu içeremez.</string>

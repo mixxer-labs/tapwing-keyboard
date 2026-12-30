@@ -250,8 +250,6 @@
     <string name="appearance_dark_light">Claro</string>
     <string name="appearance_dark_dark">Escuro</string>
     <string name="appearance_key_borders">Bordas das teclas</string>
-    <string name="appearance_pill_keys">Teclas arredondadas</string>
-    <string name="appearance_classic_rect_keys">Teclas retangulares clássicas</string>
     <string name="suggestion_action_never">Nunca sugerir</string>
     <string name="suggestion_action_forget">Esquecer</string>
     <string name="suggestion_action_why">Por quê?</string>
@@ -261,7 +259,6 @@
     <string name="clip_copied_notice">Copiado para a área de transferência: %1$s</string>
     <string name="clip_no_text_found">Nenhum texto encontrado na imagem.</string>
     <string name="clip_history_toggle">Histórico e sugestões de colagem</string>
-    <string name="clip_image_chip_toggle">Miniatura de imagem copiada na barra</string>
     <string name="clip_strip_footer">Textos e imagens copiados aparecem na barra. O Tapwing nunca verifica a sua galeria em segundo plano.</string>
     <string name="clip_retention_header">Retenção</string>
     <string name="clip_ret_1h">1 hora</string>
@@ -349,77 +346,23 @@
 
     <string name="provider_local_rules">Regras no dispositivo (Offline)</string>
     <string name="provider_local_llm">Modelo IA local (Offline)</string>
-    <string name="provider_openai_custom">OpenAI / Personalizado</string>
     <string name="freetier_gemini">Plano gratuito sem cartão (gemini-3.8-flash, gemini-3.5-flash-lite, gemma-4).</string>
     <string name="freetier_groq">Plano gratuito generoso sem cartão: Whisper Turbo + Llama 3.3 70B + GPT-OSS 120B.</string>
-    <string name="freetier_openrouter">Vários modelos :free (OpenRouter Free Router, Gemma 4, Nemotron) gratuitos.</string>
-    <string name="freetier_xai">xAI Grok API (grok-4.20, grok-4.7) via console.x.ai.</string>
-    <string name="freetier_openai">OpenAI (gpt-5.4-mini, gpt-transcribe) ou endpoint personalizado (Ollama/vLLM).</string>
     <string name="cloud_disc_gemini">Envia encriptado diretamente para o Google Gemini apenas o texto selecionado ou a gravação de voz ativa.</string>
     <string name="cloud_disc_groq">Envia encriptado diretamente para a Groq apenas o texto editado ou a gravação de voz ativa.</string>
-    <string name="cloud_disc_openrouter">Envia encriptado diretamente para o OpenRouter apenas o texto selecionado para a ajuda à escrita.</string>
-    <string name="cloud_disc_xai">Envia encriptado diretamente para a xAI apenas o texto selecionado para a ajuda à escrita.</string>
-    <string name="cloud_disc_openai">Envia apenas o texto selecionado ou a gravação de voz ativa para a OpenAI ou o seu endpoint HTTPS.</string>
 
     <string name="model_sum_fastconformer_de">6–10× mais rápido do que Whisper com pontuação e maiúsculas integradas. Ideal para alemão.</string>
     <string name="model_spd_025s">⚡ ~0,25 s</string>
     <string name="model_tag_fast_de">Rápido · Alemão</string>
-    <string name="model_sum_nemotron">Streaming em tempo real para mais de 28 idiomas com alternância DE/EN fluida e pontuação nativa.</string>
-    <string name="model_spd_live_multi">⚡ Ao vivo · Multilingue</string>
-    <string name="model_tag_live_deen">Novo · Live DE+EN</string>
-    <string name="model_sum_zipformer_de">Escreve palavra por palavra ao vivo quase sem espera após ✓. Apenas 54 MB.</string>
-    <string name="model_spd_live_01s">⚡ Ao vivo · &lt; 0,1 s</string>
-    <string name="model_tag_realtime_54mb">Tempo real · 54 MB</string>
     <string name="model_sum_parakeet_ultra">NVIDIA Parakeet v3 otimizado com menor taxa de erro em alemão, inglês e 25 idiomas europeus.</string>
     <string name="model_spd_035s">⚡ ~0,35 s</string>
     <string name="model_tag_top_25langs">Top DE+EN · 25 idiomas</string>
-    <string name="model_sum_parakeet_v3">Modelo oficial NVIDIA para 25 idiomas europeus com deteção automática e pontuação nativa.</string>
-    <string name="model_tag_nvidia_25langs">NVIDIA · 25 idiomas</string>
-    <string name="model_sum_parakeet_en" formatted="false">Modelo oficial NVIDIA em inglês com máxima precisão (6,5% WER) e pontuação integrada.</string>
-    <string name="model_tag_best_en">Melhor precisão inglês · NVIDIA</string>
-    <string name="model_sum_canary">Modelo rápido de 4 idiomas (DE, EN, FR, ES) com pontuação e maiúsculas integradas.</string>
-    <string name="model_spd_030s">⚡ ~0,30 s</string>
-    <string name="model_tag_compact_4langs">Compacto · DE/EN/FR/ES</string>
-    <string name="model_sum_whisper_base">Rápido e leve para 99 idiomas em telemóveis mais antigos.</string>
-    <string name="model_spd_08_15s">~0,8–1,5 s</string>
-    <string name="model_tag_99langs_60mb">99 idiomas · 60 MB</string>
-    <string name="model_sum_whisper_tiny">Ultracompacto (~32 MB), alternativa rápida e universal.</string>
-    <string name="model_spd_05_10s">~0,5–1,0 s</string>
-    <string name="model_tag_ultra_32mb">Ultracompacto · 32 MB</string>
-    <string name="model_sum_whisper_small">Forte em nomes, termos técnicos e ditado bilingue em 99 idiomas.</string>
-    <string name="model_spd_15_30s">~1,5–3,0 s</string>
-    <string name="model_tag_99langs_190mb">99 idiomas · 190 MB</string>
-    <string name="model_sum_whisper_turbo">Precisão máxima Whisper em 99 idiomas (8+ GB RAM).</string>
-    <string name="model_spd_25_50s">~2,5–5,0 s</string>
-    <string name="model_tag_flagship_574mb">Topo de gama · 574 MB</string>
-    <string name="model_sum_lfm_12b">Arquitetura híbrida móvel (~40–60 tok/s) para reescrita, revisão e limpeza de ditado.</string>
-    <string name="model_spd_06_12s">⚡ ~0,6–1,2 s</string>
-    <string name="model_tag_rec_ultrafast">Recomendado · Ultrarrápido</string>
-    <string name="model_sum_qwen_08b">Modelo compacto 2026 (533 MB) para qualquer telemóvel. Ultrarrápido para correções, listas e reescritas em 200+ idiomas.</string>
-    <string name="model_spd_04_09s">⚡ ~0,4–0,9 s</string>
-    <string name="model_tag_compact_533mb">Compacto · 533 MB</string>
-    <string name="model_sum_qwen_2b">Qualidade de nuvem no dispositivo: excelente gramática, mudança de tom, listas e multilingue (Apache-2.0).</string>
-    <string name="model_spd_10_20s">⚡ ~1,0–2,0 s</string>
-    <string name="model_tag_best_balance">Melhor equilíbrio · Nível nuvem</string>
-    <string name="model_sum_gemma_1b">Modelo leve da Google com estilo natural para rever, reformular e resumir em 140+ idiomas.</string>
-    <string name="model_spd_06_13s">⚡ ~0,6–1,3 s</string>
-    <string name="model_tag_google_806mb">Google · 806 MB</string>
-    <string name="model_sum_lfm_26b">Modelo híbrido de topo 2026 ao nível de grandes modelos na nuvem a ~30 tok/s.</string>
-    <string name="model_spd_12_22s">⚡ ~1,2–2,2 s</string>
-    <string name="model_tag_flagship_fast">Topo · Rápido</string>
-    <string name="model_sum_qwen_4b">Máxima inteligência offline para topos de gama (8+ GB RAM): e-mails profissionais e traduções.</string>
-    <string name="model_spd_20_35s">~2,0–3,5 s</string>
-    <string name="model_tag_max_quality_8gb">Qualidade máx. · 8+ GB RAM</string>
     <string name="model_sum_gemma4_e2b">Audio-LLM nativo offline (Gemma 4 E2B): entende a fala diretamente com limpeza, autocorreções e edição por voz sem nuvem (6+ GB RAM).</string>
     <string name="model_spd_audio_llm_6gb">Audio-LLM · 6+ GB RAM</string>
     <string name="model_tag_rec_audio_llm">Audio-LLM recomendado · Apache 2.0</string>
-    <string name="model_sum_gemma4_e4b">Audio-LLM principal offline (Gemma 4 E4B): maior precisão offline para ditado, dialetos, terminologia e edição por voz (8+ GB RAM).</string>
-    <string name="model_spd_audio_llm_8gb">Audio-LLM máx. · 8+ GB RAM</string>
 
     <string name="glide_header">Digitação por deslize</string>
     <string name="glide_enable">Ativar digitação por deslize</string>
-    <string name="glide_multiword_enable">Deslizar várias palavras (pausa no espaço)</string>
-    <string name="glide_gesture_delete">Ativar exclusão por gesto</string>
     <string name="glide_footer">Digite palavras deslizando pelas letras ou deslize para a esquerda a partir da tecla apagar para apagar palavras inteiras.</string>
     <string name="glide_cursor_header">Controle gestual do cursor (Trackpad 2D)</string>
     <string name="glide_spacebar_title">Segure a barra de espaço para mover o cursor</string>
@@ -443,10 +386,7 @@
     <string name="corr_auto_correct_conservative">Conservadora</string>
     <string name="corr_auto_correct_normal">Normal</string>
     <string name="corr_double_space_period">Ponto com espaço duplo</string>
-    <string name="corr_spell_chips">Chips de ortografia e gramática</string>
     <string name="corr_suggestions_header">Sugestões e contexto</string>
-    <string name="corr_learn_per_app">Aprender estilo e palavras por app</string>
-    <string name="corr_inline_calc">Calculadora integrada</string>
     <string name="corr_footer" formatted="false">Palavras aprendidas e sugestões de contexto ficam 100% no seu dispositivo. Gerencie o modo Anônimo e o aprendizado em Privacidade.</string>
     <string name="wa_enable">Ativar assistente de escrita</string>
     <string name="wa_mode">Modo</string>
@@ -456,7 +396,6 @@
     <string name="wa_mode_local_ai_sub">Roda no seu celular</string>
     <string name="wa_mode_cloud_ai">IA na nuvem</string>
     <string name="wa_mode_cloud_ai_sub">Com sua própria chave API</string>
-    <string name="wa_use_gemini_nano">Usar Google Gemini Nano</string>
     <string name="wa_downloading">Baixando…</string>
     <string name="wa_download_gemini_nano">Baixar Gemini Nano</string>
     <string name="wa_instant_footer">Pronto na hora — corrige, encurta e formata totalmente offline sem usar armazenamento.</string>
@@ -475,13 +414,9 @@
     <string name="basics_reset">Redefinir</string>
     <string name="basics_keyboard_height">Altura do teclado</string>
     <string name="basics_bottom_offset">Espaçamento inferior</string>
-    <string name="basics_always_newline">Sempre inserir quebra de linha no canto inferior direito</string>
     <string name="basics_customize_quickbar">Personalizar barra rápida</string>
-    <string name="basics_enter_footer">Desativado (Recomendado): Adapta a tecla inferior direita automaticamente (Buscar, Ir ou nova linha).</string>
     <string name="basics_keypress_header">Toque nas teclas</string>
     <string name="basics_haptic">Retorno tátil ao digitar</string>
-    <string name="basics_haptic_intensity">Intensidade háptica</string>
-    <string name="basics_haptic_rich">Háptica de composição avançada (experimental)</string>
     <string name="basics_haptic_test">Testar vibração</string>
     <string name="basics_haptic_footer">Desativado (recomendado): usa a háptica de toque padrão do Android para feedback confiável. A intensidade segue as configurações do sistema enquanto os efeitos avançados estiverem desligados.</string>
     <string name="basics_sound">Som ao digitar</string>
@@ -507,13 +442,11 @@
     <string name="lang_multilingual_predictions">Previsões multilíngues</string>
     <string name="lang_number_row">Linha de números</string>
     <string name="lang_direct_umlauts">Trema alemão direto</string>
-    <string name="lang_spacebar_label">Rótulo de idioma na barra de espaço</string>
     <string name="lang_multilingual_footer">As previsões multilíngues reconhecem palavras dos seus outros idiomas ativados sem troca manual.</string>
     <string name="lang_android_settings">Configurações do teclado Android</string>
     <string name="lang_choose_ime">Escolher método de entrada</string>
     <string name="emoji_size_header">Tamanho</string>
     <string name="emoji_size_label">Tamanho dos emojis</string>
-    <string name="emoji_suggestions_toggle">Sugestões de emoji ao digitar</string>
 
     <string name="summary_haptics_on">Vibração ativada</string>
     <string name="summary_haptics_off">Vibração desativada</string>
@@ -554,10 +487,6 @@
     <string name="profile_notice_body">Valores de perfil detectados antes estão salvos localmente. O aprendizado automático agora vem desativado por padrão (opt-in).</string>
     <string name="profile_clear_all">Limpar tudo</string>
     <string name="profile_keep_dismiss">Manter e ocultar</string>
-    <string name="profile_smartfill_header">Smart Fill e detecção</string>
-    <string name="profile_suggestions_strip">Sugestões pessoais na barra</string>
-    <string name="profile_autodetect_optin">Detectar e atualizar automaticamente (Opt-in)</string>
-    <string name="profile_smartfill_footer">Opcional: Detecta nome, e-mail, telefone, endereço e data de nascimento localmente ao digitar e lembra preferências por app. Senhas, pagamentos e modo anônimo são sempre excluídos.</string>
     <string name="profile_personal_header">Perfil pessoal</string>
     <string name="profile_first_name">Nome</string>
     <string name="profile_first_name_hint">ex. Lucas</string>
@@ -642,7 +571,6 @@
     <string name="voice_allow_mic_now">Permitir microfone agora</string>
     <string name="voice_download_recommended_fmt">Baixar modelo recomendado (%1$d MB)</string>
     <string name="voice_multilingual_dictation">Ditado multilíngue (misturar idiomas)</string>
-    <string name="voice_auto_bullets">Detectar listas com marcadores automaticamente</string>
     <string name="voice_processing_header">Processamento</string>
     <string name="voice_eng_local_title">No dispositivo e ultrarrápido</string>
     <string name="voice_eng_local_desc" formatted="false">100% privado via Sherpa-ONNX ou Whisper — resultados instantâneos e duração ilimitada.</string>
@@ -665,7 +593,6 @@
     <string name="voice_cloud_fallback_footer">Se a conexão cair, seu modelo offline instalado assume automaticamente.</string>
     <string name="voice_sherpa_title">Modelos de voz no dispositivo (Sherpa-ONNX)</string>
     <string name="voice_sherpa_curated_note">Padrão offline recomendado: 1 modelo rápido para o seu idioma + 1 modelo multilíngue.</string>
-    <string name="voice_more_offline_models">Mais modelos offline (Sherpa e Whisper)</string>
     <string name="voice_diag_header">Teste de velocidade e limpeza</string>
     <string name="voice_diag_download_first">Baixe um modelo acima primeiro para testar localmente.</string>
     <string name="voice_diag_recording">Gravando (3 s) — fale agora!</string>
@@ -680,20 +607,14 @@
     <string name="voice_empty_marker">(vazio)</string>
     <string name="voice_tts_btn">Benchmark TTS</string>
     <string name="voice_advanced_settings">Configurações avançadas</string>
-    <string name="voice_remove_fillers">Remover palavras de preenchimento</string>
     <string name="voice_silence_autostop">Paragem automática por silêncio</string>
     <string name="voice_silence_autostop_desc">Para o ditado após este silêncio (apenas após fala detetada).</string>
     <string name="voice_silence_off">Desativado (apenas paragem manual)</string>
     <string name="voice_silence_3s">3 segundos</string>
     <string name="voice_silence_6s">6 segundos</string>
     <string name="voice_silence_10s">10 segundos</string>
-    <string name="voice_auto_punctuate">Pontuação automática</string>
-    <string name="voice_prefer_kb_lang">Preferir idioma do teclado</string>
-    <string name="voice_minimize_button">Botão minimizar</string>
-    <string name="voice_ai_polish">Limpeza adicional com IA</string>
     <string name="voice_allow_system_speech_fallback_title">Permitir alternativa de reconhecimento de voz do Android</string>
     <string name="voice_allow_system_speech_fallback_desc">Desativado (recomendado): apenas modelos locais são usados sem consentimento na nuvem. Se ativado, o Tapwing pode usar o SpeechRecognizer padrão do Android quando não houver modelo local; esse serviço pode processar áudio fora do dispositivo. Nunca ativo em modo Somente offline, campos privados, anônimo ou sem aprendizado personalizado.</string>
-    <string name="voice_lang_system_fmt">Idioma = Sistema (%1$s)</string>
     <string name="voice_custom_prompt_label">Instruções personalizadas de limpeza (opcional)</string>
     <string name="voice_save_prompt">Salvar prompt</string>
     <string name="voice_default_btn">Padrão</string>
@@ -708,7 +629,6 @@
     <string name="dialect_swiss">Alemão suíço</string>
     <string name="dialect_swabian">Suábio (Schwäbisch)</string>
     <string name="dialect_franconian">Francônio (Fränkisch)</string>
-    <string name="lang_bavarian_typing">Vocabulário bávaro ao digitar (extra alemão)</string>
     <string name="voice_mode_title">Modo de ditado</string>
     <string name="voice_mode_verbatim_title">Literal</string>
     <string name="voice_mode_verbatim_desc">Mantém as palavras exatas faladas e pausas sem reformular.</string>
@@ -726,7 +646,6 @@
     <string name="voice_tier_title">Nível de processamento</string>
     <string name="voice_tier_cloud_title">API Cloud / Gratuito</string>
     <string name="voice_tier_cloud_desc">Usa sua chave Cloud configurada quando online e consentido.</string>
-    <string name="voice_cloud_send_context">Enviar contexto do editor à nuvem</string>
     <string name="voice_audio_llm_title">Audio-LLM no aparelho (LiteRT-LM)</string>
     <string name="voice_audio_llm_note">Compreensão multimodal e edição por voz offline (Gemma 4 E2B / E4B, Apache 2.0, 6+ GB RAM).</string>
     <string name="tools_hold_drag_customize">Arraste ou toque para personalizar</string>
@@ -754,8 +673,6 @@
     <string name="clipboard_no_search_results">Nenhum item correspondente encontrado.</string>
     <string name="clipboard_sensitive_not_saved">Dados sensíveis (senhas, cartões, IBANs, chaves) não podem ser salvos no histórico.</string>
     <string name="clipboard_image_copied_fallback">O app não suporta colar imagem diretamente — copiada para a área de transferência.</string>
-    <string name="clip_sensitive_masked_toggle">Mostrar itens sensíveis e 2FA mascarados brevemente</string>
-    <string name="clip_autoclear_system_toggle">Limpar área de transferência do sistema após colar dado sensível</string>
     <string name="autofill_active_provider_fmt">Gerenciador de senhas ativo · %1$s</string>
     <string name="autofill_diag_os_support">Android 11+ Inline Autofill</string>
     <string name="autofill_diag_ok">Pronto</string>
@@ -777,8 +694,6 @@
     <string name="dict_search_hint">Pesquisar palavras, atalhos e entradas aprendidas…</string>
     <string name="dict_show_all">Mostrar tudo (%1$d)</string>
     <string name="dict_show_less">Mostrar menos</string>
-    <string name="basics_show_bottom_bar">Mostrar barra de navegação inferior</string>
-    <string name="basics_bottom_bar_footer">Mostra a barra de 44 dp de idioma e ocultar teclado abaixo das teclas. Desative na navegação por gestos para ganhar altura.</string>
     <string name="resize_reset_all">Redefinir</string>
     <string name="autofill_open_password_manager">Senhas</string>
     <string name="autofill_open_password_manager_cd">Abrir gerenciador de senhas</string>
@@ -870,10 +785,6 @@
     <string name="appearance_custom_bg_dim">Escurecimento</string>
     <string name="appearance_custom_bg_clear">Remover fundo</string>
     <string name="appearance_custom_bg_footer">Usa o seletor de fotos do Android sem permissões amplas.</string>
-    <string name="voice_cloud_send_vocab">Enviar palavras aprendidas ao ditado na nuvem</string>
-    <string name="privacy_per_app_learning_toggle">Aprender tom e palavras por app</string>
-    <string name="privacy_clipboard_toggle">Guardar histórico da área de transferência localmente</string>
-    <string name="backup_settings_only_toggle">Limitar cópia Android apenas às definições</string>
     <string name="backup_open_android_settings">Abrir definições de cópia Android</string>
     <string name="backup_escrow_strength_too_short">Demasiado curta (mín. 12 caracteres)</string>
     <string name="backup_escrow_strength_weak">Força: Fraca — misture maiúsculas, dígitos e símbolos</string>
@@ -891,9 +802,6 @@
     <string name="privacy_wipe_confirm_title">Eliminar todos os dados locais?</string>
     <string name="privacy_wipe_confirm_body">Isto elimina permanentemente o perfil, palavras aprendidas, área de transferência, estatísticas, chaves API, cópias de segurança, registo e consentimentos na nuvem. As definições do teclado mantêm-se.</string>
     <string name="privacy_wipe_done">Todos os dados locais foram eliminados.</string>
-    <string name="apikeys_endpoint_warn_title">Usar servidor personalizado?</string>
-    <string name="apikeys_endpoint_warn_body">O teu texto e chave API serão enviados para %1$s. Usa apenas servidores de confiança.</string>
-    <string name="apikeys_endpoint_saved">Ponto final personalizado guardado.</string>
     <!-- Branch 1: Material Design & Simplified Settings -->
     <string name="theme_material_you">Material You</string>
     <string name="theme_amoled_dark">AMOLED Escuro</string>
@@ -904,17 +812,13 @@
     <string name="basics_height_compact">Compacto</string>
     <string name="basics_height_normal">Normal</string>
     <string name="basics_height_tall">Alto</string>
-    <string name="corr_undo_combined">Desfazer autocorreções</string>
     <string name="corr_block_offensive">Bloquear palavras ofensivas</string>
-    <string name="dict_learning_header">Aprendizado e personalização</string>
-    <string name="dict_learning_footer">Todo aprendizado permanece 100% local no dispositivo e pausa automaticamente em campos de senha e no modo anônimo.</string>
     <string name="dict_snippets_profile_ready">Os marcadores {NAME} e {EMAIL} são preenchidos automaticamente a partir de Preenchimento e Perfil.</string>
     <string name="dict_snippets_profile_hint">Opcional: defina seu nome e e-mail em Preenchimento e Perfil para usar {NAME} e {EMAIL} nos trechos.</string>
     <string name="privacy_learning_nav">Dicionário e aprendizado</string>
     <string name="privacy_status_on">Ativo</string>
     <string name="summary_incognito_active">Modo anônimo ativo</string>
     <string name="home_incognito_tap_privacy">Aprendizado e área de transferência pausados. Toque para gerenciar em Privacidade.</string>
-    <string name="apikeys_save_endpoint">Salvar endpoint</string>
     <string name="voice_dictation_fallback">Provedor alternativo (voz)</string>
     <string name="voice_cleanup_fallback">Provedor alternativo (limpeza)</string>
     <string name="err_endpoint_whitespace">A URL do endpoint não pode conter espaços nem quebras de linha.</string>

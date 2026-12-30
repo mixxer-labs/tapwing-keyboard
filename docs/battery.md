@@ -36,7 +36,7 @@ Vor jeder Code-Änderung wurden auf dem verbundenen **HONOR WKL-AN20** (`u0a260`
 | **Sofortige Modell-Entladung bei `ACTION_SCREEN_OFF`** | `TapwingInputMethodService.kt` | Verhindert RAM-/CPU-Restlast im Doze-/Screen-Off-Zustand |
 | **Disk-Refresh-Cooldown (30 s) & Deduplizierung von `uiState`-Updates** | `PowerEfficiencyPolicy.kt`, `TapwingInputMethodService.kt` | Weniger I/O und weniger Rekompositionen bei schnellem Feldwechsel |
 | **Energiesparmodus (`PowerManager.isPowerSaveMode`) + `graphicsLayer`-Isolation** | `ImeUiState.kt`, `KeyboardViewHost.kt`, `TapwingKeyboardRoot.kt`, `SuggestionStrip.kt` | Keine `rememberInfiniteTransition`-Frames bei Pause/Energiesparmodus; 0 Toolbar-Rekompositionen pro Animations-Frame |
-| **Straffere Idle-Unload-Timeouts** (Speech/Whisper `45 s`, LLM `60 s`) | `SherpaOnnxEngine.kt`, `LocalInferenceEngine.kt`, `LocalLlmEngine.kt` | Schnelleres Freigeben von ~400 MB Native Heap nach Inaktivität bei unveränderter Folgediktat-Geschwindigkeit |
+| **Straffere Idle-Unload-Timeouts** (Speech `45 s`, Audio-LLM `60 s`) | `SherpaOnnxEngine.kt`, `LocalAudioLlmEngine.kt`, `NativeModelLifecycle.kt` | Schnelleres Freigeben von ~400 MB Native Heap nach Inaktivität bei unveränderter Folgediktat-Geschwindigkeit |
 
 ### Bewusst **nicht** geändert
 - **Kein Verkleinern/Quantisieren der Erkennungsmodelle:** Wortfehlerrate (WER) und Eigennamen-Erkennung bleiben unverändert (`#108`, `#109`).
