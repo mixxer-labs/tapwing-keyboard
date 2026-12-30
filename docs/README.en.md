@@ -9,7 +9,7 @@
 ![Version 2.14.0](https://img.shields.io/badge/Version-2.14.0-6750A4?style=flat-square)
 ![Android 10+](https://img.shields.io/badge/Android-10%2B-307D5D?style=flat-square&logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7451BD?style=flat-square&logo=kotlin&logoColor=white)
-![License Open Source (GPL-3.0-or-later)](https://img.shields.io/badge/License-Open%20Source%20(GPL--3.0--or--later)-307D5D?style=flat-square)
+![License Open Source (MIT)](https://img.shields.io/badge/License-MIT-307D5D?style=flat-square)
 [![Website](https://img.shields.io/badge/Website-live-307D5D?style=flat-square&logo=cloudflare&logoColor=white)](https://tapwing.pages.dev/en/)
 [![GitHub Release](https://img.shields.io/github/v/release/mixxermannipro/tapwing-keyboard?style=flat-square&logo=github)](https://github.com/mixxermannipro/tapwing-keyboard/releases)
 [![Google Play – closed test](https://img.shields.io/badge/Google%20Play-Closed%20Test-307D5D?style=flat-square&logo=googleplay&logoColor=white)](https://play.google.com/apps/testing/com.tapwing.keyboard)
@@ -21,7 +21,7 @@
 
 </div>
 
-Tapwing `2.14.0` (`versionCode = 36`) supports Android 10–17 (`arm64-v8a`) with verified 16 KB ELF page alignment, focusing on private on-device dictation, reliable DE/EN typing, modern Inline Autofill & Passkeys, local AI writing tools, and strict data isolation. Tapwing is free and open-source software (GPL-3.0-or-later); see [licensing](licensing.md).
+Tapwing `2.14.0` (`versionCode = 36`) supports Android 10–17 (`arm64-v8a`) with verified 16 KB ELF page alignment, focusing on private on-device dictation, reliable DE/EN typing, modern Inline Autofill & Passkeys, local AI writing tools, and strict data isolation. Tapwing is free and open-source software under the MIT license; see [licensing](licensing.md).
 
 <!-- auto:latest-changes:start -->
 ### Latest Changes
@@ -47,7 +47,7 @@ Tapwing `2.14.0` (`versionCode = 36`) supports Android 10–17 (`arm64-v8a`) wit
 | Feature | Tapwing Keyboard | Gboard | FUTO Keyboard | HeliBoard |
 | :--- | :---: | :---: | :---: | :---: |
 | Fully usable offline (typing + dictation) | ✅ | ❌ (cloud) | ✅ | ⚠️ (external dictation) |
-| Open source | ✅ GPL-3.0-or-later | ❌ | ⚠️ Source-available | ✅ |
+| Open source | ✅ MIT | ❌ | ⚠️ Source-available | ✅ |
 | Tracking / ads | none | ⚠️ Google services | none | none |
 | Offline voice dictation | ✅ local & optional cloud | ❌ | ✅ local | ❌ (external service required) |
 | Inline autofill & passkeys | ✅ | ⚠️ (Google account) | ❌ | ⚠️ basic |

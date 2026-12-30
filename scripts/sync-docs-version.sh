@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Sync README, Play docs and website metadata with version.properties.
 # Usage: ./scripts/sync-docs-version.sh [--check]
 set -euo pipefail

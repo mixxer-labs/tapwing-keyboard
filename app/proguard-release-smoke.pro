@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 #
 # Test-only ProGuard rules injected exclusively by .github/workflows/release-smoke.yml
 # (via release-test.init.gradle) so AndroidJUnitRunner, Compose UI test hooks, and

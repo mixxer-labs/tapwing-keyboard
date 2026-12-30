@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Tapwing – Private Android Keyboard &amp; Offline Dictation</title>
-  <meta name="description" content="Private open-source Android keyboard (GPL-3.0-or-later) with Material 3 Expressive: local typing, offline dictation, single-photo OCR without camera, 0 trackers." />
+  <meta name="description" content="Private open-source Android keyboard (MIT) with Material 3 Expressive: local typing, offline dictation, single-photo OCR without camera, 0 trackers." />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <meta name="author" content="Manuel Blasaditsch" />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F4EF" />
@@ -25,7 +25,7 @@
   <meta property="og:locale:alternate" content="de_DE" />
   <meta property="og:url" content="https://tapwing.pages.dev/en/" />
   <meta property="og:title" content="Tapwing Keyboard – Private Android Keyboard &amp; Offline Dictation" />
-  <meta property="og:description" content="Open-source Android keyboard — free and open-source software (GPL-3.0-or-later) — with Material 3 Expressive design, optional offline dictation, single-image text recognition via System Photo Picker, and zero tracking. In Google Play closed testing &amp; signed GitHub APKs." />
+  <meta property="og:description" content="Open-source Android keyboard — free and open-source software (MIT) — with Material 3 Expressive design, optional offline dictation, single-image text recognition via System Photo Picker, and zero tracking. In Google Play closed testing &amp; signed GitHub APKs." />
   <meta property="og:image" content="https://tapwing.pages.dev/assets/og-tapwing-1200x630.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -81,7 +81,7 @@
         "applicationSubCategory": "Android Keyboard & Offline Voice Dictation",
         "operatingSystem": "Android 10.0 or higher (arm64-v8a)",
         "isAccessibleForFree": true,
-        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "license": "https://opensource.org/license/mit",
         "url": "https://tapwing.pages.dev/en/",
         "downloadUrl": "https://play.google.com/apps/testing/com.tapwing.keyboard",
         "codeRepository": "https://github.com/mixxermannipro/tapwing-keyboard",
@@ -167,7 +167,7 @@
             "name": "Why is Tapwing not on F-Droid?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Tapwing ships both a Google Play variant (with optional Google ML Kit for single-photo OCR and on-device GenAI Prompt APIs under the documented GPLv3 Section 7 exception) and a separate network-permission-free FOSS release APK on GitHub Releases (Tapwing-v*-foss-release.apk). A FOSS build is not automatically an F-Droid listing; Tapwing is currently distributed via Google Play testing and signed GitHub Release APKs."
+              "text": "Tapwing ships both a Google Play variant (with optional Google ML Kit for single-photo OCR and on-device GenAI Prompt APIs under the documented MIT license) and a separate network-permission-free FOSS release APK on GitHub Releases (Tapwing-v*-foss-release.apk). A FOSS build is not automatically an F-Droid listing; Tapwing is currently distributed via Google Play testing and signed GitHub Release APKs."
             }
           }
         ]
@@ -246,7 +246,7 @@
             <div class="hero-pills">
               <span class="pill-badge pill-badge-ok">Google Play Closed Testing</span>
               <span class="pill-badge mono" data-sync-version>v2.14.0</span>
-              <span class="pill-badge">GPL-3.0-or-later</span>
+              <span class="pill-badge">MIT</span>
             </div>
 
             <h1 class="hero-title" id="hero-heading">
@@ -790,7 +790,7 @@
                 Every GitHub release attaches <code class="mono">Tapwing-v&lt;version&gt;-release.apk</code> alongside <code class="mono">SHA256SUMS.txt</code> for Android 10+ (<code class="mono">arm64-v8a</code>, 16 KB ELF aligned).
               </p>
               <p style="color:var(--ink-muted); font-size:0.94rem;">
-                <strong>F-Droid &amp; FOSS note:</strong> Alongside the Google Play variant (with optional Google ML Kit under the GPLv3 Section 7 exception), Tapwing publishes a separate network-permission-free FOSS release APK on GitHub Releases. A FOSS build is not automatically an F-Droid listing; distribution currently runs via Play testing and GitHub Releases.
+                <strong>F-Droid &amp; FOSS note:</strong> Alongside the Google Play variant (with optional Google ML Kit under the MIT license), Tapwing publishes a separate network-permission-free FOSS release APK on GitHub Releases. A FOSS build is not automatically an F-Droid listing; distribution currently runs via Play testing and GitHub Releases.
               </p>
               <p style="color:var(--ink-muted); font-size:0.94rem;">
                 Further reading (DE): <a href="/gboard-alternative">Gboard Alternative Comparison</a> · <a href="/offline-diktat">Offline Dictation Guide</a>
@@ -859,7 +859,7 @@
           <details class="faq-details">
             <summary>Why is Tapwing not on F-Droid?</summary>
             <div class="faq-body">
-              <p>Tapwing ships both a Google Play variant (with optional Google ML Kit for single-photo OCR and on-device GenAI Prompt APIs under the documented GPLv3 Section 7 exception) and a separate network-permission-free FOSS release APK on GitHub Releases (<code>Tapwing-v*-foss-release.apk</code>). A FOSS build is not automatically an F-Droid listing; Tapwing is currently distributed via Google Play testing and signed GitHub Release APKs.</p>
+              <p>Tapwing ships both a Google Play variant (with optional Google ML Kit for single-photo OCR and on-device GenAI Prompt APIs under the documented MIT license) and a separate network-permission-free FOSS release APK on GitHub Releases (<code>Tapwing-v*-foss-release.apk</code>). A FOSS build is not automatically an F-Droid listing; Tapwing is currently distributed via Google Play testing and signed GitHub Release APKs.</p>
             </div>
           </details>
         </div>
@@ -914,7 +914,7 @@
       </div>
 
       <div class="footer-bottom">
-        <span>&copy; <span data-current-year>2026</span> Manuel Blasaditsch · Tapwing Keyboard · <span data-sync-version>v2.14.0</span> (<code class="mono" data-sync-version-code>36</code>) · GPL-3.0-or-later</span>
+        <span>&copy; <span data-current-year>2026</span> Manuel Blasaditsch · Tapwing Keyboard · <span data-sync-version>v2.14.0</span> (<code class="mono" data-sync-version-code>36</code>) · MIT</span>
         <span>“Tapwing” name &amp; logo reserved per <code class="mono">TRADEMARKS.md</code>.</span>
       </div>
     </div>

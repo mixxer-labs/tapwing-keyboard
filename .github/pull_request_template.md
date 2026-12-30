@@ -17,7 +17,7 @@ Welches Problem löst das?
 
 ## Developer Certificate of Origin (DCO)
 
-- [ ] I certify the [Developer Certificate of Origin (DCO)](https://developercertificate.org/): every commit in this pull request carries a `Signed-off-by` line (`git commit -s`), and I have the right to submit these changes under `GPL-3.0-or-later` (including the Section 7 additional permission in [LICENSE-EXCEPTION.md](../LICENSE-EXCEPTION.md)).
+- [ ] I certify the [Developer Certificate of Origin (DCO)](https://developercertificate.org/): every commit in this pull request carries a `Signed-off-by` line (`git commit -s`), and I have the right to submit these changes under `MIT` (including the Section 7 additional permission in [LICENSE-EXCEPTION.md](../LICENSE-EXCEPTION.md)).
 
 ## Risiko und Rücknahme
 

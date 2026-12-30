@@ -20,7 +20,7 @@ Tapwing selects **Google LiteRT-LM Android (`com.google.ai.edge.litertlm:litertl
 | **Hardware Acceleration** | Built-in CPU (XNNPack) + optional GPU/NPU backends (`Backend.CPU()`, `Backend.GPU()`, `Backend.NPU`), plus memory-mapped embeddings and on-demand audio encoder loading. | CPU + Vulkan/OpenCL via custom native build; no prebuilt Kotlin Gemma 4 audio pipeline. |
 | **APK / AAB Size Impact** | `litertlm-android-0.20.1.aar` is `10,069,733` bytes (~9.6 MiB) total; `jni/arm64-v8a/liblitertlm_jni.so` is `10.36 MiB` uncompressed (~4 MiB compressed in AAB). Model weights stay 100% downloadable on demand. | Already bundled (~34 MiB uncompressed), but adding `mtmd` audio support would require replacing/rebuilding native `.so` binaries or migrating to `2.x`. |
 | **16 KB ELF Page Alignment** | **PASS (`16384`)**: Verified `PT_LOAD` segment alignments `[16384, 16384, 16384]` directly on `jni/arm64-v8a/liblitertlm_jni.so` inside `litertlm-android-0.20.1.aar`. | `libllama_jni.so` passes, but any custom `mtmd` build would require manual NDK r28+ 16-KB verification. |
-| **License Compatibility** | **Apache-2.0** (`litertlm-android` POM & `gemma-4-E2B-it-litert-lm` / `gemma-4-E4B-it-litert-lm` Hugging Face model cards). Fully compatible with `GPL-3.0-or-later`. | MIT / Apache-2.0. |
+| **License Compatibility** | **Apache-2.0** (`litertlm-android` POM & `gemma-4-E2B-it-litert-lm` / `gemma-4-E4B-it-litert-lm` Hugging Face model cards). Fully compatible with `MIT`. | MIT / Apache-2.0. |
 
 ---
 

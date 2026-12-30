@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Reproducible benchmark for Tapwing via ADB. Memory (PSS/RSS) and energy are
 # reported separately: PSS is RAM usage, NOT battery drain. Energy evidence is
 # the batterystats CPU time / mAh counters; a 15 s window is far too short for

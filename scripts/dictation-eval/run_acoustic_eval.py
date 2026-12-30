@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 """Acoustic WAV dictation benchmark runner (Issue #323, part of #248).
 
 Reads a JSON manifest (schema in docs/dictation-benchmark.md, example in

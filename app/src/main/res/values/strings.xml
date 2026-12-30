@@ -134,10 +134,10 @@
     <string name="cd_delete">Delete</string>
     <string name="license_tapwing_section">Application</string>
     <string name="license_tapwing_name" translatable="false">Tapwing</string>
-    <string name="license_tapwing_license" translatable="false">GPL-3.0-or-later</string>
+    <string name="license_tapwing_license" translatable="false">MIT</string>
     <string name="license_tapwing_copyright" translatable="false">Copyright © 2026 Manuel Blasaditsch</string>
-    <string name="license_tapwing_note">Free and open-source software (GPL-3.0-or-later) with Section 7 exception for Google ML Kit / Google Play services. Distributed without any warranty.</string>
-    <string name="license_tapwing_trademark_note">The name and logo “Tapwing” are trademarks and are not licensed under the GPL; see TRADEMARKS.md in the source repository.</string>
+    <string name="license_tapwing_note">Free and open-source software (MIT) under the MIT license; Google ML Kit and Google Play services are proprietary. Distributed without any warranty.</string>
+    <string name="license_tapwing_trademark_note">The name and logo “Tapwing” are trademarks and are not licensed under the MIT license; see TRADEMARKS.md in the source repository.</string>
     <string name="license_tapwing_url" translatable="false">https://github.com/mixxermannipro/tapwing-keyboard</string>
 
     <string name="qb_short_writing">Writing</string>

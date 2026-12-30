@@ -6,12 +6,12 @@
 
 **Private Offline-Android-Tastatur mit 15 Layouts (inkl. RTL/Arabisch, Kyrillisch & Griechisch), lokalem Offline-Diktat, freier Sprachbearbeitung, Inline-Autofill/Passkeys, Foto-Texterkennung aus gewähltem Bild — und null Tracking.**
 
-*Privacy-first Android keyboard — free and open-source software (GPL-3.0-or-later) with on-device offline voice dictation, Material 3 UI, and zero ads or telemetry ([English README](docs/README.en.md)).*
+*Privacy-first Android keyboard — free and open-source software (MIT) with on-device offline voice dictation, Material 3 UI, and zero ads or telemetry ([English README](docs/README.en.md)).*
 
 ![Version 2.14.0](https://img.shields.io/badge/Version-2.14.0-6750A4?style=flat-square)
 ![Android 10+](https://img.shields.io/badge/Android-10%2B-307D5D?style=flat-square&logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7451BD?style=flat-square&logo=kotlin&logoColor=white)
-![Lizenz Open Source (GPL-3.0-or-later)](https://img.shields.io/badge/Lizenz-Open%20Source%20(GPL--3.0--or--later)-307D5D?style=flat-square)
+![Lizenz Open Source (MIT)](https://img.shields.io/badge/Lizenz-MIT-307D5D?style=flat-square)
 [![Website](https://img.shields.io/badge/Website-live-307D5D?style=flat-square&logo=cloudflare&logoColor=white)](https://tapwing.pages.dev)
 [![GitHub Release](https://img.shields.io/github/v/release/mixxermannipro/tapwing-keyboard?style=flat-square&logo=github)](https://github.com/mixxermannipro/tapwing-keyboard/releases)
 [![Google Play – geschlossener Test](https://img.shields.io/badge/Google%20Play-Geschlossener%20Test-307D5D?style=flat-square&logo=googleplay&logoColor=white)](https://play.google.com/apps/testing/com.tapwing.keyboard)
@@ -65,7 +65,7 @@
 | Feature | Tapwing Keyboard | Gboard | FUTO Keyboard | HeliBoard |
 | :--- | :---: | :---: | :---: | :---: |
 | Komplett offline nutzbar (Tippen + Diktat) | ✅ | ❌ (Cloud) | ✅ | ⚠️ (Diktat extern) |
-| Open Source | ✅ GPL-3.0-or-later | ❌ | ⚠️ Source-available | ✅ |
+| Open Source | ✅ MIT | ❌ | ⚠️ Source-available | ✅ |
 | Tracking / Werbung | keine | ⚠️ Google-Dienste | keine | keine |
 | Offline-Sprachdiktat | ✅ lokal & optional Cloud | ❌ | ✅ lokal | ❌ (externer Dienst nötig) |
 | Inline-Autofill & Passkeys | ✅ | ⚠️ (Google-Konto) | ❌ | ⚠️ Basis |
@@ -125,4 +125,4 @@ Weitere Details: [docs/seo-and-visibility.md](docs/seo-and-visibility.md), [docs
 ## Lizenz & Mitwirken
 
 Fehler und Vorschläge können über [GitHub Issues](https://github.com/mixxermannipro/tapwing-keyboard/issues) gemeldet werden; Hinweise für Beiträge stehen in [CONTRIBUTING.md](CONTRIBUTING.md) (DCO `Signed-off-by`).
-Tapwing ist **freie Open-Source-Software (GPL-3.0-or-later)** gemäß [LICENSE](LICENSE), mit Zusatzerlaubnis für Google ML Kit / Google Play services in [LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md) (historische Basis bis einschließlich Commit `299dc28b80e791e750cff20ff10694b031d6604e` zusätzlich unter Apache-2.0; Markenregeln in [TRADEMARKS.md](TRADEMARKS.md)).
+Tapwing ist **freie Open-Source-Software (MIT)** gemäß [LICENSE](LICENSE), unter der MIT-Lizenz; Google ML Kit und Google Play services sind proprietär und unterliegen Googles Bedingungen (historische Basis bis einschließlich Commit `299dc28b80e791e750cff20ff10694b031d6604e` zusätzlich unter Apache-2.0; Markenregeln in [TRADEMARKS.md](TRADEMARKS.md)).

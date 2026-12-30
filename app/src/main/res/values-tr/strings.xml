@@ -108,8 +108,8 @@
     <string name="cd_voice_pause">Sesli yazmayı duraklat</string>
     <string name="cd_voice_resume">Sesli yazmaya devam et</string>
     <string name="license_tapwing_section">Uygulama</string>
-    <string name="license_tapwing_note">Özgür ve açık kaynaklı yazılım (GPL-3.0-or-later), Google ML Kit / Google Play Hizmetleri için Bölüm 7 istisnasıyla. Garanti olmadan dağıtılır.</string>
-    <string name="license_tapwing_trademark_note">“Tapwing” adı ve logosu ticari markadır ve GPL kapsamında lisanslanmamıştır; kaynak kod deposundaki TRADEMARKS.md dosyasına bakın.</string>
+    <string name="license_tapwing_note">Özgür ve açık kaynaklı yazılım (MIT), Google ML Kit / Google Play Hizmetleri için Bölüm 7 istisnasıyla. Garanti olmadan dağıtılır.</string>
+    <string name="license_tapwing_trademark_note">“Tapwing” adı ve logosu ticari markadır ve MIT kapsamında lisanslanmamıştır; kaynak kod deposundaki TRADEMARKS.md dosyasına bakın.</string>
     <string name="nav_clipboard_short">Pano</string>
     <string name="nav_dictionary_short">Sözlük</string>
     <string name="nav_emojis_short">Emojiler</string>

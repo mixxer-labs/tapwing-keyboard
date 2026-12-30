@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Voluntary local 50-sentence dialect recording helper (stores nothing inside Git).
 set -euo pipefail
 

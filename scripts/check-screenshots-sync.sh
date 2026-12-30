@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Verify that canonical screenshots under docs/screenshots/ stay byte-identical
 # to website and Fastlane Play Store copies without using symlinks (A22).
 set -euo pipefail

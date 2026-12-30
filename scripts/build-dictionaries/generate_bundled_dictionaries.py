@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 """Build compact, deterministic, case-preserving gzip TSV frequency dictionaries.
 
 Output format (UTF-8, LF line endings, gzip level 9, mtime=0):

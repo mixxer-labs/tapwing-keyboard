@@ -44,7 +44,7 @@ Diese Liste sammelt alle Punkte, die **nicht autonom durch den Coding-Agenten** 
 
 ## 4. Rechtliches / Lizenzen
 
-- **CleverKeys-Swipe-Modell (T1.5):** Nicht übernommen. Die GPL-3.0-Gewichte können mit Tapwings Google-ML-Kit-Ausnahme (`LICENSE-EXCEPTION.md`) im `play`-Flavor kollidieren. Falls das Modell jemals evaluiert werden soll, vorab juristisch klären.
+- **CleverKeys-Swipe-Modell (T1.5):** Nicht übernommen. Mit der MIT-Lizenz entfällt der frühere GPL-Konflikt; eine Lizenzprüfung der Gewichte bleibt trotzdem sinnvoll, bevor sie gebündelt werden. Falls das Modell jemals evaluiert werden soll, vorab juristisch klären.
 
 ---
 
