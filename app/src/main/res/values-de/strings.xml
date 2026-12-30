@@ -627,6 +627,10 @@
     <string name="voice_silence_3s_desc">Stoppt automatisch nach 3 Sekunden Stille, sobald Sprache erkannt wurde.</string>
     <string name="voice_silence_6s_desc">Stoppt automatisch nach 6 Sekunden Stille, sobald Sprache erkannt wurde.</string>
     <string name="voice_silence_10s_desc">Stoppt automatisch nach 10 Sekunden Stille, sobald Sprache erkannt wurde.</string>
+    <string name="voice_system_integration_header">Tapwing Spracheingabe überall nutzen</string>
+    <string name="voice_system_ime_title">Eigenständige Sprach-Tastatur</string>
+    <string name="voice_system_recog_title">System-Spracherkennung</string>
+    <string name="voice_system_integration_footer">Aktiviere die Tapwing-Spracheingabe für Diktate ohne Tastatur oder wähle Tapwing als Android-Spracherkennungsdienst.</string>
     <string name="voice_silence_off">Aus (nur manueller Stopp)</string>
     <string name="voice_silence_3s">3 Sekunden</string>
     <string name="voice_silence_6s">6 Sekunden</string>
@@ -746,6 +750,7 @@
     <string name="emoji_search_button">Suchen</string>
     <string name="emoji_search_title">Emoji suchen</string>
     <string name="emoji_tab_combos">Kombos</string>
+    <string name="emoji_tab_reactions_short">Karten</string>
     <string name="emoji_tab_kaomoji">Kaomoji</string>
     <string name="emoji_tab_symbols">Symbole</string>
     <string name="qb_desc_translate">Texte direkt beim Tippen übersetzen</string>

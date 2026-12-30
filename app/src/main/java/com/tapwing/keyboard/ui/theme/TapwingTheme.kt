@@ -239,8 +239,8 @@ val LocalTapwingKeyboardColors = staticCompositionLocalOf {
         stripChipText = Color(0xFFE8EBF2),
         cardSurface = Color(0xFF24262F),
         cardAltSurface = Color(0xFF2E313C),
-        enterKeySurface = Color(0xFF353B4B),
-        enterKeyText = Color(0xFFE0E4F0),
+        enterKeySurface = Color(0xFFB0BEE6),
+        enterKeyText = Color(0xFF1B233B),
         emojiPanelBackground = Color(0xFF18191E),
         toolsTileSurface = Color(0xFF22242C)
     )
@@ -908,8 +908,8 @@ internal fun buildKeyboardColors(
             stripChipText = Color(0xFFE8EBF2),
             cardSurface = Color(0xFF24262F),
             cardAltSurface = Color(0xFF2E313C),
-            enterKeySurface = Color(0xFF353B4B),
-            enterKeyText = Color(0xFFE0E4F0),
+            enterKeySurface = Color(0xFFB0BEE6),
+            enterKeyText = Color(0xFF1B233B),
             emojiPanelBackground = Color(0xFF18191E),
             toolsTileSurface = Color(0xFF22242C)
         )

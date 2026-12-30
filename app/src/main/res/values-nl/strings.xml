@@ -616,6 +616,10 @@
     <string name="voice_silence_3s_desc">Stopt automatisch na 3 seconden stilte zodra er spraak is gehoord.</string>
     <string name="voice_silence_6s_desc">Stopt automatisch na 6 seconden stilte zodra er spraak is gehoord.</string>
     <string name="voice_silence_10s_desc">Stopt automatisch na 10 seconden stilte zodra er spraak is gehoord.</string>
+    <string name="voice_system_integration_header">Gebruik Tapwing-spraak overal</string>
+    <string name="voice_system_ime_title">Zelfstandig spraaktoetsenbord</string>
+    <string name="voice_system_recog_title">Systeemspraakherkenning</string>
+    <string name="voice_system_integration_footer">Schakel Tapwing Spraakinvoer in om zonder toetsenbord te dicteren of kies Tapwing als Android-spraakdienst.</string>
     <string name="voice_silence_off">Uit (alleen handmatig stoppen)</string>
     <string name="voice_silence_3s">3 seconden</string>
     <string name="voice_silence_6s">6 seconden</string>
@@ -736,6 +740,7 @@
     <string name="emoji_search_button">Zoeken</string>
     <string name="emoji_search_title">Emoji zoeken</string>
     <string name="emoji_tab_combos">Combo\'s</string>
+    <string name="emoji_tab_reactions_short">Kaarten</string>
     <string name="emoji_tab_kaomoji">Kaomoji</string>
     <string name="emoji_tab_symbols">Symbolen</string>
     <string name="qb_desc_translate">Tekst direct tijdens het typen vertalen</string>

@@ -628,13 +628,13 @@ object KeyboardLayouts {
                 KeySpec("@"),
                 KeySpec("#"),
                 KeySpec(primaryCurrency, alternates = currencyAlts),
-                KeySpec("_"),
+                KeySpec("_", alternates = listOf("_", "\\")),
                 KeySpec("&"),
                 KeySpec("-", alternates = listOf("-", "—", "–")),
-                KeySpec("+"),
+                KeySpec("+", alternates = listOf("+", "=", "±", "×", "÷")),
                 KeySpec("("),
                 KeySpec(")"),
-                KeySpec("/")
+                KeySpec("/", alternates = listOf("/", "\\", "%", "‰"))
             ),
             listOf(
                 KeySpec("=\\<", weight = 1.45f, type = KeyActionType.SYMBOLS_EXT_TOGGLE),

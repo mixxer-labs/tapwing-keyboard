@@ -616,6 +616,10 @@
     <string name="voice_silence_3s_desc">Se detiene automáticamente tras 3 segundos de silencio después de detectar voz.</string>
     <string name="voice_silence_6s_desc">Se detiene automáticamente tras 6 segundos de silencio después de detectar voz.</string>
     <string name="voice_silence_10s_desc">Se detiene automáticamente tras 10 segundos de silencio después de detectar voz.</string>
+    <string name="voice_system_integration_header">Usar voz de Tapwing en todas partes</string>
+    <string name="voice_system_ime_title">Teclado de voz independiente</string>
+    <string name="voice_system_recog_title">Reconocimiento de voz del sistema</string>
+    <string name="voice_system_integration_footer">Activa la entrada de voz de Tapwing para dictar sin teclado o elige Tapwing como servicio de voz de Android.</string>
     <string name="voice_silence_off">Desactivado (solo parada manual)</string>
     <string name="voice_silence_3s">3 segundos</string>
     <string name="voice_silence_6s">6 segundos</string>
@@ -736,6 +740,7 @@
     <string name="emoji_search_button">Buscar</string>
     <string name="emoji_search_title">Buscar emojis</string>
     <string name="emoji_tab_combos">Combos</string>
+    <string name="emoji_tab_reactions_short">Tarjetas</string>
     <string name="emoji_tab_kaomoji">Kaomoji</string>
     <string name="emoji_tab_symbols">Símbolos</string>
     <string name="qb_desc_translate">Traducir texto directamente al escribir</string>

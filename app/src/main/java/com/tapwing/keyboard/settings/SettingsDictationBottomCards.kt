@@ -196,4 +196,37 @@ internal fun LazyListScope.voiceLangAndSilenceSections(
             }
         }
     }
+
+    item {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        Column {
+            AppleSectionHeader(stringResource(R.string.voice_system_integration_header))
+            AppleGroupedSurface {
+                MinimalActionRow(
+                    title = stringResource(R.string.voice_system_ime_title),
+                    textColor = MaterialTheme.colorScheme.primary
+                ) {
+                    runCatching {
+                        context.startActivity(
+                            android.content.Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS)
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
+                }
+                AppleHairlineDivider(startIndent = 16.dp)
+                MinimalActionRow(
+                    title = stringResource(R.string.voice_system_recog_title),
+                    textColor = MaterialTheme.colorScheme.primary
+                ) {
+                    runCatching {
+                        context.startActivity(
+                            android.content.Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
+                }
+            }
+            AppleSectionFooter(stringResource(R.string.voice_system_integration_footer))
+        }
+    }
 }

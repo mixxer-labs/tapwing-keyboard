@@ -112,7 +112,12 @@ internal fun TextInputCoordinator.handleKeyPressImpl(
             } else {
                 KeyboardLayoutPage.LETTERS
             }
-            host.updateUiState { it.copy(layoutPage = nextPage) }
+            host.updateUiState {
+                it.copy(
+                    layoutPage = nextPage,
+                    suggestions = if (nextPage == KeyboardLayoutPage.LETTERS) it.suggestions else emptyList()
+                )
+            }
             if (nextPage == KeyboardLayoutPage.LETTERS) {
                 refreshContextAndSuggestions(host, target, force = true)
             }
@@ -126,7 +131,7 @@ internal fun TextInputCoordinator.handleKeyPressImpl(
             } else {
                 KeyboardLayoutPage.SYMBOLS_EXT
             }
-            host.updateUiState { it.copy(layoutPage = nextPage) }
+            host.updateUiState { it.copy(layoutPage = nextPage, suggestions = emptyList()) }
         }
         KeyActionType.NUMPAD_TOGGLE -> {
             finishComposing(target)

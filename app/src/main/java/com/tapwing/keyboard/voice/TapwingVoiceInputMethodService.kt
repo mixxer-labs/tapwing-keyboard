@@ -14,6 +14,7 @@ import android.text.InputType
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -74,6 +75,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import com.tapwing.keyboard.R
 import com.tapwing.keyboard.data.KeyboardLocales
+import com.tapwing.keyboard.data.SilenceAutoStop
 import com.tapwing.keyboard.data.TapwingPreferencesRepository
 import com.tapwing.keyboard.data.TapwingPrefs
 import com.tapwing.keyboard.ime.SensitiveEditorGuard
@@ -181,6 +183,9 @@ class TapwingVoiceInputMethodService :
     private var timerJob: Job? = null
     private var isListening = false
     private var isProcessing = false
+    private var speechHeardInSession = false
+    private var lastSpeechTimestampMs = 0L
+    private var activeSilenceAutoStop: SilenceAutoStop = SilenceAutoStop.OFF
 
     override fun onCreate() {
         super.onCreate()
@@ -251,6 +256,7 @@ class TapwingVoiceInputMethodService :
                         prefs = prefs,
                         onToggleCapture = { toggleCapture() },
                         onCancelCapture = { cancelCurrentCapture() },
+                        onToggleMultilingual = { toggleMultilingual() },
                         onSwitchKeyboard = { switchBackToKeyboard() },
                         onBackspace = { currentInputConnection?.deleteSurroundingText(1, 0) },
                         onOpenSettings = { openVoiceSettings() }
@@ -336,6 +342,8 @@ class TapwingVoiceInputMethodService :
         stopAndCancelCapture()
         isListening = true
         isProcessing = false
+        speechHeardInSession = false
+        lastSpeechTimestampMs = System.currentTimeMillis()
         updateUi(phase = VoiceImePhase.LISTENING, label = getString(R.string.voice_service_listening), level = 20, elapsedSeconds = 0)
         startElapsedTimer()
 
@@ -345,8 +353,10 @@ class TapwingVoiceInputMethodService :
                 val isSensitiveEditor = SensitiveEditorGuard.isSensitiveEditor(editorInfo)
                 val noPersonalizedLearning =
                     ((editorInfo?.imeOptions ?: 0) and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
-                val incognito = runCatchingCancellable { prefsRepo.prefsFlow.first().incognitoMode }
-                    .getOrDefault(true)
+                val currentPrefs = runCatchingCancellable { prefsRepo.prefsFlow.first() }
+                    .getOrDefault(TapwingPrefs())
+                activeSilenceAutoStop = currentPrefs.voiceSilenceAutoStop
+                val incognito = currentPrefs.incognitoMode
                 val started = runner.startListening(
                     languageHint = null,
                     preferOffline = incognito,
@@ -361,6 +371,10 @@ class TapwingVoiceInputMethodService :
                         }
                     },
                     onRmsDb = { db ->
+                        if (db > 2.5f) {
+                            speechHeardInSession = true
+                            lastSpeechTimestampMs = System.currentTimeMillis()
+                        }
                         voiceUiState.update { it.copy(level = scaledVoiceLevel(db), rmsDb = db) }
                     },
                     onError = { msg ->
@@ -402,6 +416,24 @@ class TapwingVoiceInputMethodService :
                 if (!isListening) break
                 seconds += 1
                 voiceUiState.update { it.copy(elapsedSeconds = seconds) }
+                val timeoutMs = activeSilenceAutoStop.timeoutMs
+                if (timeoutMs > 0L && speechHeardInSession) {
+                    val silentMs = System.currentTimeMillis() - lastSpeechTimestampMs
+                    if (silentMs >= timeoutMs) {
+                        finishCaptureAndCommit()
+                        break
+                    }
+                }
+            }
+        }
+    }
+
+    private fun toggleMultilingual() {
+        serviceScope.launch {
+            prefsRepo.update { current ->
+                current.copy(
+                    voiceMultilingualCodeSwitching = !current.voiceMultilingualCodeSwitching
+                )
             }
         }
     }
@@ -508,6 +540,7 @@ private fun VoiceImeContent(
     prefs: TapwingPrefs,
     onToggleCapture: () -> Unit,
     onCancelCapture: () -> Unit,
+    onToggleMultilingual: () -> Unit,
     onSwitchKeyboard: () -> Unit,
     onBackspace: () -> Unit,
     onOpenSettings: () -> Unit
@@ -548,7 +581,8 @@ private fun VoiceImeContent(
                             ) {
                                 Surface(
                                     shape = RoundedCornerShape(999.dp),
-                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f)
+                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+                                    modifier = Modifier.clickable(onClick = onToggleMultilingual)
                                 ) {
                                     Row(
                                         modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),

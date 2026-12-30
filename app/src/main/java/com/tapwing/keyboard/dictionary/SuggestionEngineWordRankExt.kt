@@ -157,8 +157,27 @@ internal fun SuggestionEngine.fillPrefixAndFuzzyCandidates(
         }
     }
 
+    val exactKnownFreq = if (primaryIndex.lowerToCanonical.containsKey(lower)) {
+        maxOf(activeOfflinePack?.frequencyOf(lower) ?: 0, 2_000)
+    } else {
+        activeOfflinePack?.frequencyOf(lower) ?: 0
+    }
+    val minExtensionFreqForKnownWord = if (exactKnownFreq >= 1_000 && lower.length >= 3) {
+        maxOf(exactKnownFreq / 40, 150)
+    } else {
+        0
+    }
     for (match in prefixMatches) {
         if (results.size >= candidateLimit) break
+        val ml = match.lowercase()
+        val matchFreq = activeOfflinePack?.frequencyOf(ml) ?: 0
+        val inPrimaryOrUser = primaryIndex.lowerToCanonical.containsKey(ml) ||
+            (dictionaryStore?.isKnownWord(match) == true) ||
+            ml in contextualBoostWords ||
+            ml in bavarianPrefixMatches.mapTo(HashSet()) { it.lowercase() }
+        if (minExtensionFreqForKnownWord > 0 && !inPrimaryOrUser && matchFreq in 0 until minExtensionFreqForKnownWord) {
+            continue
+        }
         val adjusted = CandidateRanker.adjustCandidateCase(currentWord, match, primaryLang, atSentenceStart, dictionaryStore)
         if (adjusted != currentWord && results.none { it.text == adjusted }) {
             results += SuggestionChip(

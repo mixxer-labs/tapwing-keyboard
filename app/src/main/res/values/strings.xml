@@ -631,6 +631,10 @@
     <string name="voice_silence_3s_desc">Automatically stops after 3 seconds of silence once speech was heard.</string>
     <string name="voice_silence_6s_desc">Automatically stops after 6 seconds of silence once speech was heard.</string>
     <string name="voice_silence_10s_desc">Automatically stops after 10 seconds of silence once speech was heard.</string>
+    <string name="voice_system_integration_header">Use Tapwing Voice anywhere</string>
+    <string name="voice_system_ime_title">Standalone voice keyboard</string>
+    <string name="voice_system_recog_title">System speech recognition</string>
+    <string name="voice_system_integration_footer">Enable Tapwing Voice Input to dictate without switching keyboards, or pick Tapwing as your Android speech recognizer.</string>
     <string name="voice_silence_off">Off (manual stop only)</string>
     <string name="voice_silence_3s">3 seconds</string>
     <string name="voice_silence_6s">6 seconds</string>
@@ -750,6 +754,7 @@
     <string name="emoji_search_button">Search</string>
     <string name="emoji_search_title">Search emoji</string>
     <string name="emoji_tab_combos">Combos</string>
+    <string name="emoji_tab_reactions_short">Cards</string>
     <string name="emoji_tab_kaomoji">Kaomoji</string>
     <string name="emoji_tab_symbols">Symbols</string>
     <string name="qb_desc_translate">Translate text inline while typing</string>
