@@ -27,6 +27,6 @@ Tapwing selects **Google LiteRT-LM Android (`com.google.ai.edge.litertlm:litertl
 ## 3. Architecture & Resource Guardrails
 
 1. **Zero Bundled Weights:** Both `gemma-4-E2B-it.litertlm` (2.41 GiB, min 6 GB RAM) and `gemma-4-E4B-it.litertlm` (3.41 GiB, min 8 GB RAM) are optional user-initiated downloads pinned by commit hash, exact byte size, and SHA-256 (`DownloadIntegrityVerifier`).
-2. **Mutual Exclusion in RAM:** Before loading `LocalAudioLlmEngine`, `SherpaOnnxEngine`, `LocalInferenceEngine` (Whisper), and `LocalLlmEngine` (Llamatik GGUF) are unloaded first (`evictOtherHeavyModelsIfNeeded`), preventing OOM on 6–8 GB devices.
+2. **Mutual Exclusion in RAM:** Before loading `LocalAudioLlmEngine`, `SherpaOnnxEngine` is unloaded first (`onEvictOtherSlots`), preventing OOM on 6–8 GB devices. *(Historical note: prior Whisper/Llamatik GGUF engines were removed in favor of Sherpa-ONNX + LiteRT-LM Gemma 4 E2B.)*
 3. **Thermal & Idle Watchdogs:** `VoiceEngineTierSelector` automatically bypasses `LOCAL_AUDIO_LLM` when RAM `< 6 GB` or the device reports thermal throttling (`PowerManager.THERMAL_STATUS_SEVERE`+), falling back seamlessly to `LOCAL_PLUS` (`Sherpa + GGUF`) or `LOCAL_BASIC` (`Sherpa + rules`). All loaded engines unload on `ACTION_SCREEN_OFF` and after 60 s idle.
 4. **R8 / ProGuard Compatibility:** `app/proguard-rules.pro` preserves `com.google.ai.edge.litertlm.**` so reflection/Gson/JNI hooks remain intact in release builds.

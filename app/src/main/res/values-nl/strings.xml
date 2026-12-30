@@ -250,8 +250,6 @@
     <string name="appearance_dark_light">Licht</string>
     <string name="appearance_dark_dark">Donker</string>
     <string name="appearance_key_borders">Toetsranden</string>
-    <string name="appearance_pill_keys">Afgeronde toetsen</string>
-    <string name="appearance_classic_rect_keys">Klassiek rechthoekig</string>
     <string name="suggestion_action_never">Nooit voorstellen</string>
     <string name="suggestion_action_forget">Vergeten</string>
     <string name="suggestion_action_why">Waarom?</string>
@@ -261,7 +259,6 @@
     <string name="clip_copied_notice">Gekopieerd naar klembord: %1$s</string>
     <string name="clip_no_text_found">Geen tekst gevonden in afbeelding.</string>
     <string name="clip_history_toggle">Geschiedenis en plaksuggesties</string>
-    <string name="clip_image_chip_toggle">Gekopieerde afbeelding in balk</string>
     <string name="clip_strip_footer">Gekopieerde teksten en afbeeldingen verschijnen in de balk. Tapwing scant nooit je fotobibliotheek op de achtergrond.</string>
     <string name="clip_retention_header">Bewaartermijn</string>
     <string name="clip_ret_1h">1 uur</string>
@@ -349,77 +346,23 @@
 
     <string name="provider_local_rules">Regels op apparaat (Offline)</string>
     <string name="provider_local_llm">Lokaal AI-model (Offline)</string>
-    <string name="provider_openai_custom">OpenAI / Aangepast</string>
     <string name="freetier_gemini">Gratis zonder creditcard (gemini-3.8-flash, gemini-3.5-flash-lite, gemma-4).</string>
     <string name="freetier_groq">Ruim gratis abonnement zonder kaart: Whisper Turbo + Llama 3.3 70B + GPT-OSS 120B.</string>
-    <string name="freetier_openrouter">Veel :free-modellen (OpenRouter Free Router, Gemma 4, Nemotron) gratis.</string>
-    <string name="freetier_xai">xAI Grok API (grok-4.20, grok-4.7) via console.x.ai.</string>
-    <string name="freetier_openai">OpenAI (gpt-5.4-mini, gpt-transcribe) of eigen eindpunt (Ollama/vLLM).</string>
     <string name="cloud_disc_gemini">Verzendt uitsluitend de geselecteerde tekst of actieve spraakopname versleuteld rechtstreeks naar Google Gemini.</string>
     <string name="cloud_disc_groq">Verzendt uitsluitend de bewerkte tekst of actieve spraakopname versleuteld rechtstreeks naar Groq.</string>
-    <string name="cloud_disc_openrouter">Verzendt uitsluitend de geselecteerde tekst voor schrijfhulp versleuteld rechtstreeks naar OpenRouter.</string>
-    <string name="cloud_disc_xai">Verzendt uitsluitend de geselecteerde tekst voor schrijfhulp versleuteld rechtstreeks naar xAI.</string>
-    <string name="cloud_disc_openai">Verzendt uitsluitend de geselecteerde tekst of spraakopname naar OpenAI of je eigen HTTPS-eindpunt.</string>
 
     <string name="model_sum_fastconformer_de">6–10× sneller dan Whisper met ingebouwde interpunctie en hoofdletters. Ideaal voor Duits.</string>
     <string name="model_spd_025s">⚡ ~0,25 sec.</string>
     <string name="model_tag_fast_de">Snel · Duits</string>
-    <string name="model_sum_nemotron">Realtime streaming voor 28+ talen met naadloos DE/EN wisselen en native interpunctie.</string>
-    <string name="model_spd_live_multi">⚡ Live · Meertalig</string>
-    <string name="model_tag_live_deen">Nieuw · Live DE+EN</string>
-    <string name="model_sum_zipformer_de">Schrijft woord voor woord live tijdens spreken met vrijwel geen wachttijd. Slechts 54 MB.</string>
-    <string name="model_spd_live_01s">⚡ Live · &lt; 0,1 sec.</string>
-    <string name="model_tag_realtime_54mb">Realtime · 54 MB</string>
     <string name="model_sum_parakeet_ultra">Geoptimaliseerde NVIDIA Parakeet v3 met laagste foutmarge voor Duits, Engels en 25 EU-talen.</string>
     <string name="model_spd_035s">⚡ ~0,35 sec.</string>
     <string name="model_tag_top_25langs">Top DE+EN · 25 talen</string>
-    <string name="model_sum_parakeet_v3">Officieel NVIDIA-model voor 25 Europese talen met automatische taaldetectie en interpunctie.</string>
-    <string name="model_tag_nvidia_25langs">NVIDIA · 25 talen</string>
-    <string name="model_sum_parakeet_en" formatted="false">Officieel NVIDIA Engels model met hoogste nauwkeurigheid (6,5% WER) en interpunctie.</string>
-    <string name="model_tag_best_en">Beste Engelse kwaliteit · NVIDIA</string>
-    <string name="model_sum_canary">Snel 4-talig model (DE, EN, FR, ES) met ingebouwde interpunctie en hoofdletters.</string>
-    <string name="model_spd_030s">⚡ ~0,30 sec.</string>
-    <string name="model_tag_compact_4langs">Compact · DE/EN/FR/ES</string>
-    <string name="model_sum_whisper_base">Snel en lichtgewicht voor 99 talen op oudere telefoons.</string>
-    <string name="model_spd_08_15s">~0,8–1,5 sec.</string>
-    <string name="model_tag_99langs_60mb">99 talen · 60 MB</string>
-    <string name="model_sum_whisper_tiny">Ultracompact (~32 MB), snelle universele terugvaloptie.</string>
-    <string name="model_spd_05_10s">~0,5–1,0 sec.</string>
-    <string name="model_tag_ultra_32mb">Ultracompact · 32 MB</string>
-    <string name="model_sum_whisper_small">Sterk bij namen, vaktermen en tweetalig dicteren in 99 talen.</string>
-    <string name="model_spd_15_30s">~1,5–3,0 sec.</string>
-    <string name="model_tag_99langs_190mb">99 talen · 190 MB</string>
-    <string name="model_sum_whisper_turbo">Maximale Whisper-nauwkeurigheid in 99 talen (8+ GB RAM).</string>
-    <string name="model_spd_25_50s">~2,5–5,0 sec.</string>
-    <string name="model_tag_flagship_574mb">Vlaggenschip · 574 MB</string>
-    <string name="model_sum_lfm_12b">Hybride mobiele architectuur (~40–60 tok/s) voor herschrijven, corrigeren en dicteeropschoning.</string>
-    <string name="model_spd_06_12s">⚡ ~0,6–1,2 sec.</string>
-    <string name="model_tag_rec_ultrafast">Aanbevolen · Ultrasnel</string>
-    <string name="model_sum_qwen_08b">Compact 2026-model (533 MB) voor elke telefoon. Razendsnel voor correctie, lijsten en herschrijven in 200+ talen.</string>
-    <string name="model_spd_04_09s">⚡ ~0,4–0,9 sec.</string>
-    <string name="model_tag_compact_533mb">Compact · 533 MB</string>
-    <string name="model_sum_qwen_2b">Cloudkwaliteit op je apparaat: uitstekende grammatica, toonwisseling, lijsten en meertalig (Apache-2.0).</string>
-    <string name="model_spd_10_20s">⚡ ~1,0–2,0 sec.</string>
-    <string name="model_tag_best_balance">Beste balans · Cloudniveau</string>
-    <string name="model_sum_gemma_1b">Licht Google-model met natuurlijke formulering voor corrigeren, herformuleren en samenvatten (140+ talen).</string>
-    <string name="model_spd_06_13s">⚡ ~0,6–1,3 sec.</string>
-    <string name="model_tag_google_806mb">Google · 806 MB</string>
-    <string name="model_sum_lfm_26b">Vlaggenschip hybride 2026-model op het niveau van grote cloudmodellen met ~30 tok/s.</string>
-    <string name="model_spd_12_22s">⚡ ~1,2–2,2 sec.</string>
-    <string name="model_tag_flagship_fast">Vlaggenschip · Snel</string>
-    <string name="model_sum_qwen_4b">Maximale offline intelligentie voor vlaggenschepen (8+ GB RAM): professionele e-mails en vertalingen.</string>
-    <string name="model_spd_20_35s">~2,0–3,5 sec.</string>
-    <string name="model_tag_max_quality_8gb">Max. kwaliteit · 8+ GB RAM</string>
     <string name="model_sum_gemma4_e2b">Natieve offline Audio-LLM (Gemma 4 E2B): begrijpt spraak direct met opschoning, zelfcorrecties en spraakbewerking zonder cloud (6+ GB RAM).</string>
     <string name="model_spd_audio_llm_6gb">Audio-LLM · 6+ GB RAM</string>
     <string name="model_tag_rec_audio_llm">Aanbevolen Audio-LLM · Apache 2.0</string>
-    <string name="model_sum_gemma4_e4b">Vlaggenschip offline Audio-LLM (Gemma 4 E4B): hoogste offline nauwkeurigheid voor dicteren, dialecten, vaktaal en spraakbewerking (8+ GB RAM).</string>
-    <string name="model_spd_audio_llm_8gb">Max. Audio-LLM · 8+ GB RAM</string>
 
     <string name="glide_header">Veegtypen</string>
     <string name="glide_enable">Veegtypen inschakelen</string>
-    <string name="glide_multiword_enable">Meerdere woorden vegen (pauze op spatie)</string>
-    <string name="glide_gesture_delete">Veeg-verwijderen inschakelen</string>
     <string name="glide_footer">Voer woorden in door over letters te vegen, of veeg naar links vanaf de wistoets om hele woorden te wissen.</string>
     <string name="glide_cursor_header">Cursorbesturing via gebaren (2D-trackpad)</string>
     <string name="glide_spacebar_title">Houd spatiebalk ingedrukt om cursor te verplaatsen</string>
@@ -443,10 +386,7 @@
     <string name="corr_auto_correct_conservative">Voorzichtig</string>
     <string name="corr_auto_correct_normal">Normaal</string>
     <string name="corr_double_space_period">Punt bij dubbele spatie</string>
-    <string name="corr_spell_chips">Spelling- en grammaticachips</string>
     <string name="corr_suggestions_header">Suggesties en context</string>
-    <string name="corr_learn_per_app">Stijl en woorden per app leren</string>
-    <string name="corr_inline_calc">Ingebouwde rekenmachine</string>
     <string name="corr_footer" formatted="false">Geleerde woorden en contextsuggesties blijven 100% op je apparaat. Beheer incognitomodus en leren bij Privacy.</string>
     <string name="wa_enable">Schrijfhulp inschakelen</string>
     <string name="wa_mode">Modus</string>
@@ -456,7 +396,6 @@
     <string name="wa_mode_local_ai_sub">Draait op je telefoon</string>
     <string name="wa_mode_cloud_ai">Cloud-AI</string>
     <string name="wa_mode_cloud_ai_sub">Met eigen API-sleutel</string>
-    <string name="wa_use_gemini_nano">Google Gemini Nano gebruiken</string>
     <string name="wa_downloading">Downloaden…</string>
     <string name="wa_download_gemini_nano">Gemini Nano downloaden</string>
     <string name="wa_instant_footer">Direct klaar — corrigeert, kort in en formatteert volledig offline zonder opslaggebruik.</string>
@@ -475,13 +414,9 @@
     <string name="basics_reset">Herstellen</string>
     <string name="basics_keyboard_height">Toetsenbordhoogte</string>
     <string name="basics_bottom_offset">Onderste marge</string>
-    <string name="basics_always_newline">Rechtsonder altijd nieuwe regel</string>
     <string name="basics_customize_quickbar">Snelbalk aanpassen</string>
-    <string name="basics_enter_footer">Uit (Aanbevolen): Past de toets rechtsonder automatisch aan (Zoeken, Ga of nieuwe regel).</string>
     <string name="basics_keypress_header">Toetsaanslag</string>
     <string name="basics_haptic">Haptische feedback bij toetsaanslag</string>
-    <string name="basics_haptic_intensity">Haptische intensiteit</string>
-    <string name="basics_haptic_rich">Uitgebreide compositie-haptiek (experimenteel)</string>
     <string name="basics_haptic_test">Trilling testen</string>
     <string name="basics_haptic_footer">Uit (aanbevolen): gebruikt de standaard Android-systeemhaptiek voor betrouwbare feedback. De sterkte volgt je systeeminstellingen zolang uitgebreide effecten uitstaan.</string>
     <string name="basics_sound">Geluid bij toetsaanslag</string>
@@ -507,13 +442,11 @@
     <string name="lang_multilingual_predictions">Meertalige voorspellingen</string>
     <string name="lang_number_row">Cijferrij</string>
     <string name="lang_direct_umlauts">Directe Duitse umlauten</string>
-    <string name="lang_spacebar_label">Taalnaam op spatiebalk</string>
     <string name="lang_multilingual_footer">Meertalige voorspellingen herkennen woorden uit andere ingeschakelde talen zonder handmatig te wisselen.</string>
     <string name="lang_android_settings">Android-toetsenbordinstellingen</string>
     <string name="lang_choose_ime">Invoermethode kiezen</string>
     <string name="emoji_size_header">Grootte</string>
     <string name="emoji_size_label">Emojigrootte</string>
-    <string name="emoji_suggestions_toggle">Emojisuggesties tijdens het typen</string>
 
     <string name="summary_haptics_on">Trillen aan</string>
     <string name="summary_haptics_off">Trillen uit</string>
@@ -554,10 +487,6 @@
     <string name="profile_notice_body">Eerder herkende profielwaarden staan lokaal opgeslagen. Automatisch leren staat voortaan standaard uit (opt-in).</string>
     <string name="profile_clear_all">Alles wissen</string>
     <string name="profile_keep_dismiss">Bewaren en verbergen</string>
-    <string name="profile_smartfill_header">Smart Fill en detectie</string>
-    <string name="profile_suggestions_strip">Persoonlijke suggesties in balk</string>
-    <string name="profile_autodetect_optin">Automatisch herkennen en bijwerken (Opt-in)</string>
-    <string name="profile_smartfill_footer">Optioneel: Herkent naam, e-mail, telefoon, adres en geboortedatum lokaal en onthoudt voorkeuren per app. Wachtwoorden, betalingen en incognitovelden blijven altijd uitgesloten.</string>
     <string name="profile_personal_header">Persoonlijk profiel</string>
     <string name="profile_first_name">Voornaam</string>
     <string name="profile_first_name_hint">bijv. Bram</string>
@@ -642,7 +571,6 @@
     <string name="voice_allow_mic_now">Microfoon nu toestaan</string>
     <string name="voice_download_recommended_fmt">Aanbevolen model downloaden (%1$d MB)</string>
     <string name="voice_multilingual_dictation">Meertalig dicteren (talen mengen)</string>
-    <string name="voice_auto_bullets">Opsommingstekens automatisch herkennen</string>
     <string name="voice_processing_header">Verwerking</string>
     <string name="voice_eng_local_title">Op apparaat &amp; ultrasnel</string>
     <string name="voice_eng_local_desc" formatted="false">100% privé via Sherpa-ONNX of Whisper — direct resultaat en zonder tijdslimiet.</string>
@@ -665,7 +593,6 @@
     <string name="voice_cloud_fallback_footer">Als de verbinding wegvalt, neemt je geïnstalleerde offline model het automatisch over.</string>
     <string name="voice_sherpa_title">Lokale spraakmodellen (Sherpa-ONNX)</string>
     <string name="voice_sherpa_curated_note">Aanbevolen offline standaard: 1 snel model voor je actieve taal + 1 meertalig model.</string>
-    <string name="voice_more_offline_models">Meer offline modellen (Sherpa &amp; Whisper)</string>
     <string name="voice_diag_header">Snelheids- en opschoningstest</string>
     <string name="voice_diag_download_first">Download hierboven eerst een model om lokaal te testen.</string>
     <string name="voice_diag_recording">Opname (3 sec) — spreek nu!</string>
@@ -680,20 +607,14 @@
     <string name="voice_empty_marker">(leeg)</string>
     <string name="voice_tts_btn">TTS-benchmark</string>
     <string name="voice_advanced_settings">Geavanceerde instellingen</string>
-    <string name="voice_remove_fillers">Stopwoorden verwijderen</string>
     <string name="voice_silence_autostop">Automatisch stoppen bij stilte</string>
     <string name="voice_silence_autostop_desc">Dictie stoppen na deze stilte (alleen na gedetecteerde spraak).</string>
     <string name="voice_silence_off">Uit (alleen handmatig stoppen)</string>
     <string name="voice_silence_3s">3 seconden</string>
     <string name="voice_silence_6s">6 seconden</string>
     <string name="voice_silence_10s">10 seconden</string>
-    <string name="voice_auto_punctuate">Automatische leestekens</string>
-    <string name="voice_prefer_kb_lang">Voorkeur voor toetsenbordtaal</string>
-    <string name="voice_minimize_button">Minimaliseerknop</string>
-    <string name="voice_ai_polish">Extra AI-opschoning</string>
     <string name="voice_allow_system_speech_fallback_title">Android-systeemspraakherkenning als terugval toestaan</string>
     <string name="voice_allow_system_speech_fallback_desc">Uit (aanbevolen): alleen lokale spraakmodellen worden gebruikt zonder cloudtoestemming. Indien aan, mag Tapwing zonder lokaal model terugvallen op de standaard SpeechRecognizer van Android; die dienst kan audio buiten het apparaat verwerken. Nooit actief in Alleen offline, privé, incognito of zonder gepersonaliseerd leren.</string>
-    <string name="voice_lang_system_fmt">Taal = Systeem (%1$s)</string>
     <string name="voice_custom_prompt_label">Aangepaste opschooninstructies (optioneel)</string>
     <string name="voice_save_prompt">Prompt opslaan</string>
     <string name="voice_default_btn">Standaard</string>
@@ -708,7 +629,6 @@
     <string name="dialect_swiss">Zwitserduits</string>
     <string name="dialect_swabian">Zwabisch (Schwäbisch)</string>
     <string name="dialect_franconian">Frankisch (Fränkisch)</string>
-    <string name="lang_bavarian_typing">Beiers typewoordenschat (aanvulling Duits)</string>
     <string name="voice_mode_title">Dicteermodus</string>
     <string name="voice_mode_verbatim_title">Woordelijk</string>
     <string name="voice_mode_verbatim_desc">Behoudt exacte gesproken woorden en aarzelingen zonder herschrijven.</string>
@@ -726,7 +646,6 @@
     <string name="voice_tier_title">Verwerkingsniveau</string>
     <string name="voice_tier_cloud_title">Cloud API / Gratis niveau</string>
     <string name="voice_tier_cloud_desc">Gebruikt je ingestelde cloud-sleutel indien online en toegestaan.</string>
-    <string name="voice_cloud_send_context">Editorcontext naar cloud sturen</string>
     <string name="voice_audio_llm_title">Lokaal Audio-LLM (LiteRT-LM)</string>
     <string name="voice_audio_llm_note">Multimodale offline spraakbegrip &amp; bewerking (Gemma 4 E2B / E4B, Apache 2.0, 6+ GB RAM).</string>
     <string name="tools_hold_drag_customize">Sleep of tik om aan te passen</string>
@@ -754,8 +673,6 @@
     <string name="clipboard_no_search_results">Geen overeenkomende items gevonden.</string>
     <string name="clipboard_sensitive_not_saved">Gevoelige gegevens (wachtwoorden, kaarten, IBAN\'s, sleutels) kunnen niet in de geschiedenis worden opgeslagen.</string>
     <string name="clipboard_image_copied_fallback">App ondersteunt geen direct plakken van afbeeldingen — gekopieerd naar klembord.</string>
-    <string name="clip_sensitive_masked_toggle">Gevoelige items &amp; 2FA-codes kort gemaskeerd tonen</string>
-    <string name="clip_autoclear_system_toggle">Systeemklembord wissen na gevoelig plakken</string>
     <string name="autofill_active_provider_fmt">Wachtwoordmanager actief · %1$s</string>
     <string name="autofill_diag_os_support">Android 11+ Inline Autofill</string>
     <string name="autofill_diag_ok">Gereed</string>
@@ -777,8 +694,6 @@
     <string name="dict_search_hint">Zoek woorden, snelkoppelingen &amp; geleerde items…</string>
     <string name="dict_show_all">Alles tonen (%1$d)</string>
     <string name="dict_show_less">Minder tonen</string>
-    <string name="basics_show_bottom_bar">Onderste navigatiebalk tonen</string>
-    <string name="basics_bottom_bar_footer">Toont de balk van 44 dp voor taal en toetsenbord verbergen. Schakel uit bij gebarennavigatie om schermhoogte te besparen.</string>
     <string name="resize_reset_all">Resetten</string>
     <string name="autofill_open_password_manager">Wachtwoorden</string>
     <string name="autofill_open_password_manager_cd">Wachtwoordbeheer openen</string>
@@ -870,10 +785,6 @@
     <string name="appearance_custom_bg_dim">Achtergrond dimmen</string>
     <string name="appearance_custom_bg_clear">Achtergrond verwijderen</string>
     <string name="appearance_custom_bg_footer">Gebruikt Android Fotokiezer zonder brede opslagrechten.</string>
-    <string name="voice_cloud_send_vocab">Geleerde woorden naar cloud-dicteren sturen</string>
-    <string name="privacy_per_app_learning_toggle">Toon en woorden per app leren</string>
-    <string name="privacy_clipboard_toggle">Klembordgeschiedenis lokaal opslaan</string>
-    <string name="backup_settings_only_toggle">Beperk Android-back-up tot instellingen</string>
     <string name="backup_open_android_settings">Android-back-upinstellingen openen</string>
     <string name="backup_escrow_strength_too_short">Te kort (min. 12 tekens)</string>
     <string name="backup_escrow_strength_weak">Sterkte: Zwak — combineer hoofdletters, cijfers &amp; symbolen</string>
@@ -891,9 +802,6 @@
     <string name="privacy_wipe_confirm_title">Alle lokale gegevens wissen?</string>
     <string name="privacy_wipe_confirm_body">Hiermee worden profiel, geleerde woorden, klembord, typstatistieken, API-sleutels, back-upkopieën, transparantielogboek en cloudtoestemmingen blijvend gewist. Toetsenbordinstellingen blijven behouden.</string>
     <string name="privacy_wipe_done">Alle lokale gebruikersgegevens zijn gewist.</string>
-    <string name="apikeys_endpoint_warn_title">Aangepaste server gebruiken?</string>
-    <string name="apikeys_endpoint_warn_body">Je tekst en API-sleutel worden verzonden naar %1$s. Gebruik alleen servers die je vertrouwt.</string>
-    <string name="apikeys_endpoint_saved">Aangepast endpoint opgeslagen.</string>
     <!-- Branch 1: Material Design & Simplified Settings -->
     <string name="theme_material_you">Material You</string>
     <string name="theme_amoled_dark">AMOLED Donker</string>
@@ -904,17 +812,13 @@
     <string name="basics_height_compact">Compact</string>
     <string name="basics_height_normal">Normaal</string>
     <string name="basics_height_tall">Hoog</string>
-    <string name="corr_undo_combined">Autocorrecties ongedaan maken</string>
     <string name="corr_block_offensive">Aanstootgevende woorden blokkeren</string>
-    <string name="dict_learning_header">Leren en personalisatie</string>
-    <string name="dict_learning_footer">Al het leren blijft 100% lokaal op je apparaat en pauzeert automatisch in wachtwoordvelden en de incognitomodus.</string>
     <string name="dict_snippets_profile_ready">Tijdelijke aanduidingen {NAME} en {EMAIL} worden automatisch ingevuld vanuit Automatisch invullen en Profiel.</string>
     <string name="dict_snippets_profile_hint">Optioneel: stel je naam en e-mail in bij Automatisch invullen en Profiel om {NAME} en {EMAIL} in fragmenten te gebruiken.</string>
     <string name="privacy_learning_nav">Woordenboek en leren</string>
     <string name="privacy_status_on">Actief</string>
     <string name="summary_incognito_active">Incognito actief</string>
     <string name="home_incognito_tap_privacy">Leren en klembordgeschiedenis zijn gepauzeerd. Tik om te beheren in Privacy.</string>
-    <string name="apikeys_save_endpoint">Eindpunt opslaan</string>
     <string name="voice_dictation_fallback">Reserveprovider (spraak)</string>
     <string name="voice_cleanup_fallback">Reserveprovider (opschonen)</string>
     <string name="err_endpoint_whitespace">De eindpunt-URL mag geen spaties of regelafbrekingen bevatten.</string>

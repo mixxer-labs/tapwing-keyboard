@@ -51,7 +51,7 @@ To keep public claims conservative and verifiable, earlier non-verifiable wordin
 
 ## 4. Third-Party Libraries, Fonts, Sounds, Models & Data
 
-Tapwing bundles **no** custom fonts, **no** bundled audio files (key press audio uses Android `AudioManager.playSoundEffect`), and **no** bundled ML models inside the APK/AAB. Starting with the Day-1 DE/EN starter packs (#297) and extended to 11 additional global locales (#298), Tapwing bundles 13 compact, gzip-compressed, case-preserving frequency dictionaries in `app/src/main/assets/dictionaries/` (1,756,109 bytes / 1,715.0 KB combined: `de`/`en` 457,690 bytes / 447.0 KB + 11 global locales 1,298,419 bytes / 1,268.0 KB).
+Tapwing bundles **no** custom fonts, **no** bundled audio files (key press audio uses Android `AudioManager.playSoundEffect`), and **no** bundled speech/LLM weights inside the APK/AAB (only the compact `swipe-model.bin` MIT `SKNN` v1 neural swipe model, `2,115,260` bytes, documented in the table below). Starting with the Day-1 DE/EN starter packs (#297) and extended to 11 additional global locales (#298), Tapwing bundles 13 compact, gzip-compressed, case-preserving frequency dictionaries in `app/src/main/assets/dictionaries/` (1,756,109 bytes / 1,715.0 KB combined: `de`/`en` 457,690 bytes / 447.0 KB + 11 global locales 1,298,419 bytes / 1,268.0 KB).
 
 | Category | Component | License | Origin / Notes | In `OpenSourceLicensesCatalog.kt`? |
 |---|---|---|---|---|
