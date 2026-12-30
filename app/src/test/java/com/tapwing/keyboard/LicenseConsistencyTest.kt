@@ -35,9 +35,10 @@ class LicenseConsistencyTest {
     @Test
     fun reuseTomlDeclaresMitAndKeepsDataLicenses() {
         val reuse = repoText("REUSE.toml")
+        val tag = listOf("SPDX", "License-Identifier").joinToString("-")
         assertTrue(
             "REUSE.toml default annotation must be MIT",
-            """SPDX-License-Identifier = "MIT"""" in reuse
+            "$tag = \"MIT\"" in reuse
         )
         assertTrue("REUSE.toml must annotate the Apache text", "LICENSES/Apache-2.0.txt" in reuse)
         assertTrue("REUSE.toml must annotate the dictionary data", "CC-BY-SA-4.0" in reuse)
@@ -71,7 +72,8 @@ class LicenseConsistencyTest {
             "app/src/main/java/com/tapwing/keyboard/ai/OpenSourceLicensesCatalog.kt",
             "app/src/main/java/com/tapwing/keyboard/ai/LocalModelCatalog.kt",
         )
-        val expectedHeader = "// SPDX-License-Identifier: MIT"
+        val spdxTag = listOf("SPDX", "License-Identifier").joinToString("-")
+        val expectedHeader = "// $spdxTag: MIT"
         keyFiles.forEach { path ->
             val header = repoText(path).lineSequence().take(3).joinToString("\n")
             assertTrue("$path must carry the MIT SPDX header in its first lines", expectedHeader in header)

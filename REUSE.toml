@@ -42,4 +42,5 @@ SPDX-License-Identifier = "MIT"
 [[annotations]]
 path = "app/src/main/assets/models/NOTICE.md"
 precedence = "override"
+SPDX-FileCopyrightText = "Copyright 2026 Manuel Blasaditsch"
 SPDX-License-Identifier = "MIT"
