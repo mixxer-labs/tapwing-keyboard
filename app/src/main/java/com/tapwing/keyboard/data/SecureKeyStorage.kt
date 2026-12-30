@@ -531,10 +531,7 @@ class SecureKeyStorage internal constructor(
 
         val CLOUD_PROVIDERS = listOf(
             AiProviderType.GEMINI_API,
-            AiProviderType.GROQ_API,
-            AiProviderType.OPENROUTER_API,
-            AiProviderType.XAI_API,
-            AiProviderType.OPENAI_COMPATIBLE
+            AiProviderType.GROQ_API
         )
 
         const val MIN_BACKUP_PASSPHRASE_LENGTH = 12
@@ -564,7 +561,6 @@ class SecureKeyStorage internal constructor(
         private fun providerFromLegacyName(name: String?): AiProviderType? = when (name?.uppercase()) {
             "GEMINI" -> AiProviderType.GEMINI_API
             "GROQ" -> AiProviderType.GROQ_API
-            "OPENAI" -> AiProviderType.OPENAI_COMPATIBLE
             else -> null
         }
 

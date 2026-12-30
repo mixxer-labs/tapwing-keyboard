@@ -54,30 +54,6 @@ object CloudProviderPolicy {
             privacyPolicyUrl = "https://groq.com/privacy-policy/",
             summaryDe = "Sendet ausschließlich den aktiv bearbeiteten Text oder die aktive Sprachaufnahme verschlüsselt direkt an Groq.",
             summaryEn = "Sends only the actively processed text or voice recording over HTTPS directly to Groq."
-        ),
-        AiProviderType.OPENROUTER_API to CloudProviderDisclosure(
-            provider = AiProviderType.OPENROUTER_API,
-            displayName = "OpenRouter API",
-            shortBadgeLabel = "Cloud · OpenRouter",
-            privacyPolicyUrl = "https://openrouter.ai/privacy",
-            summaryDe = "Sendet ausschließlich den aktiv ausgewählten Text für die Schreibhilfe verschlüsselt direkt an OpenRouter und das dort gewählte Modell.",
-            summaryEn = "Sends only the actively selected text for writing assistance over HTTPS directly to OpenRouter and your chosen model."
-        ),
-        AiProviderType.XAI_API to CloudProviderDisclosure(
-            provider = AiProviderType.XAI_API,
-            displayName = "xAI Grok API",
-            shortBadgeLabel = "Cloud · Grok",
-            privacyPolicyUrl = "https://x.ai/legal/privacy-policy",
-            summaryDe = "Sendet ausschließlich den aktiv ausgewählten Text für die Schreibhilfe verschlüsselt direkt an xAI.",
-            summaryEn = "Sends only the actively selected text for writing assistance over HTTPS directly to xAI."
-        ),
-        AiProviderType.OPENAI_COMPATIBLE to CloudProviderDisclosure(
-            provider = AiProviderType.OPENAI_COMPATIBLE,
-            displayName = "OpenAI / Custom HTTPS Endpoint",
-            shortBadgeLabel = "Cloud · OpenAI",
-            privacyPolicyUrl = "https://openai.com/policies/privacy-policy",
-            summaryDe = "Sendet ausschließlich den aktiv ausgewählten Text bzw. die aktive Sprachaufnahme an OpenAI oder deinen eingetragenen HTTPS-Endpunkt.",
-            summaryEn = "Sends only the actively selected text or voice recording to OpenAI or your configured HTTPS endpoint."
         )
     )
 

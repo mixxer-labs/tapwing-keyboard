@@ -117,7 +117,6 @@ private fun VoiceSessionCoordinator.startVoiceInternal(gesture: SttGesture, deta
 
     val effectivePrimaryCloudProvider = when (sttMode) {
         SttPipelineMode.RAMBLER_DIRECT_AUDIO -> AiProviderType.GEMINI_API
-        SttPipelineMode.CUSTOM_BYOK -> AiProviderType.OPENAI_COMPATIBLE
         else -> prefs.dictationProvider
     }
     val effectivePrimaryCloudModel = when (sttMode) {

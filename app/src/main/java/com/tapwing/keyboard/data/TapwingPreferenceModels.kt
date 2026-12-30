@@ -134,10 +134,7 @@ enum class AiProviderType {
     LOCAL_LLM,
     GEMINI_NANO,
     GROQ_API,
-    GEMINI_API,
-    OPENROUTER_API,
-    XAI_API,
-    OPENAI_COMPATIBLE
+    GEMINI_API
 }
 
 enum class ClipboardRetention(val durationMs: Long) {

@@ -28,8 +28,10 @@ Stand: `2026-12-29` · Release: **`v2.13.0`** (`versionCode = 35`, Tag `v2.13.0`
 
 | Phase / Spur | Branch | Status | Ergebnis / Notiz |
 | --- | --- | --- | --- |
-| Phase 0 — Handy-Verbindung, Basislinie & Inventar | `chore/v2.14-phase0-baseline` | `DONE` | HONOR `WKL-AN20` (Android 17/API 37, 15 GiB RAM, 120 Hz); Kaltstart `356 ms` Median; `mInputShown=true` `73 ms`; `gfxinfo` Debug `30.50%` janky (141 Frames); `PSS 324.3 MiB`; `playRelease.aab` `60.29 MiB`, `fossRelease.aab` `53.59 MiB`; `19` `allModels` + `13` Moonshine + `2` Infra; `54` `MinimalToggleRow`-Aufrufe (`55` inkl. Def.); `94,595` LOC in `app/src/main` |
-| Spur A — Modelle radikal reduzieren (3 sichtbare Downloads, Llamatik weg, Gemini+Groq) | — | `PENDING` | — |
+| Phase 0 — Handy-Verbindung, Basislinie & Inventar | `chore/v2.14-phase0-baseline` | `MERGED` (`#564`, `c29ed5a`) | HONOR `WKL-AN20` (Android 17/API 37, 15 GiB RAM, 120 Hz); Kaltstart `356 ms` Median; `mInputShown=true` `73 ms`; `gfxinfo` Debug `30.50%` janky (141 Frames); `PSS 324.3 MiB`; `playRelease.aab` `60.29 MiB`, `fossRelease.aab` `53.59 MiB`; `19` `allModels` + `13` Moonshine + `2` Infra; `54` `MinimalToggleRow`-Aufrufe (`55` inkl. Def.); `94,595` LOC in `app/src/main` |
+| Fix — EmojiPanel Browse-UI (`#522`-Regression) | `fix/emoji-panel-render` | `MERGED` (`#565`, `46a8359`) | Doppeltes `if (searchMode) {` in `EmojiPanel.kt:158` entfernt; `EmojiPanelInstrumentedTest` grün; live auf Handy verifiziert (`🥹` eingefügt, `ABC` kehrt zurück) |
+| Spur A (1/2) — Handy-Vorprüfung & Cloud auf Gemini+Groq | `feat/track-a-cloud-gemini-groq` | `IN_PROGRESS` | Sherpa-Eval: Ultra `6.2%` DE / `40%` kurz-DE / `1.7%` EN (`148 ms`) schlägt v3 (`9.4%` / `60%`, `202 ms`); Gemma 4 E2B: NPU/GPU-Hang, CPU-Fehler → Diktat-Bereinigung bleibt regelbasiert; Cloud reduziert auf `GEMINI_API` & `GROQ_API` (`play` `8→5` Hosts, `foss` `0`) |
+| Spur A (2/2) — 3 lokale Modelle, Llamatik weg, Migration & Ultra-Hash | — | `PENDING` | — |
 | Spur B — Einstellungen minimieren (≤ 6 Bereiche, ≤ 20 Schalter, Onboarding ≤ 3 Schritte) | — | `PENDING` | — |
 | Spur C — Butterweiche, federnde Bewegung (3 Feder-Tokens, < 5% Jank, p95 < 16 ms) | — | `PENDING` | — |
 | Spur D — Aufräumen & Tempo (Dead Code, Baseline Profile, Qualitäts-Gates) | — | `PENDING` | — |

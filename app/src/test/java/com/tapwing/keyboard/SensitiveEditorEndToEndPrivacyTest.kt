@@ -174,7 +174,7 @@ class SensitiveEditorEndToEndPrivacyTest {
             learningEnabled = true,
             voiceCloudSendContext = true,
             voiceCloudSendVocabulary = true,
-            consentedCloudProviders = setOf(AiProviderType.GROQ_API.name, AiProviderType.OPENAI_COMPATIBLE.name)
+            consentedCloudProviders = setOf(AiProviderType.GROQ_API.name, AiProviderType.GEMINI_API.name)
         )
 
         val bundle = DictationContextPolicy.buildContextBundle(

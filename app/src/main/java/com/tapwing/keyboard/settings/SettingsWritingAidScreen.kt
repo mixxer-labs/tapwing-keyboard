@@ -143,10 +143,7 @@ internal fun WritingToolsSettingsScreen(
     val cloudProviders = remember {
         listOf(
             AiProviderType.GEMINI_API,
-            AiProviderType.GROQ_API,
-            AiProviderType.OPENROUTER_API,
-            AiProviderType.XAI_API,
-            AiProviderType.OPENAI_COMPATIBLE
+            AiProviderType.GROQ_API
         )
     }
 

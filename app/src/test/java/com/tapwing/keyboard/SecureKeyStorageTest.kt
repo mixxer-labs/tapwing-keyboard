@@ -38,9 +38,6 @@ class SecureKeyStorageTest {
         assertTrue(storage.saveApiKey("sk-groq-legacy", dictationProvider = "GROQ"))
         assertEquals("sk-groq-legacy", storage.readKey(AiProviderType.GROQ_API))
         assertEquals("", storage.readKey(AiProviderType.GEMINI_API))
-        assertEquals("", storage.readKey(AiProviderType.OPENROUTER_API))
-        assertEquals("", storage.readKey(AiProviderType.XAI_API))
-        assertEquals("", storage.readKey(AiProviderType.OPENAI_COMPATIBLE))
     }
 
     @Test
@@ -99,7 +96,7 @@ class SecureKeyStorageTest {
             kvStore = kv,
             cipherBackend = brokenCipher
         )
-        assertFalse(brokenStorage.saveKey(AiProviderType.XAI_API, "sk-never-crash"))
+        assertFalse(brokenStorage.saveKey(AiProviderType.GEMINI_API, "sk-never-crash"))
         assertEquals(1, brokenCipher.resetCount)
     }
 
@@ -158,19 +155,19 @@ class SecureKeyStorageTest {
         assertFalse(storage.setBackupPassphrase("short"))
         assertFalse(storage.setBackupPassphrase("11chars_pad"))
         assertTrue(storage.setBackupPassphrase("long enough passphrase"))
-        assertTrue(storage.saveKey(AiProviderType.XAI_API, "sk-xai-secret"))
+        assertTrue(storage.saveKey(AiProviderType.GEMINI_API, "sk-gemini-secret"))
         assertTrue(storage.hasBackupEscrow())
 
-        storage.deleteKey(AiProviderType.XAI_API)
+        storage.deleteKey(AiProviderType.GEMINI_API)
         assertFalse(storage.hasBackupEscrow())
 
-        assertTrue(storage.saveKey(AiProviderType.XAI_API, "sk-xai-secret"))
+        assertTrue(storage.saveKey(AiProviderType.GEMINI_API, "sk-gemini-secret"))
         storage.clearBackupEscrow()
         assertFalse(storage.isBackupEscrowConfigured())
         assertFalse(storage.hasBackupEscrow())
         assertEquals(-1, storage.unlockBackupEscrow("long enough passphrase"))
         // Clearing escrow must not delete the live primary keys.
-        assertEquals("sk-xai-secret", storage.readKey(AiProviderType.XAI_API))
+        assertEquals("sk-gemini-secret", storage.readKey(AiProviderType.GEMINI_API))
     }
 
     @Test

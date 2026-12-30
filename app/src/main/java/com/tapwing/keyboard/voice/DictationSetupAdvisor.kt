@@ -190,7 +190,6 @@ object DictationSetupAdvisor {
     ): AiProviderType = when {
         hasGroqKey -> AiProviderType.GROQ_API
         hasGeminiKey -> AiProviderType.GEMINI_API
-        hasOpenRouterKey -> AiProviderType.OPENROUTER_API
         else -> AiProviderType.GROQ_API
     }
 
@@ -251,8 +250,8 @@ object DictationSetupAdvisor {
         val stt = recommendedLocalStt(locale, multilingual, totalRamGb)
         val llm = recommendedLocalLlm(totalRamGb)
         val audioLlm = recommendedAudioLlm(totalRamGb)
-        val cloudProv = preferredFreeCloudProvider(hasGroqKey, hasGeminiKey, hasOpenRouterKey)
-        val hasAnyFreeCloudKey = hasGroqKey || hasGeminiKey || hasOpenRouterKey
+        val cloudProv = preferredFreeCloudProvider(hasGroqKey, hasGeminiKey)
+        val hasAnyFreeCloudKey = hasGroqKey || hasGeminiKey
 
         val profile = when {
             hasAnyFreeCloudKey -> DictationSetupProfile.HYBRID_LOCAL_CLOUD
@@ -264,12 +263,10 @@ object DictationSetupAdvisor {
         val llmShort = llm.shortEngineLabel
         val cloudNameDe = when (cloudProv) {
             AiProviderType.GEMINI_API -> "Google AI Studio (Free Tier)"
-            AiProviderType.OPENROUTER_API -> "OpenRouter (:free)"
             else -> "Groq (Free Tier)"
         }
         val cloudNameEn = when (cloudProv) {
             AiProviderType.GEMINI_API -> "Google AI Studio (Free Tier)"
-            AiProviderType.OPENROUTER_API -> "OpenRouter (:free)"
             else -> "Groq (Free Tier)"
         }
 

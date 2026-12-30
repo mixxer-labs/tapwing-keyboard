@@ -171,17 +171,7 @@ internal object VoiceCoordinatorCore {
     ): VoiceProcessingMode =
         if (sttMode == SttPipelineMode.LOCAL_ONLY) VoiceProcessingMode.OFFLINE_ONLY else processingMode
 
-    fun resolveCustomAudioUrl(providerType: AiProviderType, aiCustomEndpoint: String): String {
-        if (providerType != AiProviderType.OPENAI_COMPATIBLE) return ""
-        val endpoint = aiCustomEndpoint.trim().trimEnd('/')
-        return when {
-            endpoint.isEmpty() -> ""
-            endpoint.endsWith("/chat/completions") ->
-                endpoint.removeSuffix("/chat/completions") + "/audio/transcriptions"
-            endpoint.endsWith("/audio/transcriptions") -> endpoint
-            else -> "$endpoint/audio/transcriptions"
-        }
-    }
+    fun resolveCustomAudioUrl(providerType: AiProviderType, aiCustomEndpoint: String): String = ""
 
     fun resolveCloudUploadTarget(
         sessionPlan: VoiceSessionPlan

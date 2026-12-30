@@ -380,19 +380,7 @@ class VoiceControllerCoreTest {
         )
 
         assertEquals("", VoiceCoordinatorCore.resolveCustomAudioUrl(AiProviderType.GROQ_API, "https://example.com"))
-        assertEquals("", VoiceCoordinatorCore.resolveCustomAudioUrl(AiProviderType.OPENAI_COMPATIBLE, "   "))
-        assertEquals(
-            "https://example.com/v1/audio/transcriptions",
-            VoiceCoordinatorCore.resolveCustomAudioUrl(AiProviderType.OPENAI_COMPATIBLE, "https://example.com/v1/chat/completions")
-        )
-        assertEquals(
-            "https://example.com/v1/audio/transcriptions",
-            VoiceCoordinatorCore.resolveCustomAudioUrl(AiProviderType.OPENAI_COMPATIBLE, "https://example.com/v1/audio/transcriptions/")
-        )
-        assertEquals(
-            "https://example.com/v1/audio/transcriptions",
-            VoiceCoordinatorCore.resolveCustomAudioUrl(AiProviderType.OPENAI_COMPATIBLE, "https://example.com/v1/")
-        )
+        assertEquals("", VoiceCoordinatorCore.resolveCustomAudioUrl(AiProviderType.GEMINI_API, "https://example.com/v1/chat/completions"))
 
         assertEquals(
             Triple(AiProviderType.GROQ_API, "whisper-large-v3-turbo", false),
@@ -448,18 +436,18 @@ class VoiceControllerCoreTest {
         val directPlan = testPlan(preferredCloudAudioProvider = AiProviderType.GEMINI_API)
         assertEquals(
             AiProviderType.GEMINI_API,
-            VoiceCoordinatorCore.resolveCloudPreWarmProvider(directPlan, AiProviderType.GROQ_API, true, false, AiProviderType.OPENROUTER_API)
+            VoiceCoordinatorCore.resolveCloudPreWarmProvider(directPlan, AiProviderType.GROQ_API, true, false, AiProviderType.GEMINI_API)
         )
         assertEquals(
             AiProviderType.GROQ_API,
-            VoiceCoordinatorCore.resolveCloudPreWarmProvider(testPlan(preferredCloudAudioProvider = null), AiProviderType.GROQ_API, true, false, AiProviderType.OPENROUTER_API)
+            VoiceCoordinatorCore.resolveCloudPreWarmProvider(testPlan(preferredCloudAudioProvider = null), AiProviderType.GROQ_API, true, false, AiProviderType.GEMINI_API)
         )
         assertEquals(
-            AiProviderType.OPENROUTER_API,
-            VoiceCoordinatorCore.resolveCloudPreWarmProvider(testPlan(), AiProviderType.GROQ_API, false, true, AiProviderType.OPENROUTER_API)
+            AiProviderType.GEMINI_API,
+            VoiceCoordinatorCore.resolveCloudPreWarmProvider(testPlan(), AiProviderType.GROQ_API, false, true, AiProviderType.GEMINI_API)
         )
         assertNull(
-            VoiceCoordinatorCore.resolveCloudPreWarmProvider(testPlan(), AiProviderType.GROQ_API, false, false, AiProviderType.OPENROUTER_API)
+            VoiceCoordinatorCore.resolveCloudPreWarmProvider(testPlan(), AiProviderType.GROQ_API, false, false, AiProviderType.GEMINI_API)
         )
 
         assertEquals(
@@ -983,8 +971,7 @@ class VoiceControllerCoreTest {
         val keyStorage = fakeKeyStorage(
             mapOf(
                 AiProviderType.GROQ_API to "gsk_test_1234567890abcdef",
-                AiProviderType.GEMINI_API to "AIzaTest1234567890abcdef",
-                AiProviderType.OPENAI_COMPATIBLE to "sk-test-1234567890abcdef"
+                AiProviderType.GEMINI_API to "AIzaTest1234567890abcdef"
             )
         )
         val dictStore = AdaptiveDictionaryStore(storageFile = null)
@@ -1004,8 +991,7 @@ class VoiceControllerCoreTest {
             voiceMultilingualCodeSwitching = true,
             consentedCloudProviders = consented(
                 AiProviderType.GROQ_API,
-                AiProviderType.GEMINI_API,
-                AiProviderType.OPENAI_COMPATIBLE
+                AiProviderType.GEMINI_API
             ),
             dictationProvider = AiProviderType.GROQ_API,
             dictationFallbackProvider = AiProviderType.GEMINI_API,

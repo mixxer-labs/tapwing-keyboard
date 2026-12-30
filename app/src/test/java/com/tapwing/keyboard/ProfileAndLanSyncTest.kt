@@ -115,7 +115,7 @@ class ProfileAndLanSyncTest {
             aiCustomEndpoint = "https://ollama.local/v1",
             aiFallbackProvider = AiProviderType.LOCAL_RULES,
             aiFallbackModel = "rules-v1",
-            dictationProvider = AiProviderType.OPENROUTER_API,
+            dictationProvider = AiProviderType.GROQ_API,
             dictationModel = "custom-dictation",
             dictationFallbackProvider = AiProviderType.LOCAL_LLM,
             dictationFallbackModel = "fallback-stt",

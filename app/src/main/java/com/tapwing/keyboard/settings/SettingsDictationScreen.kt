@@ -95,7 +95,6 @@ internal fun VoiceSettingsScreen(
     }
     var hasGroqKey by remember { mutableStateOf(secureKeyStorage.hasKey(AiProviderType.GROQ_API)) }
     var hasGeminiKey by remember { mutableStateOf(secureKeyStorage.hasKey(AiProviderType.GEMINI_API)) }
-    var hasOpenRouterKey by remember { mutableStateOf(secureKeyStorage.hasKey(AiProviderType.OPENROUTER_API)) }
 
     DisposableEffect(lifecycleOwner, context, secureKeyStorage) {
         fun refreshPermissionAndKeys() {
@@ -103,7 +102,6 @@ internal fun VoiceSettingsScreen(
                 PackageManager.PERMISSION_GRANTED
             hasGroqKey = secureKeyStorage.hasKey(AiProviderType.GROQ_API)
             hasGeminiKey = secureKeyStorage.hasKey(AiProviderType.GEMINI_API)
-            hasOpenRouterKey = secureKeyStorage.hasKey(AiProviderType.OPENROUTER_API)
         }
         refreshPermissionAndKeys()
         val observer = LifecycleEventObserver { _, event ->
@@ -151,7 +149,7 @@ internal fun VoiceSettingsScreen(
     }
     val setupRecommendation = remember(
         totalRamGb, prefs.activeLocale, prefs.voiceMultilingualCodeSwitching,
-        hasGroqKey, hasGeminiKey, hasOpenRouterKey, bestLocalLlmInstalled, bestAudioLlmInstalled
+        hasGroqKey, hasGeminiKey, bestLocalLlmInstalled, bestAudioLlmInstalled
     ) {
         DictationSetupAdvisor.recommend(
             totalRamGb = totalRamGb,
@@ -159,7 +157,6 @@ internal fun VoiceSettingsScreen(
             multilingual = prefs.voiceMultilingualCodeSwitching,
             hasGroqKey = hasGroqKey,
             hasGeminiKey = hasGeminiKey,
-            hasOpenRouterKey = hasOpenRouterKey,
             hasInstalledLocalLlm = bestLocalLlmInstalled != null,
             hasInstalledAudioLlm = bestAudioLlmInstalled != null
         )
@@ -234,10 +231,7 @@ internal fun VoiceSettingsScreen(
     val cleanupCloudProviders = remember {
         listOf(
             AiProviderType.GEMINI_API,
-            AiProviderType.GROQ_API,
-            AiProviderType.OPENROUTER_API,
-            AiProviderType.XAI_API,
-            AiProviderType.OPENAI_COMPATIBLE
+            AiProviderType.GROQ_API
         )
     }
 
@@ -347,7 +341,6 @@ internal fun VoiceSettingsScreen(
     fun selectSttPipelineVariant(variant: SttPipelineMode) {
         val requiredConsent = when (variant) {
             SttPipelineMode.RAMBLER_DIRECT_AUDIO -> AiProviderType.GEMINI_API
-            SttPipelineMode.CUSTOM_BYOK -> AiProviderType.OPENAI_COMPATIBLE
             else -> null
         }
         if (requiredConsent != null && !CloudProviderPolicy.hasConsent(prefs.consentedCloudProviders, requiredConsent)) {

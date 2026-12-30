@@ -156,8 +156,7 @@ class TapwingVoiceServiceTest {
     }
 
     @Test
-    fun normalizeCustomAudioEndpointRewritesAndValidatesUrls() {
-        // Non-OPENAI_COMPATIBLE providers always return empty string
+    fun normalizeCustomAudioEndpointAlwaysReturnsEmptyAfterProviderRemoval() {
         assertEquals(
             "",
             normalizeCustomAudioEndpoint(AiProviderType.GROQ_API, "https://example.com/v1/chat/completions")
@@ -169,76 +168,6 @@ class TapwingVoiceServiceTest {
         assertEquals(
             "",
             normalizeCustomAudioEndpoint(AiProviderType.LOCAL_RULES, "https://example.com/v1")
-        )
-
-        // Blank input returns empty string
-        assertEquals("", normalizeCustomAudioEndpoint(AiProviderType.OPENAI_COMPATIBLE, ""))
-        assertEquals("", normalizeCustomAudioEndpoint(AiProviderType.OPENAI_COMPATIBLE, "   "))
-
-        // Rewrites /chat/completions and trailing slashes to /audio/transcriptions
-        assertEquals(
-            "https://api.example.com/v1/audio/transcriptions",
-            normalizeCustomAudioEndpoint(
-                AiProviderType.OPENAI_COMPATIBLE,
-                "https://api.example.com/v1/chat/completions/"
-            )
-        )
-
-        // Preserves existing /audio/transcriptions suffix
-        assertEquals(
-            "https://api.example.com/v1/audio/transcriptions",
-            normalizeCustomAudioEndpoint(
-                AiProviderType.OPENAI_COMPATIBLE,
-                " https://api.example.com/v1/audio/transcriptions/// "
-            )
-        )
-
-        // Appends /audio/transcriptions to base /v1 URL
-        assertEquals(
-            "https://api.example.com/v1/audio/transcriptions",
-            normalizeCustomAudioEndpoint(
-                AiProviderType.OPENAI_COMPATIBLE,
-                "https://api.example.com/v1/"
-            )
-        )
-
-        // Allows loopback HTTP endpoints
-        assertEquals(
-            "http://127.0.0.1:8080/v1/audio/transcriptions",
-            normalizeCustomAudioEndpoint(
-                AiProviderType.OPENAI_COMPATIBLE,
-                "http://127.0.0.1:8080/v1/chat/completions"
-            )
-        )
-        assertEquals(
-            "http://localhost:11434/v1/audio/transcriptions",
-            normalizeCustomAudioEndpoint(
-                AiProviderType.OPENAI_COMPATIBLE,
-                "http://localhost:11434/v1"
-            )
-        )
-
-        // Rejects insecure remote HTTP, non-HTTP schemes, and malformed URLs
-        assertEquals(
-            "",
-            normalizeCustomAudioEndpoint(
-                AiProviderType.OPENAI_COMPATIBLE,
-                "http://api.example.com/v1/chat/completions"
-            )
-        )
-        assertEquals(
-            "",
-            normalizeCustomAudioEndpoint(
-                AiProviderType.OPENAI_COMPATIBLE,
-                "ftp://api.example.com/v1"
-            )
-        )
-        assertEquals(
-            "",
-            normalizeCustomAudioEndpoint(
-                AiProviderType.OPENAI_COMPATIBLE,
-                "not-a-valid-url"
-            )
         )
     }
 

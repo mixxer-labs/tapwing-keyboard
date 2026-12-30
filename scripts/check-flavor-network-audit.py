@@ -41,10 +41,7 @@ PROGRAMMATIC_NETWORK_FILES: frozenset[str] = frozenset(
 ALLOWED_PLAY_PROGRAMMATIC_HOSTS: frozenset[str] = frozenset(
     {
         "api.groq.com",
-        "api.openai.com",
-        "api.x.ai",
         "generativelanguage.googleapis.com",
-        "openrouter.ai",
         "github.com",
         "huggingface.co",
         "raw.githubusercontent.com",

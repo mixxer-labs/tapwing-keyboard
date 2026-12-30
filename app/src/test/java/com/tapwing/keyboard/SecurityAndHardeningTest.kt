@@ -246,7 +246,6 @@ class SecurityAndHardeningTest {
             disableThinking = false
         )
         assertFalse(localPrompt.contains("<|im_end|>"))
-        assertEquals("https://github.com/mixxermannipro/tapwing-keyboard", CloudAiClient.OPENROUTER_REFERER)
     }
 
     @Test

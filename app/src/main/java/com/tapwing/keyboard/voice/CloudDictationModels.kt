@@ -7,22 +7,18 @@ import com.tapwing.keyboard.data.VoiceDictationMode
 import java.io.IOException
 
 internal enum class CloudSpeechProvider {
-    GEMINI, GROQ, OPENAI;
+    GEMINI, GROQ;
 
     fun toAiProviderType(): AiProviderType = when (this) {
         GEMINI -> AiProviderType.GEMINI_API
         GROQ -> AiProviderType.GROQ_API
-        OPENAI -> AiProviderType.OPENAI_COMPATIBLE
     }
 
     companion object {
-        fun from(provider: AiProviderType, customEndpoint: String): CloudSpeechProvider? =
+        fun from(provider: AiProviderType, customEndpoint: String = ""): CloudSpeechProvider? =
             when (provider) {
                 AiProviderType.GEMINI_API -> GEMINI
                 AiProviderType.GROQ_API -> GROQ
-                // CUSTOM_BYOK: any OpenAI-compatible base (official OpenAI or a
-                // user endpoint) may serve STT via /audio/transcriptions.
-                AiProviderType.OPENAI_COMPATIBLE -> OPENAI
                 else -> null
             }
     }

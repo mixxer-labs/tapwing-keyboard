@@ -172,10 +172,7 @@ class ManifestAndPrivacyComplianceTest {
 
         val cloudProviders = listOf(
             AiProviderType.GEMINI_API,
-            AiProviderType.GROQ_API,
-            AiProviderType.OPENROUTER_API,
-            AiProviderType.XAI_API,
-            AiProviderType.OPENAI_COMPATIBLE
+            AiProviderType.GROQ_API
         )
         cloudProviders.forEach { provider ->
             assertFalse("$provider should require consent", CloudProviderPolicy.hasConsent(noConsent, provider))

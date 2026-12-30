@@ -389,13 +389,21 @@ internal fun resolveLegacyDictationProviderImpl(
     explicitRaw: String?,
     aiProvider: AiProviderType
 ): AiProviderType {
-    parseEnumOrNullImpl<AiProviderType>(explicitRaw?.trim()?.uppercase())?.let { return it }
-    return if (aiProvider == AiProviderType.GEMINI_API || aiProvider == AiProviderType.OPENAI_COMPATIBLE) {
+    val trimmed = explicitRaw?.trim()?.uppercase().orEmpty()
+    if (trimmed in REMOVED_CLOUD_PROVIDER_NAMES) return AiProviderType.LOCAL_RULES
+    parseEnumOrNullImpl<AiProviderType>(trimmed)?.let { return it }
+    return if (aiProvider == AiProviderType.GEMINI_API) {
         aiProvider
     } else {
-        AiProviderType.GROQ_API
+        AiProviderType.LOCAL_RULES
     }
 }
+
+private val REMOVED_CLOUD_PROVIDER_NAMES = setOf(
+    "OPENROUTER_API",
+    "XAI_API",
+    "OPENAI_COMPATIBLE"
+)
 
 internal fun resolveLegacyCleanupProviderImpl(
     explicitRaw: String?,
@@ -430,8 +438,7 @@ internal fun migrateVoiceProcessingModeImpl(
     if (voiceEngine == VoiceEngineMode.CLOUD ||
         voiceEngine == VoiceEngineMode.GEMINI_LIVE ||
         voiceEngineTier == VoiceEngineTierPreference.CLOUD ||
-        sttPipelineMode == com.tapwing.keyboard.stt.SttPipelineMode.RAMBLER_DIRECT_AUDIO ||
-        sttPipelineMode == com.tapwing.keyboard.stt.SttPipelineMode.CUSTOM_BYOK
+        sttPipelineMode == com.tapwing.keyboard.stt.SttPipelineMode.RAMBLER_DIRECT_AUDIO
     ) {
         return VoiceProcessingMode.BEST_QUALITY
     }

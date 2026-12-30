@@ -424,10 +424,10 @@ class StorageAndPrivacyEdgesTest {
 
         // Populate multiple and clear all
         assertTrue(storage.saveKey(AiProviderType.GEMINI_API, "g-key"))
-        assertTrue(storage.saveKey(AiProviderType.OPENROUTER_API, "or-key"))
+        assertTrue(storage.saveKey(AiProviderType.GROQ_API, "gq-key"))
         storage.clearAllKeys()
         assertFalse(storage.hasKey(AiProviderType.GEMINI_API))
-        assertFalse(storage.hasKey(AiProviderType.OPENROUTER_API))
+        assertFalse(storage.hasKey(AiProviderType.GROQ_API))
         assertFalse(storage.hasApiKey())
     }
 
