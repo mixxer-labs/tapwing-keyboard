@@ -711,6 +711,7 @@
     <string name="voice_draft_restore_fmt">Insertar dictado: %1$s</string>
     <string name="voice_draft_dismiss_cd">Descartar borrador de dictado</string>
     <string name="clipboard_paste_plain">Pegar sin formato</string>
+    <string name="clipboard_clean_url">Enlace limpio</string>
     <string name="clipboard_multi_paste">Mantener abierto</string>
     <string name="voice_proc_auto_title">Automático</string>
     <string name="voice_proc_offline_title">Solo sin conexión</string>

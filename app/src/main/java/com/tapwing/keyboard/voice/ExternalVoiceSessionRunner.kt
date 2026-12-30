@@ -172,6 +172,14 @@ internal class ExternalVoiceSessionRunner(
     @Volatile
     private var activeNoPersonalizedLearning: Boolean = false
 
+    @Volatile
+    var activeIsCloud: Boolean = false
+        private set
+
+    @Volatile
+    var activeProviderLabel: String? = null
+        private set
+
     private fun requireRecorder(): WavAudioRecorder = synchronized(recorderLock) {
         recorder ?: WavAudioRecorder(appContext).also { recorder = it }
     }
@@ -243,6 +251,12 @@ internal class ExternalVoiceSessionRunner(
         activePreferOffline = preferOffline
         activeSensitiveEditor = isSensitiveEditor
         activeNoPersonalizedLearning = noPersonalizedLearning
+        activeIsCloud = choice is ExternalVoiceEngineChoice.ConsentedCloud
+        activeProviderLabel = when (choice) {
+            is ExternalVoiceEngineChoice.ConsentedCloud -> choice.provider.name.lowercase(Locale.ROOT)
+                .replaceFirstChar { it.uppercaseChar() }
+            else -> null
+        }
 
         val dir = File(appContext.cacheDir, "external_voice").apply { mkdirs() }
         val captureFile = File(dir, "capture_${System.currentTimeMillis()}.wav")

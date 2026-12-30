@@ -206,11 +206,13 @@ internal fun LazyListScope.voiceLangAndSilenceSections(
                     title = stringResource(R.string.voice_system_ime_title),
                     textColor = MaterialTheme.colorScheme.primary
                 ) {
-                    runCatching {
+                    try {
                         context.startActivity(
                             android.content.Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS)
                                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                         )
+                    } catch (_: Exception) {
+                        // Ignore when the host ROM exposes no input method settings screen.
                     }
                 }
                 AppleHairlineDivider(startIndent = 16.dp)
@@ -218,11 +220,13 @@ internal fun LazyListScope.voiceLangAndSilenceSections(
                     title = stringResource(R.string.voice_system_recog_title),
                     textColor = MaterialTheme.colorScheme.primary
                 ) {
-                    runCatching {
+                    try {
                         context.startActivity(
                             android.content.Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)
                                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                         )
+                    } catch (_: Exception) {
+                        // Ignore when the host ROM exposes no voice input settings screen.
                     }
                 }
             }

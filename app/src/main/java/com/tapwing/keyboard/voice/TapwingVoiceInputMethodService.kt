@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mic
@@ -111,7 +112,9 @@ internal data class VoiceImeUiState(
     val status: String = "",
     val level: Int = 10,
     val rmsDb: Float = 0f,
-    val elapsedSeconds: Int = 0
+    val elapsedSeconds: Int = 0,
+    val isCloud: Boolean = false,
+    val providerLabel: String? = null
 ) {
     val levelFraction: Float = level.coerceIn(0, 100) / 100f
     val isProcessing: Boolean get() = phase == VoiceImePhase.PROCESSING
@@ -208,20 +211,26 @@ class TapwingVoiceInputMethodService :
             }
         }
         screenOffReceiver = receiver
-        runCatching {
+        try {
             ContextCompat.registerReceiver(
                 this,
                 receiver,
                 IntentFilter(Intent.ACTION_SCREEN_OFF),
                 ContextCompat.RECEIVER_NOT_EXPORTED
             )
+        } catch (_: Exception) {
+            // Receiver registration may fail on torn-down service contexts.
         }
     }
 
     private fun unregisterScreenOffReceiver() {
         val receiver = screenOffReceiver ?: return
         screenOffReceiver = null
-        runCatching { unregisterReceiver(receiver) }
+        try {
+            unregisterReceiver(receiver)
+        } catch (_: Exception) {
+            // Already unregistered.
+        }
     }
 
     override fun onCreateInputView(): View {
@@ -509,7 +518,9 @@ class TapwingVoiceInputMethodService :
             status = label,
             level = level,
             rmsDb = if (phase == VoiceImePhase.LISTENING) voiceUiState.value.rmsDb else 0f,
-            elapsedSeconds = elapsedSeconds
+            elapsedSeconds = elapsedSeconds,
+            isCloud = ::runner.isInitialized && runner.activeIsCloud,
+            providerLabel = if (::runner.isInitialized) runner.activeProviderLabel else null
         )
     }
 
@@ -517,19 +528,23 @@ class TapwingVoiceInputMethodService :
         stopAndCancelCapture()
         val switched = runCatching { switchToPreviousInputMethod() }.getOrDefault(false)
         if (!switched) {
-            runCatching {
+            try {
                 getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
+            } catch (_: Exception) {
+                // System picker unavailable.
             }
         }
     }
 
     private fun openVoiceSettings() {
         stopAndCancelCapture()
-        runCatching {
+        try {
             val intent = Intent(this, SettingsActivity::class.java)
                 .putExtra(SettingsActivity.EXTRA_INITIAL_ROUTE, SettingsRoute.VOICE.name)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(intent)
+        } catch (_: Exception) {
+            // Settings activity unavailable.
         }
     }
 }
@@ -590,13 +605,18 @@ private fun VoiceImeContent(
                                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Rounded.Lock,
+                                            imageVector = if (state.isCloud) Icons.Rounded.CloudUpload else Icons.Rounded.Lock,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                             modifier = Modifier.size(12.dp)
                                         )
+                                        val badgePrefix = if (state.isCloud) {
+                                            state.providerLabel ?: "Cloud"
+                                        } else {
+                                            stringResource(R.string.voice_badge_local)
+                                        }
                                         Text(
-                                            text = "${stringResource(R.string.voice_badge_local)} · $langLabel",
+                                            text = "$badgePrefix · $langLabel",
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSecondaryContainer,

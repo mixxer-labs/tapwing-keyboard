@@ -19,7 +19,7 @@ import kotlin.math.abs
  */
 object InlineUnitConverter {
 
-    private enum class Category { LENGTH, MASS, VOLUME, SPEED, DATA, TEMPERATURE }
+    private enum class Category { LENGTH, MASS, VOLUME, SPEED, DATA, PRESSURE, POWER, TEMPERATURE }
 
     private data class UnitDef(
         val category: Category,
@@ -61,6 +61,14 @@ object InlineUnitConverter {
         "mb" to UnitDef(Category.DATA, "MB", 1.0),
         "gb" to UnitDef(Category.DATA, "GB", 1000.0),
         "tb" to UnitDef(Category.DATA, "TB", 1_000_000.0),
+        // Pressure (base: bar)
+        "bar" to UnitDef(Category.PRESSURE, "bar", 1.0),
+        "psi" to UnitDef(Category.PRESSURE, "psi", 0.06894757293168),
+        "kpa" to UnitDef(Category.PRESSURE, "kPa", 0.01),
+        // Power (base: kW)
+        "kw" to UnitDef(Category.POWER, "kW", 1.0),
+        "ps" to UnitDef(Category.POWER, "PS", 0.73549875),
+        "hp" to UnitDef(Category.POWER, "hp", 0.745699872),
         // Temperature
         "c" to UnitDef(Category.TEMPERATURE, "°C"),
         "°c" to UnitDef(Category.TEMPERATURE, "°C"),

@@ -23,6 +23,8 @@ class Wave3InnovationsTest {
         assertEquals("74,56 mph", InlineUnitConverter.evaluateTrailingConversion("120 km/h in mph", "de-DE")?.formattedResult)
         assertEquals("2000 MB", InlineUnitConverter.evaluateTrailingConversion("2 gb in mb", "en-US")?.formattedResult)
         assertEquals("5,91 ft", InlineUnitConverter.evaluateTrailingConversion("180 cm in ft", "de-DE")?.formattedResult)
+        assertEquals("36,26 psi", InlineUnitConverter.evaluateTrailingConversion("2,5 bar in psi", "de-DE")?.formattedResult)
+        assertEquals("135,96 PS", InlineUnitConverter.evaluateTrailingConversion("100 kw in ps", "de-DE")?.formattedResult)
     }
 
     @Test

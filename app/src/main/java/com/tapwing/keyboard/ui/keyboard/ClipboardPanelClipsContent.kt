@@ -334,7 +334,6 @@ internal fun ColumnScope.ClipboardPanelClipsContent(
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     if (cleanedUrl != null) {
-                                        val isDe = com.tapwing.keyboard.data.KeyboardLocales.baseLang(uiLangCode) == "de"
                                         Surface(
                                             shape = RoundedCornerShape(8.dp),
                                             color = kbColors.actionSurface.copy(alpha = 0.24f),
@@ -344,7 +343,7 @@ internal fun ColumnScope.ClipboardPanelClipsContent(
                                             }
                                         ) {
                                             Text(
-                                                text = if (isDe) "Sauberer Link" else "Clean URL",
+                                                text = stringResource(R.string.clipboard_clean_url),
                                                 color = kbColors.keyText,
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.SemiBold,

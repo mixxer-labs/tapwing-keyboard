@@ -711,6 +711,7 @@
     <string name="voice_draft_restore_fmt">Dikteyi ekle: %1$s</string>
     <string name="voice_draft_dismiss_cd">Dikte taslağını kapat</string>
     <string name="clipboard_paste_plain">Biçimsiz yapıştır</string>
+    <string name="clipboard_clean_url">Temiz bağlantı</string>
     <string name="clipboard_multi_paste">Açık bırak</string>
     <string name="voice_proc_auto_title">Otomatik</string>
     <string name="voice_proc_offline_title">Yalnızca çevrimdışı</string>

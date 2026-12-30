@@ -711,6 +711,7 @@
     <string name="voice_draft_restore_fmt">Dictee invoegen: %1$s</string>
     <string name="voice_draft_dismiss_cd">Dicteeconcept negeren</string>
     <string name="clipboard_paste_plain">Plakken zonder opmaak</string>
+    <string name="clipboard_clean_url">Schone link</string>
     <string name="clipboard_multi_paste">Open houden</string>
     <string name="voice_proc_auto_title">Automatisch</string>
     <string name="voice_proc_offline_title">Alleen offline</string>

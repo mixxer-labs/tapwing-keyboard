@@ -721,6 +721,7 @@
     <string name="voice_draft_restore_fmt">Diktat einfügen: %1$s</string>
     <string name="voice_draft_dismiss_cd">Diktat-Entwurf verwerfen</string>
     <string name="clipboard_paste_plain">Klartext</string>
+    <string name="clipboard_clean_url">Sauberer Link</string>
     <string name="clipboard_multi_paste">Offen lassen</string>
     <string name="voice_proc_auto_title">Automatisch</string>
     <string name="voice_proc_offline_title">Nur offline</string>

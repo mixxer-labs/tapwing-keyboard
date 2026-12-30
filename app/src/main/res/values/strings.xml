@@ -725,6 +725,7 @@
     <string name="voice_draft_restore_fmt">Insert dictation: %1$s</string>
     <string name="voice_draft_dismiss_cd">Dismiss dictation draft</string>
     <string name="clipboard_paste_plain">Plain text</string>
+    <string name="clipboard_clean_url">Clean URL</string>
     <string name="clipboard_multi_paste">Stay open</string>
     <string name="voice_proc_auto_title">Automatic</string>
     <string name="voice_proc_offline_title">Offline only</string>

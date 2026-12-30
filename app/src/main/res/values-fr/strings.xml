@@ -711,6 +711,7 @@
     <string name="voice_draft_restore_fmt">Insérer la dictée : %1$s</string>
     <string name="voice_draft_dismiss_cd">Ignorer le brouillon de dictée</string>
     <string name="clipboard_paste_plain">Coller sans mise en forme</string>
+    <string name="clipboard_clean_url">Lien propre</string>
     <string name="clipboard_multi_paste">Laisser ouvert</string>
     <string name="voice_proc_auto_title">Automatique</string>
     <string name="voice_proc_offline_title">Hors ligne uniquement</string>

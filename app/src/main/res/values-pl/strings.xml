@@ -711,6 +711,7 @@
     <string name="voice_draft_restore_fmt">Wstaw dyktowanie: %1$s</string>
     <string name="voice_draft_dismiss_cd">Odrzuć szkic dyktowania</string>
     <string name="clipboard_paste_plain">Wklej bez formatowania</string>
+    <string name="clipboard_clean_url">Czysty link</string>
     <string name="clipboard_multi_paste">Pozostaw otwarte</string>
     <string name="voice_proc_auto_title">Automatycznie</string>
     <string name="voice_proc_offline_title">Tylko offline</string>
