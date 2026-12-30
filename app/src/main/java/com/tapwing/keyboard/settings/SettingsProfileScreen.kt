@@ -529,32 +529,6 @@ internal fun AutofillSettingsScreen(
             }
         }
 
-        // 2. Smart-Fill & Dynamic Auto-Detection controls
-        item {
-            Column {
-                AppleSectionHeader(stringResource(R.string.profile_smartfill_header))
-                AppleGroupedSurface {
-                    MinimalToggleRow(
-                        title = stringResource(R.string.profile_suggestions_strip),
-                        checked = prefs.smartFillEnabled
-                    ) { enabled ->
-                        onUpdatePrefs { it.copy(smartFillEnabled = enabled) }
-                    }
-                    AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalToggleRow(
-                        title = stringResource(R.string.profile_autodetect_optin),
-                        checked = prefs.smartProfileAutoLearn
-                    ) { enabled ->
-                        if (enabled) {
-                            showAutoLearnOptInDialog = true
-                        } else {
-                            onUpdatePrefs { it.copy(smartProfileAutoLearn = false) }
-                        }
-                    }
-                }
-                AppleSectionFooter(stringResource(R.string.profile_smartfill_footer))
-            }
-        }
         personalProfileDetailsSections(
             profile = profile,
             liveAge = liveAge,

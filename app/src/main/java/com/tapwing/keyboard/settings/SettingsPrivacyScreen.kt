@@ -370,16 +370,6 @@ internal fun PrivacySettingsScreen(
                         checked = prefs.learningEnabled
                     ) { v -> onUpdatePrefs { it.copy(learningEnabled = v) } }
                     AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalToggleRow(
-                        title = stringResource(R.string.privacy_per_app_learning_toggle),
-                        checked = prefs.perAppLearningEnabled
-                    ) { v -> onUpdatePrefs { it.copy(perAppLearningEnabled = v) } }
-                    AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalToggleRow(
-                        title = stringResource(R.string.privacy_clipboard_toggle),
-                        checked = prefs.clipboardEnabled
-                    ) { v -> onUpdatePrefs { it.copy(clipboardEnabled = v) } }
-                    AppleHairlineDivider(startIndent = 16.dp)
                     MinimalNavRow(
                         icon = Icons.Rounded.Book,
                         badgeColor = MaterialTheme.colorScheme.tertiary,
@@ -425,11 +415,6 @@ internal fun PrivacySettingsScreen(
                     ) {
                         fullImportLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
                     }
-                    AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalToggleRow(
-                        title = stringResource(R.string.backup_settings_only_toggle),
-                        checked = prefs.backupSettingsOnly
-                    ) { v -> onUpdatePrefs { it.copy(backupSettingsOnly = v) } }
                     AppleHairlineDivider(startIndent = 16.dp)
                     MinimalActionRow(
                         title = stringResource(R.string.backup_open_android_settings),

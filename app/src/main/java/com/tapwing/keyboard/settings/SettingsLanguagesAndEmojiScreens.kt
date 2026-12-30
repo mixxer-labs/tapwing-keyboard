@@ -180,28 +180,6 @@ internal fun LanguagesScreen(
                         title = stringResource(R.string.lang_direct_umlauts),
                         checked = prefs.showGermanUmlautKeys
                     ) { v -> onUpdatePrefs { it.copy(showGermanUmlautKeys = v) } }
-                    AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalActionRow(
-                        title = if (showMoreOptions) {
-                            stringResource(R.string.settings_collapse)
-                        } else {
-                            stringResource(R.string.lang_more_options)
-                        },
-                        textColor = MaterialTheme.colorScheme.primary,
-                        onClick = { showMoreOptions = !showMoreOptions }
-                    )
-                    if (showMoreOptions) {
-                        AppleHairlineDivider(startIndent = 16.dp)
-                        MinimalToggleRow(
-                            title = stringResource(R.string.lang_bavarian_typing),
-                            checked = prefs.bavarianTypingEnabled
-                        ) { v -> onUpdatePrefs { it.copy(bavarianTypingEnabled = v) } }
-                        AppleHairlineDivider(startIndent = 16.dp)
-                        MinimalToggleRow(
-                            title = stringResource(R.string.lang_spacebar_label),
-                            checked = prefs.showSpacebarLanguageLabel
-                        ) { v -> onUpdatePrefs { it.copy(showSpacebarLanguageLabel = v) } }
-                    }
                 }
                 AppleSectionFooter(stringResource(R.string.lang_multilingual_footer))
             }
@@ -260,15 +238,6 @@ internal fun EmojiSettingsScreen(
         contentPadding = PaddingValues(top = 8.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        item {
-            AppleGroupedSurface {
-                MinimalToggleRow(
-                    title = stringResource(R.string.emoji_suggestions_toggle),
-                    checked = prefs.candidateEmojiSuggestions
-                ) { v -> onUpdatePrefs { it.copy(candidateEmojiSuggestions = v) } }
-            }
-        }
-
         item {
             Column {
                 AppleSectionHeader(stringResource(R.string.emoji_size_header))

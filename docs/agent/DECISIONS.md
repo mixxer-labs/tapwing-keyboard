@@ -91,3 +91,27 @@ Chronologisches Protokoll autonomer Entscheidungen ab Phase 0.
   - `app-foss-release.aab`: `56,189,375 B` (`53.59 MiB`) → **`43,183,106 B` (`41.18 MiB`)** (`-12.40 MiB`, `-23.1%`), `7` `.so` (`16KB_ALIGN_OK`)
   - Keine `libllama*`, `libggml*`, `libwhisper*`, `libomp.so` in beiden AABs.
   - `lintPlayDebug` / `lintFossDebug`: `0` Errors (`137` Warnings / `1` Hint — ungenutzte Strings entfernter Modelle folgen in Spur D). `lintVitalRelease`: `0` Errors, `0` Warnings.
+
+## D14.7 — Einstellungen minimiert (`54 → 20` Schalter) & Sub-Panel-Inset-Fix (Spur B, `2026-12-30`)
+
+- **EmojiPanel-Inset-Fix:** In `TapwingKeyboardRoot.kt` reserviert ein neuer `else`-Zweig unter Nicht-Tasten-Panels (`EMOJI`, `CLIPBOARD`, `WRITING_TOOLS`, `TEXT_EDIT`, `TRANSLATE`) per `computeSubPanelFooterSpacerDp(...)` denselben `footerHeight`-Abstand wie die Tastenansicht (`44 dp`, wenn `showBottomNavBar && !isFloating`), damit der System-Globus unten links `ABC` nicht mehr überlappt.
+- **Struktur-Budgets erfüllt:** `5` Bereiche (`<= 6`), `3` Onboarding-Schritte (`<= 3`), **`20` sichtbare `MinimalToggleRow`-Aufrufe** (`<= 20`; davon `4` in Erweitert/Advanced `<= 6`). Alle entfernten Schalter behalten ihre sicheren Defaults in `TapwingPrefs` / `SettingsBackupCodec` (kein Daten- oder Backup-Verlust).
+- **Behalten (20 Schalter):**
+  - `SettingsBasicsScreen` (4): `showNumberRow`, `hapticFeedback`, `soundOnKeypress`, `showKeyPopupPreview`
+  - `SettingsTypingScreen` (4): `glideTypingEnabled`, `autoCapitalize`, `doubleSpacePeriod`, `blockOffensiveWords`
+  - `SettingsLanguagesAndEmojiScreens` (3): Sprach-Aktivierung pro Sprache, `multilingualPredictions`, `showGermanUmlautKeys`
+  - `SettingsAppearanceScreen` (2): `showKeyBorders`, `largeKeyLabels`
+  - `SettingsClipboardScreen` (1): `clipboardEnabled`
+  - `SettingsPrivacyScreen` (2): `incognitoMode`, `learningEnabled`
+  - Erweitert (4): `voiceMultilingualCodeSwitching` (`SettingsDictationBottomCards`), `voiceAllowSystemSpeechFallback` (`SettingsDictationAdvancedSection`), `aiWritingToolsEnabled` (`SettingsWritingAidScreen`), `inlineAutofillEnabled` (`SettingsProfileScreen`)
+- **Aus UI entfernt (34 Schalter, Defaults bleiben in `TapwingPrefs`):**
+  - `Basics` (3): `showBottomNavBar`, `enterKeyAlwaysNewline`, `hapticUseRichComposition`
+  - `Typing` (6): `multiWordSwipeEnabled`, `swipeBackspaceDeleteWord`, `smartBackspaceUndo`, `spellGrammarChips`, `inlineMathEnabled`, `naturalShortcutsEnabled`
+  - `Languages & Emoji` (3): `bavarianTypingEnabled`, `showSpacebarLanguageLabel`, `candidateEmojiSuggestions`
+  - `Appearance` (2): `roundedExpressiveKeys`, `classicRectKeys`
+  - `Clipboard` (3): `screenshotSuggestionChip`, `clipboardSensitiveMaskedChip`, `clipboardAutoClearSystemSensitive`
+  - `Privacy` (3): `perAppLearningEnabled`, `clipboardEnabled` (Duplikat), `backupSettingsOnly`
+  - `Dictionary` (2): `learningEnabled` (Duplikat), `perAppLearningEnabled` (Duplikat)
+  - `Dictation` (9): `voiceAutoBulletLists`, `voiceRemoveFillers`, `voiceAutoPunctuate`, `voiceStrictLanguageLock`, `voiceMinimizeButton`, `voiceCloudSendContext`, `voiceCloudSendVocabulary`, `voiceAiPolish`, `voiceCleanupUseSystemLanguage`
+  - `Writing Aid` (1): `wa_use_gemini_nano` (automatisch im RULES-Modus genutzt, wenn verfügbar)
+  - `Profile` (2): `smartFillEnabled`, `smartProfileAutoLearn`

@@ -172,16 +172,6 @@ internal fun AppearanceScreen(
                             fadeOut(TapwingMotion.fastEffects())
                     ) {
                         Column {
-                            AppleHairlineDivider(startIndent = 16.dp)
-                            MinimalToggleRow(
-                                title = stringResource(R.string.appearance_pill_keys),
-                                checked = prefs.roundedExpressiveKeys
-                            ) { v -> onUpdatePrefs { it.copy(roundedExpressiveKeys = v, classicRectKeys = if (v) false else it.classicRectKeys) } }
-                            AppleHairlineDivider(startIndent = 16.dp)
-                            MinimalToggleRow(
-                                title = stringResource(R.string.appearance_classic_rect_keys),
-                                checked = prefs.classicRectKeys
-                            ) { v -> onUpdatePrefs { it.copy(classicRectKeys = v, roundedExpressiveKeys = if (v) false else it.roundedExpressiveKeys) } }
                             if (activePreset.supportsKeyBordersToggle) {
                                 AppleHairlineDivider(startIndent = 16.dp)
                                 MinimalToggleRow(

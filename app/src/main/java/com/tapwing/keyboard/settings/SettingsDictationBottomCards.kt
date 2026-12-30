@@ -168,11 +168,6 @@ internal fun LazyListScope.voiceLangAndSilenceSections(
                     }
                 }
                 AppleHairlineDivider(startIndent = 16.dp)
-                MinimalToggleRow(
-                    stringResource(R.string.voice_auto_bullets),
-                    prefs.voiceAutoBulletLists
-                ) { enabled -> onUpdatePrefs { it.copy(voiceAutoBulletLists = enabled) } }
-                AppleHairlineDivider(startIndent = 16.dp)
                 MinimalActionRow(stringResource(R.string.nav_languages_short), MaterialTheme.colorScheme.primary, onClick = onOpenLanguages)
                 AppleHairlineDivider(startIndent = 16.dp)
                 MinimalActionRow(stringResource(R.string.nav_dictionary_short), MaterialTheme.colorScheme.primary, onClick = onOpenDictionary)

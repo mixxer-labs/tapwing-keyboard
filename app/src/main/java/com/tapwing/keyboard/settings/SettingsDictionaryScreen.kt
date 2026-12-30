@@ -223,25 +223,6 @@ internal fun DictionaryLearningScreen(
     ) {
         item {
             Column {
-                AppleSectionHeader(stringResource(R.string.dict_learning_header))
-                AppleGroupedSurface {
-                    MinimalToggleRow(
-                        title = stringResource(R.string.privacy_learning_toggle),
-                        checked = prefs.learningEnabled
-                    ) { v -> onUpdatePrefs { it.copy(learningEnabled = v) } }
-                    AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalToggleRow(
-                        title = stringResource(R.string.corr_learn_per_app),
-                        checked = prefs.perAppLearningEnabled,
-                        enabled = prefs.learningEnabled
-                    ) { v -> onUpdatePrefs { it.copy(perAppLearningEnabled = v) } }
-                }
-                AppleSectionFooter(stringResource(R.string.dict_learning_footer))
-            }
-        }
-
-        item {
-            Column {
                 AppleSectionHeader(stringResource(R.string.dict_stats_header))
                 AppleGroupedSurface {
                     Row(

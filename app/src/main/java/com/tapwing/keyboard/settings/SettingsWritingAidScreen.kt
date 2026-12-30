@@ -294,30 +294,20 @@ internal fun WritingToolsSettingsScreen(
             // 3. Minimal contextual card for the active mode
             when (activeMode) {
                 WritingAidMode.RULES -> {
-                    if (nanoStatus == NanoAvailability.AVAILABLE || nanoStatus == NanoAvailability.DOWNLOADABLE) {
+                    if (nanoStatus == NanoAvailability.DOWNLOADABLE) {
                         item {
                             AppleGroupedSurface {
-                                MinimalToggleRow(
-                                    title = stringResource(R.string.wa_use_gemini_nano),
-                                    checked = prefs.aiProvider == AiProviderType.GEMINI_NANO
-                                ) { enabled ->
-                                    val next = if (enabled) AiProviderType.GEMINI_NANO else AiProviderType.LOCAL_RULES
-                                    onUpdatePrefs { it.copy(aiProvider = next) }
-                                }
-                                if (nanoStatus == NanoAvailability.DOWNLOADABLE) {
-                                    AppleHairlineDivider(startIndent = 16.dp)
-                                    MinimalActionRow(
-                                        title = if (nanoDownloading) stringResource(R.string.wa_downloading)
-                                        else stringResource(R.string.wa_download_gemini_nano),
-                                        textColor = MaterialTheme.colorScheme.primary
-                                    ) {
-                                        if (nanoDownloading) return@MinimalActionRow
-                                        nanoDownloading = true
-                                        scope.launch {
-                                            GeminiNanoClient.requestDownload(context, prefs.activeLocale)
-                                            nanoStatus = GeminiNanoClient.checkAvailability(context, prefs.activeLocale)
-                                            nanoDownloading = false
-                                        }
+                                MinimalActionRow(
+                                    title = if (nanoDownloading) stringResource(R.string.wa_downloading)
+                                    else stringResource(R.string.wa_download_gemini_nano),
+                                    textColor = MaterialTheme.colorScheme.primary
+                                ) {
+                                    if (nanoDownloading) return@MinimalActionRow
+                                    nanoDownloading = true
+                                    scope.launch {
+                                        GeminiNanoClient.requestDownload(context, prefs.activeLocale)
+                                        nanoStatus = GeminiNanoClient.checkAvailability(context, prefs.activeLocale)
+                                        nanoDownloading = false
                                     }
                                 }
                             }

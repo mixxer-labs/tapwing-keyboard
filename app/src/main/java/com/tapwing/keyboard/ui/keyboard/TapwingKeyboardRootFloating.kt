@@ -348,6 +348,16 @@ internal fun computeKeyboardFooterTotalHeightDp(
     showBottomNavBar: Boolean = true
 ): Float = navBarBottomDp.coerceAtLeast(0f) + if (showBottomNavBar) footerRowDp else 0f
 
+/**
+ * Bottom clearance reserved beneath non-key sub-panels (Emoji, Clipboard, Translate, etc.)
+ * so Android's system IME-switcher globe does not overlap panel buttons like `ABC`.
+ */
+internal fun computeSubPanelFooterSpacerDp(
+    showBottomNavBar: Boolean,
+    isFloating: Boolean,
+    footerRowDp: Float = KEYBOARD_FOOTER_HEIGHT_DP
+): Float = if (showBottomNavBar && !isFloating) footerRowDp.coerceAtLeast(0f) else 0f
+
 internal fun extractFoldPosture(layoutInfo: WindowLayoutInfo): FoldPosture {
     val snapshots = layoutInfo.displayFeatures
         .filterIsInstance<FoldingFeature>()

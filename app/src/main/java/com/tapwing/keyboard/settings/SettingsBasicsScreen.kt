@@ -122,16 +122,6 @@ internal fun PreferencesScreen(
                         checked = prefs.showNumberRow
                     ) { v -> onUpdatePrefs { it.copy(showNumberRow = v) } }
                     AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalToggleRow(
-                        title = stringResource(R.string.basics_show_bottom_bar),
-                        checked = prefs.showBottomNavBar
-                    ) { v -> onUpdatePrefs { it.copy(showBottomNavBar = v) } }
-                    AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalToggleRow(
-                        title = stringResource(R.string.basics_always_newline),
-                        checked = prefs.enterKeyAlwaysNewline
-                    ) { v -> onUpdatePrefs { it.copy(enterKeyAlwaysNewline = v) } }
-                    AppleHairlineDivider(startIndent = 16.dp)
                     MinimalNavRow(
                         icon = Icons.Rounded.DashboardCustomize,
                         badgeColor = MaterialTheme.colorScheme.primary,
@@ -140,8 +130,6 @@ internal fun PreferencesScreen(
                         onClick = onOpenQuickBar
                     )
                 }
-                AppleSectionFooter(stringResource(R.string.basics_bottom_bar_footer))
-                AppleSectionFooter(stringResource(R.string.basics_enter_footer))
             }
         }
 
@@ -156,45 +144,6 @@ internal fun PreferencesScreen(
                     ) { v -> onUpdatePrefs { it.copy(hapticFeedback = v) } }
                     if (prefs.hapticFeedback) {
                         val view = androidx.compose.ui.platform.LocalView.current
-                        val context = androidx.compose.ui.platform.LocalContext.current
-                        val richSupported = remember(context) {
-                            com.tapwing.keyboard.ui.keyboard.RichHapticsPlayer.supportsAnyRichPrimitive(context)
-                        }
-                        AppleHairlineDivider(startIndent = 16.dp)
-                        MinimalToggleRow(
-                            title = stringResource(R.string.basics_haptic_rich),
-                            checked = prefs.hapticUseRichComposition && richSupported,
-                            enabled = richSupported
-                        ) { v -> onUpdatePrefs { it.copy(hapticUseRichComposition = v) } }
-                        if (prefs.hapticUseRichComposition && richSupported) {
-                            AppleHairlineDivider(startIndent = 16.dp)
-                            var intensitySlider by remember(prefs.hapticIntensityPercent) {
-                                mutableFloatStateOf(prefs.hapticIntensityPercent.toFloat())
-                            }
-                            Column(
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(stringResource(R.string.basics_haptic_intensity), fontSize = 15.sp)
-                                    Text("${intensitySlider.roundToInt()}%", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp)
-                                }
-                                Slider(
-                                    value = intensitySlider,
-                                    onValueChange = { intensitySlider = it.coerceIn(10f, 100f) },
-                                    onValueChangeFinished = {
-                                        val next = intensitySlider.roundToInt().coerceIn(10, 100)
-                                        if (next != prefs.hapticIntensityPercent) {
-                                            onUpdatePrefs { it.copy(hapticIntensityPercent = next) }
-                                        }
-                                    },
-                                    valueRange = 10f..100f
-                                )
-                            }
-                        }
                         AppleHairlineDivider(startIndent = 16.dp)
                         MinimalActionRow(
                             title = stringResource(R.string.basics_haptic_test),
