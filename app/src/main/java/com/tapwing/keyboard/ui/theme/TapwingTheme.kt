@@ -13,6 +13,7 @@ import android.os.PowerManager
 import android.view.WindowManager
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -268,35 +269,41 @@ fun pixelCardColor(): Color {
 }
 
 /**
- * Official Material 3 Expressive spring physics tokens for spatial movement and smooth effects.
+ * Unified 3-token spring physics system for spatial movement and effects.
  *
- * Tuned "buttery" pass: higher damping ratios with brisk
- * stiffness give a tiny, controlled settle instead of a jelly bounce, and
- * effects springs keep a hint of life (0.92-0.95) rather than dead critically
- * damped snaps — fast, but never abrupt.
+ * Pass `reduceAnimations = true` (e.g. in power-save mode) to return `snap()`.
  */
 object TapwingMotion {
-    fun <T> fastSpatial(): FiniteAnimationSpec<T> =
-        spring(dampingRatio = 0.85f, stiffness = 950f)
+    fun <T> fast(reduceAnimations: Boolean = false): FiniteAnimationSpec<T> =
+        if (reduceAnimations) snap() else spring(dampingRatio = 0.86f, stiffness = 1200f)
 
-    fun <T> defaultSpatial(): FiniteAnimationSpec<T> =
-        spring(dampingRatio = 0.85f, stiffness = 520f)
+    fun <T> default(reduceAnimations: Boolean = false): FiniteAnimationSpec<T> =
+        if (reduceAnimations) snap() else spring(dampingRatio = 0.85f, stiffness = 520f)
 
-    fun <T> slowSpatial(): FiniteAnimationSpec<T> =
-        spring(dampingRatio = 0.88f, stiffness = 300f)
+    fun <T> bouncy(reduceAnimations: Boolean = false): FiniteAnimationSpec<T> =
+        if (reduceAnimations) snap() else spring(dampingRatio = 0.74f, stiffness = 700f)
 
-    fun <T> fastEffects(): FiniteAnimationSpec<T> =
-        spring(dampingRatio = 0.92f, stiffness = 4200f)
+    fun <T> fastSpatial(reduceAnimations: Boolean = false): FiniteAnimationSpec<T> =
+        fast(reduceAnimations)
 
-    fun <T> defaultEffects(): FiniteAnimationSpec<T> =
-        spring(dampingRatio = 0.92f, stiffness = 2000f)
+    fun <T> defaultSpatial(reduceAnimations: Boolean = false): FiniteAnimationSpec<T> =
+        default(reduceAnimations)
 
-    fun <T> slowEffects(): FiniteAnimationSpec<T> =
-        spring(dampingRatio = 0.95f, stiffness = 1100f)
+    fun <T> slowSpatial(reduceAnimations: Boolean = false): FiniteAnimationSpec<T> =
+        default(reduceAnimations)
+
+    fun <T> fastEffects(reduceAnimations: Boolean = false): FiniteAnimationSpec<T> =
+        fast(reduceAnimations)
+
+    fun <T> defaultEffects(reduceAnimations: Boolean = false): FiniteAnimationSpec<T> =
+        default(reduceAnimations)
+
+    fun <T> slowEffects(reduceAnimations: Boolean = false): FiniteAnimationSpec<T> =
+        default(reduceAnimations)
 
     /** Key-cap press/release morph: near-immediate yet soft, minimal overshoot. */
-    fun <T> keyPress(): FiniteAnimationSpec<T> =
-        spring(dampingRatio = 0.84f, stiffness = 1350f)
+    fun <T> keyPress(reduceAnimations: Boolean = false): FiniteAnimationSpec<T> =
+        fast(reduceAnimations)
 }
 
 private val TapwingExpressiveShapes = Shapes(

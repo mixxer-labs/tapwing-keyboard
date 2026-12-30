@@ -7,7 +7,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -57,6 +56,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.tapwing.keyboard.data.KeyboardLocales
 import com.tapwing.keyboard.dictionary.SwipePoint
 import com.tapwing.keyboard.ui.theme.TapwingKeyboardColors
+import com.tapwing.keyboard.ui.theme.TapwingMotion
 import com.tapwing.keyboard.ui.theme.liquidGlassBlurLayer
 import com.tapwing.keyboard.ui.theme.resolveLiquidGlassBlurState
 import kotlin.math.abs
@@ -199,11 +199,11 @@ internal fun AlternatePopupOverlay(
                     visibleState = altTransitionState,
                     enter = fadeIn(tween(80)) + scaleIn(
                         initialScale = 0.85f,
-                        animationSpec = spring(dampingRatio = 0.80f, stiffness = 680f)
+                        animationSpec = TapwingMotion.bouncy()
                     ),
                     exit = fadeOut(tween(70)) + scaleOut(
                         targetScale = 0.94f,
-                        animationSpec = spring(dampingRatio = 0.9f, stiffness = 900f)
+                        animationSpec = TapwingMotion.fast()
                     )
                 ) {
                     LiquidGlassPopupSurface(
@@ -222,12 +222,12 @@ internal fun AlternatePopupOverlay(
                                         val sel = rIdx == pop.selectedRow && cIdx == pop.selectedCol
                                         val bgState = animateColorAsState(
                                             if (sel) kbColors.actionSurface else Color.Transparent,
-                                            animationSpec = spring(dampingRatio = 1f, stiffness = 2400f),
+                                            animationSpec = TapwingMotion.fast(),
                                             label = "altItemBg"
                                         )
                                         val cellScaleState = animateFloatAsState(
                                             targetValue = if (sel) 1.04f else 1f,
-                                            animationSpec = spring(dampingRatio = 0.82f, stiffness = 900f),
+                                            animationSpec = TapwingMotion.fast(),
                                             label = "altItemScale"
                                         )
                                         Box(
@@ -303,11 +303,11 @@ internal fun KeyPreviewOverlay(
                     visibleState = previewTransitionState,
                     enter = fadeIn(tween(45)) + scaleIn(
                         initialScale = 0.80f,
-                        animationSpec = spring(dampingRatio = 0.78f, stiffness = 700f)
+                        animationSpec = TapwingMotion.bouncy()
                     ),
                     exit = fadeOut(tween(60)) + scaleOut(
                         targetScale = 0.92f,
-                        animationSpec = spring(dampingRatio = 0.9f, stiffness = 900f)
+                        animationSpec = TapwingMotion.fast()
                     )
                 ) {
                     LiquidGlassPopupSurface(

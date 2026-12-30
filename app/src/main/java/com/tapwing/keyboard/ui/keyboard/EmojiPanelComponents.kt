@@ -5,8 +5,6 @@ package com.tapwing.keyboard.ui.keyboard
 import android.graphics.BitmapFactory
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -68,6 +66,7 @@ import com.tapwing.keyboard.emoji.EmojiCatalog
 import com.tapwing.keyboard.emoji.KaomojiCatalog
 import com.tapwing.keyboard.emoji.LocalSticker
 import com.tapwing.keyboard.ui.theme.LocalTapwingKeyboardColors
+import com.tapwing.keyboard.ui.theme.TapwingMotion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -319,7 +318,7 @@ internal fun ModePillButton(
     val kbColors = LocalTapwingKeyboardColors.current
     val bg by animateColorAsState(
         targetValue = if (selected) kbColors.actionSurface else Color.Transparent,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        animationSpec = TapwingMotion.default(),
         label = "emojiModeBg"
     )
     val tint = if (selected) kbColors.actionText else kbColors.keyHintText

@@ -6,11 +6,9 @@ import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -48,6 +46,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.tapwing.keyboard.ui.theme.LocalTapwingKeyboardColors
+import com.tapwing.keyboard.ui.theme.TapwingMotion
 import com.tapwing.keyboard.voice.VoiceUiState
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -238,12 +237,13 @@ internal fun VoiceWaveform(
     allowAnimation: Boolean
 ) {
     val smoothedNormalizedAnim = remember { Animatable(0.08f) }
+    val currentAllowAnimation by rememberUpdatedState(allowAnimation)
     LaunchedEffect(rmsDbProvider) {
         snapshotFlow { (rmsDbProvider() / 12f).coerceIn(0.08f, 1f) }
             .collectLatest { target ->
                 smoothedNormalizedAnim.animateTo(
                     targetValue = target,
-                    animationSpec = spring(stiffness = Spring.StiffnessMedium)
+                    animationSpec = TapwingMotion.default(reduceAnimations = !currentAllowAnimation)
                 )
             }
     }
