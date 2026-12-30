@@ -1,7 +1,7 @@
 # Local Audio-LLM Decision (`docs/local-audio-llm.md`)
 
 Date: **2026-12-06**
-Issue: `mixxermannipro/tapwing-keyboard#132`
+Issue: `mixxer-labs/tapwing-keyboard#132`
 
 ---
 

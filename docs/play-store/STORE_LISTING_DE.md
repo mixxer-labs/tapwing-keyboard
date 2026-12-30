@@ -48,7 +48,7 @@ AKTIVIERUNG IN 3 SCHRITTEN
 3. Tapwing als aktive Tastatur auswählen und loslegen (auf Wunsch direkt ein lokales Diktiermodell laden).
 
 LIZENZ & QUELLCODE
-Freie Open-Source-Software (MIT) unter der MIT-Lizenz; Google ML Kit und Google Play services sind proprietär und unterliegen Googles Bedingungen. Quellcode: https://github.com/mixxermannipro/tapwing-keyboard — Name und Logo „Tapwing“ sind Marken und nicht unter der MIT-Lizenz lizenziert (siehe TRADEMARKS.md im Repository).
+Freie Open-Source-Software (MIT) unter der MIT-Lizenz; Google ML Kit und Google Play services sind proprietär und unterliegen Googles Bedingungen. Quellcode: https://github.com/mixxer-labs/tapwing-keyboard — Name und Logo „Tapwing“ sind Marken und nicht unter der MIT-Lizenz lizenziert (siehe TRADEMARKS.md im Repository).
 ```
 
 ## Versionshinweise (`2.14.x` — max. 500 Zeichen)

@@ -9,10 +9,10 @@
 # Without --sums, a SHA256SUMS.txt next to the first APK (or in the current
 # directory) is used. Prints PASS/FAIL per artifact and exits non-zero if
 # any check fails. --attest additionally runs:
-#   gh attestation verify <apk> --owner mixxermannipro
+#   gh attestation verify <apk> --owner mixxer-labs
 set -euo pipefail
 
-OWNER="mixxermannipro"
+OWNER="mixxer-labs"
 SUMS=""
 ATTEST=0
 APKS=()

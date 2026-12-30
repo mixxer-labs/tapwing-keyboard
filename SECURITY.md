@@ -22,7 +22,7 @@ Each signed APK on a GitHub release is published together with `SHA256SUMS.txt` 
 
 ```bash
 sha256sum -c SHA256SUMS.txt
-gh attestation verify Tapwing-v<version>-release.apk --owner mixxermannipro
+gh attestation verify Tapwing-v<version>-release.apk --owner mixxer-labs
 ```
 
 The same two checks in one command (hash check, plus attestation with `--attest`):

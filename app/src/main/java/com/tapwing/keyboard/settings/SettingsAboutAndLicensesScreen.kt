@@ -195,7 +195,7 @@ internal fun AboutSettingsScreen(
                         onClick = {
                             val report = buildDiagnosticReport()
                             val body = "```text\n$report\n```\n"
-                            val url = "https://github.com/mixxermannipro/tapwing-keyboard/issues/new" +
+                            val url = "https://github.com/mixxer-labs/tapwing-keyboard/issues/new" +
                                 "?title=" + Uri.encode(issueTitle) +
                                 "&body=" + Uri.encode(body)
                             try {

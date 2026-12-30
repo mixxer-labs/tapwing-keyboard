@@ -138,7 +138,7 @@
     <string name="license_tapwing_copyright" translatable="false">Copyright © 2026 Manuel Blasaditsch</string>
     <string name="license_tapwing_note">Free and open-source software (MIT) under the MIT license; Google ML Kit and Google Play services are proprietary. Distributed without any warranty.</string>
     <string name="license_tapwing_trademark_note">The name and logo “Tapwing” are trademarks and are not licensed under the MIT license; see TRADEMARKS.md in the source repository.</string>
-    <string name="license_tapwing_url" translatable="false">https://github.com/mixxermannipro/tapwing-keyboard</string>
+    <string name="license_tapwing_url" translatable="false">https://github.com/mixxer-labs/tapwing-keyboard</string>
 
     <string name="qb_short_writing">Writing</string>
     <string name="qb_short_clipboard">Clipboard</string>

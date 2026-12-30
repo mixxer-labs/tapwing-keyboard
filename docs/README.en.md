@@ -11,10 +11,10 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7451BD?style=flat-square&logo=kotlin&logoColor=white)
 ![License Open Source (MIT)](https://img.shields.io/badge/License-MIT-307D5D?style=flat-square)
 [![Website](https://img.shields.io/badge/Website-live-307D5D?style=flat-square&logo=cloudflare&logoColor=white)](https://tapwing.pages.dev/en/)
-[![GitHub Release](https://img.shields.io/github/v/release/mixxermannipro/tapwing-keyboard?style=flat-square&logo=github)](https://github.com/mixxermannipro/tapwing-keyboard/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/mixxer-labs/tapwing-keyboard?style=flat-square&logo=github)](https://github.com/mixxer-labs/tapwing-keyboard/releases)
 [![Google Play – closed test](https://img.shields.io/badge/Google%20Play-Closed%20Test-307D5D?style=flat-square&logo=googleplay&logoColor=white)](https://play.google.com/apps/testing/com.tapwing.keyboard)
 
-[Website](https://tapwing.pages.dev/en/) · [Google Play · Closed test](https://play.google.com/apps/testing/com.tapwing.keyboard) · [GitHub Releases](https://github.com/mixxermannipro/tapwing-keyboard/releases) · [Gboard Alternative](https://tapwing.pages.dev/gboard-alternative) · [Offline Dictation](https://tapwing.pages.dev/offline-diktat) · [Screenshots](../README.md#screenshots) · [Dictation Benchmarks](dictation-vs-rambler.md) · [Deutsch](../README.md)
+[Website](https://tapwing.pages.dev/en/) · [Google Play · Closed test](https://play.google.com/apps/testing/com.tapwing.keyboard) · [GitHub Releases](https://github.com/mixxer-labs/tapwing-keyboard/releases) · [Gboard Alternative](https://tapwing.pages.dev/gboard-alternative) · [Offline Dictation](https://tapwing.pages.dev/offline-diktat) · [Screenshots](../README.md#screenshots) · [Dictation Benchmarks](dictation-vs-rambler.md) · [Deutsch](../README.md)
 
 <!-- TODO(maintainer): embed a 15-second airplane-mode dictation demo (GIF/video) here. -->
 <p align="center"><a href="https://tapwing.pages.dev/en/">▶ Watch the interactive typing &amp; dictation demo on the website</a></p>

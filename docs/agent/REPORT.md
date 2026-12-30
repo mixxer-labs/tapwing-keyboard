@@ -3,9 +3,9 @@
 Stand: `2026-12-30` · Release: **`v2.14.0`** (`versionCode = 36`, Tag `v2.14.0` auf `e493c05`) · Basis: `v2.13.0` (`versionCode = 35`)
 
 Play-Store-Rollout (geschlossener Test, ausschließlich Track **`alpha`**) & GitHub Release:
-- `dry_run=true`: [`52709217484`](https://github.com/mixxermannipro/tapwing-keyboard/actions/runs/52709217484) — **`success`** (`23m23s`, inkl. Tests, Lint, Kover, 16-KB-ELF-Check & SLSA-Provenance)
-- Track `alpha` (`dry_run=false`): [`52712860721`](https://github.com/mixxermannipro/tapwing-keyboard/actions/runs/52712860721) — **`success`** (`2m09s`, Tag `v2.14.0` exakt auf `e493c0578e118170ac67e41ceae999f6eb117f96`)
-- GitHub Release: [`v2.14.0`](https://github.com/mixxermannipro/tapwing-keyboard/releases/tag/v2.14.0) (nicht-draft, `Tapwing-v2.14.0-release.apk` `75,205,498 B`, `Tapwing-v2.14.0-foss-release.apk` `64,606,684 B`, `SHA256SUMS.txt`)
+- `dry_run=true`: [`52709217484`](https://github.com/mixxer-labs/tapwing-keyboard/actions/runs/52709217484) — **`success`** (`23m23s`, inkl. Tests, Lint, Kover, 16-KB-ELF-Check & SLSA-Provenance)
+- Track `alpha` (`dry_run=false`): [`52712860721`](https://github.com/mixxer-labs/tapwing-keyboard/actions/runs/52712860721) — **`success`** (`2m09s`, Tag `v2.14.0` exakt auf `e493c0578e118170ac67e41ceae999f6eb117f96`)
+- GitHub Release: [`v2.14.0`](https://github.com/mixxer-labs/tapwing-keyboard/releases/tag/v2.14.0) (nicht-draft, `Tapwing-v2.14.0-release.apk` `75,205,498 B`, `Tapwing-v2.14.0-foss-release.apk` `64,606,684 B`, `SHA256SUMS.txt`)
 
 ---
 

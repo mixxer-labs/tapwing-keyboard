@@ -38,16 +38,16 @@ fi
 echo "contexts: $CONTEXTS"
 
 echo "== 4. Branch protection =="
-gh api -X PUT "repos/$OWNER/$REPO/branches/$BRANCH/protection" \
-  -F required_status_checks.strict=true \
-  -F "required_status_checks.contexts=[$CONTEXTS]" \
-  -F enforce_admins=true \
-  -F required_pull_request_reviews.required_approving_review_count=0 \
-  -F required_pull_request_reviews.dismiss_stale_reviews=true \
-  -F restrictions= \
-  -F allow_force_pushes=false \
-  -F allow_deletions=false \
-  -F required_conversation_resolution=true >/dev/null
+BODY=$(jq -n --argjson contexts "[$CONTEXTS]" '{
+  required_status_checks: {strict: true, contexts: $contexts},
+  enforce_admins: true,
+  required_pull_request_reviews: {required_approving_review_count: 0, dismiss_stale_reviews: true},
+  restrictions: null,
+  allow_force_pushes: false,
+  allow_deletions: false,
+  required_conversation_resolution: true
+}')
+printf '%s' "$BODY" | gh api -X PUT "repos/$OWNER/$REPO/branches/$BRANCH/protection" --input - >/dev/null
 echo "protection set: PR required, required checks, no force push, no deletion"
 
 echo "== 5. Verify =="

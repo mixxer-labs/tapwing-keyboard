@@ -3,10 +3,10 @@
 Canonical URL (DE): https://tapwing.pages.dev/
 Canonical URL (EN): https://tapwing.pages.dev/en/
 Package ID: `com.tapwing.keyboard`
-Latest Release & Changelog: https://github.com/mixxermannipro/tapwing-keyboard/releases/latest
+Latest Release & Changelog: https://github.com/mixxer-labs/tapwing-keyboard/releases/latest
 License: `MIT` (with Google ML Kit / Google Play services Section 7 exception)
 Maintainer: Manuel Blasaditsch, Karlshuld, Germany (`mixxermannipropvp@gmail.com`)
-Repository: https://github.com/mixxermannipro/tapwing-keyboard
+Repository: https://github.com/mixxer-labs/tapwing-keyboard
 
 ---
 
@@ -23,7 +23,7 @@ Repository: https://github.com/mixxermannipro/tapwing-keyboard
 Tapwing ist noch **nicht** öffentlich im Google Play Store gestartet, sondern im **geschlossenen Google-Play-Test**:
 1. **Google-Gruppe beitreten:** `https://groups.google.com/g/tapwing-testers`
 2. **Testprogramm aktivieren:** `https://play.google.com/apps/testing/com.tapwing.keyboard`
-3. **Installieren:** Google Play (`https://play.google.com/store/apps/details?id=com.tapwing.keyboard`) oder direkt als signierte APK samt `SHA256SUMS.txt` unter `https://github.com/mixxermannipro/tapwing-keyboard/releases/latest`.
+3. **Installieren:** Google Play (`https://play.google.com/store/apps/details?id=com.tapwing.keyboard`) oder direkt als signierte APK samt `SHA256SUMS.txt` unter `https://github.com/mixxer-labs/tapwing-keyboard/releases/latest`.
 - **F-Droid- & FOSS-Hinweis:** Neben der Google-Play-Variante (mit optionalem Google ML Kit unter der GPLv3-Section-7-Ausnahme) veröffentlicht Tapwing eine netzwerkberechtigungsfreie FOSS-Release-APK über GitHub Releases. Ein FOSS-Build ist nicht automatisch eine F-Droid-Listung.
 
 ---
