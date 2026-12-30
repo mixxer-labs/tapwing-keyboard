@@ -446,6 +446,9 @@
     <string name="lang_android_settings">Ajustes del teclado de Android</string>
     <string name="lang_choose_ime">Elegir método de entrada</string>
     <string name="emoji_size_header">Tamaño</string>
+    <string name="emoji_size_small">Pequeño</string>
+    <string name="emoji_size_medium">Mediano</string>
+    <string name="emoji_size_large">Grande</string>
     <string name="emoji_size_label">Tamaño de emojis</string>
 
     <string name="summary_haptics_on">Vibración activada</string>
@@ -609,6 +612,10 @@
     <string name="voice_advanced_settings">Ajustes avanzados</string>
     <string name="voice_silence_autostop">Detención automática por silencio</string>
     <string name="voice_silence_autostop_desc">Detener el dictado tras este silencio (solo después de detectar voz).</string>
+    <string name="voice_silence_off_desc">La grabación continúa hasta que pulses Detener.</string>
+    <string name="voice_silence_3s_desc">Se detiene automáticamente tras 3 segundos de silencio después de detectar voz.</string>
+    <string name="voice_silence_6s_desc">Se detiene automáticamente tras 6 segundos de silencio después de detectar voz.</string>
+    <string name="voice_silence_10s_desc">Se detiene automáticamente tras 10 segundos de silencio después de detectar voz.</string>
     <string name="voice_silence_off">Desactivado (solo parada manual)</string>
     <string name="voice_silence_3s">3 segundos</string>
     <string name="voice_silence_6s">6 segundos</string>

@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -65,6 +66,28 @@ import com.tapwing.keyboard.ui.theme.LocalTapwingKeyboardColors
 import com.tapwing.keyboard.ui.theme.TapwingMotion
 import com.tapwing.keyboard.voice.VoiceUiState
 import kotlinx.coroutines.flow.StateFlow
+
+internal fun compactVoiceBadgeLabel(
+    rawLabel: String?,
+    isCloud: Boolean,
+    activeCloudLabel: String?,
+    localFallback: String
+): String {
+    val source = when {
+        !activeCloudLabel.isNullOrBlank() && isCloud -> activeCloudLabel
+        !rawLabel.isNullOrBlank() -> rawLabel
+        isCloud -> "Cloud"
+        else -> localFallback
+    }.trim()
+    return when {
+        source.contains("Parakeet", ignoreCase = true) && source.contains("Ultra", ignoreCase = true) -> "Ultra"
+        source.contains("FastConformer", ignoreCase = true) -> "Fast"
+        source.contains("Groq", ignoreCase = true) -> "Groq"
+        source.contains("Gemini", ignoreCase = true) -> "Gemini"
+        source.length > 10 -> source.take(9) + "…"
+        else -> source
+    }
+}
 
 @Composable
 internal fun VoiceToolbarRow(
@@ -113,13 +136,19 @@ internal fun VoiceToolbarRow(
     val minInteraction = remember { MutableInteractionSource() }
     val doneInteraction = remember { MutableInteractionSource() }
     val previewScroll = rememberScrollState()
-    val badgeText = voiceState.engineLabel?.takeIf { it.isNotBlank() }
+    val rawBadgeText = voiceState.engineLabel?.takeIf { it.isNotBlank() }
         ?: if (voiceState.isCloud) "Cloud" else stringResource(R.string.voice_badge_local)
+    val compactBadge = compactVoiceBadgeLabel(
+        rawLabel = rawBadgeText,
+        isCloud = voiceState.isCloud,
+        activeCloudLabel = activeCloudLabel,
+        localFallback = stringResource(R.string.voice_badge_local)
+    )
 
     val timerText = if (voiceState.isListening) {
         val m = voiceState.elapsedSeconds / 60
         val s = voiceState.elapsedSeconds % 60
-        "%02d:%02d · ".format(m, s)
+        "%02d:%02d".format(m, s)
     } else {
         ""
     }
@@ -129,7 +158,7 @@ internal fun VoiceToolbarRow(
         voiceState.partialText.isNotBlank() -> voiceState.partialText
         voiceState.isProcessing && voiceState.isLocalWhisper -> stringResource(R.string.voice_processing_local)
         voiceState.isProcessing -> stringResource(R.string.voice_tidying_up)
-        else -> "$timerText${stringResource(R.string.voice_hint_finish)}"
+        else -> timerText.ifEmpty { stringResource(R.string.voice_hint_finish) }
     }
 
     LaunchedEffect(statusText, voiceState.partialText) {
@@ -198,13 +227,11 @@ internal fun VoiceToolbarRow(
             allowAnimation = allowWaveAnimation
         )
 
-        if (voiceState.isLocalWhisper || voiceState.isCloud || voiceState.isAndroidOffline || !voiceState.engineLabel.isNullOrBlank() || !activeCloudLabel.isNullOrBlank()) {
-            val resolvedBadge = if (!activeCloudLabel.isNullOrBlank() && voiceState.isCloud) {
-                activeCloudLabel
-            } else {
-                badgeText
-            }
-            val usesCloudTransport = voiceState.isCloud || voiceState.isSystemCloudFallback || !activeCloudLabel.isNullOrBlank()
+        val showBadge = voiceState.partialText.isBlank() && !voiceState.isProcessing &&
+            (voiceState.isLocalWhisper || voiceState.isCloud || voiceState.isAndroidOffline ||
+                !voiceState.engineLabel.isNullOrBlank() || !activeCloudLabel.isNullOrBlank())
+        val usesCloudTransport = voiceState.isCloud || voiceState.isSystemCloudFallback || !activeCloudLabel.isNullOrBlank()
+        if (showBadge) {
             Surface(
                 shape = RoundedCornerShape(10.dp),
                 color = if (voiceState.isSystemCloudFallback) {
@@ -227,7 +254,7 @@ internal fun VoiceToolbarRow(
                         )
                     }
                     Text(
-                        text = resolvedBadge,
+                        text = compactBadge,
                         color = if (voiceState.isSystemCloudFallback) MaterialTheme.colorScheme.onTertiaryContainer else kbColors.keyText,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
@@ -235,8 +262,16 @@ internal fun VoiceToolbarRow(
                     )
                 }
             }
+        } else if (usesCloudTransport && voiceState.partialText.isNotBlank()) {
+            Icon(
+                imageVector = Icons.Rounded.CloudUpload,
+                contentDescription = compactBadge,
+                tint = kbColors.keyText,
+                modifier = Modifier.size(13.dp)
+            )
         }
 
+        val showLangPill = voiceState.partialText.isBlank() && !voiceState.isProcessing
         val langPillText = if (prefs.voiceMultilingualCodeSwitching) {
             voiceState.multilingualLabel?.takeIf { it.isNotBlank() } ?: "DE+EN"
         } else {
@@ -247,28 +282,30 @@ internal fun VoiceToolbarRow(
         } else {
             stringResource(R.string.voice_lang_single, langPillText)
         }
-        Surface(
-            shape = RoundedCornerShape(10.dp),
-            color = if (prefs.voiceMultilingualCodeSwitching) {
-                kbColors.actionSurface.copy(alpha = 0.30f)
-            } else {
-                kbColors.modifierSurface.copy(alpha = 0.65f)
-            },
-            modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
-                .clickable(role = Role.Button, onClickLabel = langPillLabel) {
-                    view.tapHaptic(prefs.hapticFeedback)
-                    onToggleMultilingual()
-                }
-        ) {
-            Text(
-                text = langPillText,
-                color = kbColors.keyText,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-            )
+        if (showLangPill) {
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = if (prefs.voiceMultilingualCodeSwitching) {
+                    kbColors.actionSurface.copy(alpha = 0.30f)
+                } else {
+                    kbColors.modifierSurface.copy(alpha = 0.65f)
+                },
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable(role = Role.Button, onClickLabel = langPillLabel) {
+                        view.tapHaptic(prefs.hapticFeedback)
+                        onToggleMultilingual()
+                    }
+            ) {
+                Text(
+                    text = langPillText,
+                    color = kbColors.keyText,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                )
+            }
         }
 
         if (voiceState.partialText.isNotBlank() && !voiceState.isPaused) {
@@ -372,7 +409,7 @@ internal fun VoiceToolbarRow(
         ) {
             Icon(
                 imageVector = if (voiceState.isListening && !voiceState.isPaused) {
-                    Icons.Rounded.Mic
+                    Icons.Rounded.Stop
                 } else {
                     Icons.Rounded.Check
                 },

@@ -181,15 +181,15 @@ internal fun LazyListScope.voiceLangAndSilenceSections(
             AppleSectionHeader(stringResource(R.string.voice_silence_autostop))
             AppleGroupedSurface {
                 listOf(
-                    SilenceAutoStop.OFF to R.string.voice_silence_off,
-                    SilenceAutoStop.SECONDS_3 to R.string.voice_silence_3s,
-                    SilenceAutoStop.SECONDS_6 to R.string.voice_silence_6s,
-                    SilenceAutoStop.SECONDS_10 to R.string.voice_silence_10s
-                ).forEachIndexed { index, (option, titleRes) ->
+                    Triple(SilenceAutoStop.OFF, R.string.voice_silence_off, R.string.voice_silence_off_desc),
+                    Triple(SilenceAutoStop.SECONDS_3, R.string.voice_silence_3s, R.string.voice_silence_3s_desc),
+                    Triple(SilenceAutoStop.SECONDS_6, R.string.voice_silence_6s, R.string.voice_silence_6s_desc),
+                    Triple(SilenceAutoStop.SECONDS_10, R.string.voice_silence_10s, R.string.voice_silence_10s_desc)
+                ).forEachIndexed { index, (option, titleRes, descRes) ->
                     if (index > 0) AppleHairlineDivider(startIndent = 16.dp)
                     SimpleModeRow(
                         title = stringResource(titleRes),
-                        subtitle = stringResource(R.string.voice_silence_autostop_desc),
+                        subtitle = stringResource(descRes),
                         selected = prefs.voiceSilenceAutoStop == option
                     ) { onUpdatePrefs { it.copy(voiceSilenceAutoStop = option) } }
                 }

@@ -446,6 +446,9 @@
     <string name="lang_android_settings">Android-toetsenbordinstellingen</string>
     <string name="lang_choose_ime">Invoermethode kiezen</string>
     <string name="emoji_size_header">Grootte</string>
+    <string name="emoji_size_small">Klein</string>
+    <string name="emoji_size_medium">Normaal</string>
+    <string name="emoji_size_large">Groot</string>
     <string name="emoji_size_label">Emojigrootte</string>
 
     <string name="summary_haptics_on">Trillen aan</string>
@@ -609,6 +612,10 @@
     <string name="voice_advanced_settings">Geavanceerde instellingen</string>
     <string name="voice_silence_autostop">Automatisch stoppen bij stilte</string>
     <string name="voice_silence_autostop_desc">Dictie stoppen na deze stilte (alleen na gedetecteerde spraak).</string>
+    <string name="voice_silence_off_desc">De opname loopt door totdat je op Stoppen tikt.</string>
+    <string name="voice_silence_3s_desc">Stopt automatisch na 3 seconden stilte zodra er spraak is gehoord.</string>
+    <string name="voice_silence_6s_desc">Stopt automatisch na 6 seconden stilte zodra er spraak is gehoord.</string>
+    <string name="voice_silence_10s_desc">Stopt automatisch na 10 seconden stilte zodra er spraak is gehoord.</string>
     <string name="voice_silence_off">Uit (alleen handmatig stoppen)</string>
     <string name="voice_silence_3s">3 seconden</string>
     <string name="voice_silence_6s">6 seconden</string>

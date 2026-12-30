@@ -300,12 +300,15 @@ internal fun ColumnScope.ClipboardPanelClipsContent(
                         }
 
                         if (!selectionMode && !clip.isImage && onPasteRawText != null) {
-                            val expiryLabel = remember(clip.id, clip.pinned, clip.timestampMs, prefs.clipboardRetention, prefs.activeLocale) {
+                            val localPlatformLang = androidx.compose.ui.platform.LocalLocale.current.platformLocale.language
+                            val uiLangCode = prefs.appUiLocale.takeIf { it.isNotBlank() && it != "system" }
+                                ?: localPlatformLang
+                            val expiryLabel = remember(clip.id, clip.pinned, clip.timestampMs, prefs.clipboardRetention, uiLangCode) {
                                 ClipboardClassifier.formatExpiryLabel(
                                     clip = clip,
                                     retention = prefs.clipboardRetention,
                                     nowMs = System.currentTimeMillis(),
-                                    de = com.tapwing.keyboard.data.KeyboardLocales.baseLang(prefs.activeLocale) == "de"
+                                    de = com.tapwing.keyboard.data.KeyboardLocales.baseLang(uiLangCode) == "de"
                                 )
                             }
                             if (expiryLabel != null) {

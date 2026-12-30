@@ -446,6 +446,9 @@
     <string name="lang_android_settings">Android klavye ayarları</string>
     <string name="lang_choose_ime">Giriş yöntemini seç</string>
     <string name="emoji_size_header">Boyut</string>
+    <string name="emoji_size_small">Küçük</string>
+    <string name="emoji_size_medium">Orta</string>
+    <string name="emoji_size_large">Büyük</string>
     <string name="emoji_size_label">Emoji boyutu</string>
 
     <string name="summary_haptics_on">Titreşim açık</string>
@@ -609,6 +612,10 @@
     <string name="voice_advanced_settings">Gelişmiş ayarlar</string>
     <string name="voice_silence_autostop">Sessizlikte otomatik durdurma</string>
     <string name="voice_silence_autostop_desc">Konuşma duyulduktan sonra bu sessizlikte dikteyi durdur.</string>
+    <string name="voice_silence_off_desc">Siz Durdur’a dokunana kadar kayıt devam eder.</string>
+    <string name="voice_silence_3s_desc">Konuşma algılandıktan sonra 3 saniye sessizlik olursa otomatik durur.</string>
+    <string name="voice_silence_6s_desc">Konuşma algılandıktan sonra 6 saniye sessizlik olursa otomatik durur.</string>
+    <string name="voice_silence_10s_desc">Konuşma algılandıktan sonra 10 saniye sessizlik olursa otomatik durur.</string>
     <string name="voice_silence_off">Kapalı (yalnızca manuel durdurma)</string>
     <string name="voice_silence_3s">3 saniye</string>
     <string name="voice_silence_6s">6 saniye</string>

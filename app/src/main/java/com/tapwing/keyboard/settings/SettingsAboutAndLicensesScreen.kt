@@ -140,6 +140,22 @@ internal fun AboutSettingsScreen(
                         textColor = MaterialTheme.colorScheme.primary,
                         onClick = onOpenLicenses
                     )
+                    AppleHairlineDivider(startIndent = 16.dp)
+                    MinimalActionRow(
+                        title = "GitHub · mixxer-labs/tapwing-keyboard",
+                        textColor = MaterialTheme.colorScheme.primary,
+                        onClick = {
+                            context.openSettingsLink("https://github.com/mixxer-labs/tapwing-keyboard")
+                        }
+                    )
+                    AppleHairlineDivider(startIndent = 16.dp)
+                    MinimalActionRow(
+                        title = "Releases & changelog",
+                        textColor = MaterialTheme.colorScheme.primary,
+                        onClick = {
+                            context.openSettingsLink("https://github.com/mixxer-labs/tapwing-keyboard/releases")
+                        }
+                    )
                 }
             }
         }

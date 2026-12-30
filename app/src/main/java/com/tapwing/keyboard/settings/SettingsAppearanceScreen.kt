@@ -138,8 +138,11 @@ internal fun AppearanceScreen(
                                 selected = isSelected,
                                 onClick = { onUpdatePrefs { it.copy(darkMode = mode) } },
                                 shape = SegmentedButtonDefaults.itemShape(index = index, count = darkOptions.size),
-                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-                                icon = {}
+                                colors = SegmentedButtonDefaults.colors(
+                                    activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                ),
+                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
                             ) {
                                 Text(
                                     text = label,

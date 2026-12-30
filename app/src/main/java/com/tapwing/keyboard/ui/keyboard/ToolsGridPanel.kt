@@ -141,7 +141,7 @@ fun ToolsHubPanel(
         ToolTileSpec(stringResource(R.string.tools_short_lang, prefs.activeLocale.uppercase()), Icons.Rounded.Language, onClick = onSwitchLanguage),
         ToolTileSpec(stringResource(R.string.btn_undo), Icons.AutoMirrored.Rounded.Undo, onClick = onEditorUndo)
     )
-    val pages = remember(items) { partitionToolsIntoPages(items, pageSize = 8) }
+    val pages = remember(items) { partitionToolsIntoPages(items, pageSize = 6) }
     val pagerState = rememberPagerState(pageCount = { pages.size.coerceAtLeast(1) })
 
     Column(

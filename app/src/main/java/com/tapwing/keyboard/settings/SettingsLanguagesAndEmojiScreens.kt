@@ -242,9 +242,9 @@ internal fun EmojiSettingsScreen(
             Column {
                 AppleSectionHeader(stringResource(R.string.emoji_size_header))
                 val sizePresets = listOf(
-                    22 to stringResource(R.string.basics_height_compact),
-                    26 to stringResource(R.string.basics_height_normal),
-                    32 to stringResource(R.string.basics_height_tall)
+                    22 to stringResource(R.string.emoji_size_small),
+                    26 to stringResource(R.string.emoji_size_medium),
+                    32 to stringResource(R.string.emoji_size_large)
                 )
                 val activePresetSp = when {
                     prefs.emojiScale <= 23 -> 22
@@ -260,8 +260,11 @@ internal fun EmojiSettingsScreen(
                             selected = selected,
                             onClick = { onUpdatePrefs { it.copy(emojiScale = sizeSp) } },
                             shape = SegmentedButtonDefaults.itemShape(index = index, count = sizePresets.size),
-                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-                            icon = {}
+                            colors = SegmentedButtonDefaults.colors(
+                                activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            ),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
                         ) {
                             Text(
                                 text = label,

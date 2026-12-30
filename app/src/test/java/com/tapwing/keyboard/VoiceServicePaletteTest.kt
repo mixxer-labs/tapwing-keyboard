@@ -3,14 +3,20 @@
 package com.tapwing.keyboard
 
 import com.tapwing.keyboard.R
+import com.tapwing.keyboard.ui.keyboard.compactVoiceBadgeLabel
+import com.tapwing.keyboard.voice.VoiceImePhase
 import com.tapwing.keyboard.voice.VoiceImeUiState
 import com.tapwing.keyboard.voice.VoiceServicePaletteResolver
+import com.tapwing.keyboard.voice.formatVoiceElapsed
 import com.tapwing.keyboard.voice.scaledVoiceLevel
+import com.tapwing.keyboard.voice.smartVoiceCommitText
 import com.tapwing.keyboard.voice.voiceCommitText
 import com.tapwing.keyboard.voice.voiceImeMicLabelRes
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VoiceServicePaletteTest {
@@ -64,5 +70,31 @@ class VoiceServicePaletteTest {
         assertNull(voiceCommitText(""))
         assertNull(voiceCommitText("   "))
         assertEquals("Hallo ", voiceCommitText("Hallo"))
+    }
+
+    @Test
+    fun processingPhaseFlagsButtonAsDisabledAndFormatsElapsedTime() {
+        val processing = VoiceImeUiState(phase = VoiceImePhase.PROCESSING, elapsedSeconds = 65)
+        assertTrue(processing.isProcessing)
+        assertFalse(processing.isListening)
+        assertEquals("01:05", formatVoiceElapsed(65))
+        assertEquals("00:00", formatVoiceElapsed(-3))
+    }
+
+    @Test
+    fun smartVoiceCommitAvoidsDoubleSpacesAndHandlesPunctuation() {
+        assertNull(smartVoiceCommitText("   "))
+        assertEquals("Hallo ", smartVoiceCommitText("Hallo"))
+        assertEquals(" Welt ", smartVoiceCommitText("Welt", textBeforeCursor = "Hallo"))
+        assertEquals("Welt ", smartVoiceCommitText("Welt", textBeforeCursor = "Hallo "))
+        assertEquals(". ", smartVoiceCommitText(".", textBeforeCursor = "Hallo"))
+    }
+
+    @Test
+    fun compactVoiceBadgeShortensLongModelNamesForPhoneToolbar() {
+        assertEquals("Ultra", compactVoiceBadgeLabel("Parakeet Ultra", isCloud = false, activeCloudLabel = null, localFallback = "Local"))
+        assertEquals("Fast", compactVoiceBadgeLabel("FastConformer DE", isCloud = false, activeCloudLabel = null, localFallback = "Local"))
+        assertEquals("Groq", compactVoiceBadgeLabel("Groq (LPU)", isCloud = true, activeCloudLabel = null, localFallback = "Local"))
+        assertEquals("Local", compactVoiceBadgeLabel("", isCloud = false, activeCloudLabel = null, localFallback = "Local"))
     }
 }

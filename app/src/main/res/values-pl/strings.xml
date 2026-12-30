@@ -446,6 +446,9 @@
     <string name="lang_android_settings">Ustawienia klawiatury Android</string>
     <string name="lang_choose_ime">Wybierz metodę wprowadzania</string>
     <string name="emoji_size_header">Rozmiar</string>
+    <string name="emoji_size_small">Mały</string>
+    <string name="emoji_size_medium">Średni</string>
+    <string name="emoji_size_large">Duży</string>
     <string name="emoji_size_label">Rozmiar emoji</string>
 
     <string name="summary_haptics_on">Wibracje włączone</string>
@@ -609,6 +612,10 @@
     <string name="voice_advanced_settings">Ustawienia zaawansowane</string>
     <string name="voice_silence_autostop">Automatyczne zatrzymanie przy ciszy</string>
     <string name="voice_silence_autostop_desc">Zatrzymaj dyktowanie po tej ciszy (tylko po wykrytej mowie).</string>
+    <string name="voice_silence_off_desc">Nagrywanie trwa, dopóki nie dotkniesz Zatrzymaj.</string>
+    <string name="voice_silence_3s_desc">Zatrzymuje się automatycznie po 3 sekundach ciszy po wykryciu mowy.</string>
+    <string name="voice_silence_6s_desc">Zatrzymuje się automatycznie po 6 sekundach ciszy po wykryciu mowy.</string>
+    <string name="voice_silence_10s_desc">Zatrzymuje się automatycznie po 10 sekundach ciszy po wykryciu mowy.</string>
     <string name="voice_silence_off">Wyłączone (tylko zatrzymanie ręczne)</string>
     <string name="voice_silence_3s">3 sekundy</string>
     <string name="voice_silence_6s">6 sekund</string>

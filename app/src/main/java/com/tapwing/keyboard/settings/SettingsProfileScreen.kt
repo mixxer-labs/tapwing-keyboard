@@ -408,7 +408,7 @@ internal fun AutofillSettingsScreen(
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
-                            if (autofillEnv.bitwardenInstalled) {
+                            if (autofillEnv.bitwardenInstalled && activeProvider?.displayName?.contains("Bitwarden", ignoreCase = true) == true) {
                                 OutlinedButton(
                                     onClick = { AutofillProviderInspector.launchInstalledBitwarden(context) },
                                     shape = RoundedCornerShape(999.dp),

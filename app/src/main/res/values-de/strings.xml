@@ -42,7 +42,7 @@
     <string name="voice_onboarding_privacy">Unter Diktat wählst du, wie Tapwing deine Aufnahme verarbeitet.</string>
     <string name="voice_creator_pick_title">Empfehlung vom Tapwing-Macher</string>
     <string name="voice_creator_pick_offline">Offline &amp; Privat (Standard): Parakeet Ultra 0.6B (DE + EN + Mischen) + Lokale Regeln — sofort top ohne extra KI-Modell.</string>
-    <string name="voice_creator_pick_cleanup">Optional noch feiner: Für sehr lange Diktate ein lokales Bereinigungsmodell oder deinen eigenen Cloud-API-Schlüssel ergänzen.</string>
+    <string name="voice_creator_pick_cleanup">Optional noch feiner: Nutze deinen eigenen Cloud-API-Schlüssel oder die lokale Schreibhilfe für sehr lange Diktate.</string>
     <string name="voice_creator_pick_dict">Tipp für Namen: Trage eigene Namen und Fachbegriffe im Wörterbuch ein.</string>
     <string name="btn_get_started">Loslegen</string>
     <string name="btn_no_thanks">Nein, danke</string>
@@ -108,7 +108,7 @@
     <string name="autofill_active">Android-Autofill ist aktiv</string>
     <string name="autofill_inactive">Wähle einen Autofill-Dienst in Android</string>
     <string name="autofill_requires_android_11">Vorschläge in der Tastatur benötigen Android 11 oder neuer.</string>
-    <string name="autofill_help">Wähle deinen Passwortmanager in Android. Aktiviere in Bitwarden „Automatisch ausfüllen“ und wähle „In der Tastatur“. Die Vorschläge erscheinen, sobald du ein unterstütztes Anmeldefeld auswählst.</string>
+    <string name="autofill_help">Wähle deinen bevorzugten Passwortmanager in den Android-Einstellungen und aktiviere Inline-Autofill. Vorschläge erscheinen direkt über den Tasten in Anmeldefeldern.</string>
     <string name="autofill_bitwarden_help">Bitwarden-Anleitung</string>
     <string name="ai_model_catalog">Modellübersicht des Anbieters</string>
     <string name="ai_model_copy">Modell-ID kopieren</string>
@@ -229,7 +229,7 @@
     <string name="stats_section_speed">Geschwindigkeit &amp; Leistung</string>
     <string name="stats_speed">Tempo</string>
     <string name="stats_words">Wörter</string>
-    <string name="stats_saved">Gespart</string>
+    <string name="stats_saved">Zeichen gespart</string>
     <string name="stats_chars_typed">Getippte Zeichen</string>
     <string name="stats_suggestions_accepted">Angenommene Vorschläge</string>
     <string name="stats_autocorrections">Autokorrekturen</string>
@@ -444,7 +444,7 @@
     <string name="basics_split_keyboard">Geteilte Tastatur</string>
     <string name="basics_split_footer">Teilt die Tastenreihen ergonomisch für Daumen auf Tablets, Foldables oder im Querformat.</string>
     <string name="lang_active_header">Aktive Sprache &amp; Menü</string>
-    <string name="lang_active_keyboard">Aktive Tastatur-Sprache</string>
+    <string name="lang_active_keyboard">Tastatursprache</string>
     <string name="lang_system_fmt">System (%1$s)</string>
     <string name="lang_app_ui">App-Sprache (Menü)</string>
     <string name="lang_enabled_header">Aktivierte Sprachen &amp; Länder</string>
@@ -457,6 +457,9 @@
     <string name="lang_android_settings">Android Tastatur-Einstellungen</string>
     <string name="lang_choose_ime">Standard-Tastatur wählen</string>
     <string name="emoji_size_header">Größe</string>
+    <string name="emoji_size_small">Klein</string>
+    <string name="emoji_size_medium">Mittel</string>
+    <string name="emoji_size_large">Groß</string>
     <string name="emoji_size_label">Emoji-Größe</string>
 
     <string name="summary_haptics_on">Haptik an</string>
@@ -598,12 +601,12 @@
     <string name="voice_speech_engine">Sprach-Engine</string>
     <string name="voice_active_speech_model">Aktives Sprachmodell</string>
     <string name="voice_dictation_provider">Diktat-Anbieter</string>
-    <string name="voice_open_vault">API-Schlüssel-Tresor öffnen</string>
+    <string name="voice_open_vault">API-Schlüssel</string>
     <string name="voice_choose_models">Diktat- &amp; Bereinigungsmodelle wählen</string>
     <string name="voice_cloud_no_key_footer">Hinterlege einen API-Schlüssel — oder nutze „Lokal &amp; Ultraschnell“ ohne Schlüssel.</string>
     <string name="voice_cloud_fallback_footer">Bei Verbindungsabbruch übernimmt automatisch dein lokales Offline-Modell.</string>
     <string name="voice_sherpa_title">Lokale Sprachmodelle (Sherpa-ONNX)</string>
-    <string name="voice_sherpa_curated_note">Empfohlener Offline-Standard: 1 schnelles Modell für deine Sprache + 1 mehrsprachiges Modell.</string>
+    <string name="voice_sherpa_curated_note">Zwei kuratierte Offline-Modelle: Parakeet Ultra (DE + EN) und FastConformer DE (kompakt &amp; schnell).</string>
     <string name="voice_diag_header">Tempo- &amp; Bereinigungstest</string>
     <string name="voice_diag_download_first">Lade zuerst oben ein Modell, um lokal zu testen.</string>
     <string name="voice_diag_recording">Aufnahme läuft (3 Sek.) — sprich jetzt!</string>
@@ -620,6 +623,10 @@
     <string name="voice_advanced_settings">Erweiterte Einstellungen</string>
     <string name="voice_silence_autostop">Automatischer Stopp bei Stille</string>
     <string name="voice_silence_autostop_desc">Diktat nach dieser Stille beenden (nur nach erkannter Sprache).</string>
+    <string name="voice_silence_off_desc">Die Aufnahme läuft, bis du manuell auf Stopp tippst.</string>
+    <string name="voice_silence_3s_desc">Stoppt automatisch nach 3 Sekunden Stille, sobald Sprache erkannt wurde.</string>
+    <string name="voice_silence_6s_desc">Stoppt automatisch nach 6 Sekunden Stille, sobald Sprache erkannt wurde.</string>
+    <string name="voice_silence_10s_desc">Stoppt automatisch nach 10 Sekunden Stille, sobald Sprache erkannt wurde.</string>
     <string name="voice_silence_off">Aus (nur manueller Stopp)</string>
     <string name="voice_silence_3s">3 Sekunden</string>
     <string name="voice_silence_6s">6 Sekunden</string>
@@ -701,7 +708,7 @@
     <string name="apikeys_delete_dialog_body">Den gespeicherten %1$s-API-Schlüssel aus dem verschlüsselten Tresor entfernen? Du musst ihn erneut eingeben, um diesen Anbieter wieder zu nutzen.</string>
     <string name="stats_reset_dialog_title">Tipp-Statistik zurücksetzen?</string>
     <string name="stats_reset_dialog_body">Alle lokal erfassten Werte zu Tippgeschwindigkeit, Wortanzahl und Einsparungen werden auf Null zurückgesetzt.</string>
-    <string name="dict_search_hint">Wörter, Kürzel &amp; Gelerntes durchsuchen…</string>
+    <string name="dict_search_hint">Wörter &amp; Kürzel suchen…</string>
     <string name="dict_show_all">Alle anzeigen (%1$d)</string>
     <string name="dict_show_less">Weniger anzeigen</string>
     <string name="resize_reset_all">Zurücksetzen</string>
@@ -709,7 +716,7 @@
     <string name="autofill_open_password_manager_cd">Passwort-Manager öffnen</string>
     <string name="voice_draft_restore_fmt">Diktat einfügen: %1$s</string>
     <string name="voice_draft_dismiss_cd">Diktat-Entwurf verwerfen</string>
-    <string name="clipboard_paste_plain">Unformatiert einfügen</string>
+    <string name="clipboard_paste_plain">Klartext</string>
     <string name="clipboard_multi_paste">Offen lassen</string>
     <string name="voice_proc_auto_title">Automatisch</string>
     <string name="voice_proc_offline_title">Nur offline</string>

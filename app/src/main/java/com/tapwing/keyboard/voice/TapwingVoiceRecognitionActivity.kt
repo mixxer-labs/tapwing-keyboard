@@ -31,7 +31,6 @@ import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -40,15 +39,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -56,10 +56,13 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.tapwing.keyboard.R
 import com.tapwing.keyboard.data.TapwingPreferencesRepository
+import com.tapwing.keyboard.data.TapwingPrefs
 import com.tapwing.keyboard.settings.SettingsActivity
 import com.tapwing.keyboard.settings.SettingsRoute
+import com.tapwing.keyboard.ui.keyboard.VoiceWaveform
 import com.tapwing.keyboard.ui.theme.TapwingTheme
 import com.tapwing.keyboard.util.runCatchingCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -89,7 +92,14 @@ class TapwingVoiceRecognitionActivity : ComponentActivity() {
         val prompt = intent?.getStringExtra(RecognizerIntent.EXTRA_PROMPT).orEmpty()
 
         setContent {
-            TapwingTheme {
+            val prefsRepo = remember { TapwingPreferencesRepository.getInstance(applicationContext) }
+            val prefs by prefsRepo.prefsFlow.collectAsState(initial = TapwingPrefs())
+            TapwingTheme(
+                themeMode = prefs.themeMode,
+                darkModePreference = prefs.darkMode,
+                appleModeEnabled = prefs.appleModeEnabled,
+                highContrast = prefs.highContrastKeys
+            ) {
                 VoiceRecognitionSheet(
                     runner = runner,
                     prompt = prompt,
@@ -177,12 +187,14 @@ private fun VoiceRecognitionSheet(
             PackageManager.PERMISSION_GRANTED
         mutableStateOf(if (granted) VoiceActivityPhase.LISTENING else VoiceActivityPhase.PERMISSION_REQUIRED)
     }
-    var rmsLevel by remember { mutableFloatStateOf(0f) }
+    var rmsDb by remember { mutableFloatStateOf(0f) }
+    var elapsedSeconds by remember { mutableIntStateOf(0) }
     var errorDetail by remember { mutableStateOf("") }
     var blockedByPrivacy by remember { mutableStateOf(false) }
 
     suspend fun beginCapture() {
         blockedByPrivacy = false
+        elapsedSeconds = 0
         phase = VoiceActivityPhase.LISTENING
         runCatchingCancellable {
             val incognito = runCatchingCancellable { prefsRepo.prefsFlow.first().incognitoMode }
@@ -192,7 +204,7 @@ private fun VoiceRecognitionSheet(
                 preferOffline = preferOffline || incognito,
                 onReady = {},
                 onRmsDb = { db ->
-                    rmsLevel = ((db + 2f) / 14f).coerceIn(0.08f, 1f)
+                    rmsDb = db
                 },
                 onError = { msg ->
                     errorDetail = msg
@@ -220,6 +232,14 @@ private fun VoiceRecognitionSheet(
     LaunchedEffect(phase) {
         if (phase == VoiceActivityPhase.LISTENING) {
             beginCapture()
+        }
+    }
+
+    LaunchedEffect(phase) {
+        if (phase != VoiceActivityPhase.LISTENING) return@LaunchedEffect
+        while (phase == VoiceActivityPhase.LISTENING) {
+            delay(1000L)
+            elapsedSeconds += 1
         }
     }
 
@@ -295,11 +315,21 @@ private fun VoiceRecognitionSheet(
                 )
 
                 if (phase == VoiceActivityPhase.LISTENING) {
-                    LinearProgressIndicator(
-                        progress = { rmsLevel },
-                        modifier = Modifier.fillMaxWidth(),
-                        strokeCap = StrokeCap.Round
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        VoiceWaveform(
+                            rmsDb = rmsDb,
+                            isListening = true,
+                            allowAnimation = true
+                        )
+                        Text(
+                            text = formatVoiceElapsed(elapsedSeconds),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
 
                 Row(

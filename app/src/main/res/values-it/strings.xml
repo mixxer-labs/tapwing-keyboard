@@ -446,6 +446,9 @@
     <string name="lang_android_settings">Impostazioni tastiera Android</string>
     <string name="lang_choose_ime">Scegli metodo di immissione</string>
     <string name="emoji_size_header">Dimensione</string>
+    <string name="emoji_size_small">Piccolo</string>
+    <string name="emoji_size_medium">Medio</string>
+    <string name="emoji_size_large">Grande</string>
     <string name="emoji_size_label">Dimensione emoji</string>
 
     <string name="summary_haptics_on">Feedback aptico attivo</string>
@@ -609,6 +612,10 @@
     <string name="voice_advanced_settings">Impostazioni avanzate</string>
     <string name="voice_silence_autostop">Arresto automatico per silenzio</string>
     <string name="voice_silence_autostop_desc">Interrompe il dettato dopo questo silenzio (solo dopo parlato rilevato).</string>
+    <string name="voice_silence_off_desc">La registrazione continua finché non tocchi Stop.</string>
+    <string name="voice_silence_3s_desc">Si ferma automaticamente dopo 3 secondi di silenzio dopo aver rilevato voce.</string>
+    <string name="voice_silence_6s_desc">Si ferma automaticamente dopo 6 secondi di silenzio dopo aver rilevato voce.</string>
+    <string name="voice_silence_10s_desc">Si ferma automaticamente dopo 10 secondi di silenzio dopo aver rilevato voce.</string>
     <string name="voice_silence_off">Disattivato (solo arresto manuale)</string>
     <string name="voice_silence_3s">3 secondi</string>
     <string name="voice_silence_6s">6 secondi</string>
