@@ -1,6 +1,6 @@
 # Google Play Store Listing — Deutsch (`de-DE`)
 
-> Bereit für Copy & Paste in die Google Play Console (markenrechtlich sauber, innerhalb der Google-Play-Zeichenlimits). Aktuelle Serie: `2.12.x` (Nachfolger von `2.11.x`).
+> Bereit für Copy & Paste in die Google Play Console (markenrechtlich sauber, innerhalb der Google-Play-Zeichenlimits). Aktuelle Serie: `2.14.x` (Nachfolger von `2.13.x`).
 
 ---
 
@@ -21,7 +21,7 @@ Tapwing ist eine private Open-Source-Tastatur für Android (Deutsch QWERTZ, Schw
 OFFLINE-DIKTAT & PRIVATSPHÄRE ZUERST
 
 • Echtes Offline-Diktat direkt auf dem Gerät
-Diktiere Texte auch im Flugmodus mit lokal geladenen Modellen (Sherpa-ONNX, Whisper oder Gemma-4-Audio-LLM über LiteRT-LM). Füllwörter („ähm“), Stottern und Selbstkorrekturen („am Dienstag – nein Mittwoch“) werden lokal bereinigt, auf Wunsch auch für Bairisch, Österreichisch, Schweizerdeutsch, Schwäbisch oder Fränkisch.
+Diktiere Texte auch im Flugmodus mit lokal geladenen Modellen (Sherpa-ONNX: Parakeet Ultra 0.6B int8 oder FastConformer Deutsch int8). Optional steht Gemma 4 E2B (LiteRT-LM) lokal als Schreibhilfe ab 6 GB RAM bereit. Füllwörter („ähm“), Stottern und Selbstkorrekturen („am Dienstag – nein Mittwoch“) werden lokal bereinigt, auf Wunsch auch für Bairisch, Österreichisch, Schweizerdeutsch, Schwäbisch oder Fränkisch.
 
 • Kein Tracking, keine Werbung, volle Kontrolle
 Tippen, Wortvorschläge, Autokorrektur, Zwischenablage und Foto-Texterkennung aus einem gewählten Bild laufen 100 % lokal auf deinem Smartphone. Optionale Cloud-Funktionen (mit eigenem API-Key) bleiben deaktiviert, bis du pro Anbieter ausdrücklich zustimmst. In Passwort-, Karten- und OTP-Feldern lernt Tapwing niemals mit.
@@ -51,14 +51,14 @@ LIZENZ & QUELLCODE
 Freie Open-Source-Software (GPL-3.0-or-later) mit GPLv3-Zusatzerlaubnis nach Abschnitt 7 für Bibliotheken von Google ML Kit / Google Play services. Quellcode: https://github.com/mixxermannipro/tapwing-keyboard — Name und Logo „Tapwing“ sind Marken und nicht unter der GPL lizenziert (siehe TRADEMARKS.md im Repository).
 ```
 
-## Versionshinweise (`2.13.x` — max. 500 Zeichen)
+## Versionshinweise (`2.14.x` — max. 500 Zeichen)
 ```text
-Neu in Tapwing 2.13.0:
-• Treffsicherer: DE WER 6,72 % (vorher 7,37 %), EN 4,62 % (vorher 5,30 %), gleiche Fehlkorrekturrate
-• Wischen >2x schneller (p95 ca. 6,7 ms), weniger Fehlauslösungen & 1-Tap-Alternativen
-• Stabiler: KeyStore/Disk-I/O off-main-thread & isolierte Modell-Teardowns
-• Diktat: Null-Textverlust-Entwürfe, Modell-Empfehlung & pausierbare Downloads
-• Onboarding-Fix bei 200 % Schrift, besserer Kontrast & Barrierefreiheit
+Neu in Tapwing 2.14.0:
+• Schlank & fokussiert: nur noch 3 lokale Modelle (Parakeet Ultra Standard, FastConformer DE kompakt, Gemma 4 E2B optional); Llamatik/Moonshine/Whisper/GGUF entfernt (-12,4 MiB AAB)
+• Cloud auf Gemini & Groq begrenzt (standardmäßig aus, unter „Erweitert“)
+• Einstellungen auf 20 Schalter (5 Bereiche) & 3 Onboarding-Schritte reduziert
+• Emoji-Auswahl & Fußzeilen-Abstand behoben
+• Einheitliches 3-Feder-Motion-System, System-„Animationen entfernen“ respektiert
 ```
 
 ## Store-Kategorie & Tags

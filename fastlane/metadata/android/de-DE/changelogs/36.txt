@@ -1,0 +1,6 @@
+Neu in Tapwing 2.14.0:
+• Schlank & fokussiert: nur noch 3 lokale Modelle (Parakeet Ultra Standard, FastConformer DE kompakt, Gemma 4 E2B optional); Llamatik/Moonshine/Whisper/GGUF entfernt (-12,4 MiB AAB)
+• Cloud auf Gemini & Groq begrenzt (standardmäßig aus, unter „Erweitert“)
+• Einstellungen auf 20 Schalter (5 Bereiche) & 3 Onboarding-Schritte reduziert
+• Emoji-Auswahl & Fußzeilen-Abstand behoben
+• Einheitliches 3-Feder-Motion-System, System-„Animationen entfernen“ respektiert

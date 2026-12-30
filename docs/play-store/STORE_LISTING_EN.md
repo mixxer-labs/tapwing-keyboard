@@ -1,6 +1,6 @@
 # Google Play Store Listing — English (`en-US`)
 
-> Ready for copy & paste into Google Play Console (trademark-clean and within Play Store character limits). Current series: `2.12.x` (succeeding `2.11.x`).
+> Ready for copy & paste into Google Play Console (trademark-clean and within Play Store character limits). Current series: `2.14.x` (succeeding `2.13.x`).
 
 ---
 
@@ -21,7 +21,7 @@ Tapwing is a fast, privacy-first open-source Android keyboard (English QWERTY, G
 OFFLINE VOICE DICTATION & PRIVACY FIRST
 
 • True On-Device Voice Dictation
-Dictate messages and notes even in airplane mode using locally downloaded models (Sherpa-ONNX, Whisper, or Gemma 4 Audio-LLM via LiteRT-LM). Automatically removes filler words, stutters, and self-corrections locally on your phone, with optional regional German dialect support.
+Dictate messages and notes even in airplane mode using locally downloaded models (Sherpa-ONNX: Parakeet Ultra 0.6B int8 or FastConformer German int8). Gemma 4 E2B (LiteRT-LM) is available as an optional on-device writing aid on devices with 6 GB+ RAM. Automatically removes filler words, stutters, and self-corrections locally on your phone, with optional regional German dialect support.
 
 • Zero Ads, Zero Trackers, Explicit Cloud Consent
 Typing, predictions, autocorrect, clipboard history, and photo text recognition from a picked image run 100% locally on your device. Optional BYO-key cloud providers remain completely off until you explicitly consent per provider. Password, credit card, OTP/PIN, and incognito fields never learn or log input.
@@ -51,14 +51,14 @@ LICENSE & SOURCE CODE
 Free and open-source software (GPL-3.0-or-later), with a GPLv3 Section 7 additional permission for Google ML Kit / Google Play services libraries. Source code: https://github.com/mixxermannipro/tapwing-keyboard — The name and logo "Tapwing" are trademarks and are not licensed under the GPL (see TRADEMARKS.md in the repository).
 ```
 
-## Release Notes (`2.13.x` — max 500 chars)
+## Release Notes (`2.14.x` — max 500 chars)
 ```text
-New in Tapwing 2.13.0:
-• More accurate typing: DE WER 6.72% (was 7.37%), EN 4.62% (was 5.30%), false-correction rate unchanged
-• 2x+ faster swipe decoding (p95 ~6.7 ms DE/EN), fewer accidental glides & reliable 1-tap alternatives
-• Higher stability: KeyStore/disk I/O moved off the main thread & isolated native teardown
-• Dictation: zero-loss draft recovery, RAM/storage model advisor & pausable verified downloads
-• Fixed 200% font-scale onboarding clipping, WCAG contrast & TalkBack targets
+New in Tapwing 2.14.0:
+• Leaner & focused: 3 local models only (Parakeet Ultra default, FastConformer DE compact, Gemma 4 E2B optional); Llamatik/Moonshine/Whisper/GGUF removed (-12.4 MiB AAB)
+• Cloud trimmed to Gemini & Groq only (off by default, under Advanced)
+• Settings minimized to 20 toggles (5 sections) & 3-step onboarding
+• Fixed emoji browse panel & bottom-left system globe overlap
+• Unified 3-spring motion system; respects Android "Remove animations"
 ```
 
 ## Category & Tags

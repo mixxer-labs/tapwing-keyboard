@@ -4,6 +4,25 @@ All notable changes to Tapwing are documented in this file.
 
 ## [Unreleased]
 
+## [2.14.0] — `versionCode = 36` (2026-12-30)
+
+### Geändert
+- **3 lokale Modelle statt 19+13 (Spur A, `#567`):** `LocalModelCatalog.allModels` enthält jetzt genau drei sichtbare Downloads: `sherpa-parakeet-ultra-0.6b-int8` (Standard, 25 EU-Sprachen, aktualisierter Upstream-Hash `daf0c8a4...` inkl. `encoder.int8.weights`), `sherpa-fastconformer-de-pc-int8` (kompakt Deutsch) und `gemma-4-e2b-it-litertlm` (optional, ab 6 GB RAM, CPU-only für explizite Schreibhilfe). Unsichtbare Infrastruktur (`swipe-model.bin`, Silero VAD) bleibt erhalten. Llamatik (`llama.cpp` + `whisper.cpp`), Moonshine, lokale Whisper-Varianten, alle GGUF-LLMs, Parakeet v3/v2, Canary, Nemotron, Zipformer und Gemma 4 E4B wurden entfernt.
+- **Cloud-Anbieter auf Gemini & Groq reduziert (Spur A, `#566`):** Nur noch `GEMINI_API` (`gemini-3.8-flash` / `gemini-3.5-transcribe`) und `GROQ_API` (`openai/gpt-oss-20b` / `whisper-large-v3-turbo`), standardmäßig aus unter „Erweitert“; OpenRouter, xAI, OpenAI-kompatible/eigene Endpunkte und Modelllisten entfernt. `play`-Netzwerkaudit **`8 → 5` Hosts**, `foss` bleibt bei **`0` Hosts**.
+- **Einstellungen radikal vereinfacht (Spur B, `#568`):** Von **`54` auf `20` sichtbare `MinimalToggleRow`-Schalter** reduziert (davon `4` unter „Erweitert“), `5` Bereiche, `3` Onboarding-Schritte. Alle entfernten Schalter behalten ihre sicheren Defaults in `TapwingPrefs` / `SettingsBackupCodec`. Neuer `SettingsEffectVerificationTest`.
+- **Vereinheitlichtes 3-Feder-Motion-System (Spur C, `#569`, `#571`):** `TapwingMotion` auf drei kanonische `spring()`-Tokens (`fast`, `default`, `bouncy`) konsolidiert; 11 direkte `spring()`-Aufrufe ersetzt; Androids „Animationen entfernen“ (`ANIMATOR_DURATION_SCALE <= 0f`) wird getrennt von `isPowerSaveMode` respektiert (`shouldReduceAnimations`).
+- **Paketgröße & Codebasis deutlich schlanker (`#567`–`#571`):** `app-play-release.aab` **`60,29 → 47,85 MiB` (`-12,44 MiB`, `-20,6 %`)**, `app-foss-release.aab` **`53,59 → 41,15 MiB` (`-12,43 MiB`, `-23,2 %`)**, `app-play-debug.apk` **`420,12 → ~288 MiB`**, `app/src/main` **`94.595 → 91.189` LOC (`-3.406`)**.
+
+### Behoben
+- **Emoji-Auswahl & Fußzeilen-Abstand (`#565`, `#568`):** Doppeltes `if (searchMode)` in `EmojiPanel.kt` entfernt (Browse-Ansicht erschien nicht mehr); `computeSubPanelFooterSpacerDp` reserviert `44 dp` unter Nicht-Tasten-Panels, sodass der System-Globus unten links `ABC` nicht mehr überlappt. Verifiziert mit `EmojiPanelInstrumentedTest` und auf dem Gerät.
+- **Sichere Migration & Altdatei-Bereinigung (`#567`):** Nutzer entfernter Modelle werden sicher auf Nachfolger umgestellt; Altdateien werden niemals still gelöscht, sondern mit MB-Anzeige optional freigegeben.
+- **Aufräumen (`#570`, `#571`):** `99` ungenutzte `<string>`-Namen (`870` Einträge) sowie leere `strings_shortcuts.xml` entfernt (`lintPlayDebug` **`179 → 79`**, `lintPlayRelease` **`77`** Warnungen, `0` Errors, `0` `UnusedResources`), 5 veraltete Doku-Stellen bereinigt.
+
+### Qualität & Bekannte Einschränkungen
+- Unit-Tests: `playDebug` **`1.164`** (`1` skip), `fossDebug` **`1.137`** (`3` skip), Kover Instr **`71,90 %`**, 16-KB-ELF **`8`/`7` `.so` OK**, **25/25** Instrumentation-Tests auf HONOR `WKL-AN20` (Android 17), Monkey `500` Events (`0` Crashes).
+- R8-Testbuild (`-PtapwingTestBuild=true`): `TOTAL PSS` **`145,7 MiB`** (`-55 %` vs. Debug), `gfxinfo` isoliert bei 120 Hz (`8,33 ms`-Budget): `6,07 %` Janky, `p50 = 5 ms`, `p90 = 13 ms`, `p95 = 19 ms` (`92,88 %` ≤ `16 ms`), `0` Crashes.
+- Offen: Echtes Mikrofon-Diktat durch Menschen nicht automatisiert testbar; `BaselineProfileGenerator` zielt fest auf das Produktivpaket `com.tapwing.keyboard` und wurde aus Schutzgründen nicht neu auf dem Alltagsgerät ausgeführt.
+
 ## [2.13.0] — `versionCode = 35` (2026-12-29)
 
 ### Behoben
