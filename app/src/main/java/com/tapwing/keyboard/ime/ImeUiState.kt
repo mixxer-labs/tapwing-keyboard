@@ -46,6 +46,7 @@ data class ImeUiState(
     val recentEmojis: List<String> = emptyList(),
     val emojiSkinTones: Map<String, String> = emptyMap(),
     val isPowerSaveMode: Boolean = false,
+    val isSystemAnimationsDisabled: Boolean = false,
     val pendingVoiceDraft: String? = null,
     val inlineTranslateEnabled: Boolean = false,
     val inlineTranslateTargetLocale: String = "en",

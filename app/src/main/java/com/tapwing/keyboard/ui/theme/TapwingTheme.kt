@@ -268,10 +268,16 @@ fun pixelCardColor(): Color {
     return if (LocalTapwingIsDark.current) scheme.surfaceContainerLow else scheme.surfaceContainerLowest
 }
 
+fun shouldReduceAnimations(
+    isPowerSaveMode: Boolean,
+    animatorDurationScale: Float
+): Boolean = isPowerSaveMode || animatorDurationScale <= 0f
+
 /**
  * Unified 3-token spring physics system for spatial movement and effects.
  *
- * Pass `reduceAnimations = true` (e.g. in power-save mode) to return `snap()`.
+ * Pass `reduceAnimations = true` (e.g. in power-save mode or when system
+ * animations are removed) to return `snap()`.
  */
 object TapwingMotion {
     fun <T> fast(reduceAnimations: Boolean = false): FiniteAnimationSpec<T> =

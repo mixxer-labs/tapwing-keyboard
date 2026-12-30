@@ -368,7 +368,7 @@ internal fun createKeyboardComposeView(
             clipsFlow = bridge.clipboardController.clipboardStore.items,
             clipsAllowed = bridge.clipboardAllowed(),
             textEditSelectionActive = ui.textEditSelectionActive,
-            reduceAnimations = ui.isPowerSaveMode,
+            reduceAnimations = ui.isPowerSaveMode || ui.isSystemAnimationsDisabled,
             pendingVoiceDraft = ui.pendingVoiceDraft,
             pendingVoiceVocabOffer = ui.pendingVoiceVocabOffer,
             modelInstallStatesFlow = bridge.modelManager.states,

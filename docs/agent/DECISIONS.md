@@ -115,3 +115,20 @@ Chronologisches Protokoll autonomer Entscheidungen ab Phase 0.
   - `Dictation` (9): `voiceAutoBulletLists`, `voiceRemoveFillers`, `voiceAutoPunctuate`, `voiceStrictLanguageLock`, `voiceMinimizeButton`, `voiceCloudSendContext`, `voiceCloudSendVocabulary`, `voiceAiPolish`, `voiceCleanupUseSystemLanguage`
   - `Writing Aid` (1): `wa_use_gemini_nano` (automatisch im RULES-Modus genutzt, wenn verfügbar)
   - `Profile` (2): `smartFillEnabled`, `smartProfileAutoLearn`
+
+## D14.8 — Vereinheitlichtes 3-Feder-Motion-System & System-Animationsskala (Spur C, `2026-12-30`)
+
+- **Entscheidung:**
+  - `TapwingMotion` in `TapwingTheme.kt` wurde auf 3 kanonische `spring()`-Tokens konsolidiert (`fast`: `0.86f / 1200f`, `default`: `0.85f / 520f`, `bouncy`: `0.74f / 700f`); alle 3 liefern bei `reduceAnimations = true` ein `snap()`. Die 7 bisherigen Aliase delegieren direkt auf diese 3 Tokens.
+  - Alle 11 direkten `spring(...)`-Aufrufe in 6 UI-Dateien (`EmojiPanelComponents.kt`, `EmojiPanelHeaderBar.kt`, `KeyboardGridHelpers.kt`, `KeyboardOverlays.kt`, `SuggestionStripVoice.kt`, `SuggestionStripVoiceHelpers.kt`) wurden auf `TapwingMotion` umgestellt (PR `#569`, `c481663`).
+  - `Settings.Global.ANIMATOR_DURATION_SCALE <= 0f` („Animationen entfernen" des Systems) wird über `ImeUiState.isSystemAnimationsDisabled` getrennt von `isPowerSaveMode` ermittelt (damit Energiesparrichtlinien in `VoiceCoordinatorCore`/Blur nicht mit Barrierefreiheit vermischt werden) und in `KeyboardViewHost.kt` per `reduceAnimations = ui.isPowerSaveMode || ui.isSystemAnimationsDisabled` wirksam.
+- **Prüfung:** `TapwingMotionTest` (inkl. `shouldReduceAnimations`); Geräte-Abnahme (`gfxinfo < 5%`, Tap-to-Commit `p95 < 16 ms`) erfolgt auf dem lokalen R8-`-PtapwingTestBuild=true`-Build in `docs/agent/TESTMATRIX.md`.
+
+## D14.9 — Aufräumen, ungenutzte Strings (`179 → 79` Lint-Warnungen) & Qualitäts-Gates (Spur D, `2026-12-30`)
+
+- **Entscheidung & Ergebnis:**
+  - Alle **99** ungenutzten `<string>`-Namen (**870** XML-Einträge in 13 Dateien: 57 entfernte Modell-/Provider-Strings + 42 Spur-B-Schalter-Strings) wurden entfernt; die 5 gleichnamigen DataStore-Keys in `TapwingPreferences.kt` blieben unangetastet (`0` `getIdentifier`-Treffer). Die danach leeren Dateien `values{,-de}/strings_shortcuts.xml` wurden per `git rm` gelöscht (PR `#570`, `4eb793d` + Follow-up).
+  - 5 veraltete Doku-Stellen wurden bereinigt (`REPO_STRUCTURE.md`, `battery.md`, `dictation-vs-rambler.md`, `local-audio-llm.md`, `provenance.md`).
+  - Lint-Warnungen (`playDebug` / `fossDebug`): `179 → 79` (`0` Errors, `0` `UnusedResources`, `0` `StringFormatCount`, `1` Hint).
+  - **Qualitäts-Gates (`--rerun-tasks`):** DE WER **`6.72 %`** (`0.06719658`) / FC **`0.1325 %`** (`0.00132479`), EN WER **`4.62 %`** (`0.04623980`, gerundet passend; exakt `+0.0040 pp` über `4.6200 %`) / FC **`0.2055 %`** (`0.00205510`, exakt `+0.00001 pp`), Swipe Top-1 DE **`77.00 %`** (`p95 = 6.86 ms`), EN **`75.67 %`** (`p95 = 7.29 ms`), 20k-Soak `ImeSoakTest` `p95 = 0.0666 ms`.
+  - **Baseline Profile:** `baselineprofile/src/androidTest/.../BaselineProfileGenerator.kt` ist fest auf `packageName = "com.tapwing.keyboard"` (Produktiv-App!) verdrahtet und wird aus Schutzgründen nicht gegen das Produktivpaket auf dem HONOR-Gerät ausgeführt. Die kuratierten Dateien `app/src/main/baseline-prof.txt` und `startup-prof.txt` bleiben erhalten; eine Neugenerierung erfordert ein isoliertes Nicht-Produktivgerät/Emulator.
