@@ -1,0 +1,69 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für die Meldung. Bitte keine Zugangsdaten, Passwörter oder privaten Texte einfügen.
+        Sicherheitslücken bitte über SECURITY.md melden, nicht als öffentliches Issue.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Was passiert?
+      description: Was hast du getippt oder gedrückt, und was ist danach passiert?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Was hattest du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zum Nachstellen
+      placeholder: |
+        1. App öffnen ...
+        2. In Feld X tippen ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: App-Version
+      description: Steht in den Einstellungen unter Über / About
+      placeholder: "z. B. 2.14.0 (36)"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Gerät und Android-Version
+      placeholder: "z. B. Honor Magic 9 Pro Max, Android 17"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Bereich
+      options:
+        - Tippen / Autokorrektur
+        - Wischen
+        - Diktat
+        - Übersetzen / Schreibhilfe
+        - Aussehen / Themes
+        - Einstellungen
+        - Installation / Update
+        - Sonstiges
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs oder Screenshot (optional)
+      description: Bitte auf private Inhalte achten.
+    validations:
+      required: false
