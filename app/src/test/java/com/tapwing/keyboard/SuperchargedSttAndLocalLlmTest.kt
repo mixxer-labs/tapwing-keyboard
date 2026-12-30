@@ -3,7 +3,7 @@
 package com.tapwing.keyboard
 
 import com.tapwing.keyboard.ai.CleanupPromptBuilder
-import com.tapwing.keyboard.ai.LocalLlmEngine
+import com.tapwing.keyboard.ai.LocalAudioLlmEngine
 import com.tapwing.keyboard.ai.LocalWritingAssistant
 import com.tapwing.keyboard.ai.WritingAction
 import com.tapwing.keyboard.dictionary.AdaptiveDictionaryStore
@@ -208,11 +208,9 @@ class SuperchargedSttAndLocalLlmTest {
         )
         assertEquals("• Milch\n• Brot", sanitized)
 
-        val chatMl = LocalLlmEngine.buildChatMlFallback("sys", "usr")
-        assertTrue(chatMl.contains("<|im_start|>system"))
-        assertTrue(chatMl.contains("<|im_start|>assistant"))
-        assertTrue(LocalLlmEngine.computeMaxTokens("Hallo Welt", WritingAction.VOICE_CLEANUP) in 96..320)
-        assertTrue(LocalLlmEngine.buildUserMessage("Hallo", WritingAction.VOICE_CLEANUP, disableThinking = true).endsWith("/no_think"))
+        val userMsg = LocalAudioLlmEngine.buildTextUserMessage("Hallo", WritingAction.VOICE_CLEANUP)
+        assertTrue(userMsg.contains("<USER_SPEECH>"))
+        assertTrue(LocalAudioLlmEngine.clampTextForContextBudget("Hallo Welt", 100) == "Hallo Welt")
     }
 
     @Test

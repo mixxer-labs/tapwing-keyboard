@@ -77,3 +77,17 @@ Chronologisches Protokoll autonomer Entscheidungen ab Phase 0.
 ## D14.5 — Cloud-Anbieter auf Gemini & Groq reduziert (PR A1, `2026-12-29`)
 
 - **Entscheidung:** `OPENROUTER_API`, `XAI_API` und `OPENAI_COMPATIBLE` (inkl. Custom-Endpoint-UI & Modelllisten) entfernt. Es bleiben nur **`GEMINI_API`** (`gemini-3.8-flash` Text / `gemini-3.5-transcribe` Audio) und **`GROQ_API`** (`openai/gpt-oss-20b` Text / `whisper-large-v3-turbo` Audio). Alte Präferenzen für entfernte Anbieter fallen sicher auf `LOCAL_RULES` zurück (kein stiller Wechsel zu einem anderen Cloud-Anbieter); bestehende Gemini-/Groq-Keys und -Auswahl bleiben erhalten. `play`-Audit sinkt von `8` auf `5` programmatische Hosts, `foss` bleibt bei `0`.
+
+## D14.6 — 3 lokale Modelle, Llamatik/Moonshine entfernt, CPU-only LiteRT-LM & sichere Migration (PR A2, `2026-12-30`)
+
+- **Entscheidung:**
+  - `LocalModelCatalog.allModels` enthält nur noch **genau 3 sichtbare Modelle**: `sherpa-parakeet-ultra-0.6b-int8` (Standard, `487,805,035 B`, SHA-256 `daf0c8a415d98707b4d0815387d9fce02449725710f7447062578a5dd823d50b`, inkl. `encoder.int8.weights`, Attribution `moondream/parakeet-ultra` / NVIDIA NeMo Parakeet v3 / k2-fsa Sherpa-ONNX), `sherpa-fastconformer-de-pc-int8` (kompakt DE, `108,124,747 B`, SHA-256 `73b3cce9f94a19fc04bc54b55abd576b622e3925a84ddd554a95e5984bc11677`) und `gemma-4-e2b-it-litertlm` (`2,588,147,712 B`, SHA-256 `181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c`). Unsichtbare Infra (`youcoded-swipe-typing-sknn-v1`, `silero-vad-v6.3-onnx`) bleibt erhalten.
+  - Entfernt: Llamatik (`com.llamatik:library-android`, `llama.cpp` + `whisper.cpp`, ProGuard-Regeln, Lizenz-/Provenance-Einträge), `LocalLlmEngine.kt`, `MoonshineOnnxEngine.kt`, `MoonshineCompatAndAdapter.kt` sowie alle `whisperModels`, `llmModels`, `moonshineModels`, `v3`/`v2`, `canary`, `nemotron`, `zipformer` und `gemma-4-e4b`.
+  - `LocalAudioLlmEngine` nutzt `AudioLlmBackendSelector` standardmäßig **CPU-only** (`listOf(AudioLlmBackend.CPU)`), da `Backend.NPU()` und `Backend.GPU()` auf HONOR `WKL-AN20` (LiteRT-LM `0.21.0`) in `Engine.initialize()` hängen blieben (`> 300 s` / `> 90 s`). `processText` & `translateText` laufen mit `audioBackend = null` und `maxNumTokens = 2048` nur auf explizite Schreibhilfe-Anforderung; automatische Diktat-Bereinigung bleibt regelbasiert (`NaturalVoiceCleaner`).
+  - Migration & Cleanup: `migrateRemovedModelId` überführt alte IDs sicher (`zipformer` → FastConformer, sonstige ASR → Ultra bzw. FastConformer bei `< 6 GB RAM`, `llm-*`/`gemma-4-e4b` → Gemma 4 E2B). `refreshStates()` löscht Altdateien **nicht** automatisch; `scanLegacyRemovedModelBytes()` + `cleanupLegacyRemovedModels(requireSuccessorInstalled)` bieten sichere Bereinigung mit MB-Anzeige in den Einstellungen.
+  - `AiProviderType.LOCAL_LLM` und `bestInstalledLlmModel()` (delegiert auf `bestInstalledAudioLlmModel()`) bleiben als kompatible Fassade erhalten, um unnötigen Migrations-Churn zu vermeiden.
+- **Gemessenes Ergebnis:**
+  - `app-play-release.aab`: `63,222,586 B` (`60.29 MiB`) → **`50,204,021 B` (`47.88 MiB`)** (`-12.42 MiB`, `-20.6%`), `8` `.so` (`16KB_ALIGN_OK`)
+  - `app-foss-release.aab`: `56,189,375 B` (`53.59 MiB`) → **`43,183,106 B` (`41.18 MiB`)** (`-12.40 MiB`, `-23.1%`), `7` `.so` (`16KB_ALIGN_OK`)
+  - Keine `libllama*`, `libggml*`, `libwhisper*`, `libomp.so` in beiden AABs.
+  - `lintPlayDebug` / `lintFossDebug`: `0` Errors (`137` Warnings / `1` Hint — ungenutzte Strings entfernter Modelle folgen in Spur D). `lintVitalRelease`: `0` Errors, `0` Warnings.

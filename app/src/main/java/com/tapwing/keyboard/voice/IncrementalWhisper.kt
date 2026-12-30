@@ -165,7 +165,7 @@ internal class IncrementalWhisper(
         val warmRes = if (modelSpec != null) {
             LocalInferenceEngine.warmSpeechModel(modelSpec, model, language, hotwords = hotwords)
         } else {
-            LocalInferenceEngine.warmWhisper(model)
+            Result.failure(IllegalStateException("Missing speech model spec"))
         }
         if (warmRes.isFailure) {
             for (part in pending) part.delete()
@@ -189,12 +189,7 @@ internal class IncrementalWhisper(
                                 hotwords = hotwords
                             )
                         } else {
-                            LocalInferenceEngine.transcribeWav(
-                                wavPath = part.absolutePath,
-                                modelFile = model,
-                                languageCode = language,
-                                initialPrompt = prompt
-                            )
+                            Result.failure(IllegalStateException("Missing speech model spec"))
                         }
                     }
                     var result = transcribeOnce()

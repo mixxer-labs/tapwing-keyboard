@@ -275,7 +275,6 @@ class DictationTrackDHardeningTest {
         assertTrue(screenOffIdx > 0)
         val screenOffBlock = imeSrc.substring(screenOffIdx, (screenOffIdx + 1400).coerceAtMost(imeSrc.length))
         assertTrue(screenOffBlock.contains("LocalInferenceEngine.unloadAll()"))
-        assertTrue(screenOffBlock.contains("LocalLlmEngine.unloadAll()"))
         assertTrue(screenOffBlock.contains("LocalAudioLlmEngine.unloadAll()"))
         assertTrue(screenOffBlock.contains("SherpaOnnxEngine.unloadAll()"))
 
@@ -284,8 +283,6 @@ class DictationTrackDHardeningTest {
         assertTrue(unloadIdx > 0)
         val unloadBlock = inferenceSrc.substring(unloadIdx, (unloadIdx + 400).coerceAtMost(inferenceSrc.length))
         assertTrue(unloadBlock.contains("SherpaOnnxEngine.unloadAll()"))
-        assertTrue(unloadBlock.contains("MoonshineOnnxEngine.unloadAll()"))
-        assertTrue(unloadBlock.contains("LocalLlmEngine.unloadAll()"))
         assertTrue(unloadBlock.contains("LocalAudioLlmEngine.unloadAll()"))
 
         val voiceServices = listOf(

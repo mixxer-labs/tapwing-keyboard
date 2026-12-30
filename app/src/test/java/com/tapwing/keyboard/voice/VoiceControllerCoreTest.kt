@@ -765,9 +765,8 @@ class VoiceControllerCoreTest {
             VoiceControllerCore.resolveTwoPassEntryAction(testPlan())
         )
 
-        assertEquals("de", VoiceControllerCore.resolveLanguageHint(LocalModelKind.SHERPA_CANARY, "de-DE", false, true))
-        assertEquals("de", VoiceControllerCore.resolveLanguageHint(LocalModelKind.SHERPA_STREAMING, "de-DE", true, false))
-        assertNull(VoiceControllerCore.resolveLanguageHint(LocalModelKind.SHERPA_STREAMING, "de-DE", false, false))
+        assertEquals("de", VoiceControllerCore.resolveLanguageHint(LocalModelKind.SHERPA_TRANSDUCER, "de-DE", true, false))
+        assertNull(VoiceControllerCore.resolveLanguageHint(LocalModelKind.SHERPA_TRANSDUCER, "de-DE", false, false))
         assertNull(VoiceControllerCore.resolveLanguageHint(null, "de-DE", true, true))
 
         assertEquals("auto", VoiceControllerCore.resolveStreamingLanguageCode("de-DE", true))

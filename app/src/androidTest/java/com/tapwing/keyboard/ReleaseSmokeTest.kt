@@ -19,8 +19,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.mlkit.vision.text.TextRecognition
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
-import com.llamatik.library.platform.LlamaBridge
-import com.llamatik.library.platform.WhisperBridge
 import com.tapwing.keyboard.data.FullBackupArchiveCodec
 import com.tapwing.keyboard.data.InstallIdentityGuard
 import com.tapwing.keyboard.data.TapwingBackupAgent
@@ -115,12 +113,11 @@ class ReleaseSmokeTest {
 
     @Test
     fun proguardSensitiveClassesSurviveReleaseMinification() {
-        // ML Kit OCR (Play-services delivered), Sherpa-ONNX and Llamatik are the
-        // libraries whose ProGuard-sensitive entry points broke in 2.11.x.
+        // ML Kit OCR (Play-services delivered), Sherpa-ONNX and LiteRT-LM are the
+        // libraries whose ProGuard-sensitive entry points matter under R8.
         assertClassLoads(TextRecognition::class.java.name)
         assertClassLoads(OfflineRecognizer::class.java.name)
-        assertClassLoads(LlamaBridge::class.java.name)
-        assertClassLoads(WhisperBridge::class.java.name)
+        assertClassLoads("com.google.ai.edge.litertlm.Engine")
         // Room / WorkManager only arrive transitively (ML Kit GenAI / AndroidX
         // startup). If R8 kept them, they must link; absence is tolerated here
         // because Tapwing does not depend on them directly (verified against

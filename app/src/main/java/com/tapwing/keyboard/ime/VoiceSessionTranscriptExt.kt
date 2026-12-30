@@ -9,7 +9,6 @@ import com.tapwing.keyboard.ai.CleanupPromptBuilder
 import com.tapwing.keyboard.ai.CloudConsent
 import com.tapwing.keyboard.ai.CloudProviderPolicy
 import com.tapwing.keyboard.ai.GeminiNanoClient
-import com.tapwing.keyboard.ai.LocalLlmEngine
 import com.tapwing.keyboard.ai.LocalModelManager
 import com.tapwing.keyboard.ai.NanoAvailability
 import com.tapwing.keyboard.ai.ConnectionPreWarmer

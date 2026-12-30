@@ -50,7 +50,7 @@ class LocalModelPauseResumeTest {
     @Test
     fun pausePreservesPartAndEtagAndRefreshStatesKeepsThem() {
         val manager = LocalModelManager(fakeContext(), isUserUnlocked = { false })
-        val spec = LocalModelCatalog.whisperModels.first()
+        val spec = LocalModelCatalog.audioLlmModels.first()
         val target = manager.modelFileFor(spec)
         val part = File(target.parentFile, "${spec.fileName}.part")
         val etag = File(target.parentFile, "${spec.fileName}.part.etag")

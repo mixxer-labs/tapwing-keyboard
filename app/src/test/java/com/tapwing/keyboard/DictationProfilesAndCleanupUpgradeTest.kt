@@ -3,7 +3,7 @@
 package com.tapwing.keyboard
 
 import com.tapwing.keyboard.ai.CloudAiClient
-import com.tapwing.keyboard.ai.LocalLlmEngine
+import com.tapwing.keyboard.ai.LocalAudioLlmEngine
 import com.tapwing.keyboard.ai.WritingAction
 import com.tapwing.keyboard.ai.WritingToolsEngine
 import com.tapwing.keyboard.data.AiProviderType
@@ -126,13 +126,11 @@ class DictationProfilesAndCleanupUpgradeTest {
         assertTrue(parts.systemPrompt.contains(DialectProfile.BAVARIAN.promptLabel))
         assertTrue(parts.systemPrompt.contains(DictationFieldCategory.EMAIL.promptHint))
 
-        val localMsg = LocalLlmEngine.buildUserMessage(
+        val localMsg = LocalAudioLlmEngine.buildTextUserMessage(
             text = "Hallo Welt",
-            action = WritingAction.VOICE_CLEANUP,
-            disableThinking = true
+            action = WritingAction.VOICE_CLEANUP
         )
         assertTrue(localMsg.contains("<USER_SPEECH>"))
-        assertTrue(localMsg.endsWith("/no_think"))
 
         assertTrue(CloudAiClient.shouldFallbackGroqModel("openai/gpt-oss-20b", 429))
         assertTrue(CloudAiClient.shouldFallbackGroqModel("openai/gpt-oss-20b", 503))
@@ -183,16 +181,16 @@ class DictationProfilesAndCleanupUpgradeTest {
             DictationSetupAdvisor.requiredConsentProviderFor(DictationSetupProfile.HYBRID_LOCAL_CLOUD, AiProviderType.GEMINI_API)
         )
 
-        // Hardware-aware local recommendations across RAM tiers
-        assertEquals("sherpa-streaming-zipformer-de", DictationSetupAdvisor.recommendedLocalStt("de", false, 2).id)
+        // Hardware-aware local recommendations across RAM tiers (3-model catalog)
+        assertEquals("sherpa-fastconformer-de-pc-int8", DictationSetupAdvisor.recommendedLocalStt("de", false, 2).id)
         assertEquals("sherpa-fastconformer-de-pc-int8", DictationSetupAdvisor.recommendedLocalStt("de", false, 4).id)
         assertEquals("sherpa-parakeet-ultra-0.6b-int8", DictationSetupAdvisor.recommendedLocalStt("de", true, 6).id)
-        assertEquals("llm-qwen3.5-0.8b-q4km", DictationSetupAdvisor.recommendedLocalLlm(3).id)
-        assertEquals("llm-lfm2.5-1.2b-q4km", DictationSetupAdvisor.recommendedLocalLlm(4).id)
-        assertEquals("llm-qwen3.5-2b-q4km", DictationSetupAdvisor.recommendedLocalLlm(8).id)
+        assertEquals("gemma-4-e2b-it-litertlm", DictationSetupAdvisor.recommendedLocalLlm(3).id)
+        assertEquals("gemma-4-e2b-it-litertlm", DictationSetupAdvisor.recommendedLocalLlm(4).id)
+        assertEquals("gemma-4-e2b-it-litertlm", DictationSetupAdvisor.recommendedLocalLlm(8).id)
         assertNull(DictationSetupAdvisor.recommendedAudioLlm(4))
         assertEquals("gemma-4-e2b-it-litertlm", DictationSetupAdvisor.recommendedAudioLlm(6)?.id)
-        assertEquals("gemma-4-e4b-it-litertlm", DictationSetupAdvisor.recommendedAudioLlm(8)?.id)
+        assertEquals("gemma-4-e2b-it-litertlm", DictationSetupAdvisor.recommendedAudioLlm(8)?.id)
 
         // Recommendation chooses Hybrid when free-tier key exists, Pure Local AI on 4+ GB without key, Standard on 2 GB
         val recHybrid = DictationSetupAdvisor.recommend(6, "de", true, hasGroqKey = true, hasGeminiKey = false)

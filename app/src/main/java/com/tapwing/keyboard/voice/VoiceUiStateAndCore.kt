@@ -118,17 +118,13 @@ internal object VoiceControllerCore {
     }
 
     fun resolveLanguageHint(
-        modelKind: LocalModelKind?,
+        @Suppress("UNUSED_PARAMETER") modelKind: LocalModelKind?,
         locale: String,
         strictLanguage: Boolean,
         multilingual: Boolean
     ): String? {
         val baseLang = KeyboardLocales.baseLang(locale)
-        return if (modelKind == LocalModelKind.SHERPA_CANARY) {
-            baseLang
-        } else {
-            baseLang.takeIf { strictLanguage && !multilingual }
-        }
+        return baseLang.takeIf { strictLanguage && !multilingual }
     }
 
     fun resolveStreamingLanguageCode(locale: String, multilingual: Boolean): String =

@@ -99,17 +99,18 @@ class OnboardingAndDirectResizeTest {
 
     @Test
     fun onboarding_selectRecommendedSpeechModel_matrixFitsRamBudgetAndLocale() {
+        // In the 3-model catalog, FastConformer DE (3 GB) fits 4 GB German; Parakeet Ultra (6 GB) fits 8 GB EU locales.
         val expectedModelIds = mapOf(
-            (2 to "de") to "sherpa-streaming-zipformer-de",
-            (2 to "en") to "whisper-tiny-q5_1",
-            (2 to "fr") to "whisper-tiny-q5_1",
-            (2 to "es") to "whisper-tiny-q5_1",
+            (2 to "de") to null,
+            (2 to "en") to null,
+            (2 to "fr") to null,
+            (2 to "es") to null,
             (4 to "de") to "sherpa-fastconformer-de-pc-int8",
-            (4 to "en") to "sherpa-canary-180m-flash-int8",
-            (4 to "fr") to "sherpa-canary-180m-flash-int8",
-            (4 to "es") to "sherpa-canary-180m-flash-int8",
+            (4 to "en") to null,
+            (4 to "fr") to null,
+            (4 to "es") to null,
             (8 to "de") to "sherpa-parakeet-ultra-0.6b-int8",
-            (8 to "en") to "sherpa-parakeet-v2-en-int8",
+            (8 to "en") to "sherpa-parakeet-ultra-0.6b-int8",
             (8 to "fr") to "sherpa-parakeet-ultra-0.6b-int8",
             (8 to "es") to "sherpa-parakeet-ultra-0.6b-int8"
         )
@@ -121,24 +122,15 @@ class OnboardingAndDirectResizeTest {
                     totalRamGb = ramGb,
                     languageCode = lang
                 )
-                assertNotNull("Expected model for $ramGb GB / $lang", selected)
-                requireNotNull(selected)
-                assertTrue("Expected speech model for $ramGb GB / $lang", selected.kind.isSpeechModel)
-                assertTrue(
-                    "Model ${selected.id} requires ${selected.minRamGb} GB > budget $ramGb GB",
-                    selected.minRamGb <= ramGb
-                )
-                assertTrue(
-                    "Model ${selected.id} does not support locale $lang",
-                    selected.supportsLocale(lang)
-                )
-                assertEquals(
-                    "Unexpected model for $ramGb GB / $lang",
-                    expectedModelIds[ramGb to lang],
-                    selected.id
-                )
-                assertTrue(selected.exactSizeBytes > 0L)
-                assertEquals(64, selected.sha256.length)
+                val expected = expectedModelIds[ramGb to lang]
+                assertEquals("Unexpected model for $ramGb GB / $lang", expected, selected?.id)
+                if (selected != null) {
+                    assertTrue("Expected speech model for $ramGb GB / $lang", selected.kind.isSpeechModel)
+                    assertTrue(selected.minRamGb <= ramGb)
+                    assertTrue(selected.supportsLocale(lang))
+                    assertTrue(selected.exactSizeBytes > 0L)
+                    assertEquals(64, selected.sha256.length)
+                }
             }
         }
     }
@@ -152,10 +144,10 @@ class OnboardingAndDirectResizeTest {
         val ja8 = OnboardingFlow.selectRecommendedSpeechModel(LocalModelCatalog.speechModels, 8, "ja-JP")
 
         assertEquals("sherpa-fastconformer-de-pc-int8", deAt4?.id)
-        assertEquals("sherpa-parakeet-v2-en-int8", enGb8?.id)
-        assertEquals("sherpa-canary-180m-flash-int8", frCa4?.id)
+        assertEquals("sherpa-parakeet-ultra-0.6b-int8", enGb8?.id)
+        assertNull(frCa4)
         assertEquals("sherpa-parakeet-ultra-0.6b-int8", esMx8?.id)
-        assertEquals("sherpa-nemotron-3.5-streaming-multilingual-int8", ja8?.id)
+        assertNull(ja8)
     }
 
     @Test
@@ -169,7 +161,7 @@ class OnboardingAndDirectResizeTest {
         )
         assertNull(
             OnboardingFlow.selectRecommendedSpeechModel(
-                models = LocalModelCatalog.llmModels + LocalModelCatalog.audioLlmModels,
+                models = LocalModelCatalog.audioLlmModels,
                 totalRamGb = 16,
                 languageCode = "en"
             )

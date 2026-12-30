@@ -292,9 +292,9 @@ class WritingToolsEngine(
         val personalVocabulary = readPersonalVocabulary(prefs, appPackage)
 
         if (provider == AiProviderType.LOCAL_LLM) {
-            val preferredLlmId = model.trim().takeIf { LocalModelCatalog.findById(it)?.kind?.isLlm == true }
+            val preferredLlmId = model.trim().takeIf { LocalModelCatalog.findById(it)?.kind?.isAudioLlm == true }
                 ?: prefs.selectedLlmModelId
-            val installed = modelManager?.bestInstalledLlmModel(preferredLlmId)
+            val installed = modelManager?.bestInstalledAudioLlmModel(preferredLlmId)
             if (installed == null) {
                 val msg = if (KeyboardLocales.baseLang(locale) == "de") {
                     "Kein lokales KI-Modell geladen – lade eins unter Schreibhilfe"
@@ -493,7 +493,7 @@ class WritingToolsEngine(
                 }
             }
         }
-        return LocalLlmEngine.processText(
+        return LocalAudioLlmEngine.processText(
             text = sourceText,
             action = action,
             locale = locale,

@@ -41,20 +41,20 @@ class KeyboardLocalesTest {
     }
 
     @Test
-    fun modelCatalogHasRecommendedSpeechAndWhisperModelsWithHttpsUrls() {
-        assertTrue(LocalModelCatalog.recommendedWhisper().downloadUrl.startsWith("https://"))
+    fun modelCatalogHasRecommendedSpeechAndAudioLlmModelsWithHttpsUrls() {
         assertTrue(LocalModelCatalog.recommendedSherpa().downloadUrl.startsWith("https://"))
-        assertTrue(LocalModelCatalog.sherpaModels.size >= 6)
-        assertTrue(LocalModelCatalog.whisperModels.size >= 3)
-        assertTrue(LocalModelCatalog.llmModels.size >= 6)
+        assertTrue(LocalModelCatalog.recommendedAudioLlm().downloadUrl.startsWith("https://"))
+        assertEquals(2, LocalModelCatalog.sherpaModels.size)
+        assertEquals(1, LocalModelCatalog.audioLlmModels.size)
+        assertEquals(3, LocalModelCatalog.allModels.size)
         assertTrue(LocalModelCatalog.speechModels.all { it.kind.isSpeechModel && it.downloadUrl.startsWith("https://") })
-        assertTrue(LocalModelCatalog.llmModels.all { it.kind.isLlm && it.downloadUrl.startsWith("https://") })
-        assertEquals("sherpa-fastconformer-de-pc-int8", LocalModelCatalog.recommendedForLocale("de-DE").id)
-        assertEquals("sherpa-nemotron-3.5-streaming-multilingual-int8", LocalModelCatalog.recommendedForLocale("de-DE", multilingual = true).id)
-        assertEquals("sherpa-canary-180m-flash-int8", LocalModelCatalog.recommendedForLocale("en-US").id)
-        assertEquals("sherpa-canary-180m-flash-int8", LocalModelCatalog.recommendedForLocale("fr-FR").id)
+        assertTrue(LocalModelCatalog.audioLlmModels.all { it.kind.isAudioLlm && it.downloadUrl.startsWith("https://") })
+        assertEquals("sherpa-parakeet-ultra-0.6b-int8", LocalModelCatalog.recommendedForLocale("de-DE").id)
+        assertEquals("sherpa-fastconformer-de-pc-int8", LocalModelCatalog.recommendedForLocale("de-DE", totalRamGb = 4).id)
+        assertEquals("sherpa-parakeet-ultra-0.6b-int8", LocalModelCatalog.recommendedForLocale("de-DE", multilingual = true).id)
+        assertEquals("sherpa-parakeet-ultra-0.6b-int8", LocalModelCatalog.recommendedForLocale("en-US").id)
+        assertEquals("sherpa-parakeet-ultra-0.6b-int8", LocalModelCatalog.recommendedForLocale("fr-FR").id)
         assertEquals("sherpa-parakeet-ultra-0.6b-int8", LocalModelCatalog.recommendedForLocale("pl-PL").id)
-        assertEquals("whisper-base-q5_1", LocalModelCatalog.recommendedForLocale("zh-CN").id)
     }
 
     @Test

@@ -68,41 +68,11 @@ object DictationSetupAdvisor {
         locale: String,
         multilingual: Boolean,
         totalRamGb: Int
-    ): LocalModelSpec {
-        val base = KeyboardLocales.baseLang(locale)
-        if (totalRamGb <= 2) {
-            return if (base == "de") {
-                LocalModelCatalog.findById("sherpa-streaming-zipformer-de")
-                    ?: LocalModelCatalog.recommendedWhisper()
-            } else {
-                LocalModelCatalog.findById("whisper-tiny-q5_1")
-                    ?: LocalModelCatalog.recommendedWhisper()
-            }
-        }
-        if (multilingual) {
-            return when {
-                totalRamGb >= 6 ->
-                    LocalModelCatalog.findById("sherpa-parakeet-ultra-0.6b-int8")
-                        ?: LocalModelCatalog.recommendedForLocale(locale, true)
-                base in setOf("de", "en", "fr", "es") ->
-                    LocalModelCatalog.findById("sherpa-canary-180m-flash-int8")
-                        ?: LocalModelCatalog.recommendedWhisper()
-                else -> LocalModelCatalog.recommendedWhisper()
-            }
-        }
-        return when {
-            base == "de" -> LocalModelCatalog.findById("sherpa-fastconformer-de-pc-int8")
-                ?: LocalModelCatalog.recommendedSherpa()
-            base == "en" && totalRamGb >= 6 ->
-                LocalModelCatalog.findById("sherpa-parakeet-v2-en-int8")
-                    ?: LocalModelCatalog.recommendedForLocale(locale, false)
-            base in setOf("en", "fr", "es") ->
-                LocalModelCatalog.findById("sherpa-canary-180m-flash-int8")
-                    ?: LocalModelCatalog.recommendedSherpa()
-            totalRamGb >= 6 -> LocalModelCatalog.recommendedForLocale(locale, false)
-            else -> LocalModelCatalog.recommendedWhisper()
-        }
-    }
+    ): LocalModelSpec = LocalModelCatalog.recommendedForLocale(
+        locale = locale,
+        multilingual = multilingual,
+        totalRamGb = totalRamGb
+    )
 
     /**
      * Deterministic first-run selector returning ONE offline speech model suited to both
@@ -168,20 +138,11 @@ object DictationSetupAdvisor {
         )
     }
 
-    fun recommendedLocalLlm(totalRamGb: Int): LocalModelSpec = when {
-        totalRamGb >= 6 ->
-            LocalModelCatalog.findById("llm-qwen3.5-2b-q4km") ?: LocalModelCatalog.recommendedLlm()
-        totalRamGb >= 4 ->
-            LocalModelCatalog.findById("llm-lfm2.5-1.2b-q4km") ?: LocalModelCatalog.recommendedLlm()
-        else ->
-            LocalModelCatalog.findById("llm-qwen3.5-0.8b-q4km") ?: LocalModelCatalog.recommendedLlm()
-    }
+    fun recommendedLocalLlm(totalRamGb: Int): LocalModelSpec =
+        LocalModelCatalog.recommendedAudioLlm()
 
-    fun recommendedAudioLlm(totalRamGb: Int): LocalModelSpec? = when {
-        totalRamGb >= 8 -> LocalModelCatalog.findById("gemma-4-e4b-it-litertlm")
-        totalRamGb >= 6 -> LocalModelCatalog.findById("gemma-4-e2b-it-litertlm")
-        else -> null
-    }
+    fun recommendedAudioLlm(totalRamGb: Int): LocalModelSpec? =
+        if (totalRamGb >= 6) LocalModelCatalog.recommendedAudioLlm() else null
 
     fun preferredFreeCloudProvider(
         hasGroqKey: Boolean,

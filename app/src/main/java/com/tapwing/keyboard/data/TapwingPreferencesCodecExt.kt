@@ -19,6 +19,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.tapwing.keyboard.ai.AiModelCatalog
 import com.tapwing.keyboard.ai.CloudProviderPolicy
+import com.tapwing.keyboard.ai.LocalModelCatalog
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -151,8 +152,12 @@ internal fun TapwingPreferencesRepository.fromPreferences(p: Preferences, profil
         voiceTwoPassPipelineEnabled = true,
         voiceEngine = voiceEngine,
         voiceEngineTier = voiceEngineTier,
-        selectedWhisperModelId = p[TapwingPreferencesRepository.Keys.SELECTED_WHISPER_MODEL_ID] ?: "sherpa-fastconformer-de-pc-int8",
-        selectedAudioLlmModelId = p[TapwingPreferencesRepository.Keys.SELECTED_AUDIO_LLM_MODEL_ID] ?: "gemma-4-e2b-it-litertlm",
+        selectedWhisperModelId = LocalModelCatalog.migrateRemovedModelId(
+            p[TapwingPreferencesRepository.Keys.SELECTED_WHISPER_MODEL_ID] ?: LocalModelCatalog.ID_PARAKEET_ULTRA
+        ),
+        selectedAudioLlmModelId = LocalModelCatalog.migrateRemovedModelId(
+            p[TapwingPreferencesRepository.Keys.SELECTED_AUDIO_LLM_MODEL_ID] ?: LocalModelCatalog.ID_GEMMA4_E2B
+        ),
         voiceCleanupPrompt = p[TapwingPreferencesRepository.Keys.VOICE_CLEANUP_PROMPT] ?: "",
         voiceCleanupUseSystemLanguage = p[TapwingPreferencesRepository.Keys.VOICE_CLEANUP_USE_SYSTEM_LANG] ?: true,
         voiceRemoveFillers = p[TapwingPreferencesRepository.Keys.VOICE_REMOVE_FILLERS] ?: true,
@@ -177,7 +182,9 @@ internal fun TapwingPreferencesRepository.fromPreferences(p: Preferences, profil
         bavarianTypingEnabled = p[TapwingPreferencesRepository.Keys.BAVARIAN_TYPING_ENABLED] ?: false,
 
         aiWritingToolsEnabled = p[TapwingPreferencesRepository.Keys.AI_WRITING_TOOLS_ENABLED] ?: true,
-        selectedLlmModelId = p[TapwingPreferencesRepository.Keys.SELECTED_LLM_MODEL_ID] ?: "llm-lfm2.5-1.2b-q4km",
+        selectedLlmModelId = LocalModelCatalog.migrateRemovedModelId(
+            p[TapwingPreferencesRepository.Keys.SELECTED_LLM_MODEL_ID] ?: LocalModelCatalog.ID_GEMMA4_E2B
+        ),
         aiProvider = aiProvider,
         aiModel = AiModelCatalog.migrateDeprecatedModelId(
             aiProvider,

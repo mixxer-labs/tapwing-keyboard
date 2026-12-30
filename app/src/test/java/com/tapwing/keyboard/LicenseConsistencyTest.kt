@@ -163,7 +163,6 @@ class LicenseConsistencyTest {
                 alias.startsWith("kotlinx.coroutines") -> "Coroutines"
                 alias == "play.services.mlkit.text.recognition" ||
                     alias.startsWith("mlkit.genai") -> "ML Kit"
-                alias == "llamatik.android" -> "Llamatik"
                 alias == "sherpa.onnx" -> "Sherpa-ONNX"
                 alias == "commons.compress" -> "Commons Compress"
                 alias == "okhttp" -> "OkHttp"
@@ -203,17 +202,10 @@ class LicenseConsistencyTest {
     }
 
     @Test
-    fun gemmaLicensesAreDistinguishedCorrectly() {
-        val gemma3 = LocalModelCatalog.findById("llm-gemma3-1b-q4km")
-        assertNotNull("Gemma 3 model spec missing", gemma3)
-        assertEquals("Gemma Terms of Use", gemma3!!.licenseName)
-
-        // Gemma 4 upstream (google/gemma-4-* and litert-community builds) declares Apache-2.0.
-        listOf("gemma-4-e2b-it-litertlm", "gemma-4-e4b-it-litertlm").forEach { id ->
-            val gemma4 = LocalModelCatalog.findById(id)
-            assertNotNull("Gemma 4 model spec $id missing", gemma4)
-            assertEquals("Apache-2.0", gemma4!!.licenseName)
-        }
+    fun gemma4UsesApache2License() {
+        val gemma4 = LocalModelCatalog.findById("gemma-4-e2b-it-litertlm")
+        assertNotNull("Gemma 4 E2B model spec missing", gemma4)
+        assertEquals("Apache-2.0", gemma4!!.licenseName)
     }
 
     @Test

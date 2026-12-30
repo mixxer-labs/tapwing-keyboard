@@ -2,7 +2,7 @@
 
 package com.tapwing.keyboard
 
-import com.tapwing.keyboard.ai.LocalLlmEngine
+import com.tapwing.keyboard.ai.LocalAudioLlmEngine
 import com.tapwing.keyboard.ai.LocalModelCatalog
 import com.tapwing.keyboard.ai.NativeEngineSlotController
 import com.tapwing.keyboard.ai.NativeModelMemoryGuard
@@ -41,7 +41,7 @@ class NativeModelLifecycleTest {
         assertFalse(NativeModelMemoryGuard.hasEnoughRam(ram4GbReported, 8))
         assertTrue(NativeModelMemoryGuard.hasEnoughRam(ram8GbReported, 8))
 
-        val heavySpec = LocalModelCatalog.llmModels.first { it.minRamGb >= 6 }
+        val heavySpec = LocalModelCatalog.audioLlmModels.first { it.minRamGb >= 6 }
         val err = runCatching {
             NativeModelMemoryGuard.requireSufficientRam(heavySpec, totalRamBytes = ram4GbReported)
         }.exceptionOrNull()
@@ -253,21 +253,21 @@ class NativeModelLifecycleTest {
         val shortText = "Hallo Welt, bitte korrigiere diesen Satz."
         assertEquals(
             shortText,
-            LocalLlmEngine.clampTextForContextBudget(
+            LocalAudioLlmEngine.clampTextForContextBudget(
                 text = shortText,
                 systemPromptLength = 400,
-                reservedOutputTokens = 256
+                maxTokens = 2048
             )
         )
 
         val hugeInput = "Wort ".repeat(5_000)
-        val clamped = LocalLlmEngine.clampTextForContextBudget(
+        val clamped = LocalAudioLlmEngine.clampTextForContextBudget(
             text = hugeInput,
             systemPromptLength = 600,
-            reservedOutputTokens = 640
+            maxTokens = 2048
         )
         assertTrue(clamped.length < hugeInput.length)
-        val maxExpected = (LocalLlmEngine.CONTEXT_LENGTH - 640 - 64) * 3 - 600
+        val maxExpected = (2048 - 682 - 64) * 3 - 600
         assertTrue(clamped.length <= maxExpected)
     }
 

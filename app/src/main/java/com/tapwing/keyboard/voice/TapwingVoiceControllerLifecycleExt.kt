@@ -65,10 +65,6 @@ internal fun TapwingVoiceController.finishSessionImpl(clearComposing: Boolean) {
     activeLive = null
     activeIncremental?.cancel()
     activeIncremental = null
-    activeSherpaStream?.cancel()
-    activeSherpaStream = null
-    activeSherpaStreamJob?.cancel()
-    activeSherpaStreamJob = null
     partialStabilizer.reset()
     mainHandler.removeCallbacksAndMessages(null)
     systemSpeechRunner.resetSegmentBuffers()

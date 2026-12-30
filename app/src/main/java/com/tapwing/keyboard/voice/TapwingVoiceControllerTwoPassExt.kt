@@ -239,9 +239,6 @@ internal fun TapwingVoiceController.startTwoPassSessionImpl(
     activeCloud = if (plan.privacyPolicy.cloudAudioAllowed) cloud else null
     activeFallbackCloud = if (plan.privacyPolicy.cloudAudioAllowed) fallbackCloud else null
     activeFallbackLocalModel = finalLocalPair ?: streamingPair
-    activeSherpaStream = null
-    activeSherpaStreamJob = null
-
     fun emitStabilizedPreview(rawText: String) {
         if (generation != sessionGeneration || !lifecycleGuard.isCurrent(sessionId) || !_state.value.isListening) {
             return
@@ -298,45 +295,6 @@ internal fun TapwingVoiceController.startTwoPassSessionImpl(
         strictLanguage = activeStrictLanguage,
         multilingual = activeMultilingual
     )
-    val useSherpaStreamingPreview = plan.previewEngine == VoicePreviewEngine.SHERPA_STREAMING && streamingPair != null
-    val hotwords = IncrementalWhisper.parseHotwords(activeVocabularyHint)
-    val preStreamBuffer = if (useSherpaStreamingPreview) ConcurrentLinkedQueue<ByteArray>() else null
-    val streamingDeferred = if (plan.previewEngine == VoicePreviewEngine.SHERPA_STREAMING && streamingPair != null) {
-        controllerScope.async(Dispatchers.Default) {
-            val res = SherpaOnnxEngine.createStreamingSession(
-                scope = controllerScope,
-                spec = streamingPair.first,
-                modelDir = streamingPair.second,
-                languageCode = VoiceControllerCore.resolveStreamingLanguageCode(locale, activeMultilingual),
-                hotwords = hotwords,
-                onPreview = { text -> mainHandler.post { emitStabilizedPreview(text) } }
-            )
-            val session = res.getOrNull()
-            if (session == null) {
-                engineFailureTracker.recordFailure(VoicePipelinePolicy.ENGINE_KEY_SHERPA_STREAMING)
-            }
-            if (session != null && generation == sessionGeneration && lifecycleGuard.isCurrent(sessionId) && sessionActive) {
-                val buf = preStreamBuffer
-                if (buf != null) {
-                    synchronized(buf) {
-                        while (true) {
-                            val queued = buf.poll() ?: break
-                            session.offerPcm(queued, queued.size)
-                        }
-                        activeSherpaStream = session
-                    }
-                } else {
-                    activeSherpaStream = session
-                }
-            } else {
-                preStreamBuffer?.clear()
-                session?.cancel()
-            }
-            session
-        }
-    } else null
-    activeSherpaStreamJob = streamingDeferred
-
     val incremental = if (plan.previewEngine == VoicePreviewEngine.INCREMENTAL_LOCAL_STT && finalLocalPair != null) {
         IncrementalWhisper(
             scope = controllerScope,
@@ -354,21 +312,6 @@ internal fun TapwingVoiceController.startTwoPassSessionImpl(
 
     val pcmHook: ((ByteArray, Int) -> Unit)? = when {
         liveSession != null -> { pcmBytes, count -> if (!liveFailed) liveSession.offerPcm(pcmBytes, count) }
-        useSherpaStreamingPreview -> { pcmBytes, count ->
-            val session = activeSherpaStream
-            if (session != null) {
-                session.offerPcm(pcmBytes, count)
-            } else if (preStreamBuffer != null) {
-                synchronized(preStreamBuffer) {
-                    val active = activeSherpaStream
-                    if (active != null) {
-                        active.offerPcm(pcmBytes, count)
-                    } else if (VoiceControllerCore.shouldOfferPreStreamChunk(preStreamBuffer.size)) {
-                        preStreamBuffer.offer(pcmBytes.copyOf(count))
-                    }
-                }
-            }
-        }
         else -> null
     }
 
@@ -447,6 +390,7 @@ internal fun TapwingVoiceController.startTwoPassSessionImpl(
         missingModelNotice = activeMissingModelNotice,
         de = de
     )
+    val hotwords = IncrementalWhisper.parseHotwords(activeVocabularyHint)
     when (
         VoiceControllerCore.resolveWarmAfterStart(
             isCloudFinal = isCloudFinal,
@@ -454,7 +398,7 @@ internal fun TapwingVoiceController.startTwoPassSessionImpl(
             isAudioLlmFinal = finalAudioLlmPair != null && plan.finalEngine == VoiceFinalEngine.LOCAL_AUDIO_LLM,
             hasLocalModel = finalLocalPair != null,
             hasIncremental = incremental != null,
-            hasStreamingDeferred = streamingDeferred != null
+            hasStreamingDeferred = false
         )
     ) {
         VoiceControllerCore.WarmAfterStartKind.AUDIO_LLM -> if (finalAudioLlmPair != null) {

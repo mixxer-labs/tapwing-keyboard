@@ -115,72 +115,24 @@ internal fun CloudProviderDisclosure.localizedSummary(): String = when (provider
 @Composable
 internal fun LocalModelSpec.localizedSummary(): String = when (id) {
     "sherpa-fastconformer-de-pc-int8" -> stringResource(R.string.model_sum_fastconformer_de)
-    "sherpa-nemotron-3.5-streaming-multilingual-int8" -> stringResource(R.string.model_sum_nemotron)
-    "sherpa-streaming-zipformer-de" -> stringResource(R.string.model_sum_zipformer_de)
     "sherpa-parakeet-ultra-0.6b-int8" -> stringResource(R.string.model_sum_parakeet_ultra)
-    "sherpa-parakeet-v3-0.6b-int8" -> stringResource(R.string.model_sum_parakeet_v3)
-    "sherpa-parakeet-v2-en-int8" -> stringResource(R.string.model_sum_parakeet_en)
-    "sherpa-canary-180m-flash-int8" -> stringResource(R.string.model_sum_canary)
-    "whisper-base-q5_1" -> stringResource(R.string.model_sum_whisper_base)
-    "whisper-tiny-q5_1" -> stringResource(R.string.model_sum_whisper_tiny)
-    "whisper-small-q5_1" -> stringResource(R.string.model_sum_whisper_small)
-    "whisper-large-v3-turbo-q5_0" -> stringResource(R.string.model_sum_whisper_turbo)
-    "llm-lfm2.5-1.2b-q4km" -> stringResource(R.string.model_sum_lfm_12b)
-    "llm-qwen3.5-0.8b-q4km" -> stringResource(R.string.model_sum_qwen_08b)
-    "llm-qwen3.5-2b-q4km" -> stringResource(R.string.model_sum_qwen_2b)
-    "llm-gemma3-1b-q4km" -> stringResource(R.string.model_sum_gemma_1b)
-    "llm-lfm2.5-2.6b-q4km" -> stringResource(R.string.model_sum_lfm_26b)
-    "llm-qwen3.5-4b-q4km" -> stringResource(R.string.model_sum_qwen_4b)
     "gemma-4-e2b-it-litertlm" -> stringResource(R.string.model_sum_gemma4_e2b)
-    "gemma-4-e4b-it-litertlm" -> stringResource(R.string.model_sum_gemma4_e4b)
     else -> summaryEn
 }
 
 @Composable
 internal fun LocalModelSpec.localizedSpeedBadge(): String = when (id) {
     "sherpa-fastconformer-de-pc-int8" -> stringResource(R.string.model_spd_025s)
-    "sherpa-nemotron-3.5-streaming-multilingual-int8" -> stringResource(R.string.model_spd_live_multi)
-    "sherpa-streaming-zipformer-de" -> stringResource(R.string.model_spd_live_01s)
-    "sherpa-parakeet-ultra-0.6b-int8",
-    "sherpa-parakeet-v3-0.6b-int8",
-    "sherpa-parakeet-v2-en-int8" -> stringResource(R.string.model_spd_035s)
-    "sherpa-canary-180m-flash-int8" -> stringResource(R.string.model_spd_030s)
-    "whisper-base-q5_1" -> stringResource(R.string.model_spd_08_15s)
-    "whisper-tiny-q5_1" -> stringResource(R.string.model_spd_05_10s)
-    "whisper-small-q5_1" -> stringResource(R.string.model_spd_15_30s)
-    "whisper-large-v3-turbo-q5_0" -> stringResource(R.string.model_spd_25_50s)
-    "llm-lfm2.5-1.2b-q4km" -> stringResource(R.string.model_spd_06_12s)
-    "llm-qwen3.5-0.8b-q4km" -> stringResource(R.string.model_spd_04_09s)
-    "llm-qwen3.5-2b-q4km" -> stringResource(R.string.model_spd_10_20s)
-    "llm-gemma3-1b-q4km" -> stringResource(R.string.model_spd_06_13s)
-    "llm-lfm2.5-2.6b-q4km" -> stringResource(R.string.model_spd_12_22s)
-    "llm-qwen3.5-4b-q4km" -> stringResource(R.string.model_spd_20_35s)
+    "sherpa-parakeet-ultra-0.6b-int8" -> stringResource(R.string.model_spd_035s)
     "gemma-4-e2b-it-litertlm" -> stringResource(R.string.model_spd_audio_llm_6gb)
-    "gemma-4-e4b-it-litertlm" -> stringResource(R.string.model_spd_audio_llm_8gb)
     else -> speedBadgeEn
 }
 
 @Composable
 internal fun LocalModelSpec.localizedHighlightTag(): String = when (id) {
     "sherpa-fastconformer-de-pc-int8" -> stringResource(R.string.model_tag_fast_de)
-    "sherpa-nemotron-3.5-streaming-multilingual-int8" -> stringResource(R.string.model_tag_live_deen)
-    "sherpa-streaming-zipformer-de" -> stringResource(R.string.model_tag_realtime_54mb)
     "sherpa-parakeet-ultra-0.6b-int8" -> stringResource(R.string.model_tag_top_25langs)
-    "sherpa-parakeet-v3-0.6b-int8" -> stringResource(R.string.model_tag_nvidia_25langs)
-    "sherpa-parakeet-v2-en-int8" -> stringResource(R.string.model_tag_best_en)
-    "sherpa-canary-180m-flash-int8" -> stringResource(R.string.model_tag_compact_4langs)
-    "whisper-base-q5_1" -> stringResource(R.string.model_tag_99langs_60mb)
-    "whisper-tiny-q5_1" -> stringResource(R.string.model_tag_ultra_32mb)
-    "whisper-small-q5_1" -> stringResource(R.string.model_tag_99langs_190mb)
-    "whisper-large-v3-turbo-q5_0" -> stringResource(R.string.model_tag_flagship_574mb)
-    "llm-lfm2.5-1.2b-q4km" -> stringResource(R.string.model_tag_rec_ultrafast)
-    "llm-qwen3.5-0.8b-q4km" -> stringResource(R.string.model_tag_compact_533mb)
-    "llm-qwen3.5-2b-q4km" -> stringResource(R.string.model_tag_best_balance)
-    "llm-gemma3-1b-q4km" -> stringResource(R.string.model_tag_google_806mb)
-    "llm-lfm2.5-2.6b-q4km" -> stringResource(R.string.model_tag_flagship_fast)
-    "llm-qwen3.5-4b-q4km" -> stringResource(R.string.model_tag_max_quality_8gb)
     "gemma-4-e2b-it-litertlm" -> stringResource(R.string.model_tag_rec_audio_llm)
-    "gemma-4-e4b-it-litertlm" -> stringResource(R.string.model_tag_max_quality_8gb)
     else -> highlightTagEn
 }
 

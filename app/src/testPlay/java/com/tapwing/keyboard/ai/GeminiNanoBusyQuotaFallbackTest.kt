@@ -26,7 +26,7 @@ class GeminiNanoBusyQuotaFallbackTest {
 
     private val localLlmModel = LocalModelSpec(
         id = "qwen-local-llm-test",
-        kind = LocalModelKind.LOCAL_LLM,
+        kind = LocalModelKind.LOCAL_AUDIO_LLM,
         displayName = "Local LLM Test",
         fileName = "llm.gguf",
         approxSizeMb = 500,

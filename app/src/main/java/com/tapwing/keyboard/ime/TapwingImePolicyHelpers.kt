@@ -84,9 +84,9 @@ internal fun runNativeUnloadSafely(label: String, block: () -> Unit): Boolean =
 
 internal fun unloadAllNativeEnginesSafely(
     whisperOnly: Boolean = false,
-    unloadWhisper: () -> Unit,
+    unloadWhisper: () -> Unit = {},
     unloadInferenceAll: () -> Unit,
-    unloadLlm: () -> Unit,
+    unloadLlm: () -> Unit = {},
     unloadAudioLlm: () -> Unit,
     unloadSherpa: () -> Unit,
     unloadNeuralSwipe: (() -> Unit)? = null
@@ -109,9 +109,9 @@ internal fun TapwingInputMethodService.unloadNativeEngines(
     includeNeuralSwipe: Boolean = false
 ) = unloadAllNativeEnginesSafely(
     whisperOnly = whisperOnly,
-    unloadWhisper = { com.tapwing.keyboard.ai.LocalInferenceEngine.unloadWhisper() },
+    unloadWhisper = {},
     unloadInferenceAll = { com.tapwing.keyboard.ai.LocalInferenceEngine.unloadAll() },
-    unloadLlm = { com.tapwing.keyboard.ai.LocalLlmEngine.unloadAll() },
+    unloadLlm = {},
     unloadAudioLlm = { com.tapwing.keyboard.ai.LocalAudioLlmEngine.unloadAll() },
     unloadSherpa = { com.tapwing.keyboard.ai.SherpaOnnxEngine.unloadAll() },
     unloadNeuralSwipe = if (includeNeuralSwipe) ({ neuralSwipeManager?.unload() }) else null

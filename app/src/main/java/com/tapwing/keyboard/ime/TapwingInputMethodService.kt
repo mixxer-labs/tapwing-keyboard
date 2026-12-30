@@ -41,7 +41,6 @@ import com.tapwing.keyboard.R
 import com.tapwing.keyboard.ai.IsolatedAiClient
 import com.tapwing.keyboard.ai.LocalAudioLlmEngine
 import com.tapwing.keyboard.ai.LocalInferenceEngine
-import com.tapwing.keyboard.ai.LocalLlmEngine
 import com.tapwing.keyboard.ai.LocalModelManager
 import com.tapwing.keyboard.ai.SherpaOnnxEngine
 import com.tapwing.keyboard.ai.WritingToolsEngine
@@ -343,7 +342,6 @@ class TapwingInputMethodService :
                     },
                     unloadLocalEngines = {
                         runNativeUnloadSafely("inference") { LocalInferenceEngine.unloadAll() }
-                        runNativeUnloadSafely("llm") { LocalLlmEngine.unloadAll() }
                         runNativeUnloadSafely("audio-llm") { LocalAudioLlmEngine.unloadAll() }
                         runNativeUnloadSafely("sherpa") { SherpaOnnxEngine.unloadAll() }
                         runNativeUnloadSafely("neural-swipe") { neuralSwipeManager?.unload() }

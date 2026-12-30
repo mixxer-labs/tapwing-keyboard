@@ -25,7 +25,7 @@ class VoicePipelinePolicyTest {
 
     private val streamingDeModel = LocalModelSpec(
         id = "sherpa-streaming-de-test",
-        kind = LocalModelKind.SHERPA_STREAMING,
+        kind = LocalModelKind.SHERPA_TRANSDUCER,
         displayName = "Streaming DE Test",
         fileName = "streaming-de",
         approxSizeMb = 65,
@@ -71,7 +71,7 @@ class VoicePipelinePolicyTest {
 
     private val localLlmModel = LocalModelSpec(
         id = "qwen-local-llm-test",
-        kind = LocalModelKind.LOCAL_LLM,
+        kind = LocalModelKind.LOCAL_AUDIO_LLM,
         displayName = "Local LLM Test",
         fileName = "llm.gguf",
         approxSizeMb = 500,
@@ -150,7 +150,7 @@ class VoicePipelinePolicyTest {
         )
         assertTrue(streamingPlan.twoPassEnabled)
         assertFalse(streamingPlan.directAudioEnabled)
-        assertEquals(VoicePreviewEngine.SHERPA_STREAMING, streamingPlan.previewEngine)
+        assertEquals(VoicePreviewEngine.INCREMENTAL_LOCAL_STT, streamingPlan.previewEngine)
         assertEquals(VoiceFinalEngine.LOCAL_OFFLINE_STT, streamingPlan.finalEngine)
 
         // 3) Offline batch: incremental preview when resources allow + offline final pass, zero cloud
@@ -349,7 +349,7 @@ class VoicePipelinePolicyTest {
         )
 
         assertTrue(plan.twoPassEnabled)
-        assertEquals(VoicePreviewEngine.SHERPA_STREAMING, plan.previewEngine)
+        assertEquals(VoicePreviewEngine.INCREMENTAL_LOCAL_STT, plan.previewEngine)
         assertEquals(VoiceFinalEngine.LOCAL_OFFLINE_STT, plan.finalEngine)
         assertEquals(VoiceCleanupEngine.LOCAL_LLM, plan.cleanupEngine)
         assertTrue(plan.fallbackChain.contains(VoiceFinalEngine.CLOUD_GEMINI_TRANSCRIBE))
@@ -378,7 +378,7 @@ class VoicePipelinePolicyTest {
             )
         )
 
-        assertEquals(VoicePreviewEngine.SHERPA_STREAMING, plan.previewEngine)
+        assertEquals(VoicePreviewEngine.INCREMENTAL_LOCAL_STT, plan.previewEngine)
         assertEquals(VoiceFinalEngine.CLOUD_GEMINI_TRANSCRIBE, plan.finalEngine)
         assertTrue(plan.fallbackChain.contains(VoiceFinalEngine.LOCAL_OFFLINE_STT))
         assertTrue(plan.diagnosticSummary.contains("auto_cloud_beneficial"))
@@ -437,7 +437,7 @@ class VoicePipelinePolicyTest {
             )
         )
 
-        assertEquals(VoicePreviewEngine.SHERPA_STREAMING, plan.previewEngine)
+        assertEquals(VoicePreviewEngine.INCREMENTAL_LOCAL_STT, plan.previewEngine)
         assertEquals(VoiceFinalEngine.CLOUD_GEMINI_TRANSCRIBE, plan.finalEngine)
         assertEquals(CloudDictation.GEMINI_MODEL, plan.preferredCloudAudioModel)
         assertTrue(plan.fallbackChain.indexOf(VoiceFinalEngine.CLOUD_GEMINI_TRANSCRIBE) < plan.fallbackChain.indexOf(VoiceFinalEngine.LOCAL_OFFLINE_STT))
@@ -541,7 +541,7 @@ class VoicePipelinePolicyTest {
         assertFalse(hotPlan.resourceLimits.allowLocalLlmCleanup)
         assertFalse(hotPlan.resourceLimits.allowHeavyLocalModels)
         assertEquals("thermal_severe", hotPlan.resourceLimits.skipSecondPassReason)
-        assertEquals(VoiceFinalEngine.REUSE_PREVIEW, hotPlan.finalEngine)
+        assertEquals(VoiceFinalEngine.LOCAL_OFFLINE_STT, hotPlan.finalEngine)
         assertEquals(VoiceCleanupEngine.LOCAL_RULES_ONLY, hotPlan.cleanupEngine)
         assertNull(hotPlan.preferredAudioLlmModelId)
 
@@ -560,7 +560,7 @@ class VoicePipelinePolicyTest {
         )
         assertFalse(powerSavePlan.resourceLimits.allowSecondHeavyLocalDecode)
         assertEquals("power_save_mode", powerSavePlan.resourceLimits.skipSecondPassReason)
-        assertEquals(VoiceFinalEngine.REUSE_PREVIEW, powerSavePlan.finalEngine)
+        assertEquals(VoiceFinalEngine.LOCAL_OFFLINE_STT, powerSavePlan.finalEngine)
 
         val lowRamPlan = VoicePipelinePolicy.createPlan(
             VoicePolicyInput(

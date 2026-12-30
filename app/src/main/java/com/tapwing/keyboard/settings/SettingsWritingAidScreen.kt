@@ -124,12 +124,12 @@ internal fun WritingToolsSettingsScreen(
         AiProviderType.LOCAL_RULES, AiProviderType.GEMINI_NANO -> WritingAidMode.RULES
         else -> WritingAidMode.CLOUD
     }
-    val fastLlmModels = remember { LocalModelCatalog.llmModels.filter { !it.isFlagshipTier } }
-    val flagshipLlmModels = remember { LocalModelCatalog.llmModels.filter { it.isFlagshipTier } }
+    val fastLlmModels = remember { LocalModelCatalog.audioLlmModels }
+    val flagshipLlmModels = remember { emptyList<LocalModelSpec>() }
     val deleteLlmModel: (LocalModelSpec) -> Unit = { spec ->
         modelManager.deleteModel(spec.id)
         if (prefs.selectedLlmModelId == spec.id || bestInstalledLlm?.first?.id == spec.id || prefs.aiModel == spec.id) {
-            val fallbackId = LocalModelCatalog.llmModels
+            val fallbackId = LocalModelCatalog.audioLlmModels
                 .firstOrNull { it.id != spec.id && modelStates[it.id] is ModelInstallState.Installed }
                 ?.id.orEmpty()
             onUpdatePrefs { current ->

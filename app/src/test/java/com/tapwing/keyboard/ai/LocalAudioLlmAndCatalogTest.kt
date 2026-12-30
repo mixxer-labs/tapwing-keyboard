@@ -19,22 +19,17 @@ import java.nio.file.Files
 class LocalAudioLlmAndCatalogTest {
 
     @Test
-    fun catalogHasVerifiedCommitPinnedGemma4AudioLlmModels() {
+    fun catalogHasVerifiedCommitPinnedGemma4AudioLlmModel() {
         val models = LocalModelCatalog.audioLlmModels
-        assertEquals(2, models.size)
+        assertEquals(1, models.size)
         val e2b = LocalModelCatalog.findById("gemma-4-e2b-it-litertlm")!!
-        val e4b = LocalModelCatalog.findById("gemma-4-e4b-it-litertlm")!!
         assertEquals(LocalModelKind.LOCAL_AUDIO_LLM, e2b.kind)
-        assertEquals(LocalModelKind.LOCAL_AUDIO_LLM, e4b.kind)
         assertTrue(e2b.isRecommended)
         assertEquals("Apache-2.0", e2b.licenseName)
-        assertEquals("Apache-2.0", e4b.licenseName)
-        assertTrue(e2b.exactSizeBytes > 2_000_000_000L)
-        assertTrue(e4b.exactSizeBytes > 3_000_000_000L)
-        assertEquals(64, e2b.sha256.length)
-        assertEquals(64, e4b.sha256.length)
+        assertEquals(2_588_147_712L, e2b.exactSizeBytes)
+        assertEquals("181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c", e2b.sha256)
         assertTrue(e2b.downloadUrl.startsWith("https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/2e12bfd8"))
-        assertTrue(e4b.downloadUrl.startsWith("https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/f254b5ba"))
+        assertNull(LocalModelCatalog.findById("gemma-4-e4b-it-litertlm"))
     }
 
     @Test
