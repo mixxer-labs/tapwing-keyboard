@@ -413,7 +413,7 @@ dependencies {
     // -> androidx.fragment:fragment:1.1.0 (in `play`, ML Kit upgrades it to 1.3.6).
     // Pin the minimum needed for Activity Result API lint (InvalidFragmentVersionForActivityResult).
     constraints {
-        implementation("androidx.fragment:fragment:1.3.6") {
+        implementation("androidx.fragment:fragment:1.9.2") {
             because("androidx.activity requires Fragment >= 1.3.0; play resolves 1.3.6 transitively")
         }
     }
