@@ -5,6 +5,7 @@ package com.tapwing.keyboard.ui.theme
 import androidx.compose.animation.core.SnapSpec
 import androidx.compose.animation.core.SpringSpec
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -70,5 +71,15 @@ class TapwingMotionTest {
         assertEquals(default, TapwingMotion.defaultEffects<Float>())
         assertEquals(default, TapwingMotion.slowEffects<Float>())
         assertEquals(fast, TapwingMotion.keyPress<Float>())
+    }
+
+    @Test
+    fun shouldReduceAnimationsRespectsPowerSaveAndSystemScale() {
+        assertFalse(shouldReduceAnimations(isPowerSaveMode = false, animatorDurationScale = 1f))
+        assertFalse(shouldReduceAnimations(isPowerSaveMode = false, animatorDurationScale = 0.5f))
+        assertTrue(shouldReduceAnimations(isPowerSaveMode = true, animatorDurationScale = 1f))
+        assertTrue(shouldReduceAnimations(isPowerSaveMode = false, animatorDurationScale = 0f))
+        assertTrue(shouldReduceAnimations(isPowerSaveMode = false, animatorDurationScale = -1f))
+        assertTrue(shouldReduceAnimations(isPowerSaveMode = true, animatorDurationScale = 0f))
     }
 }

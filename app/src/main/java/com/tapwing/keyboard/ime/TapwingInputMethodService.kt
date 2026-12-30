@@ -12,6 +12,7 @@ import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.provider.Settings
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -236,7 +237,10 @@ class TapwingInputMethodService :
         registerUserUnlockedReceiverIfNeeded()
         registerScreenOffReceiver()
         registerCrossWindowBlurListenerIfNeeded()
-        uiState = uiState.copy(isPowerSaveMode = isDevicePowerSaveMode())
+        uiState = uiState.copy(
+            isPowerSaveMode = isDevicePowerSaveMode(),
+            isSystemAnimationsDisabled = isSystemAnimationsDisabled()
+        )
         hardwareKeyboardActive = isHardwareKeyboardActive(resources.configuration)
         showImeWithHardKeyboard = queryShowImeWithHardKeyboard()
 
@@ -294,6 +298,15 @@ class TapwingInputMethodService :
 
     internal fun isDevicePowerSaveMode(): Boolean =
         runCatching { getSystemService(PowerManager::class.java)?.isPowerSaveMode == true }.getOrDefault(false)
+
+    internal fun isSystemAnimationsDisabled(): Boolean =
+        runCatching {
+            Settings.Global.getFloat(
+                contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f
+            ) <= 0f
+        }.getOrDefault(false)
 
     internal fun isCrossWindowBlurActive(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
@@ -412,8 +425,12 @@ class TapwingInputMethodService :
     override fun onWindowShown() {
         super.onWindowShown()
         val powerSave = isDevicePowerSaveMode()
-        if (uiState.isPowerSaveMode != powerSave) {
-            uiState = uiState.copy(isPowerSaveMode = powerSave)
+        val animationsDisabled = isSystemAnimationsDisabled()
+        if (uiState.isPowerSaveMode != powerSave || uiState.isSystemAnimationsDisabled != animationsDisabled) {
+            uiState = uiState.copy(
+                isPowerSaveMode = powerSave,
+                isSystemAnimationsDisabled = animationsDisabled
+            )
         }
         syncClipboard(updateStrip = inputViewActive)
         updateWindowNavBarAppearance(window?.window, prefs, isSystemNightMode())
