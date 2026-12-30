@@ -138,10 +138,10 @@ class LicenseConsistencyTest {
 
         val enStore = repoText("docs/play-store/STORE_LISTING_EN.md")
         assertTrue("EN store text must carry the canonical license phrase", "MIT" in enStore)
-        assertTrue("EN store text must link the source code", "github.com/mixxermannipro/tapwing-keyboard" in enStore)
+        assertTrue("EN store text must link the source code", "github.com/mixxer-labs/tapwing-keyboard" in enStore)
         val deStore = repoText("docs/play-store/STORE_LISTING_DE.md")
         assertTrue("DE store text must carry the canonical license phrase", "MIT" in deStore)
-        assertTrue("DE store text must link the source code", "github.com/mixxermannipro/tapwing-keyboard" in deStore)
+        assertTrue("DE store text must link the source code", "github.com/mixxer-labs/tapwing-keyboard" in deStore)
 
         val trademarks = repoText("TRADEMARKS.md")
         assertFalse("TRADEMARKS.md must not claim blanket all-rights-reserved copyright", "All rights reserved" in trademarks)

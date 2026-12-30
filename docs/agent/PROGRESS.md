@@ -1,6 +1,6 @@
 # Progress Tracker (`docs/agent/PROGRESS.md`)
 
-Stand: `2026-12-29` · Release: **`v2.13.0`** (`versionCode = 35`, Tag `v2.13.0`) · Play-Track **`alpha`** veröffentlicht ([`52607458350`](https://github.com/mixxermannipro/tapwing-keyboard/actions/runs/52607458350))
+Stand: `2026-12-29` · Release: **`v2.13.0`** (`versionCode = 35`, Tag `v2.13.0`) · Play-Track **`alpha`** veröffentlicht ([`52607458350`](https://github.com/mixxer-labs/tapwing-keyboard/actions/runs/52607458350))
 
 | Task | Track | Branch | PR | Status | Metric / Ergebnis |
 | --- | --- | --- | --- | --- | --- |
@@ -19,7 +19,7 @@ Stand: `2026-12-29` · Release: **`v2.13.0`** (`versionCode = 35`, Tag `v2.13.0`
 | Coordinator `#67` — Size Excludes & `GeminiLiveDictation` FOSS Guard | `@coordinator` | `fix/size-excludes-and-gemini-live-foss-guard` | `#561` (`0201b94`) | `MERGED` | `playRelease.aab` `-108.5 KiB` (`60.29 MiB`), `fossRelease.aab` `-139.9 KiB` (`53.59 MiB`), `!CLOUD_ENABLED` fail-closed guard + test |
 | Phase 6.1 — Integration & Upgrade QA | `release-qa` | `main` @ `0201b94` | — | `PASS` | `playDebug` `1157/1157` (1 skip), `fossDebug` `1130/1130` (2 skip), `0` lint err, Kover Instr `71.46%`, 16KB OK, 10/72 migration tests PASS |
 | Phase 6.2 — Version Bump `v2.13.0` (`versionCode=35`) | `@coordinator` | `chore/release-v2.13.0-c35` | `#562` (`80f39f9`) | `MERGED` | `version.properties`, synced docs/site, `CHANGELOG.md`, DE/EN Store & Fastlane `35.txt` (`<=500` chars) |
-| Phase 6.3 — Play Store Release (`dry_run` → `alpha`) | `@coordinator` | `main` (`v2.13.0`) | — | `SUCCESS` | `dry_run`: [`52604733475`](https://github.com/mixxermannipro/tapwing-keyboard/actions/runs/52604733475); `alpha`: [`52607458350`](https://github.com/mixxermannipro/tapwing-keyboard/actions/runs/52607458350) |
+| Phase 6.3 — Play Store Release (`dry_run` → `alpha`) | `@coordinator` | `main` (`v2.13.0`) | — | `SUCCESS` | `dry_run`: [`52604733475`](https://github.com/mixxer-labs/tapwing-keyboard/actions/runs/52604733475); `alpha`: [`52607458350`](https://github.com/mixxer-labs/tapwing-keyboard/actions/runs/52607458350) |
 | Phase 6.4 — Final `REPORT.md` & `PROGRESS.md` | `@coordinator` | `docs/agent-final-report` | *pending* | `IN_REVIEW` | Full before/after table, merged PRs, honest gaps, max 10 owner steps |
 
 ---
@@ -37,4 +37,4 @@ Stand: `2026-12-29` · Release: **`v2.13.0`** (`versionCode = 35`, Tag `v2.13.0`
 | Spur D — Aufräumen & Tempo (Dead Code, Baseline Profile, Qualitäts-Gates) | `chore/track-d-cleanup-and-gates` | `MERGED` (`#570`, `4eb793d`) | `99` ungenutzte Strings (`870` Einträge) & 5 veraltete Doku-Stellen bereinigt (`playDebug`/`fossDebug` `79` Warnungen, `0` `UnusedResources`, `0` Errors); Qualitäts-Gates grün (EN WER gerundet `4.62%` / exakt `4.6240%`) |
 | Spur C/D Polish — `ANIMATOR_DURATION_SCALE`, leere `strings_shortcuts.xml`, `D14.8`/`D14.9` | `feat/track-c-d-polish` | `MERGED` (`#571`, `0818007`) | System-„Animationen entfernen“ getrennt von `isPowerSaveMode`, `shouldReduceAnimations` getestet, leere XML entfernt, `D14.8`/`D14.9` |
 | Komplett-Test (`TESTMATRIX.md` + R8 `.rtest` auf Handy + 20k Soak) | `main` @ `0818007` | `PASS` | `25/25` Instrumentation-Tests, Monkey `500` (`0` Crashes), `8` Screenshots sauber, R8 `TOTAL PSS 145,7 MiB`, `gfxinfo` isoliert `6,07 %` (120 Hz, `p50 5 ms`, `p95 19 ms`); echtes Mikrofon offen für Owner |
-| Release `v2.14.0` (`dry_run` → `alpha` + GitHub Release) | `chore/release-v2.14.0-c36` | `MERGED` (`#572`, `e493c05`) / `SUCCESS` | `dry_run`: [`52709217484`](https://github.com/mixxermannipro/tapwing-keyboard/actions/runs/52709217484); `alpha`: [`52712860721`](https://github.com/mixxermannipro/tapwing-keyboard/actions/runs/52712860721); GitHub Release [`v2.14.0`](https://github.com/mixxermannipro/tapwing-keyboard/releases/tag/v2.14.0) (Tag exakt auf `e493c05`) |
+| Release `v2.14.0` (`dry_run` → `alpha` + GitHub Release) | `chore/release-v2.14.0-c36` | `MERGED` (`#572`, `e493c05`) / `SUCCESS` | `dry_run`: [`52709217484`](https://github.com/mixxer-labs/tapwing-keyboard/actions/runs/52709217484); `alpha`: [`52712860721`](https://github.com/mixxer-labs/tapwing-keyboard/actions/runs/52712860721); GitHub Release [`v2.14.0`](https://github.com/mixxer-labs/tapwing-keyboard/releases/tag/v2.14.0) (Tag exakt auf `e493c05`) |

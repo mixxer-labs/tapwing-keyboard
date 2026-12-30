@@ -193,8 +193,8 @@ def site_release_block(
                 bullets_html,
                 "          </ul>",
                 '          <div class="release-sync-actions">',
-                f'            <a class="btn btn-primary" href="https://github.com/mixxermannipro/tapwing-keyboard/releases/latest" target="_blank" rel="noopener noreferrer">Release v{safe_ver} auf GitHub</a>',
-                '            <a class="btn btn-tonal" href="https://github.com/mixxermannipro/tapwing-keyboard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Vollständiges Changelog</a>',
+                f'            <a class="btn btn-primary" href="https://github.com/mixxer-labs/tapwing-keyboard/releases/latest" target="_blank" rel="noopener noreferrer">Release v{safe_ver} auf GitHub</a>',
+                '            <a class="btn btn-tonal" href="https://github.com/mixxer-labs/tapwing-keyboard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Vollständiges Changelog</a>',
                 "          </div>",
                 f"          {SITE_RELEASE_END}",
             ]
@@ -217,8 +217,8 @@ def site_release_block(
             bullets_html,
             "          </ul>",
             '          <div class="release-sync-actions">',
-            f'            <a class="btn btn-primary" href="https://github.com/mixxermannipro/tapwing-keyboard/releases/latest" target="_blank" rel="noopener noreferrer">Release v{safe_ver} on GitHub</a>',
-            '            <a class="btn btn-tonal" href="https://github.com/mixxermannipro/tapwing-keyboard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Full changelog</a>',
+            f'            <a class="btn btn-primary" href="https://github.com/mixxer-labs/tapwing-keyboard/releases/latest" target="_blank" rel="noopener noreferrer">Release v{safe_ver} on GitHub</a>',
+            '            <a class="btn btn-tonal" href="https://github.com/mixxer-labs/tapwing-keyboard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Full changelog</a>',
             "          </div>",
             f"          {SITE_RELEASE_END}",
         ]

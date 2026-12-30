@@ -6,7 +6,7 @@
 
 - **Name:** Tapwing / Tapwing Tastatur / Tapwing Keyboard
 - **Android-Paket-ID:** `com.tapwing.keyboard`
-- **Aktuellstes Release & Changelog:** https://github.com/mixxermannipro/tapwing-keyboard/releases/latest
+- **Aktuellstes Release & Changelog:** https://github.com/mixxer-labs/tapwing-keyboard/releases/latest
 - **Plattform:** Android 10–17 (`minSdk = 29`, `targetSdk = 36`, `arm64-v8a`, 16-KB-ELF-Page-Alignment)
 - **Lizenz:** Open Source (`MIT` mit Section-7-Ausnahme für Google ML Kit / Google Play services)
 - **Entwickler:** Manuel Blasaditsch (Karlshuld, Deutschland)
@@ -30,8 +30,8 @@
 - [Offline-Diktat auf Android (Modelle & Datenschutz)](https://tapwing.pages.dev/offline-diktat)
 - [Google Play Geschlossener Test (Opt-in)](https://play.google.com/apps/testing/com.tapwing.keyboard)
 - [Google Play Tester-Gruppe](https://groups.google.com/g/tapwing-testers)
-- [GitHub Repository](https://github.com/mixxermannipro/tapwing-keyboard)
-- [Aktuellstes GitHub Release (Signierte APK)](https://github.com/mixxermannipro/tapwing-keyboard/releases/latest)
+- [GitHub Repository](https://github.com/mixxer-labs/tapwing-keyboard)
+- [Aktuellstes GitHub Release (Signierte APK)](https://github.com/mixxer-labs/tapwing-keyboard/releases/latest)
 - [Datenschutzerklärung / Privacy Policy](https://tapwing.pages.dev/privacy)
 - [Kontakt](https://tapwing.pages.dev/kontakt)
 - [Impressum](https://tapwing.pages.dev/impressum)

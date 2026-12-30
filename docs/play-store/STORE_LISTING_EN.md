@@ -48,7 +48,7 @@ GET STARTED IN 3 STEPS
 3. Select Tapwing as your active keyboard (and optionally download an offline dictation model).
 
 LICENSE & SOURCE CODE
-Free and open-source software (MIT), with a MIT Section 7 additional permission for Google ML Kit / Google Play services libraries. Source code: https://github.com/mixxermannipro/tapwing-keyboard — The name and logo "Tapwing" are trademarks and are not licensed under the MIT license (see TRADEMARKS.md in the repository).
+Free and open-source software (MIT), with a MIT Section 7 additional permission for Google ML Kit / Google Play services libraries. Source code: https://github.com/mixxer-labs/tapwing-keyboard — The name and logo "Tapwing" are trademarks and are not licensed under the MIT license (see TRADEMARKS.md in the repository).
 ```
 
 ## Release Notes (`2.14.x` — max 500 chars)

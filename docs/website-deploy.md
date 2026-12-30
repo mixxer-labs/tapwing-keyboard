@@ -4,7 +4,7 @@ Das vorgesehene Produktionsziel ist [tapwing.pages.dev](https://tapwing.pages.de
 
 ## Automatische Veröffentlichung prüfen
 
-Im Cloudflare-Dashboard des Pages-Projekts (`tapwing`) prüfen, ob der Produktions-Deploy aus `mixxermannipro/tapwing-keyboard`, Branch `main`, kommt und `site/public/` als Ausgabe (`build_command: ""`) verwendet. Wichtig für **Build Watch Paths**: Cloudflare Pages erwartet `site/*` (ein einzelnes `*` schließt `/` mit ein; `site/**` überspringt Unterverzeichnisse unter `site/public/`). Für Pull-Request-Vorschauen müssen Preview-Deployments im Pages-Projekt aktiviert sein.
+Im Cloudflare-Dashboard des Pages-Projekts (`tapwing`) prüfen, ob der Produktions-Deploy aus `mixxer-labs/tapwing-keyboard`, Branch `main`, kommt und `site/public/` als Ausgabe (`build_command: ""`) verwendet. Wichtig für **Build Watch Paths**: Cloudflare Pages erwartet `site/*` (ein einzelnes `*` schließt `/` mit ein; `site/**` überspringt Unterverzeichnisse unter `site/public/`). Für Pull-Request-Vorschauen müssen Preview-Deployments im Pages-Projekt aktiviert sein.
 
 Der frühere Workers-Workflow (`deploy-site.yml`) und `site/wrangler.toml` wurden entfernt, damit Merges auf `main` keinen Workers-Deploy mehr auslösen. Canonicals, Sitemap, `robots.txt` und Projektlinks verweisen auf `https://tapwing.pages.dev/`.
 

@@ -288,7 +288,7 @@ jobs:
       # Issue #369: SLSA build provenance (Sigstore) for every signed APK
       # published with this release. Attestations are bound to the subject
       # file hashes, so verification needs only the downloaded APK:
-      #   gh attestation verify <apk> --owner mixxermannipro
+      #   gh attestation verify <apk> --owner mixxer-labs
       - name: Attest build provenance for signed release APKs
         uses: actions/attest-build-provenance@v4
         with:

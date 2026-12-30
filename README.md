@@ -13,10 +13,10 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7451BD?style=flat-square&logo=kotlin&logoColor=white)
 ![Lizenz Open Source (MIT)](https://img.shields.io/badge/Lizenz-MIT-307D5D?style=flat-square)
 [![Website](https://img.shields.io/badge/Website-live-307D5D?style=flat-square&logo=cloudflare&logoColor=white)](https://tapwing.pages.dev)
-[![GitHub Release](https://img.shields.io/github/v/release/mixxermannipro/tapwing-keyboard?style=flat-square&logo=github)](https://github.com/mixxermannipro/tapwing-keyboard/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/mixxer-labs/tapwing-keyboard?style=flat-square&logo=github)](https://github.com/mixxer-labs/tapwing-keyboard/releases)
 [![Google Play – geschlossener Test](https://img.shields.io/badge/Google%20Play-Geschlossener%20Test-307D5D?style=flat-square&logo=googleplay&logoColor=white)](https://play.google.com/apps/testing/com.tapwing.keyboard)
 
-[Website](https://tapwing.pages.dev) · [Google Play · Geschlossener Test](https://play.google.com/apps/testing/com.tapwing.keyboard) · [GitHub Releases](https://github.com/mixxermannipro/tapwing-keyboard/releases) · [Gboard Alternative](https://tapwing.pages.dev/gboard-alternative) · [Offline-Diktat](https://tapwing.pages.dev/offline-diktat) · [Screenshots](#screenshots) · [Diktat vs. Rambler](docs/dictation-vs-rambler.md) · [English](docs/README.en.md)
+[Website](https://tapwing.pages.dev) · [Google Play · Geschlossener Test](https://play.google.com/apps/testing/com.tapwing.keyboard) · [GitHub Releases](https://github.com/mixxer-labs/tapwing-keyboard/releases) · [Gboard Alternative](https://tapwing.pages.dev/gboard-alternative) · [Offline-Diktat](https://tapwing.pages.dev/offline-diktat) · [Screenshots](#screenshots) · [Diktat vs. Rambler](docs/dictation-vs-rambler.md) · [English](docs/README.en.md)
 
 <!-- TODO(maintainer): 15-Sekunden-Airplane-Mode-Diktat-Demo als GIF/Video hier einbetten. -->
 <p align="center"><a href="https://tapwing.pages.dev/">▶ Interaktive Demo (Tippen &amp; Diktat) auf der Website ansehen</a></p>
@@ -83,7 +83,7 @@ _Stand: Dezember 2026, bewusst vereinfacht — Hersteller können Funktionen än
 
 ## Erste Schritte
 
-1. Tapwing über den [geschlossenen Google-Play-Test](https://play.google.com/apps/testing/com.tapwing.keyboard), die [GitHub Releases](https://github.com/mixxermannipro/tapwing-keyboard/releases) (signierte `.apk`, auch per **Obtainium** aus den GitHub Releases abonnierbar), einen [eigenen Build](#lokal-bauen) installieren. F-Droid/IzzyOnDroid folgen, sobald Tapwing in diesen Archiven gelistet ist.
+1. Tapwing über den [geschlossenen Google-Play-Test](https://play.google.com/apps/testing/com.tapwing.keyboard), die [GitHub Releases](https://github.com/mixxer-labs/tapwing-keyboard/releases) (signierte `.apk`, auch per **Obtainium** aus den GitHub Releases abonnierbar), einen [eigenen Build](#lokal-bauen) installieren. F-Droid/IzzyOnDroid folgen, sobald Tapwing in diesen Archiven gelistet ist.
 2. In Android unter *System → Bildschirmtastatur* **Tapwing** aktivieren und als aktive Tastatur wählen.
 3. Für schnelles Offline-Diktat unter **Diktat** ein empfohlenes Sherpa-ONNX-, Whisper- oder Gemma-4-Audio-LLM-Modell laden (oder optional einen eigenen API-Key im **API-Tresor** speichern und je Anbieter freigeben).
 
@@ -113,7 +113,7 @@ Jede signierte Release-APK liegt mit `SHA256SUMS.txt` und einer SLSA-Herkunfts-A
 
 ```bash
 sha256sum -c SHA256SUMS.txt
-gh attestation verify Tapwing-v<version>-release.apk --owner mixxermannipro
+gh attestation verify Tapwing-v<version>-release.apk --owner mixxer-labs
 ```
 
 Alternativ beides in einem Schritt: `./scripts/verify-reproducible-build.sh --sums SHA256SUMS.txt --attest Tapwing-v<version>-release.apk` (Details in [SECURITY.md](SECURITY.md)).
@@ -124,5 +124,5 @@ Weitere Details: [docs/seo-and-visibility.md](docs/seo-and-visibility.md), [docs
 
 ## Lizenz & Mitwirken
 
-Fehler und Vorschläge können über [GitHub Issues](https://github.com/mixxermannipro/tapwing-keyboard/issues) gemeldet werden; Hinweise für Beiträge stehen in [CONTRIBUTING.md](CONTRIBUTING.md) (DCO `Signed-off-by`).
+Fehler und Vorschläge können über [GitHub Issues](https://github.com/mixxer-labs/tapwing-keyboard/issues) gemeldet werden; Hinweise für Beiträge stehen in [CONTRIBUTING.md](CONTRIBUTING.md) (DCO `Signed-off-by`).
 Tapwing ist **freie Open-Source-Software (MIT)** gemäß [LICENSE](LICENSE), unter der MIT-Lizenz; Google ML Kit und Google Play services sind proprietär und unterliegen Googles Bedingungen (historische Basis bis einschließlich Commit `299dc28b80e791e750cff20ff10694b031d6604e` zusätzlich unter Apache-2.0; Markenregeln in [TRADEMARKS.md](TRADEMARKS.md)).

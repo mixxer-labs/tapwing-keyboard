@@ -1,7 +1,7 @@
 version = 1
 SPDX-PackageName = "Tapwing"
 SPDX-PackageSupplier = "Manuel Blasaditsch"
-SPDX-PackageDownloadLocation = "https://github.com/mixxermannipro/tapwing-keyboard"
+SPDX-PackageDownloadLocation = "https://github.com/mixxer-labs/tapwing-keyboard"
 
 [[annotations]]
 path = "**"
