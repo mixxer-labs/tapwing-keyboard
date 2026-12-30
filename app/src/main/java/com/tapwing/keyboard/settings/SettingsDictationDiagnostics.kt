@@ -207,39 +207,6 @@ internal fun FineGrainedVoiceTogglesBlock(
 ) {
     Column {
         AppleHairlineDivider(startIndent = 16.dp)
-        MinimalToggleRow(stringResource(R.string.voice_remove_fillers), prefs.voiceRemoveFillers) { v ->
-            onUpdatePrefs { it.copy(voiceRemoveFillers = v) }
-        }
-        AppleHairlineDivider(startIndent = 16.dp)
-        MinimalToggleRow(stringResource(R.string.voice_auto_punctuate), prefs.voiceAutoPunctuate) { v ->
-            onUpdatePrefs { it.copy(voiceAutoPunctuate = v) }
-        }
-        AppleHairlineDivider(startIndent = 16.dp)
-        MinimalToggleRow(stringResource(R.string.voice_prefer_kb_lang), prefs.voiceStrictLanguageLock) { v ->
-            onUpdatePrefs { it.copy(voiceStrictLanguageLock = v) }
-        }
-        AppleHairlineDivider(startIndent = 16.dp)
-        MinimalToggleRow(stringResource(R.string.voice_minimize_button), prefs.voiceMinimizeButton) { v ->
-            onUpdatePrefs { it.copy(voiceMinimizeButton = v) }
-        }
-        AppleHairlineDivider(startIndent = 16.dp)
-        MinimalToggleRow(stringResource(R.string.voice_cloud_send_context), prefs.voiceCloudSendContext) { v ->
-            onUpdatePrefs { it.copy(voiceCloudSendContext = v) }
-        }
-        AppleHairlineDivider(startIndent = 16.dp)
-        MinimalToggleRow(stringResource(R.string.voice_cloud_send_vocab), prefs.voiceCloudSendVocabulary) { v ->
-            onUpdatePrefs { it.copy(voiceCloudSendVocabulary = v) }
-        }
-        AppleHairlineDivider(startIndent = 16.dp)
-        MinimalToggleRow(stringResource(R.string.voice_ai_polish), prefs.voiceAiPolish) { v ->
-            onUpdatePrefs { it.copy(voiceAiPolish = v) }
-        }
-        AppleHairlineDivider(startIndent = 16.dp)
-        MinimalToggleRow(
-            stringResource(R.string.voice_lang_system_fmt, KeyboardLocales.systemLanguageDisplayName()),
-            prefs.voiceCleanupUseSystemLanguage
-        ) { v -> onUpdatePrefs { it.copy(voiceCleanupUseSystemLanguage = v) } }
-        AppleHairlineDivider(startIndent = 16.dp)
         var graceSlider by remember(prefs.voiceRotationGraceMs) {
             mutableFloatStateOf(prefs.voiceRotationGraceMs.toFloat())
         }

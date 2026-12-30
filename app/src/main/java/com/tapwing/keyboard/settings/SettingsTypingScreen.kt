@@ -88,18 +88,6 @@ internal fun GlideTypingScreen(
                         title = stringResource(R.string.glide_enable),
                         checked = prefs.glideTypingEnabled
                     ) { v -> onUpdatePrefs { it.copy(glideTypingEnabled = v) } }
-                    if (prefs.glideTypingEnabled) {
-                        AppleHairlineDivider(startIndent = 16.dp)
-                        MinimalToggleRow(
-                            title = stringResource(R.string.glide_multiword_enable),
-                            checked = prefs.multiWordSwipeEnabled
-                        ) { v -> onUpdatePrefs { it.copy(multiWordSwipeEnabled = v) } }
-                    }
-                    AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalToggleRow(
-                        title = stringResource(R.string.glide_gesture_delete),
-                        checked = prefs.swipeBackspaceDeleteWord
-                    ) { v -> onUpdatePrefs { it.copy(swipeBackspaceDeleteWord = v) } }
                 }
                 AppleSectionFooter(stringResource(R.string.glide_footer))
             }
@@ -522,19 +510,8 @@ internal fun CorrectionsScreen(
                         }
                     }
                     AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalToggleRow(
-                        stringResource(R.string.corr_undo_combined),
-                        prefs.smartBackspaceUndo || prefs.proactiveUndo
-                    ) { v ->
-                        onUpdatePrefs { it.copy(smartBackspaceUndo = v, proactiveUndo = v) }
-                    }
-                    AppleHairlineDivider(startIndent = 16.dp)
                     MinimalToggleRow(stringResource(R.string.corr_double_space_period), prefs.doubleSpacePeriod) { v ->
                         onUpdatePrefs { it.copy(doubleSpacePeriod = v) }
-                    }
-                    AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalToggleRow(stringResource(R.string.corr_spell_chips), prefs.spellGrammarChips) { v ->
-                        onUpdatePrefs { it.copy(spellGrammarChips = v) }
                     }
                 }
             }
@@ -547,16 +524,8 @@ internal fun CorrectionsScreen(
                     MinimalToggleRow(stringResource(R.string.corr_block_offensive), prefs.blockOffensiveWords) { v ->
                         onUpdatePrefs { it.copy(blockOffensiveWords = v) }
                     }
-                    AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalToggleRow(stringResource(R.string.corr_inline_calc), prefs.inlineMathEnabled) { v ->
-                        onUpdatePrefs { it.copy(inlineMathEnabled = v) }
-                    }
-                    AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalToggleRow(stringResource(R.string.shortcuts_natural_toggle), prefs.naturalShortcutsEnabled) { v ->
-                        onUpdatePrefs { it.copy(naturalShortcutsEnabled = v) }
-                    }
                 }
-                AppleSectionFooter(stringResource(R.string.corr_footer) + "\n" + stringResource(R.string.shortcuts_natural_footer))
+                AppleSectionFooter(stringResource(R.string.corr_footer))
             }
         }
     }

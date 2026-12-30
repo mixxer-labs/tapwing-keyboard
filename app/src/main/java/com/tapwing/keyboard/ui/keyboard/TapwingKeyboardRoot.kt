@@ -555,6 +555,19 @@ fun TapwingKeyboardRoot(
                         footerHeight = footerHeight,
                         onSwitchLanguage = inputCallbacks.onSwitchLanguage
                     )
+                } else {
+                    val subPanelSpacerDp = computeSubPanelFooterSpacerDp(
+                        showBottomNavBar = prefs.showBottomNavBar,
+                        isFloating = isFloating,
+                        footerRowDp = footerHeight.value
+                    )
+                    if (subPanelSpacerDp > 0f) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(subPanelSpacerDp.dp)
+                        )
+                    }
                 }
                 }
             }

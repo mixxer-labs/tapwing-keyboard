@@ -90,14 +90,6 @@ internal fun ClipboardSettingsScreen(
                 MinimalToggleRow(stringResource(R.string.clip_history_toggle), prefs.clipboardEnabled) { v ->
                     onUpdatePrefs { it.copy(clipboardEnabled = v) }
                 }
-                AppleHairlineDivider(startIndent = 16.dp)
-                MinimalToggleRow(
-                    title = stringResource(R.string.clip_image_chip_toggle),
-                    checked = prefs.screenshotSuggestionChip,
-                    enabled = prefs.clipboardEnabled
-                ) { v ->
-                    onUpdatePrefs { it.copy(screenshotSuggestionChip = v) }
-                }
             }
             AppleSectionFooter(stringResource(R.string.clip_strip_footer))
         }
@@ -202,24 +194,6 @@ internal fun ClipboardSettingsScreen(
                                 enabled = prefs.clipboardEnabled,
                                 valueRange = 20f..200f
                             )
-                        }
-                        AppleHairlineDivider(startIndent = 16.dp)
-                        MinimalToggleRow(
-                            title = stringResource(R.string.clip_sensitive_masked_toggle),
-                            checked = prefs.clipboardSensitiveMaskedChip,
-                            enabled = prefs.clipboardEnabled
-                        ) { v ->
-                            onUpdatePrefs { it.copy(clipboardSensitiveMaskedChip = v) }
-                        }
-                        if (prefs.clipboardSensitiveMaskedChip) {
-                            AppleHairlineDivider(startIndent = 16.dp)
-                            MinimalToggleRow(
-                                title = stringResource(R.string.clip_autoclear_system_toggle),
-                                checked = prefs.clipboardAutoClearSystemSensitive,
-                                enabled = prefs.clipboardEnabled
-                            ) { v ->
-                                onUpdatePrefs { it.copy(clipboardAutoClearSystemSensitive = v) }
-                            }
                         }
                     }
                 }
