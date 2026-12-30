@@ -85,12 +85,6 @@ internal fun ensureOffMainThreadImpl() {
     }
 }
 
-internal fun SherpaOnnxEngine.resolveCanaryLanguageImpl(languageCode: String?, defaultLanguage: String = Locale.getDefault().language): String {
-    val candidate = languageCode ?: defaultLanguage
-    val base = KeyboardLocales.baseLang(candidate)
-    return if (base in this.CANARY_LANGS) base else "en"
-}
-
 internal fun applyEndpointPreviewImpl(
     committedSegments: StringBuilder,
     segment: String,

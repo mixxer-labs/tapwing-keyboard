@@ -15,7 +15,6 @@ import com.tapwing.keyboard.ai.LocalModelCatalog
 import com.tapwing.keyboard.ai.LocalModelKind
 import com.tapwing.keyboard.ai.LocalModelManager
 import com.tapwing.keyboard.ai.LocalModelSpec
-import com.tapwing.keyboard.ai.MoonshineOnnxEngine
 import com.tapwing.keyboard.data.AiProviderType
 import com.tapwing.keyboard.data.KeyboardLocales
 import com.tapwing.keyboard.data.TapwingPrefs
@@ -116,22 +115,7 @@ object VoicePipelinePolicy {
         fun isCoolingDown(engineKey: String): Boolean =
             (input.sessionEngineFailures[engineKey] ?: 0) >= MAX_RECENT_FAILURES_BEFORE_SKIP
 
-        val streamingSpec = input.installedModels.streamingModel?.takeIf {
-            !isCoolingDown(ENGINE_KEY_SHERPA_STREAMING) &&
-                it.kind == LocalModelKind.SHERPA_STREAMING &&
-                modelSupportsSessionLanguage(it, input.activeLocale, input.multilingualCodeSwitching)
-        }
-        val moonshineEligibility = evaluateMoonshineEligibility(
-            spec = input.installedModels.moonshineModel,
-            modelDir = input.installedModels.moonshineModelDir,
-            activeLocale = input.activeLocale,
-            isCoolingDown = isCoolingDown(ENGINE_KEY_MOONSHINE_STREAMING),
-            runtimeInfo = input.moonshineRuntimeInfo
-        )
-        val moonshineSpec = if (moonshineEligibility == null) input.installedModels.moonshineModel else null
-        if (input.installedModels.moonshineModel != null && moonshineEligibility != null) {
-            reasons += "moonshine_skipped:$moonshineEligibility"
-        }
+        val streamingSpec: LocalModelSpec? = null
         val offlineSpeechSpec = input.installedModels.offlineSpeechModel?.takeIf {
             !isCoolingDown(ENGINE_KEY_LOCAL_OFFLINE) &&
                 modelSupportsSessionLanguage(it, input.activeLocale, input.multilingualCodeSwitching)
@@ -166,8 +150,6 @@ object VoicePipelinePolicy {
         // 4) Pass 1 Preview Engine selection
         val previewEngine: VoicePreviewEngine = when {
             directAudioEnabled -> VoicePreviewEngine.NONE
-            streamingSpec != null -> VoicePreviewEngine.SHERPA_STREAMING
-            moonshineSpec != null -> VoicePreviewEngine.MOONSHINE_STREAMING
             offlineSpeechSpec != null && !input.isPowerSaveMode && !lowRam -> VoicePreviewEngine.INCREMENTAL_LOCAL_STT
             !cloudAudioAllowed && androidOnDeviceReady -> VoicePreviewEngine.ANDROID_ON_DEVICE
             input.sttPipelineMode == SttPipelineMode.TURBO_FREE_CASCADE &&
@@ -358,7 +340,6 @@ object VoicePipelinePolicy {
             preferredStreamingModelId = streamingSpec?.id,
             preferredFinalLocalModelId = offlineSpeechSpec?.id,
             preferredAudioLlmModelId = audioLlmSpec?.id,
-            preferredMoonshineModelId = moonshineSpec?.id,
             preferredCloudAudioProvider = effectiveCloudAudioProvider.takeIf { cloudAudioAllowed },
             preferredCloudAudioModel = effectiveCloudAudioModel.takeIf { cloudAudioAllowed },
             preferredCloudCleanupProvider = cloudCleanupProvider.takeIf { cloudCleanupAllowed },
@@ -424,37 +405,6 @@ object VoicePipelinePolicy {
                 input.fallbackCloudAudioModel.trim()
             else -> AiModelCatalog.defaultAudioModelFor(provider)
         }
-    }
-
-    /**
-     * Returns `null` when [spec] is eligible for Moonshine two-pass selection, or a concise
-     * fail-closed skip reason otherwise. Checks cooldown, catalogued locale routing, runtime
-     * layout compatibility, and strict [com.tapwing.keyboard.ai.DownloadIntegrityVerifier]
-     * verification via [LocalInferenceEngine.verifyMoonshineModel].
-     */
-    internal fun evaluateMoonshineEligibility(
-        spec: LocalModelCatalog.MoonshineModelSpec?,
-        modelDir: File?,
-        activeLocale: String,
-        isCoolingDown: Boolean,
-        runtimeInfo: MoonshineOnnxEngine.MoonshineRuntimeInfo? = null
-    ): String? {
-        spec ?: return "not_installed"
-        if (isCoolingDown) return "cooling_down"
-        if (modelDir == null) return "missing_dir"
-        if (LocalModelCatalog.moonshineModelsForLocale(activeLocale).isEmpty() || !spec.supportsLocale(activeLocale)) {
-            return "locale_unsupported"
-        }
-        val effectiveRuntime = runtimeInfo ?: MoonshineOnnxEngine.runtimeInfo()
-        val verification = LocalInferenceEngine.verifyMoonshineModel(spec, modelDir, effectiveRuntime)
-        if (verification.isFailure) {
-            return if (verification.exceptionOrNull() is UnsupportedOperationException) {
-                "incompatible"
-            } else {
-                "integrity_failed"
-            }
-        }
-        return null
     }
 
     private fun modelSupportsSessionLanguage(
@@ -546,20 +496,6 @@ object VoicePipelinePolicy {
 }
 
 internal fun LocalModelManager.bestInstalledStreamingModel(
-    locale: String,
-    preferMultilingual: Boolean
-): Pair<LocalModelSpec, File>? {
-    val installed = com.tapwing.keyboard.ai.LocalModelCatalog.sherpaModels
-        .filter { it.kind == LocalModelKind.SHERPA_STREAMING }
-        .mapNotNull { spec ->
-            val path = installedModelFile(spec.id)
-            if (path != null) spec to path else null
-        }
-    if (installed.isEmpty()) return null
-    val base = KeyboardLocales.baseLang(locale)
-    return installed.firstOrNull { (spec, _) ->
-        if (preferMultilingual) spec.supportsMultilingualCodeSwitching && spec.supportsLocale(base)
-        else spec.supportsLocale(base)
-    } ?: installed.firstOrNull { (spec, _) -> spec.supportsLocale(base) }
-        ?: installed.firstOrNull { (spec, _) -> spec.supportsMultilingualCodeSwitching }
-}
+    @Suppress("UNUSED_PARAMETER") locale: String,
+    @Suppress("UNUSED_PARAMETER") preferMultilingual: Boolean
+): Pair<LocalModelSpec, File>? = null

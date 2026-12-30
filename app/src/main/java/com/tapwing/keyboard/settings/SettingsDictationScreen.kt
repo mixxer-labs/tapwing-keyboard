@@ -211,7 +211,7 @@ internal fun VoiceSettingsScreen(
         LocalModelCatalog.speechModels.filter { modelStates[it.id] is ModelInstallState.Installed }
     }
     val installedLlmModels = remember(modelStates) {
-        LocalModelCatalog.llmModels.filter { modelStates[it.id] is ModelInstallState.Installed }
+        LocalModelCatalog.audioLlmModels.filter { modelStates[it.id] is ModelInstallState.Installed }
     }
     var previousInstalledAudioLlmIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     LaunchedEffect(modelStates, prefs.selectedAudioLlmModelId) {
@@ -440,6 +440,11 @@ internal fun VoiceSettingsScreen(
                     bestInstalledSpeechModel = bestInstalled?.first,
                     installedSpeechModels = installedSpeechModels,
                     modelStates = modelStates,
+                    legacyRemovedBytes = remember(modelStates) { modelManager.scanLegacyRemovedModelBytes() },
+                    onCleanupLegacyModels = {
+                        modelManager.cleanupLegacyRemovedModels(requireSuccessorInstalled = false)
+                        modelManager.refreshStatesAsync()
+                    },
                     onSelectModelId = { id -> onUpdatePrefs { it.copy(selectedWhisperModelId = id) } },
                     onDownloadModel = { spec, selectNow ->
                         if (selectNow) onUpdatePrefs { it.copy(selectedWhisperModelId = spec.id) }

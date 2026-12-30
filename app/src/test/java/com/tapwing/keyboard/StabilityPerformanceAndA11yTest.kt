@@ -19,15 +19,15 @@ class StabilityPerformanceAndA11yTest {
     @Test
     fun storagePreflightReservesExtractionHeadroomForSherpaArchives() {
         val sherpa = LocalModelCatalog.recommendedSherpa()
-        val gguf = LocalModelCatalog.recommendedLlm()
+        val gemma = LocalModelCatalog.recommendedAudioLlm()
 
         val sherpaRequiredMb = LocalModelManager.requiredSpaceMbFor(sherpa)
-        val ggufRequiredMb = LocalModelManager.requiredSpaceMbFor(gguf)
+        val gemmaRequiredMb = LocalModelManager.requiredSpaceMbFor(gemma)
 
-        // Archives need ~2.8x space for download + tar.bz2 extraction; GGUF needs ~1.15x
+        // Archives need ~2.8x space for download + tar.bz2 extraction; single-file LiteRT-LM needs ~1.15x
         assertTrue(sherpaRequiredMb >= (sherpa.approxSizeMb * 2L))
-        assertTrue(ggufRequiredMb >= gguf.approxSizeMb)
-        assertTrue(ggufRequiredMb < gguf.approxSizeMb * 2L)
+        assertTrue(gemmaRequiredMb >= gemma.approxSizeMb)
+        assertTrue(gemmaRequiredMb < gemma.approxSizeMb * 2L)
 
         // Reject when disk has less than required bytes; allow when generous headroom exists
         assertFalse(LocalModelManager.hasEnoughStorageForDownload(100_000_000L, sherpa))

@@ -361,5 +361,5 @@ internal object OnboardingFlow {
             models = LocalModelCatalog.speechModels,
             totalRamGb = totalRamGb,
             languageCode = locale
-        ) ?: LocalModelCatalog.recommendedWhisper()
+        ) ?: LocalModelCatalog.recommendedSherpa()
 }

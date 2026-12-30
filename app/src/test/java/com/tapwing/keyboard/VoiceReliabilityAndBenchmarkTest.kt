@@ -149,8 +149,8 @@ class VoiceReliabilityAndBenchmarkTest {
         assertEquals(CloudSpeechProvider.GROQ, CloudSpeechProvider.from(AiProviderType.GROQ_API, ""))
         assertEquals(CloudSpeechProvider.GEMINI, CloudSpeechProvider.from(AiProviderType.GEMINI_API, ""))
         assertTrue(LocalModelCatalog.speechModels.all { it.kind.isSpeechModel })
-        assertTrue(LocalModelCatalog.llmModels.isNotEmpty())
-        assertTrue(LocalModelCatalog.llmModels.all { it.kind.isLlm })
+        assertEquals(2, LocalModelCatalog.speechModels.size)
+        assertEquals(1, LocalModelCatalog.audioLlmModels.size)
 
         assertTrue(WritingToolsEngine.shouldSkipCloudPolish("Hallo wie geht es", "Hallo wie geht es?"))
         assertTrue(WritingToolsEngine.shouldSkipCloudPolish("Ok bin gleich da", "Ok bin gleich da."))
@@ -166,22 +166,18 @@ class VoiceReliabilityAndBenchmarkTest {
     }
 
     @Test
-    fun sherpaEndpointPreviewDoesNotDuplicateCommittedSegmentAndCanaryUsesActiveLocale() {
+    fun sherpaEndpointPreviewDoesNotDuplicateCommittedSegment() {
         val committed = StringBuilder()
-        val partial = SherpaOnnxEngine.applyEndpointPreview(committed, "Hallo Welt", wasEndpoint = false)
+        val partial = com.tapwing.keyboard.ai.applyEndpointPreviewImpl(committed, "Hallo Welt", wasEndpoint = false)
         assertEquals("Hallo Welt", partial)
         assertEquals("", committed.toString())
 
-        val atEndpoint = SherpaOnnxEngine.applyEndpointPreview(committed, "Hallo Welt", wasEndpoint = true)
+        val atEndpoint = com.tapwing.keyboard.ai.applyEndpointPreviewImpl(committed, "Hallo Welt", wasEndpoint = true)
         assertEquals("Hallo Welt", atEndpoint)
         assertEquals("Hallo Welt", committed.toString())
 
-        val nextPartial = SherpaOnnxEngine.applyEndpointPreview(committed, "wie gehts", wasEndpoint = false)
+        val nextPartial = com.tapwing.keyboard.ai.applyEndpointPreviewImpl(committed, "wie gehts", wasEndpoint = false)
         assertEquals("Hallo Welt wie gehts", nextPartial)
-
-        assertEquals("en", SherpaOnnxEngine.resolveCanaryLanguage(null, defaultLanguage = "en"))
-        assertEquals("fr", SherpaOnnxEngine.resolveCanaryLanguage("fr-FR", defaultLanguage = "de"))
-        assertEquals("en", SherpaOnnxEngine.resolveCanaryLanguage("tr-TR", defaultLanguage = "de"))
     }
 
     @Test

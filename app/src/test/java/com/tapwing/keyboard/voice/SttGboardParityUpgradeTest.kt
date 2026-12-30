@@ -3,7 +3,6 @@
 package com.tapwing.keyboard.voice
 
 import com.tapwing.keyboard.ai.LocalAudioLlmEngine
-import com.tapwing.keyboard.ai.LocalLlmEngine
 import com.tapwing.keyboard.ai.LocalModelCatalog
 import com.tapwing.keyboard.ai.LocalModelKind
 import com.tapwing.keyboard.ai.SherpaOnnxEngine
@@ -57,7 +56,7 @@ class SttGboardParityUpgradeTest {
     @Test
     fun sherpaBeamHotwordCacheKeyMatchesWarmupAndInference() {
         val spec = LocalModelCatalog.sherpaModels.first {
-            it.kind == LocalModelKind.SHERPA_STREAMING || it.kind == LocalModelKind.SHERPA_TRANSDUCER
+            it.kind == LocalModelKind.SHERPA_TRANSDUCER
         }
         assertEquals("${spec.id}:beam", SherpaOnnxEngine.cacheKeyFor(spec, "de", useBeamHotwords = true))
         assertEquals(spec.id, SherpaOnnxEngine.cacheKeyFor(spec, "de", useBeamHotwords = false))
@@ -137,13 +136,12 @@ class SttGboardParityUpgradeTest {
     }
 
     @Test
-    fun audioLlmCleanOutputStripsAssistantPreambleAndLocalLlmScalesTokenBudget() {
+    fun audioLlmCleanOutputStripsAssistantPreambleAndClampsContextBudget() {
         val stripped = LocalAudioLlmEngine.cleanOutput("Here is the cleaned transcript:\n\"Wir treffen uns morgen um 10 Uhr.\"")
         assertEquals("Wir treffen uns morgen um 10 Uhr.", stripped)
 
-        val longText = "Das ist ein langer Beispielsatz für die lokale Sprachbereinigung. ".repeat(40)
-        val tokens = LocalLlmEngine.computeMaxTokens(longText, WritingAction.VOICE_CLEANUP)
-        assertTrue("Expected expanded token budget > 512 for long dictation, got $tokens", tokens > 512)
-        assertTrue("Expected token budget capped <= 1280, got $tokens", tokens <= 1280)
+        val longText = "Das ist ein langer Beispielsatz für die lokale Sprachbereinigung. ".repeat(400)
+        val clamped = LocalAudioLlmEngine.clampTextForContextBudget(longText, systemPromptLength = 300)
+        assertTrue("Expected oversized text to be clamped", clamped.length < longText.length)
     }
 }

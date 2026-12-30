@@ -67,9 +67,7 @@ internal suspend fun LocalModelManager.downloadAndInstallSingleFile(spec: LocalM
             updateState(spec.id, ModelInstallState.Error(msg))
             return
         }
-        if (spec.kind.isLlm) {
-            LocalLlmEngine.unloadIfModelBlocking(target.absolutePath)
-        } else if (spec.kind.isAudioLlm) {
+        if (spec.kind.isAudioLlm) {
             LocalAudioLlmEngine.unloadIfModelBlocking(target.absolutePath)
         } else {
             LocalInferenceEngine.unloadIfModelBlocking(target.absolutePath)
@@ -252,17 +250,11 @@ internal suspend fun LocalModelManager.importModelFromUriImpl(spec: LocalModelSp
 
         if (!part.isFile || part.length() <= LocalModelManager.MIN_VALID_MODEL_BYTES || !LocalModelManager.hasValidModelHeader(part, spec.kind)) {
             part.delete()
-            val errMsg = when {
-                spec.kind.isLlm -> "Selected file is not a valid GGUF language model"
-                spec.kind.isAudioLlm -> "Selected file is not a valid LiteRT-LM audio model"
-                else -> "Selected file is not a valid Whisper speech model"
-            }
+            val errMsg = "Selected file is not a valid LiteRT-LM model"
             updateState(spec.id, ModelInstallState.Error(errMsg))
             return@withContext false
         }
-        if (spec.kind.isLlm) {
-            LocalLlmEngine.unloadIfModelBlocking(target.absolutePath)
-        } else if (spec.kind.isAudioLlm) {
+        if (spec.kind.isAudioLlm) {
             LocalAudioLlmEngine.unloadIfModelBlocking(target.absolutePath)
         } else {
             LocalInferenceEngine.unloadIfModelBlocking(target.absolutePath)

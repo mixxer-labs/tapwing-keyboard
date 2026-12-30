@@ -9,9 +9,23 @@ import org.junit.Test
 
 class AudioLlmBackendSelectorTest {
 
+    private fun fallbackSelector() = AudioLlmBackendSelector(
+        preferredOrder = listOf(AudioLlmBackend.NPU, AudioLlmBackend.GPU, AudioLlmBackend.CPU)
+    )
+
+    @Test
+    fun defaultSelectorUsesCpuOnlyToAvoidDeviceInitDeadlocks() {
+        val selector = AudioLlmBackendSelector()
+        val tried = mutableListOf<AudioLlmBackend>()
+        val used = selector.selectAndLoad("model.litertlm") { tried += it }
+        assertEquals(AudioLlmBackend.CPU, used)
+        assertEquals(listOf(AudioLlmBackend.CPU), tried)
+        assertTrue(selector.failedBackends("model.litertlm").isEmpty())
+    }
+
     @Test
     fun npuIsUsedWhenAvailableAndNoFallbackIsTried() {
-        val selector = AudioLlmBackendSelector()
+        val selector = fallbackSelector()
         val tried = mutableListOf<AudioLlmBackend>()
         val used = selector.selectAndLoad("model.litertlm") { tried += it }
         assertEquals(AudioLlmBackend.NPU, used)
@@ -21,7 +35,7 @@ class AudioLlmBackendSelectorTest {
 
     @Test
     fun npuFailureFallsBackToGpuAndIsCachedForTheSession() {
-        val selector = AudioLlmBackendSelector()
+        val selector = fallbackSelector()
         val firstTried = mutableListOf<AudioLlmBackend>()
         val used = selector.selectAndLoad("model.litertlm") { backend ->
             firstTried += backend
@@ -40,7 +54,7 @@ class AudioLlmBackendSelectorTest {
 
     @Test
     fun npuAndGpuFailureFallsBackToCpu() {
-        val selector = AudioLlmBackendSelector()
+        val selector = fallbackSelector()
         val tried = mutableListOf<AudioLlmBackend>()
         val used = selector.selectAndLoad("model.litertlm") { backend ->
             tried += backend
@@ -70,7 +84,7 @@ class AudioLlmBackendSelectorTest {
 
     @Test
     fun failureCacheIsPerModelAndResettable() {
-        val selector = AudioLlmBackendSelector()
+        val selector = fallbackSelector()
         selector.selectAndLoad("a.litertlm") { backend ->
             if (backend == AudioLlmBackend.NPU) error("no NPU")
         }

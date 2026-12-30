@@ -9,7 +9,7 @@ import com.tapwing.keyboard.ai.CleanupPromptBuilder
 import com.tapwing.keyboard.ai.CloudConsent
 import com.tapwing.keyboard.ai.CloudProviderPolicy
 import com.tapwing.keyboard.ai.GeminiNanoClient
-import com.tapwing.keyboard.ai.LocalLlmEngine
+import com.tapwing.keyboard.ai.LocalAudioLlmEngine
 import com.tapwing.keyboard.ai.LocalModelManager
 import com.tapwing.keyboard.ai.NanoAvailability
 import com.tapwing.keyboard.ai.ConnectionPreWarmer
@@ -85,14 +85,7 @@ internal fun VoiceSessionCoordinator.resolveSpeechTranslationPlanImpl(
     }
     val hasCloudKey = CloudProviderPolicy.isCloudProvider(cloudProvider) &&
         SecureKeyStorage.isValidApiKey(cachedCloudKey.orEmpty())
-    val installedWhisper = if (forWavAudio) {
-        modelManager.firstInstalledModel(
-            kind = com.tapwing.keyboard.ai.LocalModelKind.WHISPER_STT,
-            preferredId = prefs.selectedWhisperModelId
-        ) != null
-    } else {
-        false
-    }
+    val installedWhisper = false
     val hasInstalledAnyLocalAsr = installedWhisper || modelManager.bestInstalledSpeechModel(
         preferredId = prefs.selectedWhisperModelId,
         locale = sourceLanguage.ifBlank { prefs.activeLocale },
@@ -130,7 +123,7 @@ internal fun VoiceSessionCoordinator.resolveSpeechTranslationPlanImpl(
 /**
  * Translates an already-transcribed speech utterance using local-first routing (Issue #351).
  * Uses only `GeminiNanoClient.runPrompt(...)` (foss-compatible; Play handles BUSY/quota
- * instant fallback inside `GeminiNanoClient`), `LocalLlmEngine.translateText(...)`, and
+ * instant fallback inside `GeminiNanoClient`), `LocalAudioLlmEngine.translateText(...)`, and
  * cloud translation strictly gated by explicit per-provider [CloudConsent].
  */
 
@@ -188,7 +181,7 @@ internal suspend fun VoiceSessionCoordinator.translateSpeechTranscriptImpl(
         onPassthrough = { Result.success(cleanInput) },
         onMlKitGenAi = onMlKitGenAi,
         onGeminiNano = {
-            val prompt = LocalLlmEngine.buildTranslationSystemPrompt(
+            val prompt = LocalAudioLlmEngine.buildTranslationSystemPrompt(
                 sourceLanguage = sourceLanguage,
                 targetLanguage = targetLanguage,
                 customVocabulary = customVocab
@@ -198,9 +191,9 @@ internal suspend fun VoiceSessionCoordinator.translateSpeechTranscriptImpl(
             GeminiNanoClient.runPrompt(prompt).map(CleanupPromptBuilder::sanitizeModelOutput)
         },
         onLocalLlm = {
-            val installed = modelManager.bestInstalledLlmModel(prefs.selectedLlmModelId)
-                ?: return@execute Result.failure(IllegalStateException("No local LLM installed"))
-            LocalLlmEngine.translateText(
+            val installed = modelManager.bestInstalledAudioLlmModel(prefs.selectedLlmModelId)
+                ?: return@execute Result.failure(IllegalStateException("No local model installed"))
+            LocalAudioLlmEngine.translateText(
                 text = cleanInput,
                 sourceLanguage = sourceLanguage,
                 targetLanguage = targetLanguage,

@@ -140,21 +140,12 @@ class LocalModelManager(
     fun modelFileFor(spec: LocalModelSpec): File {
         return when {
             spec.kind.isSherpa -> sherpaModelDirFor(spec)
-            spec.kind.isLlm -> {
-                val dir = File(modelsRoot, "llm")
-                if (!dir.exists()) dir.mkdirs()
-                File(dir, spec.fileName)
-            }
             spec.kind.isAudioLlm -> {
                 val dir = File(modelsRoot, "audio_llm")
                 if (!dir.exists()) dir.mkdirs()
                 File(dir, spec.fileName)
             }
-            else -> {
-                val dir = File(modelsRoot, "whisper")
-                if (!dir.exists()) dir.mkdirs()
-                File(dir, spec.fileName)
-            }
+            else -> sherpaModelDirFor(spec)
         }
     }
 
@@ -210,21 +201,14 @@ class LocalModelManager(
     }
 
     /**
-     * Picks the best installed on-device GGUF LLM for local writing aid & dictation cleanup.
+     * Picks the best installed on-device AI model for local writing aid & translation
+     * (Gemma 4 E2B LiteRT-LM is the single local model after removing Llamatik GGUF).
      */
-    fun bestInstalledLlmModel(preferredId: String): Pair<LocalModelSpec, File>? {
-        val preferred = LocalModelCatalog.findById(preferredId)?.takeIf { it.kind.isLlm }
-        if (preferred != null) {
-            installedModelFile(preferred.id)?.let { return preferred to it }
-        }
-        for (spec in LocalModelCatalog.llmModels) {
-            installedModelFile(spec.id)?.let { return spec to it }
-        }
-        return null
-    }
+    fun bestInstalledLlmModel(preferredId: String): Pair<LocalModelSpec, File>? =
+        bestInstalledAudioLlmModel(preferredId)
 
     /**
-     * Picks the best installed on-device LiteRT-LM Audio-LLM (e.g. Gemma 4 E2B / E4B).
+     * Picks the best installed on-device LiteRT-LM model (Gemma 4 E2B).
      */
     fun bestInstalledAudioLlmModel(preferredId: String): Pair<LocalModelSpec, File>? {
         val preferred = LocalModelCatalog.findById(preferredId)?.takeIf { it.kind.isAudioLlm }
@@ -235,6 +219,61 @@ class LocalModelManager(
             installedModelFile(spec.id)?.let { return spec to it }
         }
         return null
+    }
+
+    /**
+     * Scans retired model files left from earlier Tapwing versions (`whisper/`, `llm/`,
+     * removed `sherpa/` dirs, `gemma-4-E4B-it.litertlm`) without deleting them.
+     */
+    fun scanLegacyRemovedModelBytes(): Long {
+        if (!isUserUnlocked()) return 0L
+        return legacyRemovedEntries(requireSuccessorInstalled = false).sumOf { f ->
+            if (f.isDirectory) directorySizeBytes(f) else f.length()
+        }
+    }
+
+    /**
+     * Deletes retired model files left from earlier Tapwing versions. When
+     * [requireSuccessorInstalled] is true, each legacy category is removed only once a
+     * matching supported successor model is verified installed.
+     */
+    fun cleanupLegacyRemovedModels(requireSuccessorInstalled: Boolean = true): Long {
+        if (!isUserUnlocked()) return 0L
+        var freed = 0L
+        for (entry in legacyRemovedEntries(requireSuccessorInstalled = requireSuccessorInstalled)) {
+            val size = if (entry.isDirectory) directorySizeBytes(entry) else entry.length()
+            val deleted = if (entry.isDirectory) entry.deleteRecursively() else entry.delete()
+            if (deleted) freed += size
+        }
+        return freed
+    }
+
+    private fun legacyRemovedEntries(requireSuccessorInstalled: Boolean): List<File> {
+        if (!modelsRoot.isDirectory) return emptyList()
+        val hasSpeechSuccessor = LocalModelCatalog.speechModels.any { installedModelFile(it.id) != null }
+        val hasAudioLlmSuccessor = LocalModelCatalog.audioLlmModels.any { installedModelFile(it.id) != null }
+        val activeSherpaIds = LocalModelCatalog.sherpaModels.map { it.id }.toSet()
+        val activeAudioLlmFiles = LocalModelCatalog.audioLlmModels.map { it.fileName }.toSet()
+        val out = ArrayList<File>()
+        if (!requireSuccessorInstalled || hasSpeechSuccessor) {
+            File(modelsRoot, "whisper").takeIf { it.isDirectory }?.listFiles()?.forEach { out.add(it) }
+            File(modelsRoot, "sherpa").takeIf { it.isDirectory }?.listFiles()?.forEach { child ->
+                val isActive = child.isDirectory && child.name in activeSherpaIds
+                val isActiveTemp = child.name.substringBefore(".tar.bz2") in activeSherpaIds ||
+                    child.name.removeSuffix(".tmp") in activeSherpaIds
+                if (!isActive && !isActiveTemp) out.add(child)
+            }
+        }
+        if (!requireSuccessorInstalled || hasAudioLlmSuccessor) {
+            File(modelsRoot, "llm").takeIf { it.isDirectory }?.listFiles()?.forEach { out.add(it) }
+            File(modelsRoot, "audio_llm").takeIf { it.isDirectory }?.listFiles()?.forEach { child ->
+                val isActive = child.name in activeAudioLlmFiles ||
+                    activeAudioLlmFiles.any { child.name.startsWith("$it.part") } ||
+                    child.name == ".cache"
+                if (!isActive) out.add(child)
+            }
+        }
+        return out
     }
 
     fun firstInstalledModel(kind: LocalModelKind, preferredId: String): Pair<LocalModelSpec, File>? {
@@ -326,9 +365,7 @@ class LocalModelManager(
             if (dir.exists()) dir.deleteRecursively()
         } else {
             val target = modelFileFor(spec)
-            if (spec.kind.isLlm) {
-                LocalLlmEngine.unloadIfModelBlocking(target.absolutePath)
-            } else if (spec.kind.isAudioLlm) {
+            if (spec.kind.isAudioLlm) {
                 LocalAudioLlmEngine.unloadIfModelBlocking(target.absolutePath)
             } else {
                 LocalInferenceEngine.unloadIfModelBlocking(target.absolutePath)

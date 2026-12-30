@@ -31,11 +31,6 @@
 -dontwarn com.google.android.gms.**
 -dontwarn com.google.ai.edge.litertlm.**
 
-# Keep Llamatik native JNI bridges (Whisper & Llama)
--keep class com.llamatik.library.** { *; }
--keepclassmembers class com.llamatik.library.platform.GenStream { *; }
--dontwarn com.llamatik.library.**
-
 # Keep Sherpa-ONNX JNI & Kotlin config classes
 -keep class com.k2fsa.sherpa.onnx.** { *; }
 -dontwarn com.k2fsa.sherpa.onnx.**

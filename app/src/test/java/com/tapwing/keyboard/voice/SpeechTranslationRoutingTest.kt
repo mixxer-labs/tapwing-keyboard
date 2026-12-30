@@ -3,7 +3,7 @@
 package com.tapwing.keyboard.voice
 
 import com.tapwing.keyboard.ai.LocalInferenceEngine
-import com.tapwing.keyboard.ai.LocalLlmEngine
+import com.tapwing.keyboard.ai.LocalAudioLlmEngine
 import com.tapwing.keyboard.ai.LocalModelCatalog
 import com.tapwing.keyboard.ai.LocalSpeechTranslationCapability
 import com.tapwing.keyboard.data.AiProviderType
@@ -528,32 +528,27 @@ class SpeechTranslationRoutingTest {
     }
 
     @Test
-    fun localInferenceCapabilityDetectsWhisperDirectEnglishOnly() {
-        val whisper = LocalModelCatalog.recommendedWhisper()
-        val canary = requireNotNull(LocalModelCatalog.findById("sherpa-canary-180m-flash-int8"))
-        val llm = LocalModelCatalog.llmModels.first()
+    fun localInferenceCapabilityUsesAsrPlusTextTranslationForSherpa() {
+        val parakeet = LocalModelCatalog.recommendedSherpa()
+        val gemma = LocalModelCatalog.audioLlmModels.first()
 
         assertEquals(
-            LocalSpeechTranslationCapability.WHISPER_TO_ENGLISH,
-            LocalInferenceEngine.resolveTranslationCapability(whisper, "en-US")
+            LocalSpeechTranslationCapability.ASR_PLUS_TEXT_TRANSLATION,
+            LocalInferenceEngine.resolveTranslationCapability(parakeet, "en-US")
         )
         assertEquals(
             LocalSpeechTranslationCapability.ASR_PLUS_TEXT_TRANSLATION,
-            LocalInferenceEngine.resolveTranslationCapability(whisper, "fr")
-        )
-        assertEquals(
-            LocalSpeechTranslationCapability.ASR_PLUS_TEXT_TRANSLATION,
-            LocalInferenceEngine.resolveTranslationCapability(canary, "en")
+            LocalInferenceEngine.resolveTranslationCapability(parakeet, "fr")
         )
         assertEquals(
             LocalSpeechTranslationCapability.NONE,
-            LocalInferenceEngine.resolveTranslationCapability(llm, "en")
+            LocalInferenceEngine.resolveTranslationCapability(gemma, "en")
         )
     }
 
     @Test
     fun localLlmTranslationPromptWrapsSpeechAndGuardsVocab() {
-        val prompt = LocalLlmEngine.buildTranslationSystemPrompt(
+        val prompt = LocalAudioLlmEngine.buildTranslationSystemPrompt(
             sourceLanguage = "de",
             targetLanguage = "en-US",
             customVocabulary = setOf("Tapwing", "Linz")
@@ -564,7 +559,7 @@ class SpeechTranslationRoutingTest {
         assertTrue(prompt.contains("Tapwing"))
         assertTrue(prompt.contains("Linz"))
 
-        val noVocabPrompt = LocalLlmEngine.buildTranslationSystemPrompt("de", "fr")
+        val noVocabPrompt = LocalAudioLlmEngine.buildTranslationSystemPrompt("de", "fr")
         assertFalse(noVocabPrompt.contains("Personal dictionary"))
     }
 

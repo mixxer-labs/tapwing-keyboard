@@ -43,8 +43,8 @@ internal object IsolatedAiLifecyclePolicy {
 /**
  * Non-exported bound service running in the dedicated `:ai` OS process.
  *
- * Executes heavy native inference (Llamatik GGUF, LiteRT-LM Audio-LLM, and
- * Sherpa-ONNX / Whisper models) isolated from [com.tapwing.keyboard.ime.TapwingInputMethodService]
+ * Executes heavy native inference (LiteRT-LM Gemma 4 E2B and Sherpa-ONNX offline models)
+ * isolated from [com.tapwing.keyboard.ime.TapwingInputMethodService]
  * so out-of-memory kills by Android's lmkd cannot crash the keyboard.
  *
  * Lifecycle invariants:
@@ -168,7 +168,7 @@ class IsolatedAiService : Service() {
             val action = WritingAction.entries.firstOrNull { it.name == actionName }
                 ?: throw IllegalArgumentException("Unknown writing action: ${actionName.orEmpty()}")
             val spec = resolveModelSpec(modelId)
-            require(spec.kind.isLlm) { "Model ${spec.id} is not a local LLM model" }
+            require(spec.kind.isAudioLlm) { "Model ${spec.id} is not a local LiteRT-LM model" }
             val modelFile = resolveModelFile(modelPath)
             val vocab = customVocabulary?.filterNotNull()?.toSet().orEmpty()
             val dialect = DialectProfile.entries.firstOrNull { it.name == dialectProfileName }
@@ -177,7 +177,7 @@ class IsolatedAiService : Service() {
                 ?: VoiceDictationMode.NATURAL_CLEANUP
             val category = DictationFieldCategory.entries.firstOrNull { it.name == fieldCategoryName }
                 ?: DictationFieldCategory.GENERAL
-            LocalLlmEngine.processText(
+            LocalAudioLlmEngine.processText(
                 text = safeText,
                 action = action,
                 locale = locale.orEmpty(),
@@ -198,7 +198,6 @@ class IsolatedAiService : Service() {
             if (target.isEmpty()) return
             LocalInferenceEngine.unloadIfModel(target)
             SherpaOnnxEngine.unloadIfModel(target)
-            LocalLlmEngine.unloadIfModel(target)
             serviceScope.launch {
                 LocalAudioLlmEngine.unloadIfModelBlocking(target)
             }

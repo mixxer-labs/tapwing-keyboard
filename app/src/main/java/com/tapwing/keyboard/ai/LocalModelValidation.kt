@@ -23,8 +23,8 @@ sealed interface ModelInstallState {
 }
 
 /**
- * Downloads, extracts, imports, validates, and deletes on-device speech and LLM models
- * (Sherpa-ONNX directory packages, Whisper .bin files, and GGUF language models) inside app-private noBackupFilesDir.
+ * Downloads, extracts, imports, validates, and deletes on-device speech and Audio-LLM models
+ * (Sherpa-ONNX directory packages and LiteRT-LM Gemma 4 E2B) inside app-private noBackupFilesDir.
  */
 
 internal fun isHttpsUrlImpl(raw: String): Boolean = runCatching {
@@ -74,12 +74,8 @@ internal fun hasValidModelHeaderImpl(file: File, kind: LocalModelKind): Boolean 
         }
         val s = String(hdr, Charsets.US_ASCII)
         when (kind) {
-            LocalModelKind.WHISPER_STT -> s in setOf("lmgg", "ggml", "fmgg", "ggmf", "tjgg", "ggjt", "GGUF")
-            LocalModelKind.LOCAL_LLM -> s == "GGUF"
             LocalModelKind.LOCAL_AUDIO_LLM -> s == "LITE"
-            LocalModelKind.SHERPA_STREAMING,
-            LocalModelKind.SHERPA_TRANSDUCER,
-            LocalModelKind.SHERPA_CANARY -> false
+            LocalModelKind.SHERPA_TRANSDUCER -> false
         }
     }.getOrDefault(false)
 }
@@ -148,11 +144,6 @@ internal fun selectBestInstalledSpeechSpecImpl(
             return preferred
         }
         LocalModelCatalog.sherpaModels.firstOrNull { spec ->
-            (!requireRamFit || fitsRam(spec)) &&
-                spec.supportsLocale(normalizedLocale) &&
-                isInstalled(spec.id)
-        }?.let { return it }
-        LocalModelCatalog.whisperModels.firstOrNull { spec ->
             (!requireRamFit || fitsRam(spec)) &&
                 spec.supportsLocale(normalizedLocale) &&
                 isInstalled(spec.id)

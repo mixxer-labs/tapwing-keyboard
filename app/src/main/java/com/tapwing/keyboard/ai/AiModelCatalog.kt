@@ -120,7 +120,7 @@ object AiModelCatalog {
     fun defaultTextModelFor(provider: AiProviderType): String = when (provider) {
         AiProviderType.GEMINI_API -> "gemini-3.8-flash"
         AiProviderType.GROQ_API -> "openai/gpt-oss-20b"
-        AiProviderType.LOCAL_LLM -> LocalModelCatalog.recommendedLlm().id
+        AiProviderType.LOCAL_LLM -> LocalModelCatalog.recommendedAudioLlm().id
         AiProviderType.GEMINI_NANO, AiProviderType.LOCAL_RULES -> ""
     }
 

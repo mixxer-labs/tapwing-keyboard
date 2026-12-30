@@ -4,7 +4,6 @@ package com.tapwing.keyboard.voice
 
 import com.tapwing.keyboard.ai.LocalModelCatalog
 import com.tapwing.keyboard.ai.LocalModelSpec
-import com.tapwing.keyboard.ai.MoonshineOnnxEngine
 import com.tapwing.keyboard.data.AiProviderType
 import com.tapwing.keyboard.data.VoiceDictationMode
 import com.tapwing.keyboard.data.VoiceEngineMode
@@ -107,7 +106,6 @@ data class VoiceSessionPlan(
     val preferredStreamingModelId: String? = null,
     val preferredFinalLocalModelId: String? = null,
     val preferredAudioLlmModelId: String? = null,
-    val preferredMoonshineModelId: String? = null,
     val preferredCloudAudioProvider: AiProviderType? = null,
     val preferredCloudAudioModel: String? = null,
     val preferredCloudCleanupProvider: AiProviderType? = null,
@@ -123,9 +121,7 @@ data class InstalledVoiceModels(
     val streamingModel: LocalModelSpec? = null,
     val offlineSpeechModel: LocalModelSpec? = null,
     val localLlmModel: LocalModelSpec? = null,
-    val audioLlmModel: LocalModelSpec? = null,
-    val moonshineModel: LocalModelCatalog.MoonshineModelSpec? = null,
-    val moonshineModelDir: File? = null
+    val audioLlmModel: LocalModelSpec? = null
 )
 
 data class VoicePolicyInput(
@@ -166,8 +162,7 @@ data class VoicePolicyInput(
     val cleanupProvider: AiProviderType = AiProviderType.LOCAL_RULES,
     val cleanupModel: String = "",
     val hasCleanupCloudKey: Boolean = false,
-    val sessionEngineFailures: Map<String, Int> = emptyMap(),
-    val moonshineRuntimeInfo: MoonshineOnnxEngine.MoonshineRuntimeInfo? = null
+    val sessionEngineFailures: Map<String, Int> = emptyMap()
 )
 
 /**

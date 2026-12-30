@@ -226,7 +226,7 @@ class SttAndAiPolicyEdgesTest {
         assertEquals("openai/gpt-oss-20b", AiModelCatalog.defaultTextModelFor(AiProviderType.GROQ_API))
         assertEquals("", AiModelCatalog.defaultTextModelFor(AiProviderType.GEMINI_NANO))
         assertEquals("", AiModelCatalog.defaultTextModelFor(AiProviderType.LOCAL_RULES))
-        assertEquals(LocalModelCatalog.recommendedLlm().id, AiModelCatalog.defaultTextModelFor(AiProviderType.LOCAL_LLM))
+        assertEquals(LocalModelCatalog.recommendedAudioLlm().id, AiModelCatalog.defaultTextModelFor(AiProviderType.LOCAL_LLM))
 
         assertEquals("gemini-3.5-transcribe", AiModelCatalog.defaultAudioModelFor(AiProviderType.GEMINI_API))
         assertEquals("whisper-large-v3-turbo", AiModelCatalog.defaultAudioModelFor(AiProviderType.GROQ_API))
@@ -625,7 +625,7 @@ class SttAndAiPolicyEdgesTest {
         assertFalse(LocalModelManager.isHttpsUrl("http://huggingface.co/model.gguf"))
         assertFalse(LocalModelManager.isHttpsUrl("not a url"))
 
-        val llmSpec = LocalModelCatalog.recommendedLlm()
+        val llmSpec = LocalModelCatalog.recommendedAudioLlm()
         assertTrue(LocalModelManager.requiredSpaceMbFor(llmSpec) >= llmSpec.approxSizeMb + 20L)
         assertFalse(LocalModelManager.hasEnoughStorageForDownload(0L, llmSpec, allowUnknownZeroSpace = false))
         assertTrue(LocalModelManager.hasEnoughStorageForDownload(0L, llmSpec, allowUnknownZeroSpace = true))
@@ -634,15 +634,12 @@ class SttAndAiPolicyEdgesTest {
 
         val gguf = tempFolder.newFile("m.gguf").apply { writeBytes("GGUF0000".toByteArray()) }
         val lite = tempFolder.newFile("m.litertlm").apply { writeBytes("LITE0000".toByteArray()) }
-        val whisper = tempFolder.newFile("m.bin").apply { writeBytes("ggml0000".toByteArray()) }
         val shortFile = tempFolder.newFile("short.bin").apply { writeBytes("GG".toByteArray()) }
 
-        assertTrue(LocalModelManager.hasValidModelHeader(gguf, LocalModelKind.LOCAL_LLM))
-        assertTrue(LocalModelManager.hasValidModelHeader(gguf, LocalModelKind.WHISPER_STT))
         assertTrue(LocalModelManager.hasValidModelHeader(lite, LocalModelKind.LOCAL_AUDIO_LLM))
-        assertTrue(LocalModelManager.hasValidModelHeader(whisper, LocalModelKind.WHISPER_STT))
-        assertFalse(LocalModelManager.hasValidModelHeader(shortFile, LocalModelKind.LOCAL_LLM))
-        assertFalse(LocalModelManager.hasValidModelHeader(gguf, LocalModelKind.SHERPA_STREAMING))
+        assertFalse(LocalModelManager.hasValidModelHeader(gguf, LocalModelKind.LOCAL_AUDIO_LLM))
+        assertFalse(LocalModelManager.hasValidModelHeader(shortFile, LocalModelKind.LOCAL_AUDIO_LLM))
+        assertFalse(LocalModelManager.hasValidModelHeader(gguf, LocalModelKind.SHERPA_TRANSDUCER))
 
         val sherpaSpec = LocalModelCatalog.sherpaModels.first()
         val sherpaDir = tempFolder.newFolder("sherpa-test")

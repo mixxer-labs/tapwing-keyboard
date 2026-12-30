@@ -232,11 +232,7 @@ object DictationDebugHarness {
             val selectedVocab = SttVocabularySelector.selectRelevant(dictTerms, contextText = "")
             val vocabHint = selectedVocab.joinToString(", ").takeIf { it.isNotEmpty() }
             val hotwords = IncrementalWhisper.parseHotwords(vocabHint)
-            val langHint = if (spec.kind == LocalModelKind.SHERPA_CANARY) {
-                KeyboardLocales.baseLang(locale)
-            } else {
-                KeyboardLocales.baseLang(locale).takeIf { !multilingual }
-            }
+            val langHint = KeyboardLocales.baseLang(locale).takeIf { !multilingual }
             val hotwordsTokensBuilt = if (spec.kind.isSherpa && hotwords.isNotEmpty()) {
                 SherpaOnnxEngine.buildHotwordsString(hotwords, File(modelPath, "tokens.txt"))
             } else {

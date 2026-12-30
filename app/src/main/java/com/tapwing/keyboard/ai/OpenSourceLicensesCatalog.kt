@@ -56,12 +56,6 @@ object OpenSourceLicensesCatalog {
             note = "Includes statically linked ONNX Runtime (MIT License, Microsoft Corporation)"
         ),
         OpenSourceNotice(
-            name = "Llamatik & llama.cpp",
-            license = "MIT / Apache-2.0",
-            copyrightOrAuthor = "Llamatik & Georgi Gerganov / llama.cpp contributors",
-            url = "https://github.com/ggerganov/llama.cpp"
-        ),
-        OpenSourceNotice(
             name = "OkHttp & Okio",
             license = "Apache-2.0",
             copyrightOrAuthor = "Square, Inc.",
@@ -85,7 +79,7 @@ object OpenSourceLicensesCatalog {
             license = "Apache-2.0",
             copyrightOrAuthor = "Google LLC / LiteRT Contributors",
             url = "https://github.com/google-ai-edge/LiteRT-LM",
-            note = "On-device multimodal Audio-LLM inference runtime (Gemma 4 E2B / E4B .litertlm); transitive Gson and Guava (Apache-2.0); NPU -> GPU -> CPU backend order, no proprietary vendor NPU binaries in the foss flavor"
+            note = "On-device Gemma 4 E2B inference runtime (.litertlm); transitive Gson and Guava (Apache-2.0); CPU-first backend mode, no proprietary vendor NPU binaries in the foss flavor"
         )
     )
 
@@ -118,26 +112,7 @@ object OpenSourceLicensesCatalog {
     }
 
     /**
-     * Pinned MIT-licensed Moonshine v2 streaming ASR models kept separate from
-     * [downloadableModels] so [LocalModelCatalog.allModels] parity in existing license tests
-     * stays intact until the streaming runner and downloader UI are integrated (#342, #343).
-     */
-    val moonshineModels: List<OpenSourceNotice> by lazy {
-        LocalModelCatalog.moonshineModels.map { spec ->
-            OpenSourceNotice(
-                name = spec.displayName,
-                license = spec.licenseName,
-                copyrightOrAuthor = spec.attributionNotice,
-                url = spec.licenseUrl.ifBlank { spec.repoUrl },
-                note = "${spec.commercialUseNote} Commit: ${spec.commitSha} (${spec.baseDirPath}, ${spec.files.size} files, ${spec.totalSizeBytes} bytes)."
-            )
-        }
-    }
-
-    /**
-     * Pinned MIT-licensed neural VAD models kept separate from [downloadableModels] so
-     * [LocalModelCatalog.allModels] parity in existing license tests stays intact until the
-     * downloader UI and native Sherpa-ONNX VAD session wiring are enabled (#320).
+     * Pinned MIT-licensed neural VAD models kept separate from [downloadableModels].
      */
     val vadModels: List<OpenSourceNotice> by lazy {
         LocalModelCatalog.vadModels.map { spec ->

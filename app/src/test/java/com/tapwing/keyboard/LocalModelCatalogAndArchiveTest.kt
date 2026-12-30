@@ -36,46 +36,45 @@ class LocalModelCatalogAndArchiveTest {
             }
         }
 
-        val kroko = LocalModelCatalog.findById("sherpa-streaming-zipformer-de")!!
-        assertEquals(LocalModelKind.SHERPA_STREAMING, kroko.kind)
-        assertTrue(kroko.supportsStreaming)
-        assertTrue(kroko.supportsLocale("de-AT"))
-        assertFalse(kroko.supportsLocale("en-US"))
+        assertEquals(3, LocalModelCatalog.allModels.size)
+        assertEquals(2, LocalModelCatalog.sherpaModels.size)
+        assertEquals(1, LocalModelCatalog.audioLlmModels.size)
 
         val parakeet = LocalModelCatalog.findById("sherpa-parakeet-ultra-0.6b-int8")!!
+        assertTrue(parakeet.isRecommended)
+        assertEquals(LocalModelKind.SHERPA_TRANSDUCER, parakeet.kind)
+        assertEquals(487_805_035L, parakeet.exactSizeBytes)
+        assertEquals("daf0c8a415d98707b4d0815387d9fce02449725710f7447062578a5dd823d50b", parakeet.sha256)
+        assertTrue("encoder.int8.weights" in parakeet.requiredFiles)
         assertTrue(parakeet.supportsLocale("pl-PL"))
         assertTrue(parakeet.supportsLocale("de-DE"))
+        assertTrue(parakeet.supportsLocale("en-US"))
         assertFalse(parakeet.supportsLocale("ja-JP"))
 
-        val parakeetV3 = LocalModelCatalog.findById("sherpa-parakeet-v3-0.6b-int8")!!
-        assertTrue(parakeetV3.displayName.contains("NVIDIA"))
-        assertTrue(parakeetV3.supportsLocale("de-DE"))
-        assertTrue(parakeetV3.supportsLocale("en-US"))
-        assertTrue(parakeetV3.supportsLocale("pl-PL"))
-        assertFalse(parakeetV3.supportsLocale("ja-JP"))
+        val fastConformer = LocalModelCatalog.findById("sherpa-fastconformer-de-pc-int8")!!
+        assertEquals(LocalModelKind.SHERPA_TRANSDUCER, fastConformer.kind)
+        assertEquals(108_124_747L, fastConformer.exactSizeBytes)
+        assertEquals("73b3cce9f94a19fc04bc54b55abd576b622e3925a84ddd554a95e5984bc11677", fastConformer.sha256)
+        assertTrue(fastConformer.supportsLocale("de-AT"))
+        assertFalse(fastConformer.supportsLocale("en-US"))
 
-        val parakeetV2 = LocalModelCatalog.findById("sherpa-parakeet-v2-en-int8")!!
-        assertTrue(parakeetV2.displayName.contains("NVIDIA"))
-        assertTrue(parakeetV2.supportsLocale("en-US"))
-        assertTrue(parakeetV2.supportsLocale("en-GB"))
-        assertFalse(parakeetV2.supportsLocale("de-DE"))
+        assertEquals(fastConformer.id, LocalModelCatalog.recommendedForLocale("de-DE", multilingual = false, totalRamGb = 4).id)
+        assertEquals(parakeet.id, LocalModelCatalog.recommendedForLocale("de-DE", multilingual = false, totalRamGb = 8).id)
+        assertEquals(parakeet.id, LocalModelCatalog.recommendedForLocale("de-DE", multilingual = true, totalRamGb = 8).id)
 
-        val nemotron = LocalModelCatalog.findById("sherpa-nemotron-3.5-streaming-multilingual-int8")!!
-        assertEquals(LocalModelKind.SHERPA_STREAMING, nemotron.kind)
-        assertTrue(nemotron.supportsStreaming)
-        assertTrue(nemotron.supportsMultilingualCodeSwitching)
-        assertEquals("", nemotron.streamingModelType)
-        assertTrue(nemotron.supportsLocale("de-DE"))
-        assertTrue(nemotron.supportsLocale("en-US"))
-        assertEquals(nemotron.id, LocalModelCatalog.recommendedForLocale("de-DE", multilingual = true).id)
+        val gemma4 = LocalModelCatalog.findById("gemma-4-e2b-it-litertlm")!!
+        assertEquals(LocalModelKind.LOCAL_AUDIO_LLM, gemma4.kind)
+        assertTrue(gemma4.isRecommended)
+        assertEquals(gemma4.id, LocalModelCatalog.recommendedAudioLlm().id)
 
-        assertTrue(LocalModelCatalog.llmModels.size >= 6)
-        assertTrue(LocalModelCatalog.llmModels.all { it.kind.isLlm && it.fileName.endsWith(".gguf") })
-        val recLlm = LocalModelCatalog.recommendedLlm()
-        assertEquals("llm-lfm2.5-1.2b-q4km", recLlm.id)
-        assertTrue(recLlm.isRecommended)
-        assertTrue(LocalModelCatalog.findById("llm-qwen3.5-0.8b-q4km")!!.supportsNoThinkTag)
-        assertTrue(LocalModelCatalog.findById("llm-qwen3.5-4b-q4km")!!.isFlagshipTier)
+        // Retired model migration
+        assertEquals(fastConformer.id, LocalModelCatalog.migrateRemovedModelId("sherpa-streaming-zipformer-de"))
+        assertEquals(parakeet.id, LocalModelCatalog.migrateRemovedModelId("sherpa-parakeet-v3-0.6b-int8", totalRamGb = 8))
+        assertEquals(fastConformer.id, LocalModelCatalog.migrateRemovedModelId("whisper-base-q5_1", totalRamGb = 4))
+        assertEquals(parakeet.id, LocalModelCatalog.migrateRemovedModelId("whisper-base-q5_1", totalRamGb = 8))
+        assertEquals(gemma4.id, LocalModelCatalog.migrateRemovedModelId("llm-lfm2.5-1.2b-q4km"))
+        assertEquals(gemma4.id, LocalModelCatalog.migrateRemovedModelId("gemma-4-e4b-it-litertlm"))
+        assertEquals(parakeet.id, LocalModelCatalog.migrateRemovedModelId(parakeet.id))
     }
 
     @Test

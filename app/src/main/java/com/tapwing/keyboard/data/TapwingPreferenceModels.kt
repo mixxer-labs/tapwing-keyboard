@@ -254,7 +254,7 @@ data class TapwingPrefs(
     val voiceTwoPassPipelineEnabled: Boolean = com.tapwing.keyboard.voice.VoicePipelineFeatureFlags.DEFAULT_TWO_PASS_PIPELINE_ENABLED,
     val voiceEngine: VoiceEngineMode = VoiceEngineMode.AUTO_LOCAL_FIRST,
     val voiceEngineTier: VoiceEngineTierPreference = VoiceEngineTierPreference.AUTO,
-    val selectedWhisperModelId: String = "sherpa-fastconformer-de-pc-int8",
+    val selectedWhisperModelId: String = "sherpa-parakeet-ultra-0.6b-int8",
     val selectedAudioLlmModelId: String = "gemma-4-e2b-it-litertlm",
     val voiceCleanupPrompt: String = "",
     val voiceCleanupUseSystemLanguage: Boolean = true,
@@ -278,7 +278,7 @@ data class TapwingPrefs(
     val bavarianTypingEnabled: Boolean = false,
 
     val aiWritingToolsEnabled: Boolean = true,
-    val selectedLlmModelId: String = "llm-lfm2.5-1.2b-q4km",
+    val selectedLlmModelId: String = "gemma-4-e2b-it-litertlm",
     val aiProvider: AiProviderType = AiProviderType.LOCAL_RULES,
     val aiModel: String = "gemini-3.8-flash",
     val aiCustomEndpoint: String = "",

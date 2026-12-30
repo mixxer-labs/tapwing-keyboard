@@ -68,9 +68,6 @@ internal class TapwingVoiceController(
     @Volatile
     internal var liveFailed: Boolean = false
     internal var activeIncremental: IncrementalWhisper? = null
-    internal var activeSherpaStreamJob: Deferred<SherpaOnnxEngine.SherpaStreamingSession?>? = null
-    @Volatile
-    internal var activeSherpaStream: SherpaOnnxEngine.SherpaStreamingSession? = null
     internal var activeVocabularyHint: String? = null
     internal var stopStartedAt = 0L
     internal var activeStrictLanguage = false
@@ -328,7 +325,6 @@ internal class TapwingVoiceController(
         val fallbackLocal = VoiceControllerCore.resolveFallbackLocalAfterStop(activeFallbackLocalModel, finalLocalModel, streamingModel)
         val live = activeLive?.takeUnless { liveFailed }
         val incremental = activeIncremental
-        val streamDeferred = activeSherpaStreamJob
         val vocabHint = activeVocabularyHint
         val languageHint = VoiceControllerCore.resolveLanguageHint(
             modelKind = finalLocalModel?.first?.kind,
@@ -350,12 +346,7 @@ internal class TapwingVoiceController(
             }
 
             // Finish Pass-1 preview handles so we have any fallback preview text and release native streams.
-            val streamedSherpa = if (streamDeferred != null) {
-                val session = runCatchingCancellable { streamDeferred.await() }.getOrNull()
-                val text = session?.let { runCatchingCancellable { it.finish() }.getOrNull() }.orEmpty()
-                activeSherpaStream = null
-                text
-            } else ""
+            val streamedSherpa = ""
             val incrementalPreview = incremental?.finish().orEmpty()
             val livePreview = live?.finish()?.getOrNull().orEmpty()
             val bestPreviewText = VoiceControllerCore.resolveBestPreviewText(

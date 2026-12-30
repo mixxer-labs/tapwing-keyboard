@@ -21,25 +21,21 @@ import org.junit.Test
 class VoiceBackendConsolidationTest {
 
     @Test
-    fun curatedPrimarySpeechModelsReturnFastLocalAndMultilingualSherpaModels() {
+    fun curatedPrimarySpeechModelsReturnParakeetUltraDefaultAndFastConformerCompact() {
         val deModels = LocalModelCatalog.curatedPrimarySpeechModels("de-DE")
         assertEquals(2, deModels.size)
         assertTrue(deModels.all { it.kind.isSherpa })
-        assertEquals("sherpa-fastconformer-de-pc-int8", deModels[0].id)
-        assertEquals("sherpa-nemotron-3.5-streaming-multilingual-int8", deModels[1].id)
+        assertEquals(LocalModelCatalog.ID_PARAKEET_ULTRA, deModels[0].id)
+        assertEquals(LocalModelCatalog.ID_FASTCONFORMER_DE, deModels[1].id)
         assertTrue(deModels.all { it.sha256.length == 64 && it.exactSizeBytes > 0L })
 
-        val enModels = LocalModelCatalog.curatedPrimarySpeechModels("en-US")
+        val enModels = LocalModelCatalog.curatedPrimarySpeechModels("en-US", totalRamGb = 6)
         assertEquals(2, enModels.size)
-        assertTrue(enModels.all { it.kind.isSherpa })
-        assertEquals("sherpa-canary-180m-flash-int8", enModels[0].id)
-        assertEquals("sherpa-nemotron-3.5-streaming-multilingual-int8", enModels[1].id)
+        assertEquals(LocalModelCatalog.ID_PARAKEET_ULTRA, enModels[0].id)
         assertTrue(enModels.all { it.sha256.length == 64 && it.exactSizeBytes > 0L })
 
-        val fallbackModels = LocalModelCatalog.curatedPrimarySpeechModels("zh-CN")
-        assertTrue(fallbackModels.isNotEmpty())
-        assertTrue(fallbackModels.all { it.kind.isSherpa })
-        assertEquals(fallbackModels.size, fallbackModels.distinctBy { it.id }.size)
+        val deCompact = LocalModelCatalog.curatedPrimarySpeechModels("de-DE", totalRamGb = 4)
+        assertEquals(listOf(LocalModelCatalog.ID_FASTCONFORMER_DE), deCompact.map { it.id })
     }
 
     @Test
