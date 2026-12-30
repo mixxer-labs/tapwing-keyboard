@@ -5,11 +5,9 @@ package com.tapwing.keyboard.ui.keyboard
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,6 +62,7 @@ import com.tapwing.keyboard.data.KeyboardLocales
 import com.tapwing.keyboard.data.TapwingPrefs
 import com.tapwing.keyboard.settings.springPressScale
 import com.tapwing.keyboard.ui.theme.LocalTapwingKeyboardColors
+import com.tapwing.keyboard.ui.theme.TapwingMotion
 import com.tapwing.keyboard.voice.VoiceUiState
 import kotlinx.coroutines.flow.StateFlow
 
@@ -92,7 +91,7 @@ internal fun VoiceToolbarRow(
     }
     val pulseBgState = animateColorAsState(
         targetValue = if (voiceState.isListening && !voiceState.isPaused) kbColors.actionSurface else kbColors.modifierSurface,
-        animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
+        animationSpec = TapwingMotion.default(reduceAnimations = !allowWaveAnimation),
         label = "voicePulseBg"
     )
     val doneBreathState = if (allowDonePulse) {

@@ -3,7 +3,6 @@
 package com.tapwing.keyboard.ui.keyboard
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -21,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tapwing.keyboard.ui.theme.TapwingKeyboardColors
+import com.tapwing.keyboard.ui.theme.TapwingMotion
 
 @Composable
 internal fun SpacebarCursorOverlayPill(
@@ -33,7 +33,7 @@ internal fun SpacebarCursorOverlayPill(
         visible = visibleProvider(),
         enter = fadeIn(tween(100)) + scaleIn(
             initialScale = 0.92f,
-            animationSpec = spring(dampingRatio = 0.74f, stiffness = 700f)
+            animationSpec = TapwingMotion.bouncy()
         ),
         exit = fadeOut(tween(90)),
         modifier = modifier

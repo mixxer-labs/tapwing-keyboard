@@ -4,8 +4,6 @@ package com.tapwing.keyboard.ui.keyboard
 
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -52,6 +50,7 @@ import com.tapwing.keyboard.emoji.KaomojiCatalog
 import com.tapwing.keyboard.emoji.LocalSticker
 import com.tapwing.keyboard.emoji.StickerPackCategory
 import com.tapwing.keyboard.ui.theme.LocalTapwingKeyboardColors
+import com.tapwing.keyboard.ui.theme.TapwingMotion
 import kotlinx.coroutines.launch
 
 @Composable
@@ -138,7 +137,7 @@ internal fun EmojiPanelHeaderBar(
                         val tabTitle = categoryDisplayName(catId)
                         val circleBg by animateColorAsState(
                             targetValue = if (selected) kbColors.actionSurface else Color.Transparent,
-                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                            animationSpec = TapwingMotion.default(),
                             label = "emojiCatCircle"
                         )
                         Box(
