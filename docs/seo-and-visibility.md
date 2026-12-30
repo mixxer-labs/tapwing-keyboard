@@ -8,7 +8,7 @@ Leitfaden für Issue #163: organische Auffindbarkeit über Website, Google Play,
 
 1. **Geschlossener Google-Play-Test abschließen:** 12 echte Tester über 14 Tage ohne Abbruch, Abstürze/ANRs in der Play Console auf 0 halten → erst dann Produktionszugriff beantragen.
 2. **Öffentlichen Play-Link freischalten:** Erst sobald `https://play.google.com/store/apps/details?id=com.tapwing.keyboard` öffentlich erreichbar ist, in Verzeichnissen (AlternativeTo, Product Hunt, Show HN, Reddit) launchen. Bis dahin bleibt der geschlossene Play-Test + signierte GitHub-APKs der Installationsweg.
-3. **Ehrliche Distribution (kein F-Droid-Claim):** Tapwing nutzt über die dokumentierte GPLv3-Section-7-Ausnahme Google ML Kit / Google Play services (`OCR`, `GenAI Prompt`) und wird daher **nicht** auf F-Droid gelistet.
+3. **Ehrliche Distribution (kein F-Droid-Claim):** Tapwing nutzt in der Play-Variante die proprietären Bibliotheken Google ML Kit und Google Play services (`OCR`, `GenAI Prompt`) und wird daher **nicht** auf F-Droid gelistet; die FOSS-Variante ist davon frei.
 
 ---
 

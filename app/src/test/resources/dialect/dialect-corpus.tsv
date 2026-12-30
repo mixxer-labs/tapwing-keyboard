@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Self-authored dialect & accent evaluation corpus (Tapwing, 2026-12-06; zero private recordings)
 # Columns: profile	locale	raw_input	expected_output	category
 BAVARIAN	de-DE	Servus Manuel i hob heit nix zum doa	Servus Manuel ich habe heute nichts zu tun.	bavarian_to_standard

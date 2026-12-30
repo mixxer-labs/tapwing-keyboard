@@ -84,6 +84,6 @@ TapwingKeyboardRoot (ui/keyboard/TapwingKeyboardRoot.kt)
 - **Keep files focused and modular:** Aim for single-responsibility files (ideally `<= 500–600` lines for new/refactored components) instead of adding new responsibilities to existing large coordinators.
 - **License & commits:** Every `.kt` file under `app/src/` starts with
 <!-- REUSE-IgnoreStart -->
-`// SPDX-License-Identifier: GPL-3.0-or-later`,
+`// SPDX-License-Identifier: MIT`,
 <!-- REUSE-IgnoreEnd -->
 and every commit uses `git commit -s` (DCO) on a feature/fix branch with a PR.

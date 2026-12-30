@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 """Reproducible offline DE/EN dictation benchmark summary generator (Track D).
 
 Builds an honest, drift-checkable engine comparison table from:

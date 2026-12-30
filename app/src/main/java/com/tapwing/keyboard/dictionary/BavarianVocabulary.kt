@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 package com.tapwing.keyboard.dictionary
 
@@ -6,7 +6,7 @@ import com.tapwing.keyboard.data.DialectProfile
 
 /**
  * Self-authored Bavarian (Bairisch) typing vocabulary, common phrases, typo fixes,
- * and cautious speech-to-text dialect hotwords / phonetic normalization (GPL-3.0-or-later).
+ * and cautious speech-to-text dialect hotwords / phonetic normalization (MIT).
  */
 object BavarianVocabulary {
 

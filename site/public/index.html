@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Tapwing Keyboard – Private Android-Tastatur &amp; Offline-Diktat</title>
-  <meta name="description" content="Private Android-Tastatur &amp; Open-Source Gboard Alternative (GPL-3.0-or-later): lokales Tippen, Offline-Diktat Deutsch/Bairisch, Foto-OCR ohne Kamera, 0 Tracker." />
+  <meta name="description" content="Private Android-Tastatur &amp; Open-Source Gboard Alternative (MIT): lokales Tippen, Offline-Diktat Deutsch/Bairisch, Foto-OCR ohne Kamera, 0 Tracker." />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <meta name="google-site-verification" content="QgZHgxHP8tPulBF9XU16_nGnNHHR5VRk_p2ofiPTLeg" />
   <meta name="msvalidate.01" content="D6DB1F8E88BCF5F6E355309389AE407B" />
@@ -27,7 +27,7 @@
   <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:url" content="https://tapwing.pages.dev/" />
   <meta property="og:title" content="Tapwing Keyboard – Private Android-Tastatur &amp; Offline-Diktat" />
-  <meta property="og:description" content="Freie Open-Source-Android-Tastatur (GPL-3.0-or-later) im Material-3-Design: lokales Tippen, optionales Offline-Diktat, Einzelbild-Texterkennung über Android Photo Picker und null Tracking. Im geschlossenen Google-Play-Test &amp; als signierte GitHub-APK." />
+  <meta property="og:description" content="Freie Open-Source-Android-Tastatur (MIT) im Material-3-Design: lokales Tippen, optionales Offline-Diktat, Einzelbild-Texterkennung über Android Photo Picker und null Tracking. Im geschlossenen Google-Play-Test &amp; als signierte GitHub-APK." />
   <meta property="og:image" content="https://tapwing.pages.dev/assets/og-tapwing-1200x630.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -83,7 +83,7 @@
         "applicationSubCategory": "Android Keyboard & Offline Voice Dictation",
         "operatingSystem": "Android 10.0 or higher (arm64-v8a)",
         "isAccessibleForFree": true,
-        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "license": "https://opensource.org/license/mit",
         "url": "https://tapwing.pages.dev/",
         "downloadUrl": "https://play.google.com/apps/testing/com.tapwing.keyboard",
         "codeRepository": "https://github.com/mixxermannipro/tapwing-keyboard",
@@ -204,7 +204,7 @@
             "name": "Warum gibt es Tapwing nicht auf F-Droid?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Tapwing bietet sowohl eine Google-Play-Variante (mit optionalem Google ML Kit für Einzelbild-Texterkennung und GenAI-Prompt-APIs unter der GPLv3-Section-7-Ausnahme) als auch eine netzwerkberechtigungsfreie FOSS-Release-APK über GitHub Releases (Tapwing-v*-foss-release.apk). Ein FOSS-Build ist nicht automatisch eine F-Droid-Listung; aktuell erfolgt die Verteilung über den geschlossenen Google-Play-Test und signierte GitHub-Release-APKs."
+              "text": "Tapwing bietet sowohl eine Google-Play-Variante (mit optionalem Google ML Kit für Einzelbild-Texterkennung und GenAI-Prompt-APIs unter der MIT-Lizenz) als auch eine netzwerkberechtigungsfreie FOSS-Release-APK über GitHub Releases (Tapwing-v*-foss-release.apk). Ein FOSS-Build ist nicht automatisch eine F-Droid-Listung; aktuell erfolgt die Verteilung über den geschlossenen Google-Play-Test und signierte GitHub-Release-APKs."
             }
           }
         ]
@@ -283,7 +283,7 @@
             <div class="hero-pills">
               <span class="pill-badge pill-badge-ok">Geschlossener Google-Play-Test</span>
               <span class="pill-badge mono" data-sync-version>v2.14.0</span>
-              <span class="pill-badge">GPL-3.0-or-later</span>
+              <span class="pill-badge">MIT</span>
             </div>
 
             <h1 class="hero-title" id="hero-heading">
@@ -832,7 +832,7 @@
                 Jedes Release auf GitHub enthält <code class="mono">Tapwing-v&lt;version&gt;-release.apk</code> und <code class="mono">SHA256SUMS.txt</code> für Android 10+ (<code class="mono">arm64-v8a</code>, 16-KB-ELF-ausgerichtet).
               </p>
               <p style="color:var(--ink-muted); font-size:0.94rem;">
-                <strong>Hinweis zu F-Droid &amp; FOSS-Variante:</strong> Neben der Google-Play-Variante (mit optionalem Google ML Kit unter der GPLv3-Section-7-Ausnahme) gibt es eine separate netzwerkberechtigungsfreie FOSS-Release-APK über GitHub Releases. Ein FOSS-Build ist nicht automatisch eine F-Droid-Listung; aktuell erfolgt die Verteilung über Google Play und GitHub Releases.
+                <strong>Hinweis zu F-Droid &amp; FOSS-Variante:</strong> Neben der Google-Play-Variante (mit optionalem Google ML Kit unter der MIT-Lizenz) gibt es eine separate netzwerkberechtigungsfreie FOSS-Release-APK über GitHub Releases. Ein FOSS-Build ist nicht automatisch eine F-Droid-Listung; aktuell erfolgt die Verteilung über Google Play und GitHub Releases.
               </p>
               <p style="color:var(--ink-muted); font-size:0.94rem;">
                 Weiterführend: <a href="/gboard-alternative">Ehrlicher Vergleich als Gboard Alternative</a> · <a href="/offline-diktat">Android Offline-Diktat im Detail</a>
@@ -908,7 +908,7 @@
           <details class="faq-details">
             <summary>Warum gibt es Tapwing nicht auf F-Droid?</summary>
             <div class="faq-body">
-              <p>Tapwing bietet sowohl eine Google-Play-Variante (mit optionalem Google ML Kit für Einzelbild-Texterkennung und GenAI-Prompt-APIs unter der GPLv3-Section-7-Ausnahme) als auch eine netzwerkberechtigungsfreie FOSS-Release-APK über GitHub Releases (<code>Tapwing-v*-foss-release.apk</code>). Ein FOSS-Build ist nicht automatisch eine F-Droid-Listung; aktuell erfolgt die Verteilung über den geschlossenen Google-Play-Test und signierte GitHub-Release-APKs.</p>
+              <p>Tapwing bietet sowohl eine Google-Play-Variante (mit optionalem Google ML Kit für Einzelbild-Texterkennung und GenAI-Prompt-APIs unter der MIT-Lizenz) als auch eine netzwerkberechtigungsfreie FOSS-Release-APK über GitHub Releases (<code>Tapwing-v*-foss-release.apk</code>). Ein FOSS-Build ist nicht automatisch eine F-Droid-Listung; aktuell erfolgt die Verteilung über den geschlossenen Google-Play-Test und signierte GitHub-Release-APKs.</p>
             </div>
           </details>
         </div>
@@ -963,7 +963,7 @@
       </div>
 
       <div class="footer-bottom">
-        <span>&copy; <span data-current-year>2026</span> Manuel Blasaditsch · Tapwing Tastatur · <span data-sync-version>v2.14.0</span> (<code class="mono" data-sync-version-code>36</code>) · GPL-3.0-or-later</span>
+        <span>&copy; <span data-current-year>2026</span> Manuel Blasaditsch · Tapwing Tastatur · <span data-sync-version>v2.14.0</span> (<code class="mono" data-sync-version-code>36</code>) · MIT</span>
         <span>Markenname &amp; Logo „Tapwing“ gemäß <code class="mono">TRADEMARKS.md</code> vorbehalten.</span>
       </div>
     </div>

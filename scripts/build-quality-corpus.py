@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 """Build deterministic held-out DE/EN typing corpora and real FUTO swipe sample set for T0.2.
 
 Reads raw exports from --src-dir (default /tmp/tapwing-quality-src) and writes compact,

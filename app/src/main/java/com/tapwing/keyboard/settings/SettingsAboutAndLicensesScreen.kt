@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 
 package com.tapwing.keyboard.settings
 
@@ -102,7 +102,7 @@ internal fun AboutSettingsScreen(
                 }
                 Text("Tapwing", fontWeight = FontWeight.Bold, fontSize = 22.sp)
                 Text(
-                    "Version ${BuildConfig.VERSION_NAME} • Free and open-source software (GPL-3.0-or-later)",
+                    "Version ${BuildConfig.VERSION_NAME} • Free and open-source software (MIT)",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp
                 )
@@ -119,7 +119,7 @@ internal fun AboutSettingsScreen(
                     AppleHairlineDivider(startIndent = 16.dp)
                     MinimalValueRow(
                         stringResource(R.string.about_license),
-                        "GPL-3.0-or-later"
+                        "MIT"
                     )
                 }
             }
