@@ -1,0 +1,40 @@
+# Label-Definitionen. Werden vom Workflow "Label Sync" auf die Repos angewendet.
+- name: bug
+  color: d73a4a
+  description: Etwas funktioniert nicht wie erwartet
+- name: enhancement
+  color: a2eeef
+  description: Neue Funktion oder Verbesserung
+- name: documentation
+  color: 0075ca
+  description: Doku, README, Kommentare
+- name: good first issue
+  color: 7057ff
+  description: Gut geeignet für den ersten Beitrag
+- name: help wanted
+  color: 008672
+  description: Hier ist Hilfe willkommen
+- name: question
+  color: d876e3
+  description: Rückfrage, keine Fehlermeldung
+- name: security
+  color: b60205
+  description: Sicherheitsrelevant, nicht öffentlich diskutieren
+- name: dependencies
+  color: 0366d6
+  description: Abhängigkeiten und Updates
+- name: ci
+  color: 5319e7
+  description: Build, Tests, Workflows
+- name: automerge
+  color: 0e8a16
+  description: Darf bei grünen Checks automatisch gemergt werden
+- name: stale
+  color: fbca04
+  description: Ohne Aktivität, wird bald geschlossen
+- name: epic
+  color: 3e4b9e
+  description: Sammel-Issue für eine größere Etappe
+- name: pinned
+  color: ededed
+  description: Bleibt offen, wird nicht als stale markiert

@@ -1,0 +1,40 @@
+name: Stale
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v9
+        with:
+          days-before-issue-stale: 60
+          days-before-issue-close: 21
+          days-before-pr-stale: 45
+          days-before-pr-close: 14
+          stale-issue-label: stale
+          stale-pr-label: stale
+          exempt-issue-labels: "security,epic,pinned,good first issue,in progress"
+          exempt-pr-labels: "security,automerge,pinned,in progress"
+          exempt-all-assignees: true
+          remove-stale-when-updated: true
+          stale-issue-message: >
+            Dieses Issue hatte 60 Tage keine Aktivität. Es bleibt offen, bis es
+            21 Tage ohne neue Rückmeldung ist, dann wird es geschlossen. Einfach
+            kommentieren, dann bleibt es.
+          close-issue-message: >
+            Geschlossen wegen Inaktivität. Wenn das Thema wieder wichtig wird,
+            einfach neu öffnen oder ein neues Issue mit Verweis anlegen.
+          stale-pr-message: >
+            Dieser Pull Request hatte 45 Tage keine Aktivität. Er wird in 14 Tagen
+            geschlossen, wenn nichts mehr passiert.
+          close-pr-message: >
+            Geschlossen wegen Inaktivität. Der Branch bleibt erhalten, ein neuer
+            PR kann jederzeit aufgemacht werden.

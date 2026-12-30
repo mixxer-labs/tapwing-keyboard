@@ -1,0 +1,33 @@
+name: Idee oder Wunsch
+description: Vorschlag für eine neue Funktion oder Verbesserung
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Welches Problem löst der Vorschlag?
+      description: Beschreibe die Situation, nicht nur die Lösung.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Dein Vorschlag
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativen, die du geprüft hast (optional)
+    validations:
+      required: false
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Umfang
+      options:
+        - Klein (ein Bildschirm, ein Detail)
+        - Mittel (eine Funktion)
+        - Groß (neuer Bereich)
+    validations:
+      required: true

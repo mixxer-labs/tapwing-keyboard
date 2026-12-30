@@ -1,0 +1,28 @@
+# Alpha-Release automatisch, sobald ein Release-Commit auf main landet.
+# Play-Produktion bleibt manuell: dafuer den Workflow "Play Store Release"
+# mit track=production starten.
+name: Auto Alpha Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  dispatch-alpha:
+    if: >
+      startsWith(github.event.head_commit.message, 'chore(release)') ||
+      startsWith(github.event.head_commit.message, 'release:')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch Play Store Release (alpha)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh workflow run play-store-release.yml \
+            --repo "$REPO" --ref main \
+            -f track=alpha -f version_bump=none -f dry_run=false
