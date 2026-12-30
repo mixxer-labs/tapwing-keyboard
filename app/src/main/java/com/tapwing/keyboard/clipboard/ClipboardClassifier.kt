@@ -205,6 +205,50 @@ object ClipboardClassifier {
         return hasStreetAndNumber || hasPostalCity
     }
 
+    private val TRACKING_QUERY_KEYS = setOf(
+        "fbclid", "gclid", "dclid", "gbraid", "wbraid", "msclkid",
+        "mc_cid", "mc_eid", "igsh", "igshid", "si", "ref_src",
+        "ref_url", "spm", "yclid", "mkt_tok", "vero_id",
+        "sc_campaign", "sc_medium", "sc_source", "_hsenc", "_hsmi"
+    )
+
+    /**
+     * Removes known analytics/tracking query parameters from an HTTP(S) URL locally.
+     * Returns null when the input is not a URL or contains no tracking parameters.
+     */
+    fun stripTrackingParams(rawUrl: String): String? {
+        val trimmed = rawUrl.trim()
+        if (!trimmed.startsWith("http://", ignoreCase = true) &&
+            !trimmed.startsWith("https://", ignoreCase = true)
+        ) return null
+        val qIdx = trimmed.indexOf('?')
+        if (qIdx < 0) return null
+        val hashIdx = trimmed.indexOf('#', startIndex = qIdx)
+        val base = trimmed.substring(0, qIdx)
+        val query = if (hashIdx >= 0) trimmed.substring(qIdx + 1, hashIdx) else trimmed.substring(qIdx + 1)
+        val fragment = if (hashIdx >= 0) trimmed.substring(hashIdx) else ""
+        if (query.isEmpty()) return null
+
+        val parts = query.split('&')
+        var removedAny = false
+        val kept = parts.filter { part ->
+            val key = part.substringBefore('=').lowercase(java.util.Locale.ROOT)
+            val isTracker = key.startsWith("utm_") || key in TRACKING_QUERY_KEYS
+            if (isTracker) {
+                removedAny = true
+                false
+            } else {
+                part.isNotEmpty()
+            }
+        }
+        if (!removedAny) return null
+        return if (kept.isEmpty()) {
+            "$base$fragment"
+        } else {
+            "$base?${kept.joinToString("&")}$fragment"
+        }
+    }
+
     /**
      * Formats the visible expiry status for a clipboard entry.
      * Pinned clips never expire and always return a dedicated pinned label.

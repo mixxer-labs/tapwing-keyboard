@@ -320,16 +320,39 @@ internal fun ColumnScope.ClipboardPanelClipsContent(
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
+                            val cleanedUrl = remember(clip.id, clip.text) {
+                                ClipboardClassifier.stripTrackingParams(clip.text)
+                            }
                             val entities = remember(clip.id, clip.text) {
                                 ClipboardClassifier.extractEntities(clip.text, maxEntities = 2)
                             }
-                            if (entities.isNotEmpty()) {
+                            if (cleanedUrl != null || entities.isNotEmpty()) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .horizontalScroll(rememberScrollState()),
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
+                                    if (cleanedUrl != null) {
+                                        val isDe = com.tapwing.keyboard.data.KeyboardLocales.baseLang(uiLangCode) == "de"
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = kbColors.actionSurface.copy(alpha = 0.24f),
+                                            modifier = Modifier.clickable {
+                                                if (prefs.hapticFeedback) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                                onPasteRawText(cleanedUrl, !stayOpenMultiPaste)
+                                            }
+                                        ) {
+                                            Text(
+                                                text = if (isDe) "Sauberer Link" else "Clean URL",
+                                                color = kbColors.keyText,
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                maxLines = 1,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                                            )
+                                        }
+                                    }
                                     entities.forEach { entity ->
                                         Surface(
                                             shape = RoundedCornerShape(8.dp),
