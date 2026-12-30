@@ -34,12 +34,6 @@ SPDX-FileCopyrightText = "Tatoeba contributors (tatoeba.org)"
 SPDX-License-Identifier = "LicenseRef-CC-BY-2.0-FR"
 
 [[annotations]]
-path = "app/src/main/assets/models/*.nwp.bin"
-precedence = "override"
-SPDX-FileCopyrightText = "Destin Moss (youcoded.ai); FineWeb (Hugging Face); Tatoeba contributors"
-SPDX-License-Identifier = "ODC-By-1.0 AND CC-BY-2.0-FR"
-
-[[annotations]]
 path = ["app/src/main/assets/models/swipe-model.bin", "app/src/main/assets/models/FUTO-SWIPE-DATA-LICENSE.txt"]
 precedence = "override"
 SPDX-FileCopyrightText = "Copyright (c) 2026 Destin Moss; training data Copyright (c) 2025 FUTO"

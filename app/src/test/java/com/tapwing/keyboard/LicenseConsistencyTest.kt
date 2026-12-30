@@ -41,9 +41,12 @@ class LicenseConsistencyTest {
         )
         assertTrue("REUSE.toml must annotate the Apache text", "LICENSES/Apache-2.0.txt" in reuse)
         assertTrue("REUSE.toml must annotate the dictionary data", "CC-BY-SA-4.0" in reuse)
-        assertTrue("REUSE.toml must annotate the n-gram data", "CC-BY-2.0-FR" in reuse)
-        assertTrue("REUSE.toml must annotate the next-word models", "ODC-By-1.0" in reuse)
-        assertFalse("The GPL text must not stay behind", "LICENSES/MIT.txt" in reuse)
+        assertTrue("REUSE.toml must annotate the n-gram data", "LicenseRef-CC-BY-2.0-FR" in reuse)
+        assertTrue(
+            "NOTICE.md must document the runtime-downloaded model data",
+            "ODC-By-1.0" in repoText("NOTICE.md")
+        )
+        assertFalse("The GPL text must not stay behind", "GPL-3.0" in reuse)
     }
 
     @Test
@@ -111,7 +114,7 @@ class LicenseConsistencyTest {
         pages.forEach { path ->
             val html = repoText(path)
             assertTrue("$path must name MIT", "MIT" in html)
-            assertFalse("$path must not claim GPL licensing", "MIT" in html)
+            assertFalse("$path must not claim GPL licensing", "GPL" in html)
         }
         assertTrue(
             "site-config.js must declare the canonical license",

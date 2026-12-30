@@ -19,7 +19,8 @@ licenses. They are listed in [NOTICE.md](../NOTICE.md) and annotated per path in
 
 - Dictionaries: CC-BY-SA-4.0 (FrequencyWords, Tatoeba, German Wiktionary).
 - N-gram tables: CC-BY-2.0-FR (Tatoeba).
-- Neural next-word models: ODC-By-1.0 AND CC-BY-2.0-FR.
+- Neural next-word models (downloaded at runtime, not part of this repository):
+  ODC-By-1.0 AND CC-BY-2.0-FR.
 - Swipe model: MIT (trained by Destin Moss on the FUTO swipe dataset).
 - Silero VAD: MIT.
 

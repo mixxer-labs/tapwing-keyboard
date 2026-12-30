@@ -11,7 +11,7 @@ applies to the source code, not to these files.
 | --- | --- | --- | --- |
 | `app/src/main/assets/dictionaries/*.tsv.gz` | Word-frequency dictionaries for 13 languages | CC-BY-SA-4.0 (data), MIT (code of FrequencyWords) | [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords), Tatoeba contributors, German nouns from [gambolputty/german-nouns](https://github.com/gambolputty/german-nouns) (German Wiktionary) |
 | `app/src/main/assets/ngrams/*.tsv.gz` | Bigram and trigram tables | CC-BY-2.0-FR | Tatoeba contributors (tatoeba.org) |
-| `app/src/main/assets/models/*.nwp.bin` | Neural next-word models (en, es, fr, de) | ODC-By-1.0 AND CC-BY-2.0-FR | Destin Moss (youcoded.ai); FineWeb / FineWeb-2 (Hugging Face); Tatoeba contributors |
+| Neural next-word models (en, es, fr, de) — downloaded at runtime, not bundled in this repository | ODC-By-1.0 AND CC-BY-2.0-FR | Destin Moss (youcoded.ai); FineWeb / FineWeb-2 (Hugging Face); Tatoeba contributors |
 | `app/src/main/assets/models/swipe-model.bin` | Neural swipe model | MIT | Destin Moss (youcoded.ai); training data from the FUTO swipe dataset, Copyright (c) 2025 FUTO (MIT, see `FUTO-SWIPE-DATA-LICENSE.txt`) |
 | `app/src/main/assets/models/silero_vad*` | Voice activity detection | MIT | Copyright (c) 2020-present Silero Team |
 
