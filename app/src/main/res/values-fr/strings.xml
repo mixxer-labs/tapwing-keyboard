@@ -446,6 +446,9 @@
     <string name="lang_android_settings">Paramètres clavier Android</string>
     <string name="lang_choose_ime">Choisir le mode de saisie</string>
     <string name="emoji_size_header">Taille</string>
+    <string name="emoji_size_small">Petit</string>
+    <string name="emoji_size_medium">Moyen</string>
+    <string name="emoji_size_large">Grand</string>
     <string name="emoji_size_label">Taille des émojis</string>
 
     <string name="summary_haptics_on">Retour haptique activé</string>
@@ -609,6 +612,14 @@
     <string name="voice_advanced_settings">Paramètres avancés</string>
     <string name="voice_silence_autostop">Arrêt automatique au silence</string>
     <string name="voice_silence_autostop_desc">Arrêter la dictée après ce silence (uniquement après une parole détectée).</string>
+    <string name="voice_silence_off_desc">L’enregistrement continue jusqu’à ce que vous appuyiez sur Arrêter.</string>
+    <string name="voice_silence_3s_desc">S’arrête automatiquement après 3 secondes de silence une fois la voix détectée.</string>
+    <string name="voice_silence_6s_desc">S’arrête automatiquement après 6 secondes de silence une fois la voix détectée.</string>
+    <string name="voice_silence_10s_desc">S’arrête automatiquement après 10 secondes de silence une fois la voix détectée.</string>
+    <string name="voice_system_integration_header">Utiliser la voix Tapwing partout</string>
+    <string name="voice_system_ime_title">Clavier vocal autonome</string>
+    <string name="voice_system_recog_title">Reconnaissance vocale du système</string>
+    <string name="voice_system_integration_footer">Activez la saisie vocale Tapwing pour dicter sans clavier ou choisissez Tapwing comme moteur vocal Android.</string>
     <string name="voice_silence_off">Désactivé (arrêt manuel uniquement)</string>
     <string name="voice_silence_3s">3 secondes</string>
     <string name="voice_silence_6s">6 secondes</string>
@@ -700,6 +711,7 @@
     <string name="voice_draft_restore_fmt">Insérer la dictée : %1$s</string>
     <string name="voice_draft_dismiss_cd">Ignorer le brouillon de dictée</string>
     <string name="clipboard_paste_plain">Coller sans mise en forme</string>
+    <string name="clipboard_clean_url">Lien propre</string>
     <string name="clipboard_multi_paste">Laisser ouvert</string>
     <string name="voice_proc_auto_title">Automatique</string>
     <string name="voice_proc_offline_title">Hors ligne uniquement</string>
@@ -729,6 +741,7 @@
     <string name="emoji_search_button">Rechercher</string>
     <string name="emoji_search_title">Rechercher un emoji</string>
     <string name="emoji_tab_combos">Combos</string>
+    <string name="emoji_tab_reactions_short">Cartes</string>
     <string name="emoji_tab_kaomoji">Kaomoji</string>
     <string name="emoji_tab_symbols">Symboles</string>
     <string name="qb_desc_translate">Traduire du texte directement en tapant</string>

@@ -42,7 +42,7 @@
     <string name="voice_onboarding_privacy" formatted="false">Choose how Tapwing handles your audio in Dictation settings.</string>
     <string name="voice_creator_pick_title">Tapwing Creator’s Pick</string>
     <string name="voice_creator_pick_offline">Offline &amp; Private (Default): Parakeet Ultra 0.6B (DE + EN + code-switching) + Local rules — crisp results right away without an extra LLM.</string>
-    <string name="voice_creator_pick_cleanup">Optional extra polish: Add a local cleanup LLM or your own cloud API key for extra refinement on long dictations.</string>
+    <string name="voice_creator_pick_cleanup">Optional extra polish: Use your own cloud API key or on-device writing aid for extra refinement on long dictations.</string>
     <string name="voice_creator_pick_dict">Name tip: Add personal names and domain terms to your dictionary.</string>
     <string name="btn_get_started">Get started</string>
     <string name="btn_no_thanks">No, thanks</string>
@@ -108,7 +108,7 @@
     <string name="autofill_active">Android autofill is on</string>
     <string name="autofill_inactive">Choose an autofill service in Android</string>
     <string name="autofill_requires_android_11">Suggestions in the keyboard require Android 11 or later.</string>
-    <string name="autofill_help">Select your password manager in Android. In Bitwarden, enable Autofill and choose Inline. Suggestions appear as you select a supported sign-in field.</string>
+    <string name="autofill_help">Select your preferred password manager in Android settings and enable Inline Autofill. Suggestions appear above the keys whenever you tap a sign-in field.</string>
     <string name="autofill_bitwarden_help">Bitwarden setup guide</string>
     <string name="ai_model_catalog">Provider model list</string>
     <string name="ai_model_copy">Copy model ID</string>
@@ -233,7 +233,7 @@
     <string name="stats_section_speed">Speed &amp; Productivity</string>
     <string name="stats_speed">Speed</string>
     <string name="stats_words">Words</string>
-    <string name="stats_saved">Saved</string>
+    <string name="stats_saved">Chars saved</string>
     <string name="stats_chars_typed">Characters typed</string>
     <string name="stats_suggestions_accepted">Suggestions accepted</string>
     <string name="stats_autocorrections">Autocorrections applied</string>
@@ -448,7 +448,7 @@
     <string name="basics_split_keyboard">Split keyboard</string>
     <string name="basics_split_footer">Splits key rows ergonomically for thumbs on tablets, foldables, or landscape screens.</string>
     <string name="lang_active_header">Active language &amp; UI</string>
-    <string name="lang_active_keyboard">Active keyboard language</string>
+    <string name="lang_active_keyboard">Keyboard language</string>
     <string name="lang_system_fmt">System (%1$s)</string>
     <string name="lang_app_ui">App UI language</string>
     <string name="lang_enabled_header">Enabled languages &amp; countries</string>
@@ -461,6 +461,9 @@
     <string name="lang_android_settings">Android keyboard settings</string>
     <string name="lang_choose_ime">Choose input method</string>
     <string name="emoji_size_header">Size</string>
+    <string name="emoji_size_small">Small</string>
+    <string name="emoji_size_medium">Medium</string>
+    <string name="emoji_size_large">Large</string>
     <string name="emoji_size_label">Emoji size</string>
 
     <string name="summary_haptics_on">Haptics on</string>
@@ -602,12 +605,12 @@
     <string name="voice_speech_engine">Speech engine</string>
     <string name="voice_active_speech_model">Active speech model</string>
     <string name="voice_dictation_provider">Dictation provider</string>
-    <string name="voice_open_vault">Open API Keys Vault</string>
+    <string name="voice_open_vault">API keys</string>
     <string name="voice_choose_models">Choose dictation &amp; cleanup models</string>
     <string name="voice_cloud_no_key_footer">Add an API key — or use “On-device &amp; ultra-fast” without a key.</string>
     <string name="voice_cloud_fallback_footer">If the connection drops, your installed offline model takes over automatically.</string>
     <string name="voice_sherpa_title">On-device Speech Models (Sherpa-ONNX)</string>
-    <string name="voice_sherpa_curated_note">Recommended offline default: 1 fast model for your active language + 1 multilingual model.</string>
+    <string name="voice_sherpa_curated_note">Two curated offline models: Parakeet Ultra (DE + EN) and FastConformer DE (compact &amp; fast).</string>
     <string name="voice_diag_header">Speed &amp; cleanup check</string>
     <string name="voice_diag_download_first">Download a model above first to test locally.</string>
     <string name="voice_diag_recording">Recording (3 sec) — speak now!</string>
@@ -624,6 +627,14 @@
     <string name="voice_advanced_settings">Advanced settings</string>
     <string name="voice_silence_autostop">Silence auto-stop</string>
     <string name="voice_silence_autostop_desc">Stop dictation after this much silence (only after speech was heard).</string>
+    <string name="voice_silence_off_desc">Recording continues until you tap Stop.</string>
+    <string name="voice_silence_3s_desc">Automatically stops after 3 seconds of silence once speech was heard.</string>
+    <string name="voice_silence_6s_desc">Automatically stops after 6 seconds of silence once speech was heard.</string>
+    <string name="voice_silence_10s_desc">Automatically stops after 10 seconds of silence once speech was heard.</string>
+    <string name="voice_system_integration_header">Use Tapwing Voice anywhere</string>
+    <string name="voice_system_ime_title">Standalone voice keyboard</string>
+    <string name="voice_system_recog_title">System speech recognition</string>
+    <string name="voice_system_integration_footer">Enable Tapwing Voice Input to dictate without switching keyboards, or pick Tapwing as your Android speech recognizer.</string>
     <string name="voice_silence_off">Off (manual stop only)</string>
     <string name="voice_silence_3s">3 seconds</string>
     <string name="voice_silence_6s">6 seconds</string>
@@ -705,7 +716,7 @@
     <string name="apikeys_delete_dialog_body">Remove the saved %1$s API key from the encrypted keystore? You will need to re-enter it to use this provider again.</string>
     <string name="stats_reset_dialog_title">Reset typing statistics?</string>
     <string name="stats_reset_dialog_body">All locally recorded typing speed, word count, and savings statistics will be reset to zero.</string>
-    <string name="dict_search_hint">Search words, shortcuts &amp; learned entries…</string>
+    <string name="dict_search_hint">Search words &amp; shortcuts…</string>
     <string name="dict_show_all">Show all (%1$d)</string>
     <string name="dict_show_less">Show fewer</string>
     <string name="resize_reset_all">Reset</string>
@@ -713,7 +724,8 @@
     <string name="autofill_open_password_manager_cd">Open password manager</string>
     <string name="voice_draft_restore_fmt">Insert dictation: %1$s</string>
     <string name="voice_draft_dismiss_cd">Dismiss dictation draft</string>
-    <string name="clipboard_paste_plain">Paste as plain text</string>
+    <string name="clipboard_paste_plain">Plain text</string>
+    <string name="clipboard_clean_url">Clean URL</string>
     <string name="clipboard_multi_paste">Stay open</string>
     <string name="voice_proc_auto_title">Automatic</string>
     <string name="voice_proc_offline_title">Offline only</string>
@@ -743,6 +755,7 @@
     <string name="emoji_search_button">Search</string>
     <string name="emoji_search_title">Search emoji</string>
     <string name="emoji_tab_combos">Combos</string>
+    <string name="emoji_tab_reactions_short">Cards</string>
     <string name="emoji_tab_kaomoji">Kaomoji</string>
     <string name="emoji_tab_symbols">Symbols</string>
     <string name="qb_desc_translate">Translate text inline while typing</string>

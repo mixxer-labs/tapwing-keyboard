@@ -181,19 +181,56 @@ internal fun LazyListScope.voiceLangAndSilenceSections(
             AppleSectionHeader(stringResource(R.string.voice_silence_autostop))
             AppleGroupedSurface {
                 listOf(
-                    SilenceAutoStop.OFF to R.string.voice_silence_off,
-                    SilenceAutoStop.SECONDS_3 to R.string.voice_silence_3s,
-                    SilenceAutoStop.SECONDS_6 to R.string.voice_silence_6s,
-                    SilenceAutoStop.SECONDS_10 to R.string.voice_silence_10s
-                ).forEachIndexed { index, (option, titleRes) ->
+                    Triple(SilenceAutoStop.OFF, R.string.voice_silence_off, R.string.voice_silence_off_desc),
+                    Triple(SilenceAutoStop.SECONDS_3, R.string.voice_silence_3s, R.string.voice_silence_3s_desc),
+                    Triple(SilenceAutoStop.SECONDS_6, R.string.voice_silence_6s, R.string.voice_silence_6s_desc),
+                    Triple(SilenceAutoStop.SECONDS_10, R.string.voice_silence_10s, R.string.voice_silence_10s_desc)
+                ).forEachIndexed { index, (option, titleRes, descRes) ->
                     if (index > 0) AppleHairlineDivider(startIndent = 16.dp)
                     SimpleModeRow(
                         title = stringResource(titleRes),
-                        subtitle = stringResource(R.string.voice_silence_autostop_desc),
+                        subtitle = stringResource(descRes),
                         selected = prefs.voiceSilenceAutoStop == option
                     ) { onUpdatePrefs { it.copy(voiceSilenceAutoStop = option) } }
                 }
             }
+        }
+    }
+
+    item {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        Column {
+            AppleSectionHeader(stringResource(R.string.voice_system_integration_header))
+            AppleGroupedSurface {
+                MinimalActionRow(
+                    title = stringResource(R.string.voice_system_ime_title),
+                    textColor = MaterialTheme.colorScheme.primary
+                ) {
+                    try {
+                        context.startActivity(
+                            android.content.Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS)
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    } catch (_: Exception) {
+                        // Ignore when the host ROM exposes no input method settings screen.
+                    }
+                }
+                AppleHairlineDivider(startIndent = 16.dp)
+                MinimalActionRow(
+                    title = stringResource(R.string.voice_system_recog_title),
+                    textColor = MaterialTheme.colorScheme.primary
+                ) {
+                    try {
+                        context.startActivity(
+                            android.content.Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    } catch (_: Exception) {
+                        // Ignore when the host ROM exposes no voice input settings screen.
+                    }
+                }
+            }
+            AppleSectionFooter(stringResource(R.string.voice_system_integration_footer))
         }
     }
 }

@@ -85,13 +85,18 @@ internal fun PreferencesScreen(
                     KeyboardHeightMode.NORMAL to stringResource(R.string.basics_height_normal),
                     KeyboardHeightMode.TALL to stringResource(R.string.basics_height_tall)
                 )
+                val activeHeightMode = when {
+                    prefs.keyboardHeight == KeyboardHeightMode.COMPACT || prefs.keyboardScalePercent <= 94 -> KeyboardHeightMode.COMPACT
+                    prefs.keyboardHeight == KeyboardHeightMode.TALL || prefs.keyboardScalePercent >= 115 -> KeyboardHeightMode.TALL
+                    else -> KeyboardHeightMode.NORMAL
+                }
                 SingleChoiceSegmentedButtonRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 12.dp)
                 ) {
                     heightOptions.forEachIndexed { index, (mode, label) ->
-                        val selected = prefs.keyboardHeight == mode
+                        val selected = activeHeightMode == mode
                         SegmentedButton(
                             selected = selected,
                             onClick = {
@@ -103,8 +108,11 @@ internal fun PreferencesScreen(
                                 }
                             },
                             shape = SegmentedButtonDefaults.itemShape(index = index, count = heightOptions.size),
-                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-                            icon = {}
+                            colors = SegmentedButtonDefaults.colors(
+                                activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            ),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
                         ) {
                             Text(
                                 text = label,
@@ -166,9 +174,6 @@ internal fun PreferencesScreen(
                         title = stringResource(R.string.basics_popup),
                         checked = prefs.showKeyPopupPreview
                     ) { v -> onUpdatePrefs { it.copy(showKeyPopupPreview = v) } }
-                }
-                if (prefs.hapticFeedback) {
-                    AppleSectionFooter(stringResource(R.string.basics_haptic_footer))
                 }
             }
         }

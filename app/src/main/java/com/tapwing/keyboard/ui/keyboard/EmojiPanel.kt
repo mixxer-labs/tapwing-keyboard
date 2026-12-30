@@ -298,10 +298,11 @@ fun EmojiPanel(
                     }
                 ) { tint ->
                     Text(
-                        text = "GIF",
+                        text = stringResource(R.string.emoji_tab_reactions_short),
                         color = tint,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
                     )
                 }
 

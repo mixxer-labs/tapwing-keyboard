@@ -232,44 +232,43 @@ internal fun LocalModelCatalogListContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = if (showTechnicalDetails) spec.displayName else spec.displayName.substringBefore(" ("),
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f, fill = false),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        val tag = spec.localizedHighlightTag()
-                        if (tag.isNotEmpty()) {
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = if (spec.isRecommended) {
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-                                } else {
-                                    MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
-                                }
-                            ) {
-                                Text(
-                                    text = tag,
-                                    color = if (spec.isRecommended) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.onSecondaryContainer,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
-                                )
+                    Text(
+                        text = if (showTechnicalDetails) spec.displayName else spec.displayName.substringBefore(" ("),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    val tag = spec.localizedHighlightTag()
+                    if (tag.isNotEmpty()) {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (spec.isRecommended) {
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                            } else {
+                                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
                             }
+                        ) {
+                            Text(
+                                text = tag,
+                                color = if (spec.isRecommended) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSecondaryContainer,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                            )
                         }
                     }
                     val speedBadge = spec.localizedSpeedBadge()
+                    val sizeLabel = if (state is ModelInstallState.Installed) {
+                        "${spec.approxSizeMb} MB download"
+                    } else {
+                        "${spec.approxSizeMb} MB"
+                    }
                     val metaText = listOfNotNull(
                         speedBadge.takeIf { it.isNotEmpty() },
-                        "${spec.approxSizeMb} MB",
+                        sizeLabel,
                         "${spec.minRamGb}+ GB RAM".takeIf { showTechnicalDetails },
                         spec.licenseName.takeIf { it.isNotEmpty() }
                     ).joinToString(" · ")

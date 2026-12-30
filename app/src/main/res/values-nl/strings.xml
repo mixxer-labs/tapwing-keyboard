@@ -446,6 +446,9 @@
     <string name="lang_android_settings">Android-toetsenbordinstellingen</string>
     <string name="lang_choose_ime">Invoermethode kiezen</string>
     <string name="emoji_size_header">Grootte</string>
+    <string name="emoji_size_small">Klein</string>
+    <string name="emoji_size_medium">Normaal</string>
+    <string name="emoji_size_large">Groot</string>
     <string name="emoji_size_label">Emojigrootte</string>
 
     <string name="summary_haptics_on">Trillen aan</string>
@@ -609,6 +612,14 @@
     <string name="voice_advanced_settings">Geavanceerde instellingen</string>
     <string name="voice_silence_autostop">Automatisch stoppen bij stilte</string>
     <string name="voice_silence_autostop_desc">Dictie stoppen na deze stilte (alleen na gedetecteerde spraak).</string>
+    <string name="voice_silence_off_desc">De opname loopt door totdat je op Stoppen tikt.</string>
+    <string name="voice_silence_3s_desc">Stopt automatisch na 3 seconden stilte zodra er spraak is gehoord.</string>
+    <string name="voice_silence_6s_desc">Stopt automatisch na 6 seconden stilte zodra er spraak is gehoord.</string>
+    <string name="voice_silence_10s_desc">Stopt automatisch na 10 seconden stilte zodra er spraak is gehoord.</string>
+    <string name="voice_system_integration_header">Gebruik Tapwing-spraak overal</string>
+    <string name="voice_system_ime_title">Zelfstandig spraaktoetsenbord</string>
+    <string name="voice_system_recog_title">Systeemspraakherkenning</string>
+    <string name="voice_system_integration_footer">Schakel Tapwing Spraakinvoer in om zonder toetsenbord te dicteren of kies Tapwing als Android-spraakdienst.</string>
     <string name="voice_silence_off">Uit (alleen handmatig stoppen)</string>
     <string name="voice_silence_3s">3 seconden</string>
     <string name="voice_silence_6s">6 seconden</string>
@@ -700,6 +711,7 @@
     <string name="voice_draft_restore_fmt">Dictee invoegen: %1$s</string>
     <string name="voice_draft_dismiss_cd">Dicteeconcept negeren</string>
     <string name="clipboard_paste_plain">Plakken zonder opmaak</string>
+    <string name="clipboard_clean_url">Schone link</string>
     <string name="clipboard_multi_paste">Open houden</string>
     <string name="voice_proc_auto_title">Automatisch</string>
     <string name="voice_proc_offline_title">Alleen offline</string>
@@ -729,6 +741,7 @@
     <string name="emoji_search_button">Zoeken</string>
     <string name="emoji_search_title">Emoji zoeken</string>
     <string name="emoji_tab_combos">Combo\'s</string>
+    <string name="emoji_tab_reactions_short">Kaarten</string>
     <string name="emoji_tab_kaomoji">Kaomoji</string>
     <string name="emoji_tab_symbols">Symbolen</string>
     <string name="qb_desc_translate">Tekst direct tijdens het typen vertalen</string>

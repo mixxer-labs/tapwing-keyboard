@@ -239,8 +239,8 @@ val LocalTapwingKeyboardColors = staticCompositionLocalOf {
         stripChipText = Color(0xFFE8EBF2),
         cardSurface = Color(0xFF24262F),
         cardAltSurface = Color(0xFF2E313C),
-        enterKeySurface = Color(0xFF353B4B),
-        enterKeyText = Color(0xFFE0E4F0),
+        enterKeySurface = Color(0xFFB0BEE6),
+        enterKeyText = Color(0xFF1B233B),
         emojiPanelBackground = Color(0xFF18191E),
         toolsTileSurface = Color(0xFF22242C)
     )
@@ -908,8 +908,8 @@ internal fun buildKeyboardColors(
             stripChipText = Color(0xFFE8EBF2),
             cardSurface = Color(0xFF24262F),
             cardAltSurface = Color(0xFF2E313C),
-            enterKeySurface = Color(0xFF353B4B),
-            enterKeyText = Color(0xFFE0E4F0),
+            enterKeySurface = Color(0xFFB0BEE6),
+            enterKeyText = Color(0xFF1B233B),
             emojiPanelBackground = Color(0xFF18191E),
             toolsTileSurface = Color(0xFF22242C)
         )
@@ -958,8 +958,8 @@ internal fun buildKeyboardColors(
             stripChipText = Color(0xFFEDE7F8),
             cardSurface = Color(0xFF111116),
             cardAltSurface = Color(0xFF1B1923),
-            enterKeySurface = Color(0xFF2E293C),
-            enterKeyText = Color(0xFFEDE7F8),
+            enterKeySurface = Color(0xFFD0BCFF),
+            enterKeyText = Color(0xFF26125A),
             emojiPanelBackground = Color(0xFF000000),
             toolsTileSurface = Color(0xFF15151B)
         )
@@ -983,8 +983,8 @@ internal fun buildKeyboardColors(
             stripChipText = Color(0xFFE8F0FE),
             cardSurface = Color(0xFF171D26),
             cardAltSurface = Color(0xFF202A38),
-            enterKeySurface = Color(0xFF27344A),
-            enterKeyText = Color(0xFFD6E2F5),
+            enterKeySurface = Color(0xFF8AB4F8),
+            enterKeyText = Color(0xFF062E6F),
             emojiPanelBackground = Color(0xFF0D1016),
             toolsTileSurface = Color(0xFF1A202B)
         )
@@ -1058,8 +1058,8 @@ internal fun buildKeyboardColors(
             stripChipText = Color(0xFFEDE5FA),
             cardSurface = Color(0xFF1F1B26),
             cardAltSurface = Color(0xFF2A2336),
-            enterKeySurface = Color(0xFF362E44),
-            enterKeyText = Color(0xFFE5DCF4),
+            enterKeySurface = Color(0xFFD0BCFF),
+            enterKeyText = Color(0xFF381E72),
             emojiPanelBackground = Color(0xFF121017),
             toolsTileSurface = Color(0xFF211C2A)
         )
@@ -1084,8 +1084,8 @@ internal fun buildKeyboardColors(
             stripChipText = scheme.onSurface,
             cardSurface = if (useDark) scheme.surfaceContainerLow else scheme.surfaceContainerLowest,
             cardAltSurface = if (useDark) scheme.surfaceContainerHigh else scheme.surfaceContainerLow,
-            enterKeySurface = scheme.secondaryContainer,
-            enterKeyText = scheme.onSecondaryContainer,
+            enterKeySurface = if (useDark) scheme.primary else scheme.primaryContainer,
+            enterKeyText = if (useDark) scheme.onPrimary else scheme.onPrimaryContainer,
             emojiPanelBackground = if (useDark) scheme.surface else scheme.surfaceContainerHigh,
             toolsTileSurface = if (useDark) scheme.surfaceContainer else scheme.surfaceContainerLowest
         )

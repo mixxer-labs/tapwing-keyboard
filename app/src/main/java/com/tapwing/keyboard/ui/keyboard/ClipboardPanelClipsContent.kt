@@ -300,12 +300,15 @@ internal fun ColumnScope.ClipboardPanelClipsContent(
                         }
 
                         if (!selectionMode && !clip.isImage && onPasteRawText != null) {
-                            val expiryLabel = remember(clip.id, clip.pinned, clip.timestampMs, prefs.clipboardRetention, prefs.activeLocale) {
+                            val localPlatformLang = androidx.compose.ui.platform.LocalLocale.current.platformLocale.language
+                            val uiLangCode = prefs.appUiLocale.takeIf { it.isNotBlank() && it != "system" }
+                                ?: localPlatformLang
+                            val expiryLabel = remember(clip.id, clip.pinned, clip.timestampMs, prefs.clipboardRetention, uiLangCode) {
                                 ClipboardClassifier.formatExpiryLabel(
                                     clip = clip,
                                     retention = prefs.clipboardRetention,
                                     nowMs = System.currentTimeMillis(),
-                                    de = com.tapwing.keyboard.data.KeyboardLocales.baseLang(prefs.activeLocale) == "de"
+                                    de = com.tapwing.keyboard.data.KeyboardLocales.baseLang(uiLangCode) == "de"
                                 )
                             }
                             if (expiryLabel != null) {
@@ -317,16 +320,38 @@ internal fun ColumnScope.ClipboardPanelClipsContent(
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
+                            val cleanedUrl = remember(clip.id, clip.text) {
+                                ClipboardClassifier.stripTrackingParams(clip.text)
+                            }
                             val entities = remember(clip.id, clip.text) {
                                 ClipboardClassifier.extractEntities(clip.text, maxEntities = 2)
                             }
-                            if (entities.isNotEmpty()) {
+                            if (cleanedUrl != null || entities.isNotEmpty()) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .horizontalScroll(rememberScrollState()),
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
+                                    if (cleanedUrl != null) {
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = kbColors.actionSurface.copy(alpha = 0.24f),
+                                            modifier = Modifier.clickable {
+                                                if (prefs.hapticFeedback) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                                onPasteRawText(cleanedUrl, !stayOpenMultiPaste)
+                                            }
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.clipboard_clean_url),
+                                                color = kbColors.keyText,
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                maxLines = 1,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                                            )
+                                        }
+                                    }
                                     entities.forEach { entity ->
                                         Surface(
                                             shape = RoundedCornerShape(8.dp),

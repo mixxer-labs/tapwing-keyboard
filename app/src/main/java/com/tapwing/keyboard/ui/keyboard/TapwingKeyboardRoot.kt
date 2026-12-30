@@ -408,16 +408,13 @@ fun TapwingKeyboardRoot(
                                 SizeTransform(clip = false) { _, _ -> snap<IntSize>() }
                             )
                         } else {
-                            val spatialScale = TapwingMotion.defaultSpatial<Float>()
-                            val spatialOffset = TapwingMotion.defaultSpatial<IntOffset>()
-                            val spatialSize = TapwingMotion.defaultSpatial<IntSize>()
+                            // Keep panel switch GPU-light for 120 Hz: avoid full-panel scaleIn
+                            // layers and height spring SizeTransform when keyboard height is locked.
                             val effectsFade = TapwingMotion.fastEffects<Float>()
-                            val enter = fadeIn(effectsFade) +
-                                scaleIn(initialScale = 0.965f, animationSpec = spatialScale) +
-                                slideInVertically(animationSpec = spatialOffset) { it / 26 }
+                            val enter = fadeIn(effectsFade)
                             val exit = fadeOut(effectsFade)
                             (enter togetherWith exit).using(
-                                SizeTransform(clip = false) { _, _ -> spatialSize }
+                                SizeTransform(clip = false) { _, _ -> snap<IntSize>() }
                             )
                         }
                     },

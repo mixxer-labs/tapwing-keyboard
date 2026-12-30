@@ -446,6 +446,9 @@
     <string name="lang_android_settings">Ustawienia klawiatury Android</string>
     <string name="lang_choose_ime">Wybierz metodę wprowadzania</string>
     <string name="emoji_size_header">Rozmiar</string>
+    <string name="emoji_size_small">Mały</string>
+    <string name="emoji_size_medium">Średni</string>
+    <string name="emoji_size_large">Duży</string>
     <string name="emoji_size_label">Rozmiar emoji</string>
 
     <string name="summary_haptics_on">Wibracje włączone</string>
@@ -609,6 +612,14 @@
     <string name="voice_advanced_settings">Ustawienia zaawansowane</string>
     <string name="voice_silence_autostop">Automatyczne zatrzymanie przy ciszy</string>
     <string name="voice_silence_autostop_desc">Zatrzymaj dyktowanie po tej ciszy (tylko po wykrytej mowie).</string>
+    <string name="voice_silence_off_desc">Nagrywanie trwa, dopóki nie dotkniesz Zatrzymaj.</string>
+    <string name="voice_silence_3s_desc">Zatrzymuje się automatycznie po 3 sekundach ciszy po wykryciu mowy.</string>
+    <string name="voice_silence_6s_desc">Zatrzymuje się automatycznie po 6 sekundach ciszy po wykryciu mowy.</string>
+    <string name="voice_silence_10s_desc">Zatrzymuje się automatycznie po 10 sekundach ciszy po wykryciu mowy.</string>
+    <string name="voice_system_integration_header">Używaj głosu Tapwing wszędzie</string>
+    <string name="voice_system_ime_title">Samodzielna klawiatura głosowa</string>
+    <string name="voice_system_recog_title">Systemowe rozpoznawanie mowy</string>
+    <string name="voice_system_integration_footer">Włącz dyktowanie Tapwing bez klawiatury lub wybierz Tapwing jako usługę rozpoznawania mowy w Androidzie.</string>
     <string name="voice_silence_off">Wyłączone (tylko zatrzymanie ręczne)</string>
     <string name="voice_silence_3s">3 sekundy</string>
     <string name="voice_silence_6s">6 sekund</string>
@@ -700,6 +711,7 @@
     <string name="voice_draft_restore_fmt">Wstaw dyktowanie: %1$s</string>
     <string name="voice_draft_dismiss_cd">Odrzuć szkic dyktowania</string>
     <string name="clipboard_paste_plain">Wklej bez formatowania</string>
+    <string name="clipboard_clean_url">Czysty link</string>
     <string name="clipboard_multi_paste">Pozostaw otwarte</string>
     <string name="voice_proc_auto_title">Automatycznie</string>
     <string name="voice_proc_offline_title">Tylko offline</string>
@@ -729,6 +741,7 @@
     <string name="emoji_search_button">Szukaj</string>
     <string name="emoji_search_title">Szukaj emoji</string>
     <string name="emoji_tab_combos">Kombinacje</string>
+    <string name="emoji_tab_reactions_short">Karty</string>
     <string name="emoji_tab_kaomoji">Kaomoji</string>
     <string name="emoji_tab_symbols">Symbole</string>
     <string name="qb_desc_translate">Tłumacz tekst na bieżąco podczas pisania</string>
