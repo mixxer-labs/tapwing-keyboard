@@ -31,7 +31,7 @@ SPDX-License-Identifier = "CC-BY-SA-4.0"
 path = "app/src/main/assets/ngrams/**"
 precedence = "override"
 SPDX-FileCopyrightText = "Tatoeba contributors (tatoeba.org)"
-SPDX-License-Identifier = "CC-BY-2.0-FR"
+SPDX-License-Identifier = "LicenseRef-CC-BY-2.0-FR"
 
 [[annotations]]
 path = "app/src/main/assets/models/*.nwp.bin"
