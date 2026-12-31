@@ -6,6 +6,31 @@ Stand: `2026-12-28` · Konsolidiert aus `TAPWING_AUDIT_2026-12-27.md` sowie den 
 
 Diese Liste sammelt alle Punkte, die **nicht autonom durch den Coding-Agenten** abgeschlossen werden dürfen oder Hardware-, Zugangs- bzw. Rechtsprüfungen durch den Eigentümer erfordern.
 
+## 0. Was ohne dich läuft (Stand 2026-12-31)
+
+Diese Schritte brauchen **keine** Aktion mehr pro Release:
+
+| Schritt | Läuft automatisch über | Nachweis |
+| --- | --- | --- |
+| Signatur der Release-AAB | `play-store-release.yml` mit den Secrets `SIGNING_KEYSTORE_BASE64`, `SIGNING_KEY_ALIAS`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_PASSWORD` | Lauf vom 30.12. 09:34 (`success`) |
+| Upload in den Play-Track `alpha` | `release-auto.yml` startet `play-store-release.yml` bei einem Release-Commit auf `main` | Läufe 28.–30.12. alle `success` |
+| Deploy der Website | Cloudflare-Pages-Git-Integration auf jedem Merge nach `main` | `deploy-verify.yml` prüft die Live-Version |
+| Prüfsummen, Attestierung, Release-Notes | derselbe Release-Lauf | GitHub-Release mit `SHA256SUMS.txt` und Sigstore |
+
+**Nur der Play-Track `production` bleibt manuell.** Das ist eine bewusste Entscheidung, keine Lücke: `Play Store Release` mit `track=production` starten, wenn ein Alpha-Build sich bewährt hat.
+
+## 0b. Zugangsdaten (eingerichtet, nur zur Übersicht)
+
+Diese Repo-Secrets sind gesetzt und werden von den Workflows genutzt. Sie bleiben unverändert; Agenten lesen sie nie und ändern sie nie.
+
+| Secret | Wofür |
+| --- | --- |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Play-Upload über den Service Account (Release-Manager-Recht auf die App) |
+| `SIGNING_KEYSTORE_BASE64`, `SIGNING_KEY_ALIAS`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_PASSWORD` | Signatur der Release-AAB |
+| `CLOUDFLARE_API_TOKEN` | IndexNow-Ping nach dem Deploy; optional für Deploys direkt aus Actions |
+
+Bei einer Rotation bleiben die Namen gleich, damit die Workflows unverändert weiterlaufen. Der Produktions-Track wird weiterhin bewusst von Hand freigegeben (`Play Store Release` mit `track = production`).
+
 ---
 
 ## 1. Offene Release- & Branch-Entscheidungen (T0.1)
