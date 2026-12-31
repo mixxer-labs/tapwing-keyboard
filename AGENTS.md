@@ -11,7 +11,9 @@ Working agreement for coding agents in this repository. Read this file first, th
 5. **CI green, then label `automerge`.** Owner PRs with that label are squash-merged automatically once the required checks pass; the branch is deleted. Foreign PRs never get the label — review and merge stay with the owner.
 6. **Report and stop.** Close the issue when the PR is merged and the "Done when" items hold. Do not open follow-up PRs for things nobody asked for; note them in the issue instead.
 
-Never do these yourself: push to `main`, change branch protection or repo settings, touch signing keys, keystores or Play credentials, trigger a Play **production** release, delete repositories or rewrite published history. Write such an item into the issue body and into [docs/OWNER_TODO.md](docs/OWNER_TODO.md) with one line on why only the owner can do it.
+Signing, the Play upload to the `alpha` track and the Cloudflare Pages deploy already run in CI and need no owner action per release: `release-auto.yml` starts `play-store-release.yml` on a release commit, the workflow signs with the repository secrets and uploads to Play, and `deploy-verify.yml` proves that tapwing.pages.dev serves the new version. Do not reconfigure those pipelines, their secrets or their inputs.
+
+Never do these yourself: push to `main`, change branch protection or repo settings, change signing keys, keystores, Play or Cloudflare credentials, promote a build to the Play **production** track, delete repositories or rewrite published history. Write such an item into the issue body and into [docs/OWNER_TODO.md](docs/OWNER_TODO.md) with one line on why only the owner can do it.
 
 ## Ask nothing, decide instead
 
