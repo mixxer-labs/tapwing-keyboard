@@ -22,7 +22,7 @@ echo "Checking docs consistency for v${VERSION_NAME} (series ${MAJOR_MINOR}.x, v
 
 FILES=(
     "README.md"
-    "docs/README.en.md"
+    "docs/README.de.md"
     "CHANGELOG.md"
     "PLAY_STORE_GUIDE.md"
     "docs/play-store/DATA_SAFETY_AND_REVIEW.md"

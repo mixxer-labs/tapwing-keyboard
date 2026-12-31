@@ -2,134 +2,129 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.svg">
-  <img src="docs/readme/hero-light.svg" width="100%" alt="Tapwing Keyboard: private Android-Tastatur mit Offline-Diktat, Material 3 und null Tracking">
+  <img src="docs/readme/hero-light.svg" width="100%" alt="Tapwing Keyboard: private Android keyboard with offline dictation, Material 3 and zero tracking">
 </picture>
 
 # Tapwing Keyboard
 
-**Private Offline-Android-Tastatur mit lokalem Diktat, 15 Layouts und null Tracking.**
+**A private Android keyboard that types, dictates and edits on the device.**
 
-*Privacy-first Android keyboard — free and open-source software (MIT) with on-device dictation, Material 3 UI and zero ads or telemetry ([English README](docs/README.en.md)).*
+*Free and open-source software (MIT): 15 layouts, on-device dictation, voice editing, inline autofill and passkeys, text OCR — with no ads and no telemetry. [Deutsche Fassung](docs/README.de.md).*
 
-Tippen in 15 Layouts (inkl. RTL, Kyrillisch und Griechisch), Diktat in drei Absichts-Modi, freie Sprachbearbeitung, Inline-Autofill und Passkeys, Texterkennung aus einem selbst gewählten Bild. Alles läuft auf dem Gerät, ohne Werbung und ohne Telemetrie.
+[![Release](https://img.shields.io/github/v/release/mixxer-labs/tapwing-keyboard?style=flat-square&label=release&color=6750A4&logo=github&logoColor=white)](https://github.com/mixxer-labs/tapwing-keyboard/releases) [![CI](https://img.shields.io/github/actions/workflow/status/mixxer-labs/tapwing-keyboard/ci.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/mixxer-labs/tapwing-keyboard/actions/workflows/ci.yml) [![Stars](https://img.shields.io/github/stars/mixxer-labs/tapwing-keyboard?style=flat-square&label=stars&color=307D5D&logo=github&logoColor=white)](https://github.com/mixxer-labs/tapwing-keyboard/stargazers) [![Contributors](https://img.shields.io/github/contributors/mixxer-labs/tapwing-keyboard?style=flat-square&label=contributors&color=6750A4)](https://github.com/mixxer-labs/tapwing-keyboard/graphs/contributors) [![Last commit](https://img.shields.io/github/last-commit/mixxer-labs/tapwing-keyboard?style=flat-square&label=last%20commit&color=307D5D)](https://github.com/mixxer-labs/tapwing-keyboard/commits/main) [![License](https://img.shields.io/github/license/mixxer-labs/tapwing-keyboard?style=flat-square&label=license&color=307D5D)](LICENSE) ![Version 2.14.0](https://img.shields.io/badge/Version-2.14.0-6750A4?style=flat-square) ![Android 10+](https://img.shields.io/badge/Android-10%2B-307D5D?style=flat-square&logo=android&logoColor=white) [![Google Play – closed test](https://img.shields.io/badge/Google%20Play-Closed%20Test-307D5D?style=flat-square&logo=googleplay&logoColor=white)](https://play.google.com/apps/testing/com.tapwing.keyboard)
 
-[![Release](https://img.shields.io/github/v/release/mixxer-labs/tapwing-keyboard?style=flat-square&label=release&color=6750A4&logo=github&logoColor=white)](https://github.com/mixxer-labs/tapwing-keyboard/releases) [![CI](https://img.shields.io/github/actions/workflow/status/mixxer-labs/tapwing-keyboard/ci.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/mixxer-labs/tapwing-keyboard/actions/workflows/ci.yml) [![Stars](https://img.shields.io/github/stars/mixxer-labs/tapwing-keyboard?style=flat-square&label=stars&color=307D5D&logo=github&logoColor=white)](https://github.com/mixxer-labs/tapwing-keyboard/stargazers) [![Contributors](https://img.shields.io/github/contributors/mixxer-labs/tapwing-keyboard?style=flat-square&label=contributors&color=6750A4)](https://github.com/mixxer-labs/tapwing-keyboard/graphs/contributors) [![Last commit](https://img.shields.io/github/last-commit/mixxer-labs/tapwing-keyboard?style=flat-square&label=last%20commit&color=307D5D)](https://github.com/mixxer-labs/tapwing-keyboard/commits/main) [![License](https://img.shields.io/github/license/mixxer-labs/tapwing-keyboard?style=flat-square&label=Lizenz&color=307D5D)](LICENSE) ![Version 2.14.0](https://img.shields.io/badge/Version-2.14.0-6750A4?style=flat-square) ![Android 10+](https://img.shields.io/badge/Android-10%2B-307D5D?style=flat-square&logo=android&logoColor=white) [![Google Play – geschlossener Test](https://img.shields.io/badge/Google%20Play-Geschlossener%20Test-307D5D?style=flat-square&logo=googleplay&logoColor=white)](https://play.google.com/apps/testing/com.tapwing.keyboard)
-
-[Website](https://tapwing.pages.dev) · [Google Play](https://play.google.com/apps/testing/com.tapwing.keyboard) · [Releases](https://github.com/mixxer-labs/tapwing-keyboard/releases) · [Screenshots](#screenshots) · [Funktionen](#funktionen) · [Datenschutz](#verarbeitung-und-datenschutz) · [Selbst bauen](#lokal-bauen) · [English](docs/README.en.md)
+[Website](https://tapwing.pages.dev/en/) · [Google Play](https://play.google.com/apps/testing/com.tapwing.keyboard) · [Releases](https://github.com/mixxer-labs/tapwing-keyboard/releases) · [Screenshots](#screenshots) · [Features](#what-you-can-do) · [Privacy](#privacy) · [Build it yourself](#build-locally) · [Deutsch](docs/README.de.md)
 
 </div>
 
-<a href="https://tapwing.pages.dev"><img src="docs/screenshots/tapwing-header.jpg" width="100%" alt="Tapwing Keyboard auf dem Gerät: Tastatur mit Wortvorschlägen über einer Notiz-App"></a>
+<a href="https://tapwing.pages.dev/en"><img src="docs/screenshots/tapwing-header.jpg" width="100%" alt="Tapwing Keyboard on a device: keyboard with word suggestions above a notes app"></a>
 
-> Tapwing `2.14.0` (`versionCode = 36`) unterstützt Android 10 bis Android 17 (`arm64-v8a`) inklusive verifiziertem 16-KB-ELF-Alignment für Google Play.
+> Tapwing `2.14.0` (`versionCode = 36`) runs on Android 10 through Android 17 (`arm64-v8a`), including verified 16 KB ELF alignment for Google Play.
 
-<p align="center"><a href="https://tapwing.pages.dev/">▶ Interaktive Demo (Tippen &amp; Diktat) auf der Website ansehen</a></p>
+<p align="center"><a href="https://tapwing.pages.dev/en/">▶ Watch the interactive typing and dictation demo on the website</a></p>
 
 <!-- auto:latest-changes:start -->
-### Letzte Änderungen
+### Latest Changes
 
-**2.14.0** · 2026-12-30 · [Vollständiges Changelog](CHANGELOG.md)
-
-- **Geändert:** 3 lokale Modelle statt 19+13 (Spur A, `#567`)
-- **Behoben:** Emoji-Auswahl & Fußzeilen-Abstand (`#565`, `#568`)
-- **Qualität & Bekannte Einschränkungen:** Unit-Tests: `playDebug` **`1.164`** (`1` skip), `fossDebug` **`1.137`** (`3` skip), Kover…
+**2.14.0** · 2026-12-30 · [Full changelog](CHANGELOG.md)
 <!-- auto:latest-changes:end -->
 
-## Warum Tapwing?
+## Why Tapwing
 
-- **Diktat ohne Cloud-Zwang:** Zwei lokale Erkennungsmodelle (Parakeet TDT 0.6B Ultra für 25 EU-Sprachen, FastConformer für Deutsch) und optional das lokale Audio-LLM Gemma 4 E2B für freie Sprachbearbeitung. Dazu ein Absichts-Modus, der Füllwörter, Stottern und Selbstkorrekturen schon beim Sprechen aufräumt. Cloud nur, wenn du sie je Anbieter ausdrücklich freischaltest.
-- **Tippen, das mitdenkt:** 15 Layouts inklusive RTL, Wisch-Tippen, layout-gewichtete Autokorrektur mit 1-Tap-Undo, Wörterbuch-Import aus Gboard und ein optionales bairisches Vokabular.
-- **Passwörter und Adressen ohne Umweg:** Inline-Autofill für Bitwarden, Proton Pass, 1Password und KeePassDX, Passkey-Vorschläge und Smart-Fill für Datum, Uhrzeit und Adressen. In Passwort-, OTP- und Inkognito-Feldern ist alles davon hart abgeschaltet.
-- **Nichts verlässt das Gerät von allein:** kein Konto, keine Werbung, kein Analytics-SDK. Die Kernfunktionen arbeiten vollständig offline.
-- **Überprüfbar statt versprochen:** signierte APKs mit `SHA256SUMS.txt`, Sigstore-Attestierung, reproduzierbarer Build-Prüfung und MIT-Lizenz.
+- **Dictation without a cloud:** two local recognisers (Parakeet TDT 0.6B Ultra for 25 EU languages, FastConformer for German) and, optionally, the local audio LLM Gemma 4 E2B for free-form voice editing. An intent mode removes filler words, stutters and self-corrections while you speak. The cloud only runs if you enable it per provider.
+- **Typing that keeps up:** 15 layouts including RTL, glide typing, layout-weighted autocorrection with one-tap undo, dictionary import from Gboard and an optional Bavarian vocabulary.
+- **Passwords and addresses without detours:** inline autofill for Bitwarden, Proton Pass, 1Password and KeePassDX, passkey suggestions and smart fill for dates, times and addresses. In password, OTP and incognito fields, all of it is switched off.
+- **Nothing leaves the device on its own:** no account, no ads, no analytics SDK. The core features work fully offline.
+- **Verifiable instead of promised:** signed APKs with `SHA256SUMS.txt`, Sigstore attestation, a reproducible-build check and the MIT licence.
 
 ## Screenshots
 
-| Tippen (QWERTZ · Dunkel) | Diktat & Offline-Modelle | Passwörter, Passkeys & Autofill |
+| Typing (QWERTZ · dark) | Dictation & offline models | Passwords, passkeys & autofill |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/tippen.jpg" width="230" alt="Aktuelle dunkle QWERTZ-Tastatur mit Wortvorschlägen und DE/EN-Leertaste" /> | <img src="docs/screenshots/diktat.jpg" width="230" alt="Sprechen statt Tippen mit lokalen Sherpa-ONNX-Modellen und Diktat-Bereinigung" /> | <img src="docs/screenshots/werkzeuge.jpg" width="230" alt="Moderne Material-3-Karte für Passwörter, Passkeys und Inline-Autofill" /> |
-| **Aussehen & Farben** | **Kopierte Texte & OCR** | **Schreibhilfe & Korrektur** |
-| <img src="docs/screenshots/themen.jpg" width="230" alt="Design-Einstellungen mit Schiefer, Material You, AMOLED und Glas-Modus" /> | <img src="docs/screenshots/zwischenablage.jpg" width="230" alt="Einstellungen für Verlauf, automatisches Löschen und Einzelbild-OCR" /> | <img src="docs/screenshots/schreibhilfe.jpg" width="230" alt="Einstellungen für Autokorrektur, Rückgängig, Rechner und Alltagskürzel" /> |
+| <img src="docs/screenshots/tippen.jpg" width="230" alt="Current dark QWERTZ keyboard with word suggestions and DE/EN spacebar" /> | <img src="docs/screenshots/diktat.jpg" width="230" alt="Speak instead of typing with local Sherpa-ONNX models" /> | <img src="docs/screenshots/werkzeuge.jpg" width="230" alt="Material 3 card for passwords, passkeys and inline autofill" /> |
+| **Look & colors** | **Clipboard & OCR** | **Writing aid & correction** |
+| <img src="docs/screenshots/themen.jpg" width="230" alt="Theme settings with slate, Material You, AMOLED and glass modes" /> | <img src="docs/screenshots/zwischenablage.jpg" width="230" alt="Clipboard history, auto-expiry and single-image OCR settings" /> | <img src="docs/screenshots/schreibhilfe.jpg" width="230" alt="Autocorrection, undo, calculator and snippet settings" /> |
 
 ---
 
-## Funktionen
+## What You Can Do
 
-| Bereich | Beschreibung |
+| Area | What it does |
 | :--- | :--- |
-| **Globales Tippen – 15 Layouts** | Deutsch (`QWERTZ`, `QWERTZ CH` mit Umlautreihe), Englisch (`QWERTY`, `QWERTY UK`), Französisch (`AZERTY`), Spanisch/Italienisch/Portugiesisch/Niederländisch/Polnisch (`QWERTY`), Türkisch (`Türkçe Q`), Russisch & Ukrainisch (`ЙЦУКЕН`), Arabisch (RTL) und Griechisch. Dazu Wisch-Tippen (Glide), dynamische Hitboxen, Rollover/Chording (z. B. Shift-Chord), layout-gewichtete Autokorrektur mit 1-Tap Proactive Undo, optionales **Bairisch-Vokabular** und sicheres lokales Wortlernen. |
-| **Emoji, Sticker & Löschen** | Unicode-16-Katalog (über 1.700 Emojis) mit DE/EN-Suche, Sticker-Katalog, konfigurierbaren Hauttönen, Swipe-Backspace mit Live-Auswahl einzelner Wörter/Grapheme und 1-Tap-Undo. |
-| **Autofill, Passkeys & Smart-Fill** | Inline-Autofill für Login-/Adressfelder (u. a. Bitwarden, Proton Pass, 1Password, KeePassDX), Passkey-Vorschläge und Smart-Fill (z. B. Datum, Uhrzeit, Adresse) – komplett ohne Cloud-Zwang, mit striktem Ausschluss in Passwort-/OTP-/Inkognito-Feldern. |
-| **Absichtsbasiertes Diktat (3 Modi)** | Wahl zwischen **Wortwörtlich**, **Intelligent bereinigt** (Füllwörter, Stottern, Selbstkorrekturen, Satzzeichen, `•`-Listen, DE+EN Code-Switching) und **Prägnant & kompakt**. Regionaler **Dialekt-Modus** (Standard, Bairisch, Österreichisch, Schweizerdeutsch, Schwäbisch, Fränkisch). |
-| **Freie Sprachbearbeitung (Offline & Cloud)** | Natürliche Sprachbefehle wie *„ändere X zu Y“*, *„mach das professioneller“*, *„füge ein passendes Emoji hinzu“* sowie **Diktat + Bearbeitung in einer Äußerung** über deterministische JSON-Pläne (`VoiceEditPlan`), gezielt auf den letzten diktierten Block mit atomarem 1-Tap-Undo. |
-| **Automatische Engine-Wahl (`VoiceEngineTierSelector`)** | Passt sich an RAM, Akku-Sparmodus, Temperatur, Netz und Privatsphäre an: **lokal** (Sherpa-ONNX Parakeet TDT 0.6B Ultra oder FastConformer Deutsch, dazu Silero VAD), **lokales Audio-LLM** (**Gemma 4 E2B** via **LiteRT-LM**, ab 6 GB RAM), **Gemini Nano / AICore** (**ML Kit GenAI Prompt API**) sowie optional **Cloud mit eigenem Key** (**Gemini** Transcribe/Flash, **Groq** Whisper Large v3 Turbo und gpt-oss-20b). |
-| **Schreibhilfe, Übersetzung & OCR** | Lokales Korrekturlesen, Umformulieren, Zusammenfassen und Inline-Übersetzen über eingebaute Regeln, das lokale Modell (Gemma 4 E2B, LiteRT-LM) oder Cloud-APIs nach ausdrücklicher Einwilligung je Anbieter. Texterkennung (OCR) aus einem einzeln gewählten Bild über den System Photo Picker (`ML Kit`, lokal) **ohne Kamera- oder Speicherberechtigungen**. Zusätzlich stellt sich Tapwing als systemweiter Android-Sprachdienst (`RecognitionService`) bereit. |
-| **Wörterbuch, Zwischenablage & Design** | SHA-256-verifizierte `FrequencyWords`-Wörterbücher, Gboard-kompatibler Import/Export, Textkürzel (`/datum`, `/zeit`), OTP-Schutz für die Zwischenablage, **Material 3 Expressive** Oberfläche mit weichen Feder-Animationen, Predictive Back, Live-Höhenregler (`75%–135%`) und WCAG-AAA-Kontrast. |
+| **Global typing – 15 layouts** | German (`QWERTZ`, `QWERTZ CH` with an umlaut row), English (`QWERTY`, `QWERTY UK`), French (`AZERTY`), Spanish/Italian/Portuguese/Dutch/Polish (`QWERTY`), Turkish (`Türkçe Q`), Russian and Ukrainian (`ЙЦУКЕН`), Arabic (RTL) and Greek. Plus glide typing, dynamic hitboxes, rollover/chording (e.g. shift chording), layout-weighted autocorrection with one-tap proactive undo, an optional Bavarian vocabulary and safe local word learning. |
+| **Emoji, stickers and deleting** | Unicode 16 catalogue (1,700+ emoji) with DE/EN search, a sticker catalogue, configurable skin tones, swipe-backspace with live word/grapheme selection and one-tap undo. |
+| **Autofill, passkeys and smart fill** | Inline autofill for login and address fields (Bitwarden, Proton Pass, 1Password, KeePassDX), passkey suggestions and smart fill for dates, times and addresses — fully offline-capable and strictly excluded from password, OTP and incognito fields. |
+| **Intent-based dictation (3 modes)** | Choose **Verbatim**, **Smart cleanup** (fillers, stutters, DE/EN self-corrections, punctuation, `•` bullet lists, code-switching preserved) or **Concise**, plus a regional dialect mode (Standard, Bavarian, Austrian, Swiss German, Swabian, Franconian). |
+| **Free-form voice editing (offline and cloud)** | Natural commands such as *"change X to Y"*, *"make it more professional"*, *"add a matching emoji"*, and dictation plus editing in a single utterance through deterministic `VoiceEditPlan` schemas aimed at the last dictated block, with atomic one-tap undo. |
+| **Device-aware engine selection** | Scales by RAM, battery saver, thermals, connectivity and privacy (`VoiceEngineTierSelector`): **local** (Sherpa-ONNX Parakeet TDT 0.6B Ultra or FastConformer German, plus Silero VAD), **local audio LLM** (**Gemma 4 E2B** via **LiteRT-LM**, from 6 GB RAM), **Gemini Nano / AICore** (**ML Kit GenAI Prompt API**) and optional **cloud with your own key** (**Gemini** Transcribe/Flash, **Groq** Whisper Large v3 Turbo and gpt-oss-20b). |
+| **Writing aid, translation and OCR** | Proofread, rephrase, summarise or inline-translate using built-in rules, the local model (Gemma 4 E2B via LiteRT-LM) or cloud providers you enable per provider. On-device ML Kit text recognition from a single image you pick through the system Photo Picker, with no camera or storage permission. Tapwing also registers as a system-wide Android speech service (`RecognitionService`). |
+| **Dictionaries, clipboard and Material 3 UI** | SHA-256-verified `FrequencyWords` packs, Gboard-compatible import/export, snippets (`/date`, `/time`), OTP-protected clipboard history, a **Material 3 Expressive** interface with spring animations, predictive back, live height scaling (`75%–135%`) and WCAG-AAA contrast. |
 
-### Tapwing Keyboard im Vergleich
+### Tapwing Keyboard compared
 
 | Feature | Tapwing Keyboard | Gboard | FUTO Keyboard | HeliBoard |
 | :--- | :---: | :---: | :---: | :---: |
-| Komplett offline nutzbar (Tippen + Diktat) | ✅ | ❌ (Cloud) | ✅ | ⚠️ (Diktat extern) |
-| Open Source | ✅ MIT | ❌ | ⚠️ Source-available | ✅ |
-| Tracking / Werbung | keine | ⚠️ Google-Dienste | keine | keine |
-| Offline-Sprachdiktat | ✅ lokal & optional Cloud | ❌ | ✅ lokal | ❌ (externer Dienst nötig) |
-| Inline-Autofill & Passkeys | ✅ | ⚠️ (Google-Konto) | ❌ | ⚠️ Basis |
-| Emoji + Sticker | ✅ | ✅ | ✅ | ✅ |
+| Fully usable offline (typing + dictation) | ✅ | ❌ (cloud) | ✅ | ⚠️ (external dictation) |
+| Open source | ✅ MIT | ❌ | ⚠️ Source-available | ✅ |
+| Tracking / ads | none | ⚠️ Google services | none | none |
+| Offline voice dictation | ✅ local, optional cloud | ❌ | ✅ local | ❌ (external service required) |
+| Inline autofill & passkeys | ✅ | ⚠️ (Google account) | ❌ | ⚠️ basic |
+| Emoji + stickers | ✅ | ✅ | ✅ | ✅ |
 
-_Stand: Dezember 2026, bewusst vereinfacht — Hersteller können Funktionen ändern._
+_Status: December 2026, deliberately simplified — vendors may change features._
 
 ### Highlights in `2.14.x`
-- **R8-Release-Stabilität:** Behobene Startup-Crashes in R8-Release-Builds durch explizite ProGuard-Keep-Regeln ([Details in der Architektur-Doku](docs/ARCHITECTURE.md)).
-- **Absichtsbasiertes Diktat im Benchmark ([Vergleich vs. Google Rambler](docs/dictation-vs-rambler.md)):** Im deterministischen Benchmark (`scripts/dictation-eval/`) stiegen Entitäten-Erhalt auf **`100 %`** (`98,75 %` vorher), Selbstkorrektur-Auflösung (DE/EN) auf **`100 %`** (`31,25 %` vorher), freie Offline-Sprachbearbeitung auf **`100 %`** (`36,67 %` vorher) und Prompt-Injection-Blockrate auf **`100 %`** (`66,67 %` vorher) bei **`0,41 ms`** p50-Latenz der lokalen Regeln. *(Hinweis: Echte akustische Cloud-WER-Werte sind ohne hinterlegten Nutzer-API-Key in Headless-CI als `SKIPPED_NO_API_KEY_OR_WAV_MANIFEST` markiert.)*
-- **Lokales Audio-LLM & GenAI Prompt:** Commit-gepinnte **Gemma 4 E2B** (`.litertlm`, Apache-2.0) mit exakter Bytegröße und SHA-256-Prüfung, dazu **ML Kit GenAI Prompt API** und **Gemini Transcribe** (`/v1beta/interactions` mit `custom_vocabulary` und automatischem `:generateContent`-Rückfall).
-- **Datenschutz & Sicherheit:** CE-/DE-Speichertrennung (`PersonalProfileStorage` & `SecureKeyStorage` zusätzlich mit Android Keystore AES-256-GCM geschützt (StrongBox-first, TEE-Fallback)), opt-in `voiceCloudSendContext` standardmäßig **Aus**, und strenger Schutz in Passwort-, OTP-, Kreditkarten- und Inkognito-Feldern.
+
+- **R8 release stability:** startup crashes in R8 release builds fixed with explicit ProGuard keep rules ([details in the architecture doc](docs/ARCHITECTURE.md)).
+- **Intent-based dictation in the benchmark ([comparison against Google Rambler](docs/dictation-vs-rambler.md)):** in the deterministic benchmark (`scripts/dictation-eval/`), entity preservation rose to **`100 %`** (`98.75 %` before), DE/EN self-correction resolution to **`100 %`** (`31.25 %`), free offline voice editing to **`100 %`** (`36.67 %`) and prompt-injection blocking to **`100 %`** (`66.67 %`), at **`0.41 ms`** p50 latency for the local rules. *(Note: real acoustic cloud WER numbers are marked `SKIPPED_NO_API_KEY_OR_WAV_MANIFEST` in headless CI without a user API key and audio.)*
+- **Local audio LLM and GenAI Prompt:** commit-pinned **Gemma 4 E2B** (`.litertlm`, Apache-2.0) with exact byte size and SHA-256 verification, the **ML Kit GenAI Prompt API**, and **Gemini Transcribe** (`/v1beta/interactions` with `custom_vocabulary` and an automatic `:generateContent` fallback).
+- **Privacy and security:** separate stores for personal data and keys (`PersonalProfileStorage`, `SecureKeyStorage`), additionally protected with Android Keystore AES-256-GCM (StrongBox first, TEE fallback), the `voiceCloudSendContext` opt-in **off by default**, and strict protection in password, OTP, credit-card and incognito fields.
 
 ---
 
-## Architektur
+## Architecture
 
-Ein `InputMethodService` als Eingang, darüber Koordinatoren für Tippen, Diktat, Schreibhilfe, Zwischenablage und Autofill, darunter eine Compose-Oberfläche und lokale Speicher:
+An `InputMethodService` as the entry point, coordinators for typing, dictation, writing tools, clipboard and autofill above it, and a Compose UI plus local stores below:
 
 ```mermaid
 flowchart LR
   A["Android InputMethodManager"] --> B["TapwingInputMethodService"]
-  B --> C["EditorSessionController<br/>Private-, Passwort- und Inkognito-Schutz"]
-  B --> D["TextInputCoordinator<br/>Tippen, Shift, Autokorrektur, Wischen"]
-  B --> E["VoiceSessionCoordinator<br/>Diktat und Bereinigung"]
-  B --> F["WritingToolsCoordinator<br/>Umformulieren und Übersetzen"]
-  B --> G["ClipboardSessionController<br/>Verlauf und Bild-OCR"]
-  B --> H["InlineAutofillCoordinator<br/>Autofill und Passkeys"]
-  B --> I["KeyboardViewHost<br/>Compose-Oberfläche"]
-  E --> J["Lokale Engines<br/>Sherpa-ONNX, Gemma 4 E2B via LiteRT-LM"]
+  B --> C["EditorSessionController<br/>private, password and incognito guard"]
+  B --> D["TextInputCoordinator<br/>typing, shift, autocorrect, glide"]
+  B --> E["VoiceSessionCoordinator<br/>dictation and cleanup"]
+  B --> F["WritingToolsCoordinator<br/>rewrite and translate"]
+  B --> G["ClipboardSessionController<br/>history and image OCR"]
+  B --> H["InlineAutofillCoordinator<br/>autofill and passkeys"]
+  B --> I["KeyboardViewHost<br/>Compose UI"]
+  E --> J["Local engines<br/>Sherpa-ONNX, LiteRT-LM"]
   F --> J
-  J --> K["Cloud nur nach Opt-in<br/>je Anbieter und je Funktion"]
-  I --> L["Lokale Speicher<br/>DataStore, verschlüsselte Dateien, Keystore"]
+  J --> K["Cloud only after opt-in<br/>per provider and per feature"]
+  I --> L["Local stores<br/>DataStore, encrypted files, Keystore"]
 ```
 
-Details zu Zustands-Eigentum, Invarianten und Threading stehen in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+State ownership, invariants and threading are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Erste Schritte
+## Getting started
 
-1. Tapwing über den [geschlossenen Google-Play-Test](https://play.google.com/apps/testing/com.tapwing.keyboard), die [GitHub Releases](https://github.com/mixxer-labs/tapwing-keyboard/releases) (signierte `.apk`, auch per **Obtainium** aus den GitHub Releases abonnierbar), einen [eigenen Build](#lokal-bauen) installieren. F-Droid/IzzyOnDroid folgen, sobald Tapwing in diesen Archiven gelistet ist.
-2. In Android unter *System → Bildschirmtastatur* **Tapwing** aktivieren und als aktive Tastatur wählen.
-3. Für schnelles Offline-Diktat unter **Diktat** eines der drei lokalen Modelle laden: Parakeet TDT 0.6B Ultra (Standard), FastConformer Deutsch (kompakt) oder Gemma 4 E2B (Schreibhilfe, ab 6 GB RAM). Optional zusätzlich einen eigenen API-Key im **API-Tresor** speichern und je Anbieter freigeben.
+1. Install Tapwing through the [closed Google Play test](https://play.google.com/apps/testing/com.tapwing.keyboard), the [GitHub releases](https://github.com/mixxer-labs/tapwing-keyboard/releases) (signed `.apk`, also subscribable through **Obtainium**), or [your own build](#build-locally). F-Droid and IzzyOnDroid follow once Tapwing is listed there.
+2. In Android, open *System → On-screen keyboard*, enable **Tapwing** and select it as the active keyboard.
+3. For quick offline dictation, load one of the three local models under **Dictation**: Parakeet TDT 0.6B Ultra (default), FastConformer German (compact) or Gemma 4 E2B (writing aid, from 6 GB RAM). Optionally store your own API key in the **API vault** and release it per provider.
 
-## Verarbeitung und Datenschutz
+## Privacy
 
-Alle Kernfunktionen verarbeiten Eingaben **100 % lokal auf dem Gerät**. Es gibt weder Werbung noch Analyse-Tracker. Cloud-Funktionen übertragen Daten erst nach ausdrücklicher Opt-in-Einwilligung je Anbieter; Editor-Kontext vor dem Cursor (`voiceCloudSendContext`) bleibt standardmäßig deaktiviert. Details stehen in [PRIVACY_POLICY.md](PRIVACY_POLICY.md) und [docs/play-store/DATA_SAFETY_AND_REVIEW.md](docs/play-store/DATA_SAFETY_AND_REVIEW.md).
+All core features process input **100 % locally on the device**. There is no advertising and no analytics tracker. Cloud features only transmit data after explicit per-provider opt-in; the editor context before the cursor (`voiceCloudSendContext`) stays disabled by default. Details are in [PRIVACY_POLICY.md](PRIVACY_POLICY.md) and [docs/play-store/DATA_SAFETY_AND_REVIEW.md](docs/play-store/DATA_SAFETY_AND_REVIEW.md).
 
-## Sicherheit & Vertrauen
+## Security & trust
 
-- **Schutz vor fremden Blicken im Feld:** In Passwort-, OTP-, Kreditkarten- und Inkognito-Feldern schaltet Tapwing Vorschläge, Lernen und Verlauf ab, statt sie nur zu verstecken.
-- **Schlüssel im Keystore:** getrennte Speicher für persönliche Daten und Schlüssel, zusätzlich mit AES-256-GCM über den Android Keystore (StrongBox zuerst, TEE als Rückfall).
-- **Prüfbare Downloads:** jede Release-APK mit `SHA256SUMS.txt` und SLSA-Herkunftsnachweis, verifizierbar über `sha256sum -c` und `gh attestation verify` (siehe [SECURITY.md](SECURITY.md)).
-- **Härtung und Aufsicht:** native Speicher-Härtung (Armv9 MTE, 16-KB-Seiten), CodeQL, Dependency Review, Dependabot und Secret Scanning laufen bei jedem Push und jede Woche.
-- **Meldeweg:** Sicherheitslücken bitte über den in [SECURITY.md](SECURITY.md) beschriebenen Weg, nicht als öffentliches Issue.
+- **Guarded fields:** in password, OTP, credit-card and incognito fields, Tapwing switches off suggestions, learning and history instead of only hiding them.
+- **Keys in the Keystore:** separate stores for personal data and keys, both encrypted with AES-256-GCM through the Android Keystore (StrongBox first, TEE fallback).
+- **Verifiable downloads:** every release APK ships with `SHA256SUMS.txt` and a SLSA provenance attestation, verifiable with `sha256sum -c` and `gh attestation verify` (see [SECURITY.md](SECURITY.md)).
+- **Hardening and oversight:** native memory hardening (Armv9 MTE, 16 KB pages), CodeQL, dependency review, Dependabot and secret scanning run on every push and every week.
+- **Reporting:** please report vulnerabilities through the route described in [SECURITY.md](SECURITY.md), not as a public issue.
 
-## Lokal bauen
+## Build locally
 
-Voraussetzungen: **JDK 21**, **Android SDK 37**, **Build-Tools 37.0.0** (Release-ABI: `arm64-v8a` mit verifiziertem 16-KB-ELF-Alignment).
+Requires **JDK 21**, **Android SDK 37** and **Build-Tools 37.0.0** (release ABI: `arm64-v8a` with verified 16 KB ELF alignment).
 
 ```bash
 ./scripts/check-docs-version.sh
@@ -137,86 +132,86 @@ Voraussetzungen: **JDK 21**, **Android SDK 37**, **Build-Tools 37.0.0** (Release
 JAVA_HOME="$JDK21_HOME" ./gradlew :app:assemblePlayDebug :app:assembleFossDebug :app:testPlayDebugUnitTest :app:testFossDebugUnitTest :app:lintPlayDebug :app:lintFossDebug :app:lintPlayRelease :app:lintFossRelease :app:koverVerify
 ```
 
-Release-APK & signiertes Play-Store-AAB bauen:
+Build a release APK and a signed Play Store AAB:
 
 ```bash
 ./scripts/build-release.sh
 ```
 
-### Release-APK prüfen
+### Verify a release APK
 
-Jede signierte Release-APK liegt mit `SHA256SUMS.txt` und einer SLSA-Herkunfts-Attestierung (Sigstore) vor. Integrität und Herkunft lokal prüfen:
+Every signed release APK ships with `SHA256SUMS.txt` and a SLSA provenance attestation (Sigstore). Verify integrity and origin locally:
 
 ```bash
 sha256sum -c SHA256SUMS.txt
 gh attestation verify Tapwing-v<version>-release.apk --owner mixxer-labs
 ```
 
-Alternativ beides in einem Schritt: `./scripts/verify-reproducible-build.sh --sums SHA256SUMS.txt --attest Tapwing-v<version>-release.apk` (Details in [SECURITY.md](SECURITY.md)).
+Or both in one step: `./scripts/verify-reproducible-build.sh --sums SHA256SUMS.txt --attest Tapwing-v<version>-release.apk` (details in [SECURITY.md](SECURITY.md)).
 
-Weitere Details: [docs/seo-and-visibility.md](docs/seo-and-visibility.md), [docs/dictation-vs-rambler.md](docs/dictation-vs-rambler.md), [docs/dictation-benchmark.md](docs/dictation-benchmark.md), [docs/provenance.md](docs/provenance.md), [docs/licensing.md](docs/licensing.md) und [PLAY_STORE_GUIDE.md](PLAY_STORE_GUIDE.md).
+Further reading: [docs/seo-and-visibility.md](docs/seo-and-visibility.md), [docs/dictation-vs-rambler.md](docs/dictation-vs-rambler.md), [docs/dictation-benchmark.md](docs/dictation-benchmark.md), [docs/provenance.md](docs/provenance.md), [docs/licensing.md](docs/licensing.md) and [PLAY_STORE_GUIDE.md](PLAY_STORE_GUIDE.md).
 
-> Versions-Badge, Release-Link und der Block „Nächste Änderungen“ werden automatisch aus `version.properties`, `PRIVACY_POLICY.md` und `CHANGELOG.md` erzeugt. Nach Änderungen genügt `./scripts/sync-docs-version.sh`; CI und GitHub Actions prüfen bzw. aktualisieren den Stand.
+> The version badge, release links and the "Latest changes" block are generated from `version.properties`, `PRIVACY_POLICY.md` and `CHANGELOG.md`. After changing them, run `./scripts/sync-docs-version.sh`; CI verifies the result on every pull request.
 
-## Häufige Fragen
+## FAQ
 
 <details>
-<summary><strong>Kostet Tapwing Geld oder braucht es ein Abo?</strong></summary>
+<summary><strong>Does Tapwing cost money or need a subscription?</strong></summary>
 
-Nein. Tapwing ist freie Software unter MIT. Es gibt keine Abos, keine Werbung und keine Konten. Nur wenn du eine Cloud-Funktion freiwillig nutzt, gelten die Preise des jeweiligen Anbieters, dessen eigenen API-Key du dafür hinterlegst.
+No. Tapwing is free software under MIT, with no subscriptions, no ads and no accounts. Only if you choose to use a cloud feature do that provider's prices apply, with the API key you store yourself.
 </details>
 
 <details>
-<summary><strong>Funktioniert es ohne Internet?</strong></summary>
+<summary><strong>Does it work without internet?</strong></summary>
 
-Ja, vollständig. Tippen, Diktat mit einem lokalen Modell, Schreibhilfe, Autofill und OCR laufen offline. Internet braucht nur, was du ausdrücklich einschaltest: Cloud-Diktat, Cloud-Schreibhilfe oder das Nachladen eines Modells.
+Yes, completely. Typing, dictation with a local model, writing tools, autofill and OCR all run offline. The internet is only needed for what you switch on explicitly: cloud dictation, cloud writing tools or downloading a model.
 </details>
 
 <details>
-<summary><strong>Welche Modelle brauche ich für das Diktat?</strong></summary>
+<summary><strong>Which models do I need for dictation?</strong></summary>
 
-Kein Modell ist mitgeliefert. Unter <em>Diktat</em> lädst du eines der drei Modelle: Parakeet TDT 0.6B Ultra (25 EU-Sprachen, Standard), FastConformer Deutsch (kompakt) oder Gemma 4 E2B für die Schreibhilfe (ab 6 GB RAM). Größe und SHA-256 stehen vor dem Download.
+No model is bundled. Under <em>Dictation</em> you download one of three models: Parakeet TDT 0.6B Ultra (25 EU languages, default), FastConformer German (compact) or Gemma 4 E2B for the writing aid (from 6 GB RAM). Size and SHA-256 are shown before the download.
 </details>
 
 <details>
-<summary><strong>Warum ist es im Play Store nur als geschlossener Test?</strong></summary>
+<summary><strong>Why is it only a closed test on Google Play?</strong></summary>
 
-Weil Tapwing noch in der Alpha-Phase ist. Der geschlossene Test ist der schnellste Weg an signierte Builds; parallel gibt es jede Version als APK in den GitHub Releases, abonnierbar auch über Obtainium. F-Droid und IzzyOnDroid folgen, sobald die Listung durch ist.
+Because Tapwing is still in alpha. The closed test is the fastest route to signed builds; in parallel every version ships as an APK in the GitHub releases, also subscribable through Obtainium. F-Droid and IzzyOnDroid follow once the listing is through.
 </details>
 
 <details>
-<summary><strong>Kann ich es ohne Google-Dienste bauen?</strong></summary>
+<summary><strong>Can I build it without Google services?</strong></summary>
 
-Ja. Der Flavor <code>foss</code> lässt die proprietären Google-Bibliotheken weg; Funktionen, die ML Kit oder Play services brauchen, sind dort deaktiviert oder durch lokale Wege ersetzt. Der Flavor <code>play</code> ist die Variante für den Play Store.
+Yes. The <code>foss</code> flavour leaves out the proprietary Google libraries; features that need ML Kit or Play services are disabled there or replaced by local paths. The <code>play</code> flavour is the Play Store variant.
 </details>
 
 <details>
-<summary><strong>Wie kann ich mitmachen?</strong></summary>
+<summary><strong>How can I contribute?</strong></summary>
 
-Fehler und Wünsche über die Issues, Code über Pull Requests mit DCO-Sign-off. Die Prüfskripte für Doku-Version, Lizenz-Header und Tests laufen lokal mit einem Befehl, siehe <a href="#lokal-bauen">Lokal bauen</a>.
+Bugs and wishes through the issues, code through pull requests with a DCO sign-off. The doc-version, licence-header and test checks run locally with one command each, see <a href="#build-locally">Build locally</a>.
 </details>
 
-## Danksagungen
+## Acknowledgements
 
-Tapwing steht auf freier Vorarbeit: [Sherpa-ONNX](https://github.com/k2-fsa/sherpa-onnx) für die lokale Spracherkennung (Parakeet TDT und FastConformer), [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) und Gemma für das lokale Audio-LLM, [Silero VAD](https://github.com/snakers4/silero-vad) für die Sprachaktivitätserkennung, [FrequencyWords](https://github.com/hermitdave/FrequencyWords) für die Wörterbücher sowie Jetpack Compose und Material 3 für die Oberfläche. Vollständige Liste mit Versionen und Lizenzen: [REUSE.toml](REUSE.toml), [docs/licensing.md](docs/licensing.md) und die Lizenzansicht in der App.
+Tapwing stands on free prior work: [Sherpa-ONNX](https://github.com/k2-fsa/sherpa-onnx) for local speech recognition (Parakeet TDT and FastConformer), [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) and Gemma for the local audio LLM, [Silero VAD](https://github.com/snakers4/silero-vad) for voice activity detection, [FrequencyWords](https://github.com/hermitdave/FrequencyWords) for the dictionaries, and Jetpack Compose and Material 3 for the interface. The full list with versions and licences is in [REUSE.toml](REUSE.toml), [docs/licensing.md](docs/licensing.md) and the in-app licence view.
 
-## Mitwirken
+## Contributing
 
-Beiträge sind willkommen, ob Fehlerbericht, Übersetzung, Layout oder Code.
+Contributions are welcome, whether a bug report, a translation, a layout or code.
 
-- **Fehler und Wünsche:** [Issues](https://github.com/mixxer-labs/tapwing-keyboard/issues) über die Vorlagen für Bug und Feature.
-- **Code:** Pull Request gegen `main`, ein Commit pro Thema, mit `Signed-off-by` (DCO). Vor dem Push `./scripts/check-docs-version.sh` und die Unit-Tests laufen lassen.
-- **Regeln:** [CONTRIBUTING.md](CONTRIBUTING.md) und [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-- **Was automatisch läuft:** [docs/REPO_AUTOMATION.md](docs/REPO_AUTOMATION.md).
+- **Bugs and wishes:** [issues](https://github.com/mixxer-labs/tapwing-keyboard/issues) through the bug and feature templates.
+- **Code:** pull request against `main`, one commit per topic, with `Signed-off-by` (DCO). Run `./scripts/check-docs-version.sh` and the unit tests before pushing.
+- **Rules:** [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- **What runs automatically:** [docs/REPO_AUTOMATION.md](docs/REPO_AUTOMATION.md).
 
-## Lizenz
+## License
 
-Tapwing ist **freie Open-Source-Software unter der MIT-Lizenz** ([LICENSE](LICENSE)). Google ML Kit und Google Play services sind proprietär und unterliegen Googles Bedingungen; die historische Basis bis einschließlich Commit `299dc28b80e791e750cff20ff10694b031d6604e` steht zusätzlich unter Apache-2.0. Marke und Logo sind nicht mitlizenziert, siehe [TRADEMARKS.md](TRADEMARKS.md).
+Tapwing is **free and open-source software under the MIT licence** ([LICENSE](LICENSE)). Google ML Kit and Google Play services are proprietary and subject to Google's terms; the historical base up to commit `299dc28b80e791e750cff20ff10694b031d6604e` is additionally available under Apache-2.0. Brand and logo are not licensed with the code, see [TRADEMARKS.md](TRADEMARKS.md).
 
 ---
 
 <div align="center">
 
-**Tapwing Keyboard** · freie Software (MIT) · gemacht fürs Tippen ohne Publikum
+**Tapwing Keyboard** · free software (MIT) · built for typing without an audience
 
 </div>
