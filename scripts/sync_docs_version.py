@@ -296,7 +296,13 @@ def sync_readme(root: Path, text: str, name: str, code: str) -> str:
         text,
         flags=re.MULTILINE,
     )
-    return replace_block(text, latest_changes_block(root, "de"), "## Screenshots")
+    # docs/README.de.md lives one level down, so relative links in the block need "../".
+    block = re.sub(
+        r"\]\((?![a-z]+:|#|/)([^)]+)\)",
+        lambda m: f"](../{m.group(1)})",
+        latest_changes_block(root, "de"),
+    )
+    return replace_block(text, block, "## Screenshots")
 
 
 def sync_readme_en(root: Path, text: str, name: str, code: str) -> str:
@@ -317,7 +323,9 @@ def sync_readme_en(root: Path, text: str, name: str, code: str) -> str:
         text,
         flags=re.MULTILINE,
     )
-    return replace_block(text, latest_changes_block(root, "en"), "## What You Can Do")
+    # README.md lives at the repo root, so the generated block must not climb out of docs/.
+    block = latest_changes_block(root, "en").replace("](../", "](")
+    return replace_block(text, block, "## What You Can Do")
 
 
 def sync_data_safety(text: str, name: str, code: str) -> str:
@@ -399,8 +407,8 @@ def sync_site_privacy(text: str, date: str) -> str:
 def collect_changes(root: Path, name: str, code: str, date: str) -> list[tuple[str, str, str]]:
     _, release_date, release_titles = latest_released_changelog_section(root, name)
     targets = [
-        ("README.md", lambda text: sync_readme(root, text, name, code)),
-        ("docs/README.en.md", lambda text: sync_readme_en(root, text, name, code)),
+        ("README.md", lambda text: sync_readme_en(root, text, name, code)),
+        ("docs/README.de.md", lambda text: sync_readme(root, text, name, code)),
         (
             "docs/play-store/DATA_SAFETY_AND_REVIEW.md",
             lambda text: sync_data_safety(text, name, code),

@@ -19,7 +19,7 @@ FILES_TO_COPY = [
     "CHANGELOG.md",
     "PRIVACY_POLICY.md",
     "README.md",
-    "docs/README.en.md",
+    "docs/README.de.md",
     "docs/play-store/DATA_SAFETY_AND_REVIEW.md",
     "PLAY_STORE_GUIDE.md",
     "site/public/js/site-config.js",
