@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="docs/screenshots/tapwing-header.jpg" width="900" alt="Tapwing Keyboard mit Tastatur und Wortvorschlägen" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.svg">
+  <img src="docs/readme/hero-light.svg" width="100%" alt="Tapwing Keyboard: private Android-Tastatur mit Offline-Diktat, Material 3 und null Tracking">
+</picture>
 
 # Tapwing Keyboard
 
@@ -8,33 +11,26 @@
 
 *Privacy-first Android keyboard — free and open-source software (MIT) with on-device offline voice dictation, Material 3 UI, and zero ads or telemetry ([English README](docs/README.en.md)).*
 
-![Version 2.14.0](https://img.shields.io/badge/Version-2.14.0-6750A4?style=flat-square)
-![Android 10+](https://img.shields.io/badge/Android-10%2B-307D5D?style=flat-square&logo=android&logoColor=white)
-![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7451BD?style=flat-square&logo=kotlin&logoColor=white)
-![Lizenz Open Source (MIT)](https://img.shields.io/badge/Lizenz-MIT-307D5D?style=flat-square)
-[![Website](https://img.shields.io/badge/Website-live-307D5D?style=flat-square&logo=cloudflare&logoColor=white)](https://tapwing.pages.dev)
-[![GitHub Release](https://img.shields.io/github/v/release/mixxer-labs/tapwing-keyboard?style=flat-square&logo=github)](https://github.com/mixxer-labs/tapwing-keyboard/releases)
-[![Google Play – geschlossener Test](https://img.shields.io/badge/Google%20Play-Geschlossener%20Test-307D5D?style=flat-square&logo=googleplay&logoColor=white)](https://play.google.com/apps/testing/com.tapwing.keyboard)
+[![Release](https://img.shields.io/github/v/release/mixxer-labs/tapwing-keyboard?style=flat-square&label=release&color=6750A4&logo=github&logoColor=white)](https://github.com/mixxer-labs/tapwing-keyboard/releases) [![CI](https://img.shields.io/github/actions/workflow/status/mixxer-labs/tapwing-keyboard/ci.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/mixxer-labs/tapwing-keyboard/actions/workflows/ci.yml) [![Stars](https://img.shields.io/github/stars/mixxer-labs/tapwing-keyboard?style=flat-square&label=stars&color=307D5D&logo=github&logoColor=white)](https://github.com/mixxer-labs/tapwing-keyboard/stargazers) [![Contributors](https://img.shields.io/github/contributors/mixxer-labs/tapwing-keyboard?style=flat-square&label=contributors&color=6750A4)](https://github.com/mixxer-labs/tapwing-keyboard/graphs/contributors) [![Last commit](https://img.shields.io/github/last-commit/mixxer-labs/tapwing-keyboard?style=flat-square&label=last%20commit&color=307D5D)](https://github.com/mixxer-labs/tapwing-keyboard/commits/main) [![License](https://img.shields.io/github/license/mixxer-labs/tapwing-keyboard?style=flat-square&label=Lizenz&color=307D5D)](LICENSE) ![Version 2.14.0](https://img.shields.io/badge/Version-2.14.0-6750A4?style=flat-square) ![Android 10+](https://img.shields.io/badge/Android-10%2B-307D5D?style=flat-square&logo=android&logoColor=white) [![Google Play – geschlossener Test](https://img.shields.io/badge/Google%20Play-Geschlossener%20Test-307D5D?style=flat-square&logo=googleplay&logoColor=white)](https://play.google.com/apps/testing/com.tapwing.keyboard)
 
-[Website](https://tapwing.pages.dev) · [Google Play · Geschlossener Test](https://play.google.com/apps/testing/com.tapwing.keyboard) · [GitHub Releases](https://github.com/mixxer-labs/tapwing-keyboard/releases) · [Gboard Alternative](https://tapwing.pages.dev/gboard-alternative) · [Offline-Diktat](https://tapwing.pages.dev/offline-diktat) · [Screenshots](#screenshots) · [Diktat vs. Rambler](docs/dictation-vs-rambler.md) · [English](docs/README.en.md)
-
-<!-- TODO(maintainer): 15-Sekunden-Airplane-Mode-Diktat-Demo als GIF/Video hier einbetten. -->
-<p align="center"><a href="https://tapwing.pages.dev/">▶ Interaktive Demo (Tippen &amp; Diktat) auf der Website ansehen</a></p>
+[Website](https://tapwing.pages.dev) · [Google Play](https://play.google.com/apps/testing/com.tapwing.keyboard) · [Releases](https://github.com/mixxer-labs/tapwing-keyboard/releases) · [Screenshots](#screenshots) · [Funktionen](#funktionen) · [Datenschutz](#verarbeitung-und-datenschutz) · [Selbst bauen](#lokal-bauen) · [English](docs/README.en.md)
 
 </div>
 
----
+<a href="https://tapwing.pages.dev"><img src="docs/screenshots/tapwing-header.jpg" width="100%" alt="Tapwing Keyboard auf dem Gerät: Tastatur mit Wortvorschlägen über einer Notiz-App"></a>
 
 > Tapwing `2.14.0` (`versionCode = 36`) unterstützt Android 10 bis Android 17 (`arm64-v8a`) inklusive verifiziertem 16-KB-ELF-Alignment für Google Play.
+
+<p align="center"><a href="https://tapwing.pages.dev/">▶ Interaktive Demo (Tippen &amp; Diktat) auf der Website ansehen</a></p>
 
 <!-- auto:latest-changes:start -->
 ### Letzte Änderungen
 
 **2.14.0** · 2026-12-30 · [Vollständiges Changelog](CHANGELOG.md)
 
-- Geändert
-- Behoben
-- Qualität & Bekannte Einschränkungen
+- **Geändert:** 3 lokale Modelle statt 19+13 (Spur A, `#567`)
+- **Behoben:** Emoji-Auswahl & Fußzeilen-Abstand (`#565`, `#568`)
+- **Qualität & Bekannte Einschränkungen:** Unit-Tests: `playDebug` **`1.164`** (`1` skip), `fossDebug` **`1.137`** (`3` skip), Kover…
 <!-- auto:latest-changes:end -->
 
 ## Screenshots
