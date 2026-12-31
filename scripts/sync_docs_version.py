@@ -122,6 +122,46 @@ def latest_released_changelog_section(root: Path, version_name: str) -> tuple[st
     return released or (version_name, "", [])
 
 
+def section_leads(root: Path, label: str) -> list[tuple[str, str]]:
+    """Return (subsection title, first bullet lead) for one changelog entry.
+
+    The lead is the first bolded sentence of the subsection, shortened to fit a
+    README bullet, so the generated block says what changed instead of only
+    naming the subsections.
+    """
+    lines = read(root, "CHANGELOG.md").splitlines()
+    start = next(
+        (i for i, line in enumerate(lines) if re.match(rf"^## \[{re.escape(label)}\]", line)),
+        None,
+    )
+    if start is None:
+        return []
+    end = next(
+        (pos for pos in range(start + 1, len(lines)) if lines[pos].startswith("## ")),
+        len(lines),
+    )
+    leads: list[tuple[str, str]] = []
+    current: str | None = None
+    for line in lines[start + 1 : end]:
+        if line.startswith("### "):
+            current = line[4:].strip()
+            leads.append((current, ""))
+            continue
+        if current is None or not line.startswith("- "):
+            continue
+        if leads[-1][1]:
+            continue
+        text = line[2:].strip()
+        match = re.match(r"\*\*(.+?)\*\*", text)
+        lead = match.group(1) if match else text
+        lead = lead.rstrip(":").strip()
+        if len(lead) > 90:
+            cut = lead[:90].rsplit(" ", 1)[0]
+            lead = cut + "…"
+        leads[-1] = (current, lead)
+    return leads
+
+
 def latest_changes_block(root: Path, language: str) -> str:
     label, date, titles = latest_changelog_section(root)
     is_unreleased = label.lower() == "unreleased"
@@ -138,8 +178,11 @@ def latest_changes_block(root: Path, language: str) -> str:
             parts.append(changelog_link)
             meta = " · ".join(parts)
 
-        bullets = [f"- {title}" for title in titles[:8]]
-        if len(titles) > 8:
+        leads = section_leads(root, label) if label else []
+        bullets = [
+            f"- **{title}:** {lead}" if lead else f"- {title}" for title, lead in leads[:8]
+        ]
+        if len(leads) > 8:
             bullets.append("- …")
         body = [meta]
         if bullets:
