@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="screenshots/tapwing-icon.png" width="96" alt="Tapwing app icon: a wing formed by staggered keyboard keycaps with an enter-arrow key" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="readme/hero-dark.svg">
+  <img src="readme/hero-light.svg" width="100%" alt="Tapwing Keyboard: private Android keyboard with offline dictation, Material 3 and zero tracking">
+</picture>
 
 # Tapwing Keyboard
 
@@ -38,8 +41,8 @@ Tapwing `2.14.0` (`versionCode = 36`) supports Android 10–17 (`arm64-v8a`) wit
 | **Autofill, passkeys & Smart Fill** | Inline autofill for login/address fields (incl. Bitwarden, Proton Pass, 1Password, KeePassDX), passkey suggestions, and Smart Fill (e.g. dates, times, addresses) — fully offline-capable, strictly excluded from password/OTP/incognito fields. |
 | **Intent-based dictation (3 modes)** | Choose **Verbatim**, **Smart Cleanup** (removes fillers & stutters, resolves DE/EN self-corrections, adds punctuation, `•` bullet lists, and preserves mid-sentence code-switching), or **Concise**, plus regional German dialect support. |
 | **Free-form voice editing (offline & cloud)** | Speak natural edits (*"change X to Y"*, *"make it more professional"*, *"add a matching emoji"*) or combine **dictation + editing in one utterance** via deterministic `VoiceEditPlan` schemas targeting the last dictated block with atomic 1-tap Undo. |
-| **5-tier device-aware engine selection** | Automatically scales by RAM, battery saver, thermals, connectivity, consent, and privacy (`VoiceEngineTierSelector`): **Local Basic** (Sherpa-ONNX / Whisper), **Local Plus** (local LLM), **Local Audio-LLM** (**Gemma 4 E2B / E4B** via **LiteRT-LM**), **Gemini Nano / AICore** (**ML Kit GenAI Prompt API**), and optional **Cloud Free-Tier / BYO-Key** (**Gemini 3.5 Transcribe / Live**, **Groq Whisper Large v3 Turbo**, **OpenAI**). |
-| **Writing aid, translation & OCR** | Proofread, rephrase, summarize, or inline-translate using offline rules, local GGUF models (`Llamatik` with automatic idle unloading), or explicitly consented cloud providers. On-device ML Kit text recognition from a single image you pick via the system Photo Picker (**no camera or storage permissions**). Tapwing also registers as a system-wide Android speech service (`RecognitionService`). |
+| **Device-aware engine selection** | Scales by RAM, battery saver, thermals, connectivity, consent, and privacy (`VoiceEngineTierSelector`): **local** (Sherpa-ONNX Parakeet TDT 0.6B Ultra or FastConformer German, plus Silero VAD), **local Audio-LLM** (**Gemma 4 E2B** via **LiteRT-LM**, from 6 GB RAM), **Gemini Nano / AICore** (**ML Kit GenAI Prompt API**), and optional **cloud with your own key** (**Gemini** Transcribe/Flash, **Groq** Whisper Large v3 Turbo and gpt-oss-20b). |
+| **Writing aid, translation & OCR** | Proofread, rephrase, summarize, or inline-translate using offline rules, the local model (Gemma 4 E2B via LiteRT-LM), or cloud providers you enable per provider. On-device ML Kit text recognition from a single image you pick via the system Photo Picker (**no camera or storage permissions**). Tapwing also registers as a system-wide Android speech service (`RecognitionService`). |
 | **Dictionaries, clipboard & Material 3 UI** | SHA-256 verified offline `FrequencyWords` packs, Gboard-compatible import/export, snippets (`/date`, `/time`), OTP clipboard filtering, **Material 3 Expressive** cards & springs, predictive back, live height scaling (`75%–135%`), and WCAG-AAA contrast. |
 
 ## Tapwing Keyboard compared
@@ -58,8 +61,27 @@ _Status: December 2026, deliberately simplified — vendors may change features.
 ## Highlights in `2.14.x`
 - **R8 Release Crash Fixes**: Explicit ProGuard keep rules under AGP 9 / R8 full mode prevent minified-release startup crashes ([details in the architecture doc](ARCHITECTURE.md)).
 - **Voice Quality & Security Benchmarks (`docs/dictation-vs-rambler.md`)**: In the deterministic `scripts/dictation-eval/` benchmark, entity preservation improved from `98.75%` to **`100%`**, DE/EN self-correction accuracy from `31.25%` to **`100%`**, offline voice editing accuracy from `36.67%` to **`100%`**, and `<FIELD_DATA>` prompt-injection blocking from `66.67%` to **`100%`** at `0.41 ms` p50 rules latency. *(Note: Live acoustic cloud WER requires a user API key and local audio, marked `SKIPPED_NO_API_KEY_OR_WAV_MANIFEST` in headless CI.)*
-- **On-Device Audio-LLM, GenAI Prompt & Cloud Fixes**: Commit-pinned Apache-2.0 **Gemma 4 E2B / E4B** (`.litertlm`, verified exact byte size & SHA-256), **ML Kit GenAI Prompt API**, **Gemini 3.5 Transcribe** via `/v1beta/interactions` (`custom_vocabulary`) with automatic `:generateContent` fallback, and `customVocabulary` for **Gemini Live**.
+- **Local Audio-LLM & GenAI Prompt**: Commit-pinned Apache-2.0 **Gemma 4 E2B** (`.litertlm`, verified byte size and SHA-256), **ML Kit GenAI Prompt API**, and **Gemini Transcribe** via `/v1beta/interactions` (`custom_vocabulary`) with automatic `:generateContent` fallback.
 - **Privacy & Security**: CE/DE storage isolation (`PersonalProfileStorage` & `SecureKeyStorage` encrypted with `AndroidKeyStore` AES-256-GCM, StrongBox-first with TEE fallback), `voiceCloudSendContext` **Off by default**, zero storage permissions, and strict exclusion of password/OTP/incognito/`IME_FLAG_NO_PERSONALIZED_LEARNING` editors.
+
+## Screenshots
+
+| Typing (QWERTZ · dark) | Dictation & offline models | Passwords, passkeys & autofill |
+| :---: | :---: | :---: |
+| <img src="screenshots/tippen.jpg" width="230" alt="Current dark QWERTZ keyboard with word suggestions and DE/EN spacebar" /> | <img src="screenshots/diktat.jpg" width="230" alt="Speak instead of typing with local Sherpa-ONNX models" /> | <img src="screenshots/werkzeuge.jpg" width="230" alt="Material 3 card for passwords, passkeys and inline autofill" /> |
+| **Look & colors** | **Clipboard & OCR** | **Writing aid & correction** |
+| <img src="screenshots/themen.jpg" width="230" alt="Theme settings with slate, Material You, AMOLED and glass modes" /> | <img src="screenshots/zwischenablage.jpg" width="230" alt="Clipboard history, auto-expiry and single-image OCR settings" /> | <img src="screenshots/schreibhilfe.jpg" width="230" alt="Autocorrection, undo, calculator and snippet settings" /> |
+
+## Security & trust
+
+- Password, OTP, credit-card and incognito fields switch off suggestions, learning and clipboard history instead of merely hiding them.
+- Separate stores for personal data and keys, both encrypted with `AndroidKeyStore` AES-256-GCM (StrongBox first, TEE fallback).
+- Every release APK ships with `SHA256SUMS.txt` and a SLSA provenance attestation; verify with `sha256sum -c` and `gh attestation verify` (see [SECURITY.md](../SECURITY.md)).
+- CodeQL, dependency review, Dependabot and secret scanning run on every push and every week.
+
+## License
+
+Free and open-source software under the **MIT license** ([LICENSE](../LICENSE)). Google ML Kit and Google Play services are proprietary and subject to Google's terms; the historical base up to commit `299dc28b80e791e750cff20ff10694b031d6604e` is additionally available under Apache-2.0. Brand and logo are not licensed with the code ([TRADEMARKS.md](../TRADEMARKS.md)).
 
 ## Build Locally
 
