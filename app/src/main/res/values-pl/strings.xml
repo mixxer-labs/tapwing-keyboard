@@ -736,7 +736,6 @@
     <string name="voice_cleanup_local_desc">Czyszczenie odbywa się w całości w telefonie przy użyciu pobranego modelu lokalnego.</string>
     <string name="voice_cleanup_cloud_desc">Czyszczenie odbywa się u wybranego dostawcy chmury. Wymagany klucz API i zgoda.</string>
     <string name="voice_cleanup_prompt_hint">Ustawienie wstępne: istniejący prompt czyszczenia Tapwing. Pozostaw puste, aby użyć domyślnego, lub edytuj i zapisz własną wersję. Dotyczy czyszczenia lokalnego i w chmurze.</string>
-    <string name="voice_dialect_text_only_note">Profile dialektów normalizują wyłącznie tekst i słownictwo; nie zmieniają modelu akustycznego.</string>
 
     <!-- Material 3 Expressive Emoji, Tools Hub, Translate & Clipboard UI -->
     <string name="ai_fallback_offline">Tłumaczenie niedostępne w trybie prywatnym</string>

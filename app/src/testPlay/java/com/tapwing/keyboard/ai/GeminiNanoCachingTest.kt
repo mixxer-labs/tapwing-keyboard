@@ -26,7 +26,11 @@ class GeminiNanoCachingTest {
             GeminiNanoClient.prefixCacheKeyFor(GeminiNanoClient.SYSTEM_INSTRUCTION),
             request.sessionId
         )
-        assertEquals("Hello world", request.text?.textString)
+        val contentText = request.contents
+            .flatMap { it.parts }
+            .filterIsInstance<com.google.mlkit.genai.prompt.TextPart>()
+            .joinToString("") { it.textString }
+        assertEquals("Hello world", contentText)
     }
 
     @Test
