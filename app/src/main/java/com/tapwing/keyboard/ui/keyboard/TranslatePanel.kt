@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AutoMode
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Undo
@@ -446,7 +447,7 @@ fun TranslatePanel(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Translate,
+                        imageVector = Icons.Rounded.AutoMode,
                         contentDescription = null,
                         tint = kbColors.keyText,
                         modifier = Modifier.size(14.dp)

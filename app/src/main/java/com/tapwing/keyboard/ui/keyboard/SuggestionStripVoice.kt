@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -82,6 +83,7 @@ internal fun compactVoiceBadgeLabel(
     return when {
         source.contains("Parakeet", ignoreCase = true) && source.contains("Ultra", ignoreCase = true) -> "Ultra"
         source.contains("FastConformer", ignoreCase = true) -> "Fast"
+        source.contains("Qwen", ignoreCase = true) -> "Qwen"
         source.contains("Groq", ignoreCase = true) -> "Groq"
         source.contains("Gemini", ignoreCase = true) -> "Gemini"
         source.length > 10 -> source.take(9) + "…"
@@ -245,16 +247,14 @@ internal fun VoiceToolbarRow(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
-                    if (usesCloudTransport) {
-                        Icon(
-                            imageVector = Icons.Rounded.CloudUpload,
-                            contentDescription = null,
-                            tint = if (voiceState.isSystemCloudFallback) MaterialTheme.colorScheme.onTertiaryContainer else kbColors.keyText,
-                            modifier = Modifier.size(11.dp)
-                        )
-                    }
+                    Icon(
+                        imageVector = if (usesCloudTransport) Icons.Rounded.CloudUpload else Icons.Rounded.Lock,
+                        contentDescription = null,
+                        tint = if (voiceState.isSystemCloudFallback) MaterialTheme.colorScheme.onTertiaryContainer else kbColors.keyText,
+                        modifier = Modifier.size(11.dp)
+                    )
                     Text(
-                        text = compactBadge,
+                        text = if (usesCloudTransport) compactBadge else stringResource(R.string.voice_badge_local),
                         color = if (voiceState.isSystemCloudFallback) MaterialTheme.colorScheme.onTertiaryContainer else kbColors.keyText,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,

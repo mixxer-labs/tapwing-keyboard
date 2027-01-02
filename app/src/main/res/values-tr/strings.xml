@@ -246,7 +246,7 @@
     <string name="theme_lavender">Lavanta</string>
     <string name="appearance_colors">Renkler</string>
     <string name="appearance_header">Görünüm</string>
-    <string name="appearance_dark_system">Sistem varsayılanı</string>
+    <string name="appearance_dark_system">Sistem</string>
     <string name="appearance_dark_light">Açık</string>
     <string name="appearance_dark_dark">Koyu</string>
     <string name="appearance_key_borders">Tuş kenarlıkları</string>
@@ -268,7 +268,7 @@
     <string name="clip_ret_never">Asla silme</string>
     <string name="clip_auto_delete">Otomatik silme süresi</string>
     <string name="clip_max_clips">Maks. öğe</string>
-    <string name="clip_scan_photo">Fotoğraf / ekran görüntüsü tara (OCR)</string>
+    <string name="clip_scan_photo">Fotoğraftan metin tara</string>
     <string name="clip_clear_now">Geçmişi şimdi temizle</string>
     <string name="clip_picker_footer">Fotoğraflar, geniş depolama izni olmadan Android Fotoğraf Seçicisi üzerinden tek tek okunur.</string>
     <string name="clip_clear_dialog_title">Pano geçmişi temizlensin mi?</string>
@@ -461,7 +461,7 @@
     <string name="summary_glide_off">Kapalı · 2B imleç etkin</string>
     <string name="summary_dict_adaptive">Uyarlanabilir öğrenme · Çevrimdışı paketler</string>
     <string name="summary_dict_personal">Kişisel sözlük</string>
-    <string name="summary_clipboard_on">Geçmiş açık · OCR ve ekran görüntüleri</string>
+    <string name="summary_clipboard_on">Geçmiş açık · Fotoğraf metni</string>
     <string name="summary_clipboard_off">Devre dışı</string>
     <string name="summary_emoji_on_fmt">Öneriler açık · Boyut %1$d</string>
     <string name="summary_emoji_size_fmt">Boyut %1$d</string>
@@ -741,7 +741,7 @@
     <string name="emoji_search_button">Ara</string>
     <string name="emoji_search_title">Emoji ara</string>
     <string name="emoji_tab_combos">Kombinasyonlar</string>
-    <string name="emoji_tab_reactions_short">Kartlar</string>
+    <string name="emoji_tab_reactions_short">Çıkartmalar</string>
     <string name="emoji_tab_kaomoji">Kaomoji</string>
     <string name="emoji_tab_symbols">Semboller</string>
     <string name="qb_desc_translate">Yazarken metni anında çevirin</string>
@@ -864,4 +864,10 @@
     <string name="voice_style_chip_concise">Kısa</string>
     <string name="clip_format_iban">IBAN biçimle</string>
     <string name="cd_hide_keyboard">Klavyeyi gizle</string>
+    <string name="about_foss_mit">Sürüm %1$s • Özgür ve açık kaynak yazılım (MIT)</string>
+    <string name="about_releases_changelog">Sürümler ve değişiklikler</string>
+    <string name="voice_stt_cloud_footer_fmt">Bulut etkin (%1$s). Özel alanlar ve gizli mod her zaman çevrimdışı kalır.</string>
+    <string name="settings_more_details">Daha fazla ayrıntı</string>
+    <string name="onboarding_voice_pack_multi_title">Çevrimdışı ses (25 dil)</string>
+    <string name="onboarding_voice_pack_compact_title">Kompakt ses (Almanca)</string>
 </resources>

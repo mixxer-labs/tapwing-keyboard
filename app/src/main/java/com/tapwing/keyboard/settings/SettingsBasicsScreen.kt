@@ -129,14 +129,6 @@ internal fun PreferencesScreen(
                         title = stringResource(R.string.lang_number_row),
                         checked = prefs.showNumberRow
                     ) { v -> onUpdatePrefs { it.copy(showNumberRow = v) } }
-                    AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalNavRow(
-                        icon = Icons.Rounded.DashboardCustomize,
-                        badgeColor = MaterialTheme.colorScheme.primary,
-                        title = stringResource(R.string.basics_customize_quickbar),
-                        value = "${prefs.quickBarActions.size}",
-                        onClick = onOpenQuickBar
-                    )
                 }
             }
         }

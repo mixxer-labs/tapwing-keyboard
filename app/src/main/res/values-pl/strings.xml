@@ -246,7 +246,7 @@
     <string name="theme_lavender">Lawendowy</string>
     <string name="appearance_colors">Kolory</string>
     <string name="appearance_header">Wygląd</string>
-    <string name="appearance_dark_system">Automatyczny systemu</string>
+    <string name="appearance_dark_system">System</string>
     <string name="appearance_dark_light">Jasny</string>
     <string name="appearance_dark_dark">Ciemny</string>
     <string name="appearance_key_borders">Obramowanie klawiszy</string>
@@ -268,7 +268,7 @@
     <string name="clip_ret_never">Nigdy nie usuwaj</string>
     <string name="clip_auto_delete">Usuń automatycznie po</string>
     <string name="clip_max_clips">Maks. elementów</string>
-    <string name="clip_scan_photo">Skanuj zdjęcie / zrzut (OCR)</string>
+    <string name="clip_scan_photo">Skanuj tekst ze zdjęcia</string>
     <string name="clip_clear_now">Wyczyść historię teraz</string>
     <string name="clip_picker_footer">Zdjęcia są odczytywane pojedynczo przez systemowy wybór bez szerokich uprawnień pamięci.</string>
     <string name="clip_clear_dialog_title">Wyczyścić historię schowka?</string>
@@ -461,7 +461,7 @@
     <string name="summary_glide_off">Wył. · Kursor 2D aktywny</string>
     <string name="summary_dict_adaptive">Uczenie adaptacyjne · Pakiety offline</string>
     <string name="summary_dict_personal">Słownik osobisty</string>
-    <string name="summary_clipboard_on">Historia wł. · OCR i zrzuty</string>
+    <string name="summary_clipboard_on">Historia wł. · Tekst ze zdjęcia</string>
     <string name="summary_clipboard_off">Wyłączono</string>
     <string name="summary_emoji_on_fmt">Sugestie wł. · Rozmiar %1$d</string>
     <string name="summary_emoji_size_fmt">Rozmiar %1$d</string>
@@ -741,7 +741,7 @@
     <string name="emoji_search_button">Szukaj</string>
     <string name="emoji_search_title">Szukaj emoji</string>
     <string name="emoji_tab_combos">Kombinacje</string>
-    <string name="emoji_tab_reactions_short">Karty</string>
+    <string name="emoji_tab_reactions_short">Naklejki</string>
     <string name="emoji_tab_kaomoji">Kaomoji</string>
     <string name="emoji_tab_symbols">Symbole</string>
     <string name="qb_desc_translate">Tłumacz tekst na bieżąco podczas pisania</string>
@@ -864,4 +864,10 @@
     <string name="voice_style_chip_concise">Krótki</string>
     <string name="clip_format_iban">Formatuj IBAN</string>
     <string name="cd_hide_keyboard">Ukryj klawiaturę</string>
+    <string name="about_foss_mit">Wersja %1$s • Wolne oprogramowanie open source (MIT)</string>
+    <string name="about_releases_changelog">Wydania i lista zmian</string>
+    <string name="voice_stt_cloud_footer_fmt">Chmura aktywna (%1$s). Pola prywatne i incognito zawsze pozostają offline.</string>
+    <string name="settings_more_details">Więcej szczegółów</string>
+    <string name="onboarding_voice_pack_multi_title">Dyktowanie offline (25 języków)</string>
+    <string name="onboarding_voice_pack_compact_title">Kompaktowe dyktowanie (DE)</string>
 </resources>

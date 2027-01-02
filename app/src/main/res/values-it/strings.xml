@@ -246,7 +246,7 @@
     <string name="theme_lavender">Lavanda</string>
     <string name="appearance_colors">Colori</string>
     <string name="appearance_header">Aspetto</string>
-    <string name="appearance_dark_system">Automatico di sistema</string>
+    <string name="appearance_dark_system">Sistema</string>
     <string name="appearance_dark_light">Chiaro</string>
     <string name="appearance_dark_dark">Scuro</string>
     <string name="appearance_key_borders">Bordi dei tasti</string>
@@ -268,7 +268,7 @@
     <string name="clip_ret_never">Non eliminare mai</string>
     <string name="clip_auto_delete">Elimina automaticamente dopo</string>
     <string name="clip_max_clips">Elementi max</string>
-    <string name="clip_scan_photo">Scansiona foto / screenshot (OCR)</string>
+    <string name="clip_scan_photo">Scansiona testo da foto</string>
     <string name="clip_clear_now">Cancella cronologia ora</string>
     <string name="clip_picker_footer">Le foto vengono lette una alla volta tramite il selettore di sistema senza accessi ampi.</string>
     <string name="clip_clear_dialog_title">Cancellare la cronologia appunti?</string>
@@ -461,7 +461,7 @@
     <string name="summary_glide_off">Disattivo · Cursore 2D attivo</string>
     <string name="summary_dict_adaptive">Apprendimento adattivo · Pacchetti offline</string>
     <string name="summary_dict_personal">Dizionario personale</string>
-    <string name="summary_clipboard_on">Cronologia attiva · OCR e schermate</string>
+    <string name="summary_clipboard_on">Cronologia attiva · Testo da foto</string>
     <string name="summary_clipboard_off">Disattivato</string>
     <string name="summary_emoji_on_fmt">Suggerimenti attivi · Dimensione %1$d</string>
     <string name="summary_emoji_size_fmt">Dimensione %1$d</string>
@@ -741,7 +741,7 @@
     <string name="emoji_search_button">Cerca</string>
     <string name="emoji_search_title">Cerca emoji</string>
     <string name="emoji_tab_combos">Combo</string>
-    <string name="emoji_tab_reactions_short">Schede</string>
+    <string name="emoji_tab_reactions_short">Sticker</string>
     <string name="emoji_tab_kaomoji">Kaomoji</string>
     <string name="emoji_tab_symbols">Simboli</string>
     <string name="qb_desc_translate">Traduci il testo direttamente mentre scrivi</string>
@@ -864,4 +864,10 @@
     <string name="voice_style_chip_concise">Breve</string>
     <string name="clip_format_iban">Formatta IBAN</string>
     <string name="cd_hide_keyboard">Nascondi tastiera</string>
+    <string name="about_foss_mit">Versione %1$s • Software libero e open source (MIT)</string>
+    <string name="about_releases_changelog">Versioni e modifiche</string>
+    <string name="voice_stt_cloud_footer_fmt">Cloud attivo (%1$s). I campi privati e la modalità incognito restano sempre offline.</string>
+    <string name="settings_more_details">Altri dettagli</string>
+    <string name="onboarding_voice_pack_multi_title">Voce offline (25 lingue)</string>
+    <string name="onboarding_voice_pack_compact_title">Voce compatta (tedesco)</string>
 </resources>

@@ -196,7 +196,7 @@
     <string name="edit_down">Runter</string>
     <string name="edit_all">Alles</string>
     <string name="edit_copy">Kopieren</string>
-    <string name="edit_cut">Schnitt</string>
+    <string name="edit_cut">Ausschneiden</string>
     <string name="edit_paste">Einfügen</string>
     <string name="edit_home">Start</string>
     <string name="edit_redo">Vor</string>
@@ -258,7 +258,7 @@
     <string name="theme_lavender">Lavendel</string>
     <string name="appearance_colors">Farbschema</string>
     <string name="appearance_header">Erscheinungsbild</string>
-    <string name="appearance_dark_system">Systemstandard</string>
+    <string name="appearance_dark_system">System</string>
     <string name="appearance_dark_light">Hell</string>
     <string name="appearance_dark_dark">Dunkel</string>
     <string name="appearance_key_borders">Tastenumrandung</string>
@@ -280,7 +280,7 @@
     <string name="clip_ret_never">Nie löschen</string>
     <string name="clip_auto_delete">Automatisch löschen nach</string>
     <string name="clip_max_clips">Max. Einträge</string>
-    <string name="clip_scan_photo">Foto / Screenshot scannen (OCR)</string>
+    <string name="clip_scan_photo">Text aus Foto scannen</string>
     <string name="clip_clear_now">Verlauf jetzt löschen</string>
     <string name="clip_picker_footer">Fotos werden nur einzeln über die System-Auswahl gelesen (kein dauerhafter Galeriezugriff).</string>
     <string name="clip_clear_dialog_title">Zwischenablage löschen?</string>
@@ -478,7 +478,7 @@
     <string name="summary_glide_off">Aus · Leertasten-Cursor aktiv</string>
     <string name="summary_dict_adaptive">Adaptives Lernen · Offline-Pakete</string>
     <string name="summary_dict_personal">Persönliches Wörterbuch</string>
-    <string name="summary_clipboard_on">Verlauf aktiv · OCR &amp; Screenshots</string>
+    <string name="summary_clipboard_on">Verlauf aktiv · Text aus Foto</string>
     <string name="summary_clipboard_off">Deaktiviert</string>
     <string name="summary_emoji_on_fmt">Vorschläge an · Größe %1$d</string>
     <string name="summary_emoji_size_fmt">Größe %1$d</string>
@@ -761,7 +761,7 @@
     <string name="emoji_search_button">Suchen</string>
     <string name="emoji_search_title">Emoji suchen</string>
     <string name="emoji_tab_combos">Kombos</string>
-    <string name="emoji_tab_reactions_short">Karten</string>
+    <string name="emoji_tab_reactions_short">Sticker</string>
     <string name="emoji_tab_kaomoji">Kaomoji</string>
     <string name="emoji_tab_symbols">Symbole</string>
     <string name="qb_desc_translate">Texte direkt beim Tippen übersetzen</string>
@@ -910,4 +910,10 @@
     <string name="voice_style_chip_concise">Kurz</string>
     <string name="clip_format_iban">IBAN formatieren</string>
     <string name="cd_hide_keyboard">Tastatur ausblenden</string>
+    <string name="about_foss_mit">Version %1$s • Freie Open-Source-Software (MIT)</string>
+    <string name="about_releases_changelog">Releases &amp; Änderungsprotokoll</string>
+    <string name="voice_stt_cloud_footer_fmt">Cloud aktiv (%1$s). Private Felder und der Inkognito-Modus bleiben immer lokal.</string>
+    <string name="settings_more_details">Weitere Details</string>
+    <string name="onboarding_voice_pack_multi_title">Offline-Diktat (25 Sprachen)</string>
+    <string name="onboarding_voice_pack_compact_title">Kompaktes Offline-Diktat (Deutsch)</string>
 </resources>

@@ -175,7 +175,6 @@ internal fun LazyListScope.voiceLangAndSilenceSections(
                 AppleHairlineDivider(startIndent = 16.dp)
                 MinimalActionRow(stringResource(R.string.nav_dictionary_short), MaterialTheme.colorScheme.primary, onClick = onOpenDictionary)
             }
-            AppleSectionFooter(stringResource(R.string.voice_dialect_text_only_note))
         }
     }
 

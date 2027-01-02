@@ -32,6 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -124,10 +126,22 @@ internal fun EmojiPanelHeaderBar(
                     }
                 }
 
-                // Horizontal category icon strip with bright circular active indicator
+                // Horizontal category icon strip with bright circular active indicator + subtle right scroll fade
+                val stripBg = kbColors.boardBackground
                 Row(
                     modifier = Modifier
                         .weight(1f)
+                        .drawWithContent {
+                            drawContent()
+                            val fadeWidth = 20.dp.toPx()
+                            drawRect(
+                                brush = Brush.horizontalGradient(
+                                    colors = listOf(Color.Transparent, stripBg),
+                                    startX = (size.width - fadeWidth).coerceAtLeast(0f),
+                                    endX = size.width
+                                )
+                            )
+                        }
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                     verticalAlignment = Alignment.CenterVertically
