@@ -52,10 +52,16 @@ class Wave11QaFixesTest {
 
     @Test
     fun voiceImeServiceAppliesNavBarPaddingUserThemeAndLocalizedContext() {
-        val src = locateFile(
-            "app/src/main/java/com/tapwing/keyboard/voice/TapwingVoiceInputMethodService.kt",
-            "src/main/java/com/tapwing/keyboard/voice/TapwingVoiceInputMethodService.kt"
-        ).readText()
+        val src = listOf(
+            locateFile(
+                "app/src/main/java/com/tapwing/keyboard/voice/TapwingVoiceInputMethodService.kt",
+                "src/main/java/com/tapwing/keyboard/voice/TapwingVoiceInputMethodService.kt"
+            ),
+            locateFile(
+                "app/src/main/java/com/tapwing/keyboard/voice/TapwingVoiceImeUi.kt",
+                "src/main/java/com/tapwing/keyboard/voice/TapwingVoiceImeUi.kt"
+            )
+        ).joinToString("\n") { it.readText() }
 
         assertTrue("Voice IME must read WindowInsets.navigationBars", "WindowInsets.navigationBars" in src)
         assertTrue("Voice IME must set light/dark nav bar icon contrast", "isAppearanceLightNavigationBars = !isDark" in src)

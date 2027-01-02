@@ -854,4 +854,9 @@
     <string name="voice_silence_short_3s">3 s</string>
     <string name="voice_silence_short_6s">6 s</string>
     <string name="voice_silence_short_10s">10 s</string>
+    <string name="glide_backspace_delete">Deslizar retroceso para borrar palabra</string>
+    <string name="dict_tab_custom">Propias</string>
+    <string name="dict_tab_shortcuts">Atajos</string>
+    <string name="dict_tab_learned">Aprendidas</string>
+    <string name="cd_enter">Intro / Enviar</string>
 </resources>

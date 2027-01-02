@@ -91,6 +91,7 @@ internal fun LazyListScope.dictionaryPacksAndSnippetsSections(
     newSnippetTriggerState: MutableState<String>,
     newSnippetTitleState: MutableState<String>,
     newSnippetBodyState: MutableState<String>,
+    showLearnedSection: Boolean = true,
     onDictionaryChanged: () -> Unit
 ) {
     var revision by revisionState
@@ -281,7 +282,7 @@ internal fun LazyListScope.dictionaryPacksAndSnippetsSections(
         }
     }
 
-    if (learnedWords.isNotEmpty() || voiceCorrections.isNotEmpty() || rejectedWords.isNotEmpty()) {
+    if (showLearnedSection && (learnedWords.isNotEmpty() || voiceCorrections.isNotEmpty() || rejectedWords.isNotEmpty())) {
         item {
             Column {
                 if (learnedWords.isNotEmpty()) {

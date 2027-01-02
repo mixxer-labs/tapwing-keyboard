@@ -42,7 +42,8 @@ class SettingsEffectVerificationTest {
             .filter { it.isFile && it.extension == "kt" && it.name != "SettingsRowComponents.kt" }
             .sumOf { file -> file.readLines().count { "MinimalToggleRow(" in it } }
 
-        assertTrue("Expected <= 20 MinimalToggleRow call sites, found $callSites", callSites <= 20)
+        // Budget bumped 20 -> 21 to expose existing orthogonal `swipeBackspaceDeleteWord` setting in GlideTypingScreen.
+        assertTrue("Expected <= 21 MinimalToggleRow call sites, found $callSites", callSites <= 21)
         assertTrue("Expected <= 6 top-level settings sections", SettingsSection.entries.size <= 6)
         assertTrue("Expected <= 3 onboarding steps", OnboardingStep.entries.size <= 3)
     }

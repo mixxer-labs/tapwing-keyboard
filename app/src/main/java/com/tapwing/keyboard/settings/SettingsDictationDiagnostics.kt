@@ -31,6 +31,7 @@ import com.tapwing.keyboard.data.KeyboardLocales
 import com.tapwing.keyboard.data.TapwingPrefs
 import com.tapwing.keyboard.voice.NaturalVoiceCleaner
 import com.tapwing.keyboard.voice.VoiceCaptureTranscriber
+import com.tapwing.keyboard.voice.transcribeWavRouted
 import com.tapwing.keyboard.voice.VoiceSelfTest
 import com.tapwing.keyboard.voice.WavAudioRecorder
 import kotlinx.coroutines.delay
