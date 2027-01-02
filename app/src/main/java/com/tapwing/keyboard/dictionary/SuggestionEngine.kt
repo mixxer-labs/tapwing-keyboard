@@ -424,7 +424,7 @@ object SuggestionEngine {
             results.size < candidateLimit &&
             currentWord.first().isLowerCase() &&
             activeOfflinePack != null &&
-            activeOfflinePack.lowerToCanonical.isNotEmpty() &&
+            activeOfflinePack.hasCanonicalForms &&
             !LanguageVocabularies.isNeverAutoCapitalizeMidSentence(lower, primaryLang) &&
             (primaryIndex.lowerToCanonical.containsKey(lower) || activeOfflinePack.frequencyOf(lower) >= 250)
         ) {

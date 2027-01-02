@@ -32,7 +32,8 @@ class LoadedDictionaryPack(
     val foldedPrefix2: Map<String, List<String>> = emptyMap(),
     val swipeBuckets: Map<Int, List<String>> = emptyMap(),
     val wordsByPrefix3: Map<String, List<Pair<String, Int>>> = emptyMap(),
-    val lowerToCanonical: Map<String, String> = emptyMap()
+    val lowerToCanonical: Map<String, String> = emptyMap(),
+    val mappedPack: MappedDictionaryPack? = null
 ) {
     private fun normalizeKey(word: String): String =
         BundledDictionaryLoader.normalizeKey(word, langCode)
@@ -40,18 +41,48 @@ class LoadedDictionaryPack(
     private fun fastLower(word: String): String =
         if (langCode == "tr") normalizeKey(word) else word.lowercase()
 
-    fun contains(word: String): Boolean = wordFreq.containsKey(normalizeKey(word))
+    val wordCount: Int
+        get() = mappedPack?.entryCount ?: wordFreq.size
+
+    val hasCanonicalForms: Boolean
+        get() = mappedPack != null || lowerToCanonical.isNotEmpty()
+
+    fun topEntriesByFrequency(limit: Int): List<Pair<String, Int>> {
+        val mapped = mappedPack
+        return if (mapped != null) {
+            mapped.topEntriesByFrequency(limit)
+        } else {
+            wordFreq.entries
+                .sortedByDescending { it.value }
+                .take(limit)
+                .map { it.key to it.value }
+        }
+    }
+
+    fun contains(word: String): Boolean {
+        val mapped = mappedPack
+        return if (mapped != null) mapped.contains(word) else wordFreq.containsKey(normalizeKey(word))
+    }
 
     fun canonicalOf(word: String): String {
+        val mapped = mappedPack
+        if (mapped != null) return mapped.canonicalOf(word)
         if (lowerToCanonical.isEmpty()) return word
         return lowerToCanonical[normalizeKey(word)] ?: word
     }
 
-    fun frequencyOf(word: String): Int = wordFreq[normalizeKey(word)] ?: 0
+    fun frequencyOf(word: String): Int {
+        val mapped = mappedPack
+        return if (mapped != null) mapped.frequencyOf(normalizeKey(word)) else (wordFreq[normalizeKey(word)] ?: 0)
+    }
 
     fun prefixMatches(prefix: String, limit: Int = 6): List<String> {
         val lower = normalizeKey(prefix)
         if (lower.isEmpty()) return emptyList()
+        val mapped = mappedPack
+        if (mapped != null && lower.length >= 2) {
+            return mapped.prefixMatches(lower, limit)
+        }
         if (lower.length == 1) {
             return topSwipePool
                 .asSequence()
@@ -104,7 +135,8 @@ class LoadedDictionaryPack(
             sb.append(query, 0, i)
             sb.append(query, i + 1, query.length)
             val del = sb.toString()
-            if (wordFreq.containsKey(del) && out.size < limit) out += canonicalOf(del)
+            val delExists = mappedPack?.contains(del) ?: wordFreq.containsKey(del)
+            if (delExists && out.size < limit) out += canonicalOf(del)
             symSpell1Deletes[del]?.forEach { if (out.size < limit) out += canonicalOf(it) }
         }
         return out.toList()

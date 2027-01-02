@@ -36,7 +36,8 @@ data class BigramScore(
 class StaticNgramTable private constructor(
     val langCode: String,
     private val entries: Map<String, PrevWordEntry>,
-    val pairCount: Int
+    val pairCount: Int,
+    private val mappedTable: MappedNgramTable? = null
 ) {
     private class PrevWordEntry(
         val sortedNext: List<BigramScore>,
@@ -57,7 +58,10 @@ class StaticNgramTable private constructor(
         prevWord: String,
         limit: Int = StaticNgramStore.DEFAULT_NEXT_WORD_LIMIT
     ): List<BigramScore> {
-        if (limit <= 0 || entries.isEmpty()) return emptyList()
+        if (limit <= 0) return emptyList()
+        val mapped = mappedTable
+        if (mapped != null) return mapped.nextWordScores(prevWord, limit)
+        if (entries.isEmpty()) return emptyList()
         val key = StaticNgramStore.normalizeKey(prevWord, langCode)
         val bucket = entries[key] ?: return emptyList()
         return if (bucket.sortedNext.size <= limit) {
@@ -71,6 +75,8 @@ class StaticNgramTable private constructor(
      * Returns the quantized bigram score (`1..255`) for `(prevWord, nextWord)`, or `0` if absent.
      */
     fun bigramScore(prevWord: String, nextWord: String): Int {
+        val mapped = mappedTable
+        if (mapped != null) return mapped.scoreFor(prevWord, nextWord)
         if (entries.isEmpty()) return 0
         val prevKey = StaticNgramStore.normalizeKey(prevWord, langCode)
         val bucket = entries[prevKey] ?: return 0
