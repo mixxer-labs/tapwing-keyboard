@@ -863,4 +863,5 @@
     <string name="voice_style_chip_verbatim">Aynen</string>
     <string name="voice_style_chip_concise">Kısa</string>
     <string name="clip_format_iban">IBAN biçimle</string>
+    <string name="cd_hide_keyboard">Klavyeyi gizle</string>
 </resources>

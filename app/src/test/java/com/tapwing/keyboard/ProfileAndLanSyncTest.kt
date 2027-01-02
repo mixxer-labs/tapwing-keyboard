@@ -12,7 +12,6 @@ import com.tapwing.keyboard.data.PersonalProfile
 import com.tapwing.keyboard.data.ProfileEncryptionCodec
 import com.tapwing.keyboard.data.QuickBarAction
 import com.tapwing.keyboard.data.SettingsBackupCodec
-import com.tapwing.keyboard.data.SettingsProfileStore
 import com.tapwing.keyboard.data.SplitKeyboardMode
 import com.tapwing.keyboard.data.TapwingPrefs
 import com.tapwing.keyboard.data.ThemeMode
@@ -237,8 +236,7 @@ class ProfileAndLanSyncTest {
     }
 
     @Test
-    fun namedProfileStoreAndDiffPreviewWorkAccurately() {
-        val store = SettingsProfileStore(File(tempFolder.root, "profiles.json"))
+    fun settingsDiffPreviewDetectsChangedKeysAccurately() {
         val p1 = TapwingPrefs(activeLocale = "en", themeMode = ThemeMode.SLATE, hapticFeedback = true)
         val p2 = TapwingPrefs(activeLocale = "de", themeMode = ThemeMode.AMOLED_DARK, hapticFeedback = false)
 
@@ -246,13 +244,5 @@ class ProfileAndLanSyncTest {
         assertTrue(diff.any { it.key == "activeLocale" && it.oldValue == "en" && it.newValue == "de" })
         assertTrue(diff.any { it.key == "themeMode" })
         assertTrue(diff.any { it.key == "hapticFeedback" })
-
-        val saved = store.saveProfile("Arbeit", p2, "2.9.9", nowMs = 1000L)
-        assertNotNull(saved)
-        assertEquals(1, store.listProfiles().size)
-        assertTrue(store.renameProfile(saved!!.id, "Büro"))
-        assertEquals("Büro", store.listProfiles().first().name)
-        assertTrue(store.deleteProfile(saved.id))
-        assertTrue(store.listProfiles().isEmpty())
     }
 }

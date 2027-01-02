@@ -218,6 +218,7 @@ class IsolatedAiService : Service() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         cancelActiveWorkAndUnload()
+        if (activeCallCount.get() <= 0) stopSelf()
         return false
     }
 
@@ -280,6 +281,7 @@ class IsolatedAiService : Service() {
             delay(delayMs)
             if (activeCallCount.get() <= 0) {
                 LocalInferenceEngine.unloadAll()
+                stopSelf()
             }
         }
     }

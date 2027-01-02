@@ -3,6 +3,7 @@
 package com.tapwing.keyboard.ui.keyboard
 
 import androidx.compose.material3.ripple
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import android.view.HapticFeedbackConstants
@@ -385,19 +386,21 @@ internal fun extractFoldPosture(layoutInfo: WindowLayoutInfo): FoldPosture {
 internal fun KeyboardBottomNavBar(
     hapticEnabled: Boolean,
     footerHeight: androidx.compose.ui.unit.Dp,
-    onSwitchLanguage: () -> Unit
+    onSwitchLanguage: () -> Unit,
+    onHideKeyboard: () -> Unit = {}
 ) {
     val kbColors = LocalTapwingKeyboardColors.current
     val view = LocalView.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(footerHeight),
-        contentAlignment = Alignment.Center
+            .height(footerHeight)
+            .padding(horizontal = 8.dp)
     ) {
         Box(
             modifier = Modifier
-                .width(64.dp)
+                .align(Alignment.Center)
+                .width(56.dp)
                 .height(38.dp)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -414,6 +417,30 @@ internal fun KeyboardBottomNavBar(
             Icon(
                 imageVector = Icons.Rounded.Language,
                 contentDescription = stringResource(R.string.cd_switch_language),
+                tint = kbColors.keyHintText,
+                modifier = Modifier.size(21.dp)
+            )
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .width(56.dp)
+                .height(38.dp)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(bounded = false, radius = 24.dp),
+                    onClick = {
+                        if (hapticEnabled) {
+                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        }
+                        onHideKeyboard()
+                    }
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.KeyboardArrowDown,
+                contentDescription = stringResource(R.string.cd_hide_keyboard),
                 tint = kbColors.keyHintText,
                 modifier = Modifier.size(22.dp)
             )

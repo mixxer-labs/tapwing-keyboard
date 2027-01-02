@@ -863,4 +863,5 @@
     <string name="voice_style_chip_verbatim">Exact</string>
     <string name="voice_style_chip_concise">Court</string>
     <string name="clip_format_iban">Formater IBAN</string>
+    <string name="cd_hide_keyboard">Masquer le clavier</string>
 </resources>

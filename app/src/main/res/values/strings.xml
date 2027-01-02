@@ -41,8 +41,8 @@
     <string name="voice_onboarding_creator_tip" formatted="false">Creator’s tip: Parakeet Ultra 0.6B + local rules gives top-quality German, English, and mixed dictation completely offline.</string>
     <string name="voice_onboarding_privacy" formatted="false">Choose how Tapwing handles your audio in Dictation settings.</string>
     <string name="voice_creator_pick_title">Tapwing Creator’s Pick</string>
-    <string name="voice_creator_pick_offline">Offline &amp; Private (Default): Parakeet Ultra 0.6B (DE + EN + code-switching) + Local rules — crisp results right away without an extra LLM.</string>
-    <string name="voice_creator_pick_cleanup">Optional extra polish: Use your own cloud API key or on-device writing aid for extra refinement on long dictations.</string>
+    <string name="voice_creator_pick_offline">Recommended default: Fast &amp; private offline dictation with smart punctuation and filler cleanup — no extra AI model required.</string>
+    <string name="voice_creator_pick_cleanup">Optional upgrade: Add an on-device text assistant or your own cloud key for long emails and rewrites.</string>
     <string name="voice_creator_pick_dict">Name tip: Add personal names and domain terms to your dictionary.</string>
     <string name="btn_get_started">Get started</string>
     <string name="btn_no_thanks">No, thanks</string>
@@ -478,7 +478,7 @@
     <string name="tools_floating_on">Floating: On</string>
     <string name="summary_undo">Undo</string>
     <string name="summary_manual">Manual</string>
-    <string name="summary_glide_on">On · Spacebar cursor &amp; swipe delete</string>
+    <string name="summary_glide_on">On · Cursor &amp; swipe delete</string>
     <string name="summary_glide_off">Off · Spacebar cursor active</string>
     <string name="summary_dict_adaptive">Adaptive learning · Offline packs</string>
     <string name="summary_dict_personal">Personal dictionary</string>
@@ -615,7 +615,7 @@
     <string name="voice_choose_models">Choose dictation &amp; cleanup models</string>
     <string name="voice_cloud_no_key_footer">Add an API key — or use “On-device &amp; ultra-fast” without a key.</string>
     <string name="voice_cloud_fallback_footer">If the connection drops, your installed offline model takes over automatically.</string>
-    <string name="voice_sherpa_title">On-device Speech Models (Sherpa-ONNX)</string>
+    <string name="voice_sherpa_title">Offline speech packs</string>
     <string name="voice_sherpa_curated_note">Two curated offline models: Parakeet Ultra (DE + EN) and FastConformer DE (compact &amp; fast).</string>
     <string name="voice_diag_header">Speed &amp; cleanup check</string>
     <string name="voice_diag_download_first">Download a model above first to test locally.</string>
@@ -686,7 +686,7 @@
     <string name="voice_audio_llm_note">Multimodal offline speech understanding &amp; voice editing (Gemma 4 E2B / E4B, Apache 2.0, 6+ GB RAM).</string>
     <string name="voice_profiles_header">Quick setup &amp; recommendations</string>
     <string name="voice_profile_recommended_tag">Recommended</string>
-    <string name="voice_profile_no_ai_title">Standard without AI (Offline)</string>
+    <string name="voice_profile_no_ai_title">Fast &amp; Local (Recommended)</string>
     <string name="voice_profile_no_ai_desc">Fast on-device speech recognition with instant rule cleanup — 0 AI overhead, 100% private.</string>
     <string name="voice_profile_local_ai_title">Pure Local AI (100% Offline)</string>
     <string name="voice_profile_local_ai_desc">Local speech model paired with a downloaded on-device LLM or Audio-LLM — free, no API key.</string>
@@ -913,4 +913,5 @@
     <string name="voice_style_chip_verbatim">Exact</string>
     <string name="voice_style_chip_concise">Short</string>
     <string name="clip_format_iban">Format IBAN</string>
+    <string name="cd_hide_keyboard">Hide keyboard</string>
 </resources>

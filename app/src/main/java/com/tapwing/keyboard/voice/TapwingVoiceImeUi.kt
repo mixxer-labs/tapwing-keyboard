@@ -46,6 +46,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -303,7 +306,7 @@ internal fun VoiceImeContent(
                                 Surface(
                                     shape = RoundedCornerShape(999.dp),
                                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    modifier = Modifier.clickable(onClick = onCycleVoiceStyle)
+                                    modifier = Modifier.clickable(role = Role.Button, onClick = onCycleVoiceStyle)
                                 ) {
                                     Text(
                                         text = stringResource(resolveVoiceStyleChipResId(prefs.voiceMode)),
@@ -352,7 +355,7 @@ internal fun VoiceImeContent(
                                     } else {
                                         MaterialTheme.colorScheme.onSurface
                                     },
-                                    maxLines = 2,
+                                    maxLines = 3,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -377,7 +380,7 @@ internal fun VoiceImeContent(
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .height(34.dp)
-                                                .clickable { onInsertQuickToken(commit) }
+                                                .clickable(role = Role.Button) { onInsertQuickToken(commit) }
                                         ) {
                                             Row(
                                                 horizontalArrangement = Arrangement.Center,

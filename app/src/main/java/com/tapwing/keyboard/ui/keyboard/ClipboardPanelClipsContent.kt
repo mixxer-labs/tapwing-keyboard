@@ -340,7 +340,7 @@ internal fun ColumnScope.ClipboardPanelClipsContent(
                                         Surface(
                                             shape = RoundedCornerShape(8.dp),
                                             color = kbColors.actionSurface.copy(alpha = 0.24f),
-                                            modifier = Modifier.clickable {
+                                            modifier = Modifier.clickable(role = Role.Button) {
                                                 if (prefs.hapticFeedback) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                                                 onPasteRawText(formattedIban, !stayOpenMultiPaste)
                                             }

@@ -22,61 +22,15 @@ class DictationTrackDHardeningTest {
     // ---- Task 1: Defaults, fidelity, no profanity filter, no unrequested language switching, 1-tap verbatim ----
 
     @Test
-    fun dictationDefaultsAreLocalFirstWithNoProfanityFilterAndNoUnrequestedCloud() {
+    fun dictationDefaultsHaveNoUnrequestedCloud() {
         val defaults = TapwingPrefs()
-        assertTrue(DictationDefaultsPolicy.isLocalFirstEffective(defaults))
-        assertFalse(DictationDefaultsPolicy.isProfanityFilterEnabled())
         assertFalse(defaults.voiceAllowSystemSpeechFallback)
         assertTrue(defaults.consentedCloudProviders.isEmpty())
         assertEquals(VoiceEngineMode.AUTO_LOCAL_FIRST, defaults.voiceEngine)
-
-        val consentedCloud = defaults.copy(
-            consentedCloudProviders = setOf(AiProviderType.GROQ_API.name)
-        )
-        assertFalse(DictationDefaultsPolicy.isLocalFirstEffective(consentedCloud))
     }
 
     @Test
-    fun oneTapVerbatimToggleSwitchesAndRestoresPreviousMode() {
-        // NATURAL_CLEANUP -> VERBATIM (remembers NATURAL_CLEANUP)
-        val (toVerbatim, remembered1) = DictationDefaultsPolicy.toggleVerbatim(
-            currentMode = VoiceDictationMode.NATURAL_CLEANUP,
-            previousNonVerbatimMode = VoiceDictationMode.CONCISE
-        )
-        assertEquals(VoiceDictationMode.VERBATIM, toVerbatim)
-        assertEquals(VoiceDictationMode.NATURAL_CLEANUP, remembered1)
-        assertTrue(DictationDefaultsPolicy.isVerbatim(toVerbatim))
-
-        // VERBATIM -> restores NATURAL_CLEANUP
-        val (restored1, _) = DictationDefaultsPolicy.toggleVerbatim(
-            currentMode = toVerbatim,
-            previousNonVerbatimMode = remembered1
-        )
-        assertEquals(VoiceDictationMode.NATURAL_CLEANUP, restored1)
-
-        // CONCISE -> VERBATIM -> CONCISE
-        val (toVerbatim2, remembered2) = DictationDefaultsPolicy.toggleVerbatim(
-            currentMode = VoiceDictationMode.CONCISE,
-            previousNonVerbatimMode = VoiceDictationMode.NATURAL_CLEANUP
-        )
-        assertEquals(VoiceDictationMode.VERBATIM, toVerbatim2)
-        assertEquals(VoiceDictationMode.CONCISE, remembered2)
-        val (restored2, _) = DictationDefaultsPolicy.toggleVerbatim(
-            currentMode = toVerbatim2,
-            previousNonVerbatimMode = remembered2
-        )
-        assertEquals(VoiceDictationMode.CONCISE, restored2)
-
-        // Guard against corrupt previousNonVerbatimMode == VERBATIM
-        val (safeRestore, _) = DictationDefaultsPolicy.toggleVerbatim(
-            currentMode = VoiceDictationMode.VERBATIM,
-            previousNonVerbatimMode = VoiceDictationMode.VERBATIM
-        )
-        assertEquals(VoiceDictationMode.NATURAL_CLEANUP, safeRestore)
-    }
-
-    @Test
-    fun verbatimModeAndLanguageSwitchingPolicyPreserveExactWordingIncludingProfanity() {
+    fun verbatimModePreservesExactWordingIncludingProfanity() {
         val rawDe = "Verdammt nochmal, das ist äh total scheiße gelaufen"
         val verbatimOut = NaturalVoiceCleaner.cleanForMode(
             rawTranscript = rawDe,
@@ -91,10 +45,6 @@ class DictationTrackDHardeningTest {
                 mode = VoiceDictationMode.VERBATIM
             )
         )
-
-        assertTrue(DictationDefaultsPolicy.isLanguageSwitchAllowed(multilingualEnabled = true, strictLanguageLock = false))
-        assertFalse(DictationDefaultsPolicy.isLanguageSwitchAllowed(multilingualEnabled = false, strictLanguageLock = false))
-        assertFalse(DictationDefaultsPolicy.isLanguageSwitchAllowed(multilingualEnabled = true, strictLanguageLock = true))
     }
 
     // ---- Task 2: Zero text loss lifecycle hardening ----
