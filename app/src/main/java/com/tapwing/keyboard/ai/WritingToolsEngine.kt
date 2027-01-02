@@ -44,6 +44,22 @@ class WritingToolsEngine(
     private val currentDictionaryStore: AdaptiveDictionaryStore?
         get() = dictionaryStoreProvider()
 
+    suspend fun runCustomInstruction(
+        sourceText: String,
+        instruction: String,
+        prefs: TapwingPrefs,
+        appPackage: String? = null
+    ): WritingToolsOutput {
+        val trimmed = instruction.trim()
+        if (trimmed.isEmpty()) return runAction(sourceText, WritingAction.REPHRASE, prefs, appPackage)
+        return runAction(
+            sourceText = sourceText,
+            action = WritingAction.REPHRASE,
+            prefs = prefs.copy(voiceCleanupPrompt = trimmed),
+            appPackage = appPackage
+        )
+    }
+
     suspend fun runAction(
         sourceText: String,
         action: WritingAction,

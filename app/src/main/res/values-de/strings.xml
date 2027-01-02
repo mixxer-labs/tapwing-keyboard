@@ -48,6 +48,8 @@
     <string name="btn_no_thanks">Nein, danke</string>
 
     <string name="writing_tools_title">Schreibhilfe</string>
+    <string name="writing_custom_instruction_hint">Eigene Anweisung …</string>
+    <string name="writing_custom_instruction_action">Eigene Anweisung ausführen</string>
     <string name="writing_tools_empty_title">Tippe etwas, um zu starten</string>
     <string name="writing_tools_empty_desc">Fehler korrigieren, zusammenfassen, übersetzen, Tonfall ändern oder eigenen Prompt nutzen</string>
     <string name="writing_tools_onboarding_title">Starke Werkzeuge für deine Texte</string>

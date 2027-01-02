@@ -205,6 +205,27 @@ class ClipboardSessionController(
         return chip.text.take(160).replace(WHITESPACE_COLLAPSE_REGEX, " ")
     }
 
+    /**
+     * Resolves an optional offline Smart Paste 2.0 offer (tracking-free URL, single-line address,
+     * grouped IBAN, or foreign-snippet translate chip) while strictly blocking non-OTP offers in
+     * sensitive/private contexts and respecting the 5-minute OTP TTL.
+     */
+    fun smartPasteOfferFor(
+        chip: PasteChip,
+        nowMs: Long,
+        isPrivateEditor: Boolean,
+        activeLocale: String
+    ): com.tapwing.keyboard.clipboard.SmartPasteOffer? =
+        com.tapwing.keyboard.clipboard.SmartPasteTransform.resolveSmartPasteOffer(
+            text = chip.text,
+            timestampMs = chip.timestampMs,
+            nowMs = nowMs,
+            isSensitive = chip.isSensitive,
+            isVerificationCode = chip.isVerificationCode,
+            isPrivateEditor = isPrivateEditor,
+            activeLocale = activeLocale
+        )
+
     fun clearTransientOnViewFinish() {
         pasteExpiryJob?.cancel()
         pasteExpiryJob = null

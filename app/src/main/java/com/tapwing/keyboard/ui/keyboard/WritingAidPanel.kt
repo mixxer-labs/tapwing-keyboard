@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,16 +25,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudUpload
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,18 +46,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tapwing.keyboard.R
+import com.tapwing.keyboard.ai.DiffOp
 import com.tapwing.keyboard.ai.WritingAction
+import com.tapwing.keyboard.ai.WritingDiffHighlighter
 import com.tapwing.keyboard.ai.WritingToolsOutput
 import com.tapwing.keyboard.data.TapwingPrefs
 import com.tapwing.keyboard.ui.theme.LocalTapwingKeyboardColors
@@ -69,9 +81,11 @@ fun WritingToolsPanel(
     onBack: () -> Unit,
     onRunAction: (WritingAction) -> Unit,
     onApplyResult: (String) -> Unit,
-    onUndoApplied: () -> Unit
+    onUndoApplied: () -> Unit,
+    onRunCustomInstruction: ((String) -> Unit)? = null
 ) {
     val kbColors = LocalTapwingKeyboardColors.current
+    var customInstruction by remember { mutableStateOf("") }
 
     val actions = listOf(
         WritingAction.PROOFREAD to stringResource(R.string.action_proofread),
@@ -88,7 +102,6 @@ fun WritingToolsPanel(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .fillMaxHeight()
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -106,25 +119,30 @@ fun WritingToolsPanel(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f)
             )
-            if (!activeCloudLabel.isNullOrBlank()) {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = kbColors.actionSurface.copy(alpha = 0.28f),
-                    modifier = Modifier.padding(end = 6.dp)
+            val usesCloud = !activeCloudLabel.isNullOrBlank()
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = if (usesCloud) kbColors.actionSurface.copy(alpha = 0.28f) else kbColors.cardAltSurface,
+                modifier = Modifier.padding(end = if (output != null) 6.dp else 0.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(Icons.Rounded.CloudUpload, contentDescription = null, tint = kbColors.keyText, modifier = Modifier.size(13.dp))
-                        Text(
-                            text = activeCloudLabel,
-                            color = kbColors.keyText,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
+                    Icon(
+                        imageVector = if (usesCloud) Icons.Rounded.CloudUpload else Icons.Rounded.Lock,
+                        contentDescription = null,
+                        tint = kbColors.keyText,
+                        modifier = Modifier.size(12.dp)
+                    )
+                    Text(
+                        text = if (usesCloud) activeCloudLabel.orEmpty() else stringResource(R.string.voice_badge_local),
+                        color = kbColors.keyText,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
                 }
             }
             if (output != null) {
@@ -141,11 +159,11 @@ fun WritingToolsPanel(
         }
 
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(20.dp),
             color = kbColors.keySurface,
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
+                .heightIn(min = 96.dp, max = 188.dp)
         ) {
             if (sourceText.isBlank()) {
                 Column(
@@ -206,16 +224,48 @@ fun WritingToolsPanel(
                         }
                     } else {
                         val previewText = output?.rewrittenText?.takeIf { it.isNotBlank() } ?: sourceText
+                        val showDiff = output != null && output.rewrittenText.isNotBlank() && output.rewrittenText != sourceText
+                        val diffSegments = remember(sourceText, previewText, showDiff) {
+                            if (showDiff) WritingDiffHighlighter.diffTokens(sourceText, previewText) else emptyList()
+                        }
                         Column(
                             modifier = Modifier
-                                .weight(1f, fill = false)
+                                .heightIn(max = 120.dp)
                                 .verticalScroll(rememberScrollState())
                         ) {
-                            Text(
-                                text = previewText,
-                                color = kbColors.keyText,
-                                fontSize = 14.sp
-                            )
+                            if (showDiff && diffSegments.isNotEmpty()) {
+                                val annotated = remember(diffSegments, kbColors.keyText) {
+                                    buildAnnotatedString {
+                                        diffSegments.forEachIndexed { idx, seg ->
+                                            if (idx > 0) append(' ')
+                                            when (seg.op) {
+                                                DiffOp.UNCHANGED -> append(seg.text)
+                                                DiffOp.ADDED -> withStyle(
+                                                    SpanStyle(
+                                                        background = Color(0x332E7D32),
+                                                        color = kbColors.keyText,
+                                                        fontWeight = FontWeight.SemiBold
+                                                    )
+                                                ) { append(seg.text) }
+                                                DiffOp.REMOVED -> withStyle(
+                                                    SpanStyle(
+                                                        background = Color(0x2EC62828),
+                                                        color = kbColors.keyText.copy(alpha = 0.65f),
+                                                        textDecoration = TextDecoration.LineThrough
+                                                    )
+                                                ) { append(seg.text) }
+                                            }
+                                        }
+                                    }
+                                }
+                                Text(text = annotated, fontSize = 13.5.sp, lineHeight = 19.sp)
+                            } else {
+                                Text(
+                                    text = previewText,
+                                    color = kbColors.keyText,
+                                    fontSize = 14.sp
+                                )
+                            }
                         }
                         if (output?.fallbackNote != null) {
                             Text(
@@ -263,37 +313,83 @@ fun WritingToolsPanel(
             }
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            actions.forEach { (action, label) ->
-                val isSelected = selectedAction == action
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = if (isSelected) kbColors.actionSurface else kbColors.modifierSurface,
-                    border = if (isSelected) BorderStroke(1.dp, kbColors.actionSurface) else null,
-                    modifier = Modifier
-                        .height(36.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .clickable(role = Role.Button) { onRunAction(action) }
+        if (onRunCustomInstruction != null && sourceText.isNotBlank()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                OutlinedTextField(
+                    value = customInstruction,
+                    onValueChange = { customInstruction = it },
+                    placeholder = { Text(stringResource(R.string.writing_custom_instruction_hint), fontSize = 12.sp) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(18.dp),
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(
+                    enabled = customInstruction.isNotBlank() && !isLoading,
+                    onClick = {
+                        val trimmed = customInstruction.trim()
+                        if (trimmed.isNotEmpty()) {
+                            onRunCustomInstruction(trimmed)
+                        }
+                    }
                 ) {
-                    Box(
-                        modifier = Modifier.padding(horizontal = 14.dp),
-                        contentAlignment = Alignment.Center
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.Send,
+                        contentDescription = stringResource(R.string.writing_custom_instruction_action),
+                        tint = kbColors.actionSurface
+                    )
+                }
+            }
+        }
+
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(end = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                actions.forEach { (action, label) ->
+                    val isSelected = selectedAction == action
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = if (isSelected) kbColors.actionSurface else kbColors.modifierSurface,
+                        border = if (isSelected) BorderStroke(1.dp, kbColors.actionSurface) else null,
+                        modifier = Modifier
+                            .height(36.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .clickable(role = Role.Button) { onRunAction(action) }
                     ) {
-                        Text(
-                            text = label,
-                            color = if (isSelected) kbColors.actionText else kbColors.modifierText,
-                            fontSize = 12.5.sp,
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                            maxLines = 1
-                        )
+                        Box(
+                            modifier = Modifier.padding(horizontal = 14.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = label,
+                                color = if (isSelected) kbColors.actionText else kbColors.modifierText,
+                                fontSize = 12.5.sp,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
             }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .width(24.dp)
+                    .height(36.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(Color.Transparent, kbColors.boardBackground)
+                        )
+                    )
+            )
         }
     }
 }

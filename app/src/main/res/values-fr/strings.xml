@@ -40,6 +40,8 @@
     <string name="btn_get_started">Commencer</string>
     <string name="btn_no_thanks">Non merci</string>
     <string name="writing_tools_title">Aide à l’écriture</string>
+    <string name="writing_custom_instruction_hint">Instruction personnalisée…</string>
+    <string name="writing_custom_instruction_action">Exécuter l’instruction personnalisée</string>
     <string name="writing_tools_empty_title">Saisissez du texte pour commencer</string>
     <string name="writing_tools_empty_desc">Corriger, résumer, traduire, changer de ton ou utiliser votre prompt</string>
     <string name="writing_tools_onboarding_title">Des outils puissants pour vos textes</string>

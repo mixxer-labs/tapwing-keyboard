@@ -40,6 +40,8 @@
     <string name="btn_get_started">Rozpocznij</string>
     <string name="btn_no_thanks">Nie, dziękuję</string>
     <string name="writing_tools_title">Narzędzia pisania</string>
+    <string name="writing_custom_instruction_hint">Własne polecenie…</string>
+    <string name="writing_custom_instruction_action">Wykonaj własne polecenie</string>
     <string name="writing_tools_empty_title">Wpisz tekst, aby zacząć</string>
     <string name="writing_tools_empty_desc">Popraw, streszczaj, tłumacz lub zmień ton tekstu</string>
     <string name="writing_tools_onboarding_title">Potężne narzędzia do pisania</string>

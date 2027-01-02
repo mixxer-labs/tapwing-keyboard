@@ -40,6 +40,8 @@
     <string name="btn_get_started">Inizia</string>
     <string name="btn_no_thanks">No, grazie</string>
     <string name="writing_tools_title">Strumenti di scrittura</string>
+    <string name="writing_custom_instruction_hint">Istruzione personalizzata…</string>
+    <string name="writing_custom_instruction_action">Esegui istruzione personalizzata</string>
     <string name="writing_tools_empty_title">Scrivi qualcosa per iniziare</string>
     <string name="writing_tools_empty_desc">Correggi, riassumi, traduci, cambia tono o usa il tuo prompt</string>
     <string name="writing_tools_onboarding_title">Strumenti potenti per i tuoi testi</string>

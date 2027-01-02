@@ -40,6 +40,8 @@
     <string name="btn_get_started">Başla</string>
     <string name="btn_no_thanks">Hayır, teşekkürler</string>
     <string name="writing_tools_title">Yazma araçları</string>
+    <string name="writing_custom_instruction_hint">Özel talimat…</string>
+    <string name="writing_custom_instruction_action">Özel talimatı çalıştır</string>
     <string name="writing_tools_empty_title">Başlamak için bir şeyler yaz</string>
     <string name="writing_tools_empty_desc">Düzelt, özetle, çevir, tonu değiştir veya özel istem kullan</string>
     <string name="writing_tools_onboarding_title">Metinlerin için güçlü araçlar</string>

@@ -40,6 +40,8 @@
     <string name="btn_get_started">Empezar</string>
     <string name="btn_no_thanks">No, gracias</string>
     <string name="writing_tools_title">Asistente de escritura</string>
+    <string name="writing_custom_instruction_hint">Instrucción personalizada…</string>
+    <string name="writing_custom_instruction_action">Ejecutar instrucción personalizada</string>
     <string name="writing_tools_empty_title">Escribe algo para empezar</string>
     <string name="writing_tools_empty_desc">Corrige, resume, traduce, cambia el tono o usa tu prompt</string>
     <string name="writing_tools_onboarding_title">Herramientas potentes para tus textos</string>
