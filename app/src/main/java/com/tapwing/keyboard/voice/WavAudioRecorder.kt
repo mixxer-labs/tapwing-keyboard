@@ -161,12 +161,12 @@ class WavAudioRecorder(
                 }
             } catch (ce: CancellationException) {
                 if (current === capture) current = null
-                runCatching { capture.file.delete() }
+                try { capture.file.delete() } catch (_: Throwable) {}
                 throw ce
             } catch (ex: Exception) {
                 Log.w(TAG, "Microphone capture failed", ex)
                 if (current === capture) current = null
-                runCatching { capture.file.delete() }
+                try { capture.file.delete() } catch (_: Throwable) {}
                 onError("Microphone unavailable")
             } finally {
                 if (capture.result == null && current === capture) {
@@ -232,7 +232,7 @@ class WavAudioRecorder(
         val pcmChannel = onPcm?.let {
             Channel<ByteArray>(capacity = 320, onBufferOverflow = BufferOverflow.DROP_OLDEST)
         }
-        val pcmWorker = if (pcmChannel != null && onPcm != null) {
+        val pcmWorker = if (pcmChannel != null) {
             scope.launch(Dispatchers.IO) {
                 for (frame in pcmChannel) {
                     runCatchingCancellable { onPcm.invoke(frame, frame.size) }
@@ -243,7 +243,7 @@ class WavAudioRecorder(
         val chunkChannel = onSpeechChunk?.let {
             Channel<LongRange>(capacity = 16)
         }
-        val chunkWorker = if (chunkChannel != null && onSpeechChunk != null) {
+        val chunkWorker = if (chunkChannel != null) {
             scope.launch(Dispatchers.IO) {
                 for (range in chunkChannel) {
                     runCatchingCancellable {
@@ -257,7 +257,7 @@ class WavAudioRecorder(
         } else null
 
         val previousPriority = runCatching { Process.getThreadPriority(Process.myTid()) }.getOrNull()
-        runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO) }
+        try { Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO) } catch (_: Throwable) {}
 
         try {
             return RandomAccessFile(capture.file, "rw").use { wav ->
@@ -385,12 +385,12 @@ class WavAudioRecorder(
             pcmChannel?.close()
             chunkChannel?.close()
             if (previousPriority != null) {
-                runCatching { Process.setThreadPriority(previousPriority) }
+                try { Process.setThreadPriority(previousPriority) } catch (_: Throwable) {}
             }
-            runCatching { recorder.stop() }
-            runCatching { echoCanceler?.release() }
-            runCatching { gainControl?.release() }
-            runCatching { noiseSuppression?.release() }
+            try { recorder.stop() } catch (_: Throwable) {}
+            try { echoCanceler?.release() } catch (_: Throwable) {}
+            try { gainControl?.release() } catch (_: Throwable) {}
+            try { noiseSuppression?.release() } catch (_: Throwable) {}
             recorder.release()
             releaseAudioRoutingAndFocus(audioSession)
         }
@@ -465,7 +465,7 @@ class WavAudioRecorder(
         current = null
         capture?.stop = true
         scope.cancel()
-        runCatching { capture?.file?.delete() }
+        try { capture?.file?.delete() } catch (_: Throwable) {}
     }
 
     @SuppressLint("MissingPermission")
@@ -492,7 +492,7 @@ class WavAudioRecorder(
             if (rec != null && rec.state == AudioRecord.STATE_INITIALIZED) {
                 return rec to name
             }
-            runCatching { rec?.release() }
+            try { rec?.release() } catch (_: Throwable) {}
         }
         return null
     }

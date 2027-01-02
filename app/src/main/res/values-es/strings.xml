@@ -736,7 +736,6 @@
     <string name="voice_cleanup_local_desc">La limpieza se ejecuta por completo en tu teléfono con un modelo local descargado.</string>
     <string name="voice_cleanup_cloud_desc">La limpieza se ejecuta en tu proveedor en la nube elegido. Se requiere clave API y consentimiento.</string>
     <string name="voice_cleanup_prompt_hint">Ajuste preestablecido: el prompt de limpieza de Tapwing existente. Déjalo vacío para usar el predeterminado, o edita y guarda tu propia versión. Se aplica a la limpieza local y en la nube.</string>
-    <string name="voice_dialect_text_only_note">Los perfiles de dialecto solo aplican normalización de texto y vocabulario; no cambian el modelo acústico.</string>
 
     <!-- Material 3 Expressive Emoji, Tools Hub, Translate & Clipboard UI -->
     <string name="ai_fallback_offline">Traducción no disponible en modo privado</string>

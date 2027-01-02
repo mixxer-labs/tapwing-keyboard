@@ -67,7 +67,7 @@ internal suspend fun acquireAudioRoutingAndFocus(
     var usedSco = false
     var activeBtDeviceId: Int? = null
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        runCatching {
+        try {
             val btDevice = am.availableCommunicationDevices.firstOrNull { dev ->
                 dev.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
                     dev.type == AudioDeviceInfo.TYPE_BLE_HEADSET
@@ -83,9 +83,12 @@ internal suspend fun acquireAudioRoutingAndFocus(
                     }
                 }
             }
+        } catch (ce: kotlinx.coroutines.CancellationException) {
+            throw ce
+        } catch (_: Throwable) {
         }
     } else {
-        runCatching {
+        try {
             @Suppress("DEPRECATION")
             val hasBtInput = am.isBluetoothScoAvailableOffCall &&
                 am.getDevices(AudioManager.GET_DEVICES_INPUTS).any {
@@ -103,6 +106,9 @@ internal suspend fun acquireAudioRoutingAndFocus(
                     delay(40L)
                 }
             }
+        } catch (ce: kotlinx.coroutines.CancellationException) {
+            throw ce
+        } catch (_: Throwable) {
         }
     }
 
@@ -116,14 +122,14 @@ internal suspend fun acquireAudioRoutingAndFocus(
                 )
                 if (lostBt && !capture.stop) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        runCatching { am.clearCommunicationDevice() }
+                        try { am.clearCommunicationDevice() } catch (_: Throwable) {}
                     }
                     capture.stopReason = WavStopReason.DEVICE_DISCONNECTED
                     capture.stop = true
                     onAutoStop?.invoke(WavStopReason.DEVICE_DISCONNECTED)
                 }
             }
-        }.also { cb -> runCatching { am.registerAudioDeviceCallback(cb, null) } }
+        }.also { cb -> try { am.registerAudioDeviceCallback(cb, null) } catch (_: Throwable) {} }
     } else null
 
     return AudioSessionHandle(am, focusReq, usedCommDevice, usedSco, devCallback, focusDenied)
@@ -132,20 +138,21 @@ internal suspend fun acquireAudioRoutingAndFocus(
 internal fun releaseAudioRoutingAndFocus(handle: AudioSessionHandle) {
     val am = handle.audioManager ?: return
     handle.deviceCallback?.let { cb ->
-        runCatching { am.unregisterAudioDeviceCallback(cb) }
+        try { am.unregisterAudioDeviceCallback(cb) } catch (_: Throwable) {}
     }
     if (handle.usedCommunicationDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        runCatching { am.clearCommunicationDevice() }
+        try { am.clearCommunicationDevice() } catch (_: Throwable) {}
     }
     if (handle.usedBluetoothSco) {
-        runCatching {
+        try {
             @Suppress("DEPRECATION")
             am.isBluetoothScoOn = false
             @Suppress("DEPRECATION")
             am.stopBluetoothSco()
+        } catch (_: Throwable) {
         }
     }
     handle.focusRequest?.let { req ->
-        runCatching { am.abandonAudioFocusRequest(req) }
+        try { am.abandonAudioFocusRequest(req) } catch (_: Throwable) {}
     }
 }

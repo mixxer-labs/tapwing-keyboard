@@ -108,7 +108,7 @@ class CloudConsentEnforcementTest {
             assertTrue("Expected HTTP 200 or Failure from loopback server (code=$okCode, res=$ok)", okCode == 200)
             assertEquals(1, requests.get())
         } finally {
-            runCatching { server.close() }
+            try { server.close() } catch (_: Throwable) {}
             acceptThread.join(1_000L)
         }
     }
@@ -137,7 +137,7 @@ class CloudConsentEnforcementTest {
             assertTrue(res is CloudAiResult.Failure)
             assertEquals(0, requests.get())
         } finally {
-            runCatching { server.close() }
+            try { server.close() } catch (_: Throwable) {}
             acceptThread.join(1_000L)
         }
     }

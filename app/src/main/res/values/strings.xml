@@ -760,7 +760,6 @@
     <string name="voice_cleanup_local_desc">Cleanup runs entirely on your phone with a downloaded local model.</string>
     <string name="voice_cleanup_cloud_desc">Cleanup runs at your chosen cloud provider. API key and consent required.</string>
     <string name="voice_cleanup_prompt_hint">Preset: the existing Tapwing cleanup prompt. Leave empty to use the default, or edit and save your own version. Applies to local and cloud cleanup.</string>
-    <string name="voice_dialect_text_only_note">Dialect profiles only apply text and vocabulary normalization; they do not change the acoustic speech model.</string>
 
     <!-- Material 3 Expressive Emoji, Tools Hub, Translate & Clipboard UI -->
     <string name="ai_fallback_offline">Translation unavailable in private mode</string>

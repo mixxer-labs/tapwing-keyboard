@@ -181,7 +181,7 @@ class ModelIntegrityAndArchiveSecurityTest {
             assertTrue(dest.readBytes().contentEquals(fullPayload))
             manager.close()
         } finally {
-            runCatching { server.close() }
+            try { server.close() } catch (_: Throwable) {}
             serverThread.join(1000)
         }
     }

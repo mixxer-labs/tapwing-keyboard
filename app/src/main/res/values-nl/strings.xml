@@ -736,7 +736,6 @@
     <string name="voice_cleanup_local_desc">De opschoning gebeurt volledig op je telefoon met een gedownload lokaal model.</string>
     <string name="voice_cleanup_cloud_desc">De opschoning gebeurt bij je gekozen cloudprovider. API-sleutel en toestemming vereist.</string>
     <string name="voice_cleanup_prompt_hint">Voorinstelling: de bestaande Tapwing-opschoningsprompt. Laat leeg voor de standaard, of bewerk en bewaar je eigen versie. Geldt voor lokale en cloudopschoning.</string>
-    <string name="voice_dialect_text_only_note">Dialectprofielen passen alleen tekst- en woordenlijstnormalisatie toe en wijzigen het akoestische spraakmodel niet.</string>
 
     <!-- Material 3 Expressive Emoji, Tools Hub, Translate & Clipboard UI -->
     <string name="ai_fallback_offline">Vertalen niet beschikbaar in privémodus</string>
