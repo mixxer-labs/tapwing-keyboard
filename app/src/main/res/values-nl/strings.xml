@@ -40,6 +40,8 @@
     <string name="btn_get_started">Aan de slag</string>
     <string name="btn_no_thanks">Nee, bedankt</string>
     <string name="writing_tools_title">Schrijfhulp</string>
+    <string name="writing_custom_instruction_hint">Eigen instructie…</string>
+    <string name="writing_custom_instruction_action">Eigen instructie uitvoeren</string>
     <string name="writing_tools_empty_title">Typ iets om te beginnen</string>
     <string name="writing_tools_empty_desc">Fouten verbeteren, samenvatten, vertalen of eigen prompt</string>
     <string name="writing_tools_onboarding_title">Krachtige schrijftools</string>

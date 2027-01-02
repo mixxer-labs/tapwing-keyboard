@@ -228,7 +228,7 @@ object ClipboardClassifier {
             trimmed.any { it == ' ' || it == '-' || it == '/' || it == '(' }
     }
 
-    private fun looksLikeAddress(trimmed: String): Boolean {
+    internal fun looksLikeAddress(trimmed: String): Boolean {
         if (trimmed.length !in 8..220) return false
         val hasStreetAndNumber = STREET_KEYWORD_REGEX.containsMatchIn(trimmed) &&
             HOUSE_NUMBER_REGEX.containsMatchIn(trimmed)

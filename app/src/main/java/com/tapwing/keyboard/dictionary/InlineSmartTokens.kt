@@ -23,6 +23,39 @@ object InlineSmartTokens {
     private val RELATIVE_DAYS_REGEX = Regex(
         """(?i)(?:^|[\s(])(in\s+(\d{1,3})\s+(tag|tagen|day|days))$"""
     )
+    private val RELATIVE_WEEKDAY_REGEX = Regex(
+        """(?i)(?:^|[\s(])((?:nächsten|naechsten|next)\s+(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|übermorgen|uebermorgen|day\s+after\s+tomorrow)$"""
+    )
+    private val SINGLE_ZONE_TIME_REGEX = Regex(
+        """(?i)(?:^|[\s(])((\d{1,2})(?::(\d{2}))?\s+(utc|gmt|est|edt|pst|pdt|cst|cdt|cet|cest|mez|mesz|jst|bst|ist|aest))$"""
+    )
+    private val CURRENCY_HINT_REGEX = Regex(
+        """(?i)(?:^|[\s(])((\d+(?:[.,]\d{1,2})?)\s*(usd|gbp|chf))$"""
+    )
+    private val LOCAL_SNIPPET_TRIGGER_REGEX = Regex(
+        """(?i)(?:^|[\s(])((?:meine\s+(?:iban|adresse|email|e-mail)|my\s+(?:iban|address|email)))$"""
+    )
+    private val INDICATIVE_EUR_RATES: Map<String, Double> = mapOf(
+        "usd" to 0.92,
+        "gbp" to 1.18,
+        "chf" to 1.06
+    )
+    private val WEEKDAY_ALIASES: Map<String, java.time.DayOfWeek> = mapOf(
+        "montag" to java.time.DayOfWeek.MONDAY,
+        "monday" to java.time.DayOfWeek.MONDAY,
+        "dienstag" to java.time.DayOfWeek.TUESDAY,
+        "tuesday" to java.time.DayOfWeek.TUESDAY,
+        "mittwoch" to java.time.DayOfWeek.WEDNESDAY,
+        "wednesday" to java.time.DayOfWeek.WEDNESDAY,
+        "donnerstag" to java.time.DayOfWeek.THURSDAY,
+        "thursday" to java.time.DayOfWeek.THURSDAY,
+        "freitag" to java.time.DayOfWeek.FRIDAY,
+        "friday" to java.time.DayOfWeek.FRIDAY,
+        "samstag" to java.time.DayOfWeek.SATURDAY,
+        "saturday" to java.time.DayOfWeek.SATURDAY,
+        "sonntag" to java.time.DayOfWeek.SUNDAY,
+        "sunday" to java.time.DayOfWeek.SUNDAY
+    )
     private val TIMEZONE_CONVERT_REGEX = Regex(
         """(?i)(?:^|[\s(])((\d{1,2})(?::(\d{2}))?(?:\s*uhr)?(?:\s+([a-z]{2,12}))?\s+(?:in|to|nach)\s+([a-z]{2,12}))$"""
     )
@@ -84,11 +117,28 @@ object InlineSmartTokens {
         textBeforeCursor: String,
         locale: String,
         now: ZonedDateTime = ZonedDateTime.now(),
+        localSnippets: Map<String, String> = emptyMap(),
+        privateOrIncognito: Boolean = false,
         uuidProvider: () -> String = { UUID.randomUUID().toString() }
     ): MathSuggestion? {
         val trimmed = textBeforeCursor.trimEnd()
         if (trimmed.isEmpty() || textBeforeCursor.lastOrNull()?.isWhitespace() == true) return null
         val isGerman = KeyboardLocales.baseLang(locale) == "de"
+
+        if (!privateOrIncognito && localSnippets.isNotEmpty()) {
+            LOCAL_SNIPPET_TRIGGER_REGEX.find(trimmed)?.let { match ->
+                val full = match.groupValues[1]
+                val key = full.lowercase(Locale.ROOT).replace(Regex("""\s+"""), " ")
+                val value = localSnippets[key] ?: localSnippets[key.replace("e-mail", "email")]
+                if (!value.isNullOrBlank()) {
+                    return MathSuggestion(
+                        formattedResult = value.trim(),
+                        replaceCharCount = full.length,
+                        appendEqualsPrefix = false
+                    )
+                }
+            }
+        }
 
         SLASH_TOKEN_REGEX.find(trimmed)?.let { match ->
             val token = match.groupValues[1]
@@ -100,6 +150,66 @@ object InlineSmartTokens {
                     appendEqualsPrefix = false
                 )
             }
+        }
+
+        RELATIVE_WEEKDAY_REGEX.find(trimmed)?.let { match ->
+            val full = match.groupValues[1]
+            val lower = full.lowercase(Locale.ROOT)
+            val targetDate = if (lower.startsWith("übermorgen") || lower.startsWith("uebermorgen") || lower.startsWith("day")) {
+                now.toLocalDate().plusDays(2)
+            } else {
+                val dayWord = match.groupValues[2].lowercase(Locale.ROOT)
+                val targetDow = WEEKDAY_ALIASES[dayWord] ?: return@let
+                var delta = targetDow.value - now.dayOfWeek.value
+                if (delta <= 0) delta += 7
+                now.toLocalDate().plusDays(delta.toLong())
+            }
+            val formatted = if (isGerman) targetDate.format(DE_FULL_DATE_FMT) else targetDate.format(EN_FULL_DATE_FMT)
+            return MathSuggestion(
+                formattedResult = formatted,
+                replaceCharCount = full.length,
+                appendEqualsPrefix = false
+            )
+        }
+
+        CURRENCY_HINT_REGEX.find(trimmed)?.let { match ->
+            val full = match.groupValues[1]
+            val amount = match.groupValues[2].replace(',', '.').toDoubleOrNull() ?: return@let
+            val currency = match.groupValues[3].lowercase(Locale.ROOT)
+            val rate = INDICATIVE_EUR_RATES[currency] ?: return@let
+            val eur = amount * rate
+            val formatted = if (isGerman) {
+                "≈ ${"%.2f".format(Locale.GERMAN, eur)} € (ca.)"
+            } else {
+                "≈ €${"%.2f".format(Locale.ENGLISH, eur)} (approx.)"
+            }
+            return MathSuggestion(
+                formattedResult = formatted,
+                replaceCharCount = full.length,
+                appendEqualsPrefix = false
+            )
+        }
+
+        SINGLE_ZONE_TIME_REGEX.find(trimmed)?.let { match ->
+            val full = match.groupValues[1]
+            val hour = match.groupValues[2].toIntOrNull() ?: return@let
+            val minute = match.groupValues[3].takeIf { it.isNotEmpty() }?.toIntOrNull() ?: 0
+            val srcAlias = match.groupValues[4].lowercase(Locale.ROOT)
+            if (hour !in 0..23 || minute !in 0..59) return@let
+            val srcZoneId = zoneAliases[srcAlias] ?: return@let
+            val srcZone = ZoneId.of(srcZoneId)
+            val sourceZdt = now.withZoneSameInstant(srcZone)
+                .withHour(hour)
+                .withMinute(minute)
+                .withSecond(0)
+                .withNano(0)
+            val localZdt = sourceZdt.withZoneSameInstant(now.zone)
+            val abbr = localZdt.zone.getDisplayName(TextStyle.SHORT, Locale.ENGLISH).ifBlank { now.zone.id }
+            return MathSuggestion(
+                formattedResult = "${localZdt.format(TIME_FMT)} $abbr",
+                replaceCharCount = full.length,
+                appendEqualsPrefix = false
+            )
         }
 
         RELATIVE_DAYS_REGEX.find(trimmed)?.let { match ->

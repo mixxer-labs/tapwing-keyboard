@@ -48,6 +48,8 @@
     <string name="btn_no_thanks">No, thanks</string>
 
     <string name="writing_tools_title">Writing tools</string>
+    <string name="writing_custom_instruction_hint">Custom instruction…</string>
+    <string name="writing_custom_instruction_action">Run custom instruction</string>
     <string name="writing_tools_empty_title">Type something to get started</string>
     <string name="writing_tools_empty_desc">Fix mistakes, summarize, translate, change tone or run your custom local AI prompt</string>
     <string name="writing_tools_onboarding_title">Powerful tools to improve your writing</string>

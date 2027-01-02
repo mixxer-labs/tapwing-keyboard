@@ -563,13 +563,26 @@ Rules:
         }
 
         val modeSuffix = if (enableAudioBackend) MODE_AUDIO_SUFFIX else MODE_TEXT_SUFFIX
+        val sentinelDir = modelFile.parentFile?.let { File(it, ".cache") } ?: modelFile.parentFile
+        val probeSafeBackend = if (sentinelDir != null) {
+            HardwareAccelerationProbe.selectSafeBackend(
+                sentinelDir = sentinelDir,
+                buildFingerprint = android.os.Build.FINGERPRINT.orEmpty(),
+                runtimeVersion = "litertlm-0.21.0",
+                allowExperimentalHardware = false,
+                probeAction = { false }
+            ).selectedBackend
+        } else {
+            AudioLlmBackend.CPU
+        }
         val backendUsed = backendSelector.selectAndLoad("${modelFile.absolutePath}$modeSuffix") { backend ->
+            val effectiveBackend = if (probeSafeBackend == AudioLlmBackend.CPU) AudioLlmBackend.CPU else backend
             try {
-                engine = createEngine(backend)
+                engine = createEngine(effectiveBackend)
             } catch (error: Throwable) {
                 Log.w(
                     TAG,
-                    "$backend backend unavailable for ${modelFile.name}: ${error.message}"
+                    "$effectiveBackend backend unavailable for ${modelFile.name}: ${error.message}"
                 )
                 throw error
             }
