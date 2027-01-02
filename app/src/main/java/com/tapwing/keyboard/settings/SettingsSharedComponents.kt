@@ -116,6 +116,8 @@ internal fun CloudProviderDisclosure.localizedSummary(): String = when (provider
 internal fun LocalModelSpec.localizedSummary(): String = when (id) {
     "sherpa-fastconformer-de-pc-int8" -> stringResource(R.string.model_sum_fastconformer_de)
     "sherpa-parakeet-ultra-0.6b-int8" -> stringResource(R.string.model_sum_parakeet_ultra)
+    "sherpa-streaming-kroko-de-2025" -> stringResource(R.string.model_sum_kroko_de)
+    "sherpa-qwen3-asr-0.6b-int8" -> stringResource(R.string.model_sum_qwen3_asr)
     "gemma-4-e2b-it-litertlm" -> stringResource(R.string.model_sum_gemma4_e2b)
     else -> summaryEn
 }
@@ -124,6 +126,8 @@ internal fun LocalModelSpec.localizedSummary(): String = when (id) {
 internal fun LocalModelSpec.localizedSpeedBadge(): String = when (id) {
     "sherpa-fastconformer-de-pc-int8" -> stringResource(R.string.model_spd_025s)
     "sherpa-parakeet-ultra-0.6b-int8" -> stringResource(R.string.model_spd_035s)
+    "sherpa-streaming-kroko-de-2025" -> stringResource(R.string.model_spd_live_stream)
+    "sherpa-qwen3-asr-0.6b-int8" -> stringResource(R.string.model_spd_qwen3_8gb)
     "gemma-4-e2b-it-litertlm" -> stringResource(R.string.model_spd_audio_llm_6gb)
     else -> speedBadgeEn
 }
@@ -132,6 +136,8 @@ internal fun LocalModelSpec.localizedSpeedBadge(): String = when (id) {
 internal fun LocalModelSpec.localizedHighlightTag(): String = when (id) {
     "sherpa-fastconformer-de-pc-int8" -> stringResource(R.string.model_tag_fast_de)
     "sherpa-parakeet-ultra-0.6b-int8" -> stringResource(R.string.model_tag_top_25langs)
+    "sherpa-streaming-kroko-de-2025" -> stringResource(R.string.model_tag_live_de)
+    "sherpa-qwen3-asr-0.6b-int8" -> stringResource(R.string.model_tag_qwen3_mix)
     "gemma-4-e2b-it-litertlm" -> stringResource(R.string.model_tag_rec_audio_llm)
     else -> highlightTagEn
 }

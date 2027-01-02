@@ -192,6 +192,46 @@ class IsolatedAiClient(
         }
     }
 
+    /** Starts a real-time streaming Sherpa-ONNX session in the `:ai` process. */
+    suspend fun startOnlineStream(
+        sessionId: Long,
+        modelId: String,
+        modelPath: String
+    ): IsolatedAiOutcome<Boolean> = executeCall { service ->
+        service.startOnlineStream(sessionId, modelId, modelPath)
+    }
+
+    /** Feeds LE 16-bit mono 16 kHz PCM bytes to an active streaming session in `:ai`. */
+    suspend fun feedOnlineAudio(
+        sessionId: Long,
+        pcm16Bytes: ByteArray,
+        lengthBytes: Int
+    ): IsolatedAiOutcome<String> = executeCall { service ->
+        service.feedOnlineAudio(sessionId, pcm16Bytes, lengthBytes)
+    }
+
+    /** Finishes an active streaming session in `:ai` and returns the drained transcript. */
+    suspend fun finishOnlineStream(sessionId: Long): IsolatedAiOutcome<String> = executeCall { service ->
+        service.finishOnlineStream(sessionId)
+    }
+
+    /** Requests non-blocking cancellation of an active streaming session if connected. */
+    fun cancelOnlineStream(sessionId: Long) {
+        val snapshot = synchronized(lock) {
+            val svc = activeService ?: return
+            activeGeneration to svc
+        }
+        try {
+            snapshot.second.cancelOnlineStream(sessionId)
+        } catch (_: DeadObjectException) {
+            handleProcessDeath(snapshot.first, "isolated_ai_dead_on_cancel_stream")
+        } catch (_: RemoteException) {
+            emitDiagnostic("isolated_ai_remote_error_on_cancel_stream")
+        } catch (_: Throwable) {
+            emitDiagnostic("isolated_ai_error_on_cancel_stream")
+        }
+    }
+
     /**
      * Requests non-blocking unload of a single model if currently connected.
      * Never binds or wakes the `:ai` process when disconnected.

@@ -44,9 +44,9 @@ class KeyboardLocalesTest {
     fun modelCatalogHasRecommendedSpeechAndAudioLlmModelsWithHttpsUrls() {
         assertTrue(LocalModelCatalog.recommendedSherpa().downloadUrl.startsWith("https://"))
         assertTrue(LocalModelCatalog.recommendedAudioLlm().downloadUrl.startsWith("https://"))
-        assertEquals(2, LocalModelCatalog.sherpaModels.size)
+        assertEquals(4, LocalModelCatalog.sherpaModels.size)
         assertEquals(1, LocalModelCatalog.audioLlmModels.size)
-        assertEquals(3, LocalModelCatalog.allModels.size)
+        assertEquals(5, LocalModelCatalog.allModels.size)
         assertTrue(LocalModelCatalog.speechModels.all { it.kind.isSpeechModel && it.downloadUrl.startsWith("https://") })
         assertTrue(LocalModelCatalog.audioLlmModels.all { it.kind.isAudioLlm && it.downloadUrl.startsWith("https://") })
         assertEquals("sherpa-parakeet-ultra-0.6b-int8", LocalModelCatalog.recommendedForLocale("de-DE").id)

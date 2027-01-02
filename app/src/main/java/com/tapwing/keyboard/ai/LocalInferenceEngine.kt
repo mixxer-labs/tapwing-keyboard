@@ -114,22 +114,26 @@ object LocalInferenceEngine {
     }
 
     fun unloadIfModel(path: String) {
+        SherpaOnlineStreamingEngine.unloadIfModel(path)
         SherpaOnnxEngine.unloadIfModel(path)
         LocalAudioLlmEngine.unloadIfModel(path)
     }
 
     suspend fun unloadIfModelBlocking(path: String) {
+        SherpaOnlineStreamingEngine.unloadIfModel(path)
         SherpaOnnxEngine.unloadIfModelBlocking(path)
         LocalAudioLlmEngine.unloadIfModelBlocking(path)
     }
 
     fun unloadAll() {
+        SherpaOnlineStreamingEngine.unloadAll()
         SherpaOnnxEngine.unloadAll()
         LocalAudioLlmEngine.unloadAll()
         GeminiNanoClient.closePersistentClient()
     }
 
     suspend fun unloadAllBlocking() {
+        SherpaOnlineStreamingEngine.unloadAll()
         SherpaOnnxEngine.unloadAllBlocking()
         LocalAudioLlmEngine.unloadAllBlocking()
         GeminiNanoClient.closePersistentClient()

@@ -69,17 +69,19 @@ object SherpaOnnxEngine {
         hotwords: Set<String> = emptySet()
     ): Result<Unit> = withContext(Dispatchers.Default) {
         runCatchingCancellable {
-            if (spec.kind != LocalModelKind.SHERPA_TRANSDUCER) return@runCatchingCancellable
-            val useBeamHotwords = if (hotwords.isNotEmpty()) {
+            if (!spec.kind.isOfflineSherpa) return@runCatchingCancellable
+            val isQwen3 = spec.kind == LocalModelKind.SHERPA_QWEN3_ASR
+            val useBeamHotwords = if (!isQwen3 && hotwords.isNotEmpty()) {
                 buildHotwordsString(hotwords, File(modelDir, "tokens.txt")).isNotEmpty()
             } else {
                 false
             }
+            val qwenHotwordsCsv = if (isQwen3) hotwords.filter { it.isNotBlank() }.take(25).joinToString(",") else ""
             val key = cacheKeyFor(spec, languageCode, useBeamHotwords)
             offlineController.withLoadedModel(
                 modelId = key,
                 spec = spec,
-                loadNative = { loadOfflineLocked(spec, modelDir, key, useBeamHotwords) },
+                loadNative = { loadOfflineLocked(spec, modelDir, key, useBeamHotwords, qwenHotwordsCsv) },
                 block = {}
             )
         }
@@ -93,13 +95,15 @@ object SherpaOnnxEngine {
         hotwords: Set<String> = emptySet()
     ): Result<String> = withContext(Dispatchers.Default) {
         runCatchingCancellable {
-            if (spec.kind != LocalModelKind.SHERPA_TRANSDUCER) return@runCatchingCancellable ""
+            if (!spec.kind.isOfflineSherpa) return@runCatchingCancellable ""
+            val isQwen3 = spec.kind == LocalModelKind.SHERPA_QWEN3_ASR
             val tokensFile = File(modelDir, "tokens.txt")
-            val hotwordsStr = if (hotwords.isNotEmpty()) {
+            val hotwordsStr = if (!isQwen3 && hotwords.isNotEmpty()) {
                 buildHotwordsString(hotwords, tokensFile)
             } else {
                 ""
             }
+            val qwenHotwordsCsv = if (isQwen3) hotwords.filter { it.isNotBlank() }.take(25).joinToString(",") else ""
             val useBeamHotwords = hotwordsStr.isNotEmpty()
             require(LocalModelManager.hasValidSherpaInstallation(spec, modelDir)) {
                 "Sherpa model files missing for ${spec.id}"
@@ -111,7 +115,7 @@ object SherpaOnnxEngine {
             val text = offlineController.withLoadedModel(
                 modelId = key,
                 spec = spec,
-                loadNative = { loadOfflineLocked(spec, modelDir, key, useBeamHotwords) },
+                loadNative = { loadOfflineLocked(spec, modelDir, key, useBeamHotwords, qwenHotwordsCsv) },
                 block = {
                     val rec = offlineRecognizer ?: error("Sherpa offline recognizer not loaded")
                     val stream = createOfflineStreamSafe(rec, hotwordsStr)
@@ -127,7 +131,7 @@ object SherpaOnnxEngine {
             val cleaned = cleanTranscript(text)
             Log.i(
                 TAG,
-                "Sherpa(${spec.id}) transcribed ${parsed.samples.size} samples in ${System.currentTimeMillis() - t0} ms -> ${cleaned.length} chars (hotwords=${if (useBeamHotwords) "on" else "off"})"
+                "Sherpa(${spec.id}) transcribed ${parsed.samples.size} samples in ${System.currentTimeMillis() - t0} ms -> ${cleaned.length} chars (hotwords=${if (useBeamHotwords || qwenHotwordsCsv.isNotEmpty()) "on" else "off"})"
             )
             cleaned
         }

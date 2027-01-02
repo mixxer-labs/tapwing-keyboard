@@ -115,7 +115,11 @@ object VoicePipelinePolicy {
         fun isCoolingDown(engineKey: String): Boolean =
             (input.sessionEngineFailures[engineKey] ?: 0) >= MAX_RECENT_FAILURES_BEFORE_SKIP
 
-        val streamingSpec: LocalModelSpec? = null
+        val streamingSpec: LocalModelSpec? = input.installedModels.streamingModel?.takeIf {
+            it.kind.isStreamingSherpa &&
+                !isCoolingDown(ENGINE_KEY_SHERPA_STREAMING) &&
+                modelSupportsSessionLanguage(it, input.activeLocale, input.multilingualCodeSwitching)
+        }
         val offlineSpeechSpec = input.installedModels.offlineSpeechModel?.takeIf {
             !isCoolingDown(ENGINE_KEY_LOCAL_OFFLINE) &&
                 modelSupportsSessionLanguage(it, input.activeLocale, input.multilingualCodeSwitching)
@@ -150,6 +154,7 @@ object VoicePipelinePolicy {
         // 4) Pass 1 Preview Engine selection
         val previewEngine: VoicePreviewEngine = when {
             directAudioEnabled -> VoicePreviewEngine.NONE
+            streamingSpec != null && !input.isPowerSaveMode -> VoicePreviewEngine.SHERPA_STREAMING
             offlineSpeechSpec != null && !input.isPowerSaveMode && !lowRam -> VoicePreviewEngine.INCREMENTAL_LOCAL_STT
             !cloudAudioAllowed && androidOnDeviceReady -> VoicePreviewEngine.ANDROID_ON_DEVICE
             input.sttPipelineMode == SttPipelineMode.TURBO_FREE_CASCADE &&
@@ -496,6 +501,15 @@ object VoicePipelinePolicy {
 }
 
 internal fun LocalModelManager.bestInstalledStreamingModel(
-    @Suppress("UNUSED_PARAMETER") locale: String,
+    locale: String,
     @Suppress("UNUSED_PARAMETER") preferMultilingual: Boolean
-): Pair<LocalModelSpec, File>? = null
+): Pair<LocalModelSpec, File>? {
+    val normalized = LocalModelCatalog.normalizeSpeechLocale(locale)
+    for (spec in LocalModelCatalog.sherpaModels) {
+        if (!spec.kind.isStreamingSherpa) continue
+        if (!spec.supportsLocale(normalized)) continue
+        val file = installedModelFile(spec.id)
+        if (file != null) return spec to file
+    }
+    return null
+}

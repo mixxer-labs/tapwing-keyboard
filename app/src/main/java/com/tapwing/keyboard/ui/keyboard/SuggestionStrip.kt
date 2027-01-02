@@ -144,6 +144,8 @@ fun SuggestionStrip(
     onToggleVoiceMinimize: () -> Unit,
     onToggleVoicePause: () -> Unit = {},
     onToggleVoiceMultilingual: () -> Unit = {},
+    activeVoiceStyleProfile: com.tapwing.keyboard.stt.AppStyleProfile? = null,
+    onCycleVoiceStyleProfile: (() -> Unit)? = null,
     onQuickVoicePolish: (WritingAction) -> Unit = {},
     onShowRawTranscript: () -> Unit = {},
     onDismissVoiceError: () -> Unit = {},
@@ -538,7 +540,9 @@ fun SuggestionStrip(
                     onCancelVoice = onCancelVoice,
                     onToggleMinimize = onToggleVoiceMinimize,
                     onTogglePause = onToggleVoicePause,
-                    onToggleMultilingual = onToggleVoiceMultilingual
+                    onToggleMultilingual = onToggleVoiceMultilingual,
+                    activeStyleProfile = activeVoiceStyleProfile,
+                    onCycleStyleProfile = onCycleVoiceStyleProfile
                 )
             }
         }

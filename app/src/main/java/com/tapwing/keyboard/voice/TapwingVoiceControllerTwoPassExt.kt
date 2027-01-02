@@ -18,7 +18,10 @@ import com.tapwing.keyboard.stt.SttGesture
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.concurrent.ConcurrentLinkedQueue
 
@@ -306,12 +309,56 @@ internal fun TapwingVoiceController.startTwoPassSessionImpl(
         )
     } else null
 
+    val useOnlineStreaming = plan.previewEngine == VoicePreviewEngine.SHERPA_STREAMING && streamingPair != null
+    val streamChannel: Channel<ByteArray>? = if (useOnlineStreaming) {
+        Channel(capacity = 32, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    } else null
+    val streamPcmBuffer = if (useOnlineStreaming) ByteArrayOutputStream(6400) else null
+    val streamBatchBytes = 6400 // ~200 ms at 16 kHz mono 16-bit PCM
+
+    if (streamingPair != null && streamChannel != null) {
+        activeOnlineStreamSessionId = sessionId
+        activeOnlineStreamChannel = streamChannel
+        activeOnlineStreamJob = controllerScope.launch(Dispatchers.IO) {
+            val startedOk = VoiceCaptureTranscriber.startOnlineStreamRouted(
+                sessionId = sessionId,
+                spec = streamingPair.first,
+                modelDir = streamingPair.second
+            ).isSuccess
+            if (!startedOk) {
+                streamChannel.close()
+                return@launch
+            }
+            for (chunk in streamChannel) {
+                if (!lifecycleGuard.isCurrent(sessionId) || !sessionActive) break
+                val partial = VoiceCaptureTranscriber.feedOnlineStreamRouted(
+                    sessionId = sessionId,
+                    pcm16Bytes = chunk,
+                    lengthBytes = chunk.size
+                ).getOrNull().orEmpty()
+                if (partial.isNotBlank()) {
+                    mainHandler.post { emitStabilizedPreview(partial) }
+                }
+            }
+        }
+    }
+
     activeLive = liveSession
     activeIncremental = incremental
     val wavFile = File(context.cacheDir, "tapwing_voice_${java.util.UUID.randomUUID()}.wav")
 
     val pcmHook: ((ByteArray, Int) -> Unit)? = when {
         liveSession != null -> { pcmBytes, count -> if (!liveFailed) liveSession.offerPcm(pcmBytes, count) }
+        streamChannel != null && streamPcmBuffer != null -> { pcmBytes, count ->
+            if (count > 0) {
+                streamPcmBuffer.write(pcmBytes, 0, count)
+                if (streamPcmBuffer.size() >= streamBatchBytes) {
+                    val batch = streamPcmBuffer.toByteArray()
+                    streamPcmBuffer.reset()
+                    streamChannel.trySend(batch)
+                }
+            }
+        }
         else -> null
     }
 
@@ -398,7 +445,7 @@ internal fun TapwingVoiceController.startTwoPassSessionImpl(
             isAudioLlmFinal = finalAudioLlmPair != null && plan.finalEngine == VoiceFinalEngine.LOCAL_AUDIO_LLM,
             hasLocalModel = finalLocalPair != null,
             hasIncremental = incremental != null,
-            hasStreamingDeferred = false
+            hasStreamingDeferred = useOnlineStreaming
         )
     ) {
         VoiceControllerCore.WarmAfterStartKind.AUDIO_LLM -> if (finalAudioLlmPair != null) {

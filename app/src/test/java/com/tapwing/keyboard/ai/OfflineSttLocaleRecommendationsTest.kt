@@ -46,7 +46,12 @@ class OfflineSttLocaleRecommendationsTest {
     fun recommendationsSelectOnlyPinnedModelsInThreeModelCatalog() {
         val speechIds = LocalModelCatalog.speechModels.map { it.id }.toSet()
         assertEquals(
-            setOf(LocalModelCatalog.ID_PARAKEET_ULTRA, LocalModelCatalog.ID_FASTCONFORMER_DE),
+            setOf(
+                LocalModelCatalog.ID_PARAKEET_ULTRA,
+                LocalModelCatalog.ID_FASTCONFORMER_DE,
+                LocalModelCatalog.ID_STREAMING_KROKO_DE,
+                LocalModelCatalog.ID_QWEN3_ASR_06B
+            ),
             speechIds
         )
 

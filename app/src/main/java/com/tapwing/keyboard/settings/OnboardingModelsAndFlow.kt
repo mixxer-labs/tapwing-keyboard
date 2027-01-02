@@ -294,7 +294,9 @@ internal object OnboardingFlow {
         languageCode: String
     ): LocalModelSpec? {
         if (totalRamGb <= 0) return null
-        val withinRamBudget = models.filter { it.kind.isSpeechModel && it.minRamGb <= totalRamGb }
+        val withinRamBudget = models.filter {
+            it.kind == com.tapwing.keyboard.ai.LocalModelKind.SHERPA_TRANSDUCER && it.minRamGb <= totalRamGb
+        }
         if (withinRamBudget.isEmpty()) return null
         val matchingLocale = withinRamBudget.filter { it.supportsLocale(languageCode) }
         if (matchingLocale.isEmpty()) return null

@@ -32,13 +32,28 @@ class LocalModelCatalogAndArchiveTest {
             if (spec.kind.isSherpa) {
                 assertTrue("${spec.id} must declare .tar.bz2 fileName", spec.fileName.endsWith(".tar.bz2"))
                 assertTrue("${spec.id} must declare requiredFiles", spec.requiredFiles.isNotEmpty())
-                assertTrue("${spec.id} must include tokens.txt", "tokens.txt" in spec.requiredFiles)
+                val hasVocabOrTokens = "tokens.txt" in spec.requiredFiles || "tokenizer/vocab.json" in spec.requiredFiles
+                assertTrue("${spec.id} must include tokens.txt or tokenizer/vocab.json", hasVocabOrTokens)
             }
         }
 
-        assertEquals(3, LocalModelCatalog.allModels.size)
-        assertEquals(2, LocalModelCatalog.sherpaModels.size)
+        assertEquals(5, LocalModelCatalog.allModels.size)
+        assertEquals(4, LocalModelCatalog.sherpaModels.size)
         assertEquals(1, LocalModelCatalog.audioLlmModels.size)
+
+        val kroko = LocalModelCatalog.findById(LocalModelCatalog.ID_STREAMING_KROKO_DE)!!
+        assertEquals(LocalModelKind.SHERPA_STREAMING_TRANSDUCER, kroko.kind)
+        assertTrue(kroko.supportsStreaming)
+        assertEquals(57_565_698L, kroko.exactSizeBytes)
+        assertEquals("9e27b783c20e67b0d0f13a258c1861fce199917c969d9176a438bee38df64962", kroko.sha256)
+        assertTrue(kroko.supportsLocale("de-DE"))
+
+        val qwen3 = LocalModelCatalog.findById(LocalModelCatalog.ID_QWEN3_ASR_06B)!!
+        assertEquals(LocalModelKind.SHERPA_QWEN3_ASR, qwen3.kind)
+        assertTrue(qwen3.supportsMultilingualCodeSwitching)
+        assertEquals(878_702_423L, qwen3.exactSizeBytes)
+        assertEquals("393f8a14e2f5fb96746aaab342997a40641001fbd5bf9592a080a8329178ee96", qwen3.sha256)
+        assertTrue("tokenizer/vocab.json" in qwen3.requiredFiles)
 
         val parakeet = LocalModelCatalog.findById("sherpa-parakeet-ultra-0.6b-int8")!!
         assertTrue(parakeet.isRecommended)

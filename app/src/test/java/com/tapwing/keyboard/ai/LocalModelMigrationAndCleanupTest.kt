@@ -41,6 +41,8 @@ class LocalModelMigrationAndCleanupTest {
             setOf(
                 LocalModelCatalog.ID_PARAKEET_ULTRA,
                 LocalModelCatalog.ID_FASTCONFORMER_DE,
+                LocalModelCatalog.ID_STREAMING_KROKO_DE,
+                LocalModelCatalog.ID_QWEN3_ASR_06B,
                 LocalModelCatalog.ID_GEMMA4_E2B
             ),
             ids

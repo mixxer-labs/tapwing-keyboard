@@ -8,6 +8,7 @@ import com.tapwing.keyboard.data.KeyboardLocales
 import com.tapwing.keyboard.data.VoiceDictationMode
 import com.tapwing.keyboard.dictionary.AdaptiveDictionaryStore
 import com.tapwing.keyboard.dictionary.BavarianVocabulary
+import com.tapwing.keyboard.stt.AppStyleProfile
 
 sealed interface VoiceCommandResult {
     data class Text(val cleanedText: String) : VoiceCommandResult
@@ -48,7 +49,8 @@ object NaturalVoiceCleaner {
         dictionaryStore: AdaptiveDictionaryStore? = null,
         multilingual: Boolean = false,
         autoBulletLists: Boolean = true,
-        dialectProfile: DialectProfile = DialectProfile.STANDARD
+        dialectProfile: DialectProfile = DialectProfile.STANDARD,
+        styleProfile: AppStyleProfile = AppStyleProfile.DEFAULT
     ): VoiceCommandResult {
         val trimmed = rawTranscript.trim()
         if (trimmed.isEmpty()) return VoiceCommandResult.Text("")
@@ -146,7 +148,8 @@ object NaturalVoiceCleaner {
                 dictionaryStore = dictionaryStore,
                 multilingual = multilingual,
                 autoBulletLists = autoBulletLists,
-                dialectProfile = dialectProfile
+                dialectProfile = dialectProfile,
+                styleProfile = styleProfile
             )
         )
     }
@@ -170,14 +173,16 @@ object NaturalVoiceCleaner {
         dictionaryStore: AdaptiveDictionaryStore? = null,
         multilingual: Boolean = false,
         autoBulletLists: Boolean = true,
-        dialectProfile: DialectProfile = DialectProfile.STANDARD
+        dialectProfile: DialectProfile = DialectProfile.STANDARD,
+        styleProfile: AppStyleProfile = AppStyleProfile.DEFAULT
     ): String {
         val trimmed = rawTranscript.trim()
         if (trimmed.isEmpty()) return ""
         if (mode == VoiceDictationMode.VERBATIM) return trimmed
 
-        val effectivePunct = autoPunctuate && !fieldCategory.suppressAutoFormatting
-        val effectiveBullets = autoBulletLists && !fieldCategory.suppressAutoFormatting
+        val suppressByStyle = styleProfile == AppStyleProfile.CODE_TECHNICAL
+        val effectivePunct = autoPunctuate && !fieldCategory.suppressAutoFormatting && !suppressByStyle
+        val effectiveBullets = autoBulletLists && !fieldCategory.suppressAutoFormatting && !suppressByStyle
         val cleaned = clean(
             rawTranscript = trimmed,
             locale = locale,
@@ -186,7 +191,8 @@ object NaturalVoiceCleaner {
             dictionaryStore = dictionaryStore,
             multilingual = multilingual,
             autoBulletLists = effectiveBullets,
-            dialectProfile = dialectProfile
+            dialectProfile = dialectProfile,
+            styleProfile = styleProfile
         )
         if (mode != VoiceDictationMode.CONCISE) return cleaned
         return condenseConciseRules(cleaned, KeyboardLocales.baseLang(locale))
@@ -219,11 +225,15 @@ object NaturalVoiceCleaner {
         dictionaryStore: AdaptiveDictionaryStore? = null,
         multilingual: Boolean = false,
         autoBulletLists: Boolean = true,
-        dialectProfile: DialectProfile = DialectProfile.STANDARD
+        dialectProfile: DialectProfile = DialectProfile.STANDARD,
+        styleProfile: AppStyleProfile = AppStyleProfile.DEFAULT
     ): String {
         var text = rawTranscript.trim()
         if (text.isEmpty()) return ""
         val baseLang = KeyboardLocales.baseLang(locale)
+        val isCodeStyle = styleProfile == AppStyleProfile.CODE_TECHNICAL
+        val effectiveAutoPunct = autoPunctuate && !isCodeStyle
+        val effectiveAutoBullets = autoBulletLists && !isCodeStyle
 
         text = applySelfCorrections(text, baseLang, multilingual)
 
@@ -235,10 +245,14 @@ object NaturalVoiceCleaner {
             text = BavarianVocabulary.cautiousPhoneticNormalize(text, dialectProfile)
         }
 
+        if (multilingual) {
+            text = CodeSwitchLexiconRepair.repair(text, multilingual = true)
+        }
+
         text = formatSmartEntities(text, baseLang, multilingual)
         text = replaceSpokenPunctuation(text, baseLang, multilingual)
         text = formatSpokenOrdinalLists(text, baseLang, multilingual)
-        if (autoBulletLists) {
+        if (effectiveAutoBullets) {
             text = formatAutomaticBulletLists(text)
         }
         text = normalizeWhitespaceAndPunctuation(text)
@@ -247,7 +261,7 @@ object NaturalVoiceCleaner {
             text = applyPersonalizedDictionary(text, locale, dictionaryStore)
         }
 
-        if (autoPunctuate && text.isNotEmpty()) {
+        if (effectiveAutoPunct && text.isNotEmpty()) {
             text = insertGreetingCommas(text)
             if (baseLang == "de") {
                 text = insertGermanSubordinateCommas(text)
@@ -259,7 +273,67 @@ object NaturalVoiceCleaner {
             text = ensureTerminalPunctuation(text, baseLang, multilingual)
         }
 
-        return text.trim()
+        return applyStyleProfile(text.trim(), styleProfile, baseLang)
+    }
+
+    private val EMAIL_GREETING_SPLIT = Regex(
+        """^((?:hallo|liebe[rs]?|sehr\s+geehrte[rs]?|guten\s+(?:tag|morgen|abend)|hi|hey|dear)\s+[^,\n]{1,40},)\s+(\S)""",
+        RegexOption.IGNORE_CASE
+    )
+    private val EMAIL_CLOSING_SPLIT = Regex(
+        """(?<=[^\n])\s+((?:mit\s+freundlichen\s+grüßen|viele\s+grüße|beste\s+grüße|liebe\s+grüße|best\s+regards|kind\s+regards|sincerely)\b)""",
+        RegexOption.IGNORE_CASE
+    )
+    private val NOTES_SEMICOLON_LIST = Regex(
+        """^((?:aufgaben|todo|to-do|notizen|punkte|notes|tasks):)\s+(.+;.+)$""",
+        setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)
+    )
+    private val TRAILING_ABBREV_REGEX = Regex(
+        """(?:z\.b\.|u\.a\.|bzw\.|etc\.|dr\.|prof\.|nr\.|ca\.|d\.h\.|mr\.|mrs\.|ms\.|e\.g\.|i\.e\.)$""",
+        RegexOption.IGNORE_CASE
+    )
+
+    internal fun applyStyleProfile(
+        text: String,
+        styleProfile: AppStyleProfile,
+        @Suppress("UNUSED_PARAMETER") baseLang: String = "de"
+    ): String {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return trimmed
+        return when (styleProfile) {
+            AppStyleProfile.DEFAULT,
+            AppStyleProfile.CODE_TECHNICAL -> trimmed
+            AppStyleProfile.CASUAL_CHAT -> {
+                if ('\n' in trimmed || !trimmed.endsWith(".") || trimmed.endsWith("...")) return trimmed
+                val words = trimmed.split(NaturalVoiceCleanerRules.whitespaceSplitRegex)
+                if (words.size > 8 || TRAILING_ABBREV_REGEX.containsMatchIn(trimmed)) return trimmed
+                trimmed.dropLast(1)
+            }
+            AppStyleProfile.FORMAL_EMAIL -> {
+                val withGreeting = EMAIL_GREETING_SPLIT.replace(trimmed) { m ->
+                    "${m.groupValues[1]}\n\n${m.groupValues[2]}"
+                }
+                EMAIL_CLOSING_SPLIT.replace(withGreeting) { m ->
+                    "\n\n${m.groupValues[1]}"
+                }
+            }
+            AppStyleProfile.NOTES_STRUCTURED -> {
+                NOTES_SEMICOLON_LIST.replace(trimmed) { m ->
+                    val header = m.groupValues[1]
+                    val items = m.groupValues[2].split(';')
+                        .map { it.trim().trimEnd('.') }
+                        .filter { it.isNotEmpty() }
+                    if (items.size < 2) m.value
+                    else buildString {
+                        append(header)
+                        for (item in items) {
+                            append("\n- ")
+                            append(item)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private fun applyPersonalizedDictionary(

@@ -29,6 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -68,6 +69,10 @@ internal class TapwingVoiceController(
     @Volatile
     internal var liveFailed: Boolean = false
     internal var activeIncremental: IncrementalWhisper? = null
+    internal var activeOnlineStreamSessionId: Long = 0L
+    internal var activeOnlineStreamChannel: Channel<ByteArray>? = null
+    internal var activeOnlineStreamJob: Job? = null
+    internal val twoStageMerger = TwoStageVoiceMerger()
     internal var activeVocabularyHint: String? = null
     internal var stopStartedAt = 0L
     internal var activeStrictLanguage = false
@@ -346,7 +351,19 @@ internal class TapwingVoiceController(
             }
 
             // Finish Pass-1 preview handles so we have any fallback preview text and release native streams.
-            val streamedSherpa = ""
+            val onlineStreamId = activeOnlineStreamSessionId
+            val onlineStreamChannel = activeOnlineStreamChannel
+            val onlineStreamJob = activeOnlineStreamJob
+            activeOnlineStreamChannel = null
+            activeOnlineStreamJob = null
+            activeOnlineStreamSessionId = 0L
+            onlineStreamChannel?.close()
+            onlineStreamJob?.join()
+            val streamedSherpa = if (onlineStreamId > 0L) {
+                VoiceCaptureTranscriber.finishOnlineStreamRouted(onlineStreamId).getOrDefault("")
+            } else {
+                ""
+            }
             val incrementalPreview = incremental?.finish().orEmpty()
             val livePreview = live?.finish()?.getOrNull().orEmpty()
             val bestPreviewText = VoiceControllerCore.resolveBestPreviewText(

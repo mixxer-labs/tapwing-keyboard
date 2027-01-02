@@ -63,6 +63,7 @@ import com.tapwing.keyboard.R
 import com.tapwing.keyboard.data.KeyboardLocales
 import com.tapwing.keyboard.data.TapwingPrefs
 import com.tapwing.keyboard.settings.springPressScale
+import com.tapwing.keyboard.stt.AppStyleProfile
 import com.tapwing.keyboard.ui.theme.LocalTapwingKeyboardColors
 import com.tapwing.keyboard.ui.theme.TapwingMotion
 import com.tapwing.keyboard.voice.VoiceUiState
@@ -103,7 +104,9 @@ internal fun VoiceToolbarRow(
     onCancelVoice: () -> Unit,
     onToggleMinimize: () -> Unit,
     onTogglePause: () -> Unit = {},
-    onToggleMultilingual: () -> Unit = {}
+    onToggleMultilingual: () -> Unit = {},
+    activeStyleProfile: AppStyleProfile? = null,
+    onCycleStyleProfile: (() -> Unit)? = null
 ) {
     val kbColors = LocalTapwingKeyboardColors.current
     val view = LocalView.current
@@ -304,6 +307,34 @@ internal fun VoiceToolbarRow(
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                )
+            }
+        }
+
+        if (showLangPill && activeStyleProfile != null && activeStyleProfile != AppStyleProfile.DEFAULT && onCycleStyleProfile != null) {
+            val styleEmoji = when (activeStyleProfile) {
+                AppStyleProfile.CASUAL_CHAT -> "💬"
+                AppStyleProfile.FORMAL_EMAIL -> "✉️"
+                AppStyleProfile.NOTES_STRUCTURED -> "📝"
+                AppStyleProfile.CODE_TECHNICAL -> "💻"
+                AppStyleProfile.DEFAULT -> ""
+            }
+            val styleCd = stringResource(R.string.cd_voice_style_pill)
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = kbColors.modifierSurface.copy(alpha = 0.72f),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable(role = Role.Button, onClickLabel = styleCd) {
+                        view.tapHaptic(prefs.hapticFeedback)
+                        onCycleStyleProfile()
+                    }
+            ) {
+                Text(
+                    text = styleEmoji,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
                 )
             }
         }
