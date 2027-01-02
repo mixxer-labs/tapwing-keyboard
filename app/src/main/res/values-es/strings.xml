@@ -605,10 +605,10 @@
     <string name="voice_diag_no_speech_fmt">No se detectó voz (pico %1$d). Habla más cerca.</string>
     <string name="voice_error_ms_fmt">Error (%1$d ms): %2$s</string>
     <string name="voice_mic_test_btn">Prueba mic 3s</string>
-    <string name="voice_tts_running">Ejecutando prueba TTS…</string>
+    <string name="voice_tts_running">Iniciando prueba STT…</string>
     <string name="voice_tts_error_fmt">Error TTS: %1$s</string>
     <string name="voice_empty_marker">(vacío)</string>
-    <string name="voice_tts_btn">Prueba TTS</string>
+    <string name="voice_tts_btn">Prueba STT</string>
     <string name="voice_advanced_settings">Ajustes avanzados</string>
     <string name="voice_silence_autostop">Detención automática por silencio</string>
     <string name="voice_silence_autostop_desc">Detener el dictado tras este silencio (solo después de detectar voz).</string>
@@ -844,4 +844,14 @@
     <string name="err_prompt_too_short">El prompt personalizado es demasiado corto (mínimo 10 caracteres), o déjalo vacío para usar el predeterminado.</string>
     <string name="err_prompt_too_long">El prompt personalizado es demasiado largo (máximo 4.000 caracteres).</string>
     <string name="err_prompt_no_words">El prompt personalizado debe contener palabras legibles, no solo puntuación o números.</string>
+    <string name="about_local_and_cloud">En el dispositivo + Nube (opcional)</string>
+    <string name="tools_floating">Flotante</string>
+    <string name="tools_floating_on">Flotante: Sí</string>
+    <string name="summary_autocorrect_off">Autocorrección desactivada</string>
+    <string name="summary_autocorrect_conservative">Autocorrección: Suave</string>
+    <string name="summary_autocorrect_normal">Autocorrección: Normal</string>
+    <string name="voice_silence_short_off">No</string>
+    <string name="voice_silence_short_3s">3 s</string>
+    <string name="voice_silence_short_6s">6 s</string>
+    <string name="voice_silence_short_10s">10 s</string>
 </resources>

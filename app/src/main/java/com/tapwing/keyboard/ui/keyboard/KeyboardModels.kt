@@ -906,7 +906,7 @@ object KeyboardLayouts {
                             } else null
                             if (preferredUmlaut != null && preferredUmlaut in spec.alternates) {
                                 val mergedAlts = (listOf(preferredUmlaut) + spec.alternates + digitHint).distinct()
-                                spec.copy(hint = preferredUmlaut, alternates = mergedAlts)
+                                spec.copy(hint = digitHint, alternates = mergedAlts)
                             } else {
                                 val mergedAlts = (listOf(digitHint) + spec.alternates).distinct()
                                 spec.copy(hint = digitHint, alternates = mergedAlts)

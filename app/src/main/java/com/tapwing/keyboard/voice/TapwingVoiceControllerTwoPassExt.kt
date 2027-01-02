@@ -403,12 +403,16 @@ internal fun TapwingVoiceController.startTwoPassSessionImpl(
     ) {
         VoiceControllerCore.WarmAfterStartKind.AUDIO_LLM -> if (finalAudioLlmPair != null) {
             controllerScope.launch {
-                LocalAudioLlmEngine.warmModel(finalAudioLlmPair.second, finalAudioLlmPair.first)
+                VoiceCaptureTranscriber.warmSpeechModelRouted(
+                    spec = finalAudioLlmPair.first,
+                    modelPath = finalAudioLlmPair.second,
+                    languageCode = langHint
+                )
             }
         }
         VoiceControllerCore.WarmAfterStartKind.LOCAL_SPEECH -> if (finalLocalPair != null) {
             controllerScope.launch {
-                LocalInferenceEngine.warmSpeechModel(
+                VoiceCaptureTranscriber.warmSpeechModelRouted(
                     spec = finalLocalPair.first,
                     modelPath = finalLocalPair.second,
                     languageCode = langHint,

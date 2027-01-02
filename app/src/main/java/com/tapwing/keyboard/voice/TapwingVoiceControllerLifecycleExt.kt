@@ -3,7 +3,6 @@
 package com.tapwing.keyboard.voice
 
 import android.os.SystemClock
-import com.tapwing.keyboard.ai.LocalInferenceEngine
 import com.tapwing.keyboard.data.KeyboardLocales
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -21,7 +20,7 @@ internal fun TapwingVoiceController.warmInstalledLocalModelImpl(
     ) ?: return
     warmJob?.cancel()
     warmJob = controllerScope.launch {
-        LocalInferenceEngine.warmSpeechModel(
+        VoiceCaptureTranscriber.warmSpeechModelRouted(
             spec = best.first,
             modelPath = best.second,
             languageCode = VoiceControllerCore.resolveWarmLanguageCode(locale, preferMultilingual),

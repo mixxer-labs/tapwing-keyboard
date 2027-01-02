@@ -230,7 +230,7 @@ internal fun FloatingModeToggleStrip(
             },
             label = {
                 Text(
-                    text = if (isFloating) "Floating: On" else "Floating",
+                    text = stringResource(if (isFloating) R.string.tools_floating_on else R.string.tools_floating),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     color = if (isFloating) kbColors.actionSurface else kbColors.keyText
@@ -272,7 +272,10 @@ internal fun FloatingResizeControlsStrip(
                 )
             },
             label = {
-                Text(text = "Floating", fontSize = 12.sp)
+                Text(
+                    text = stringResource(if (isFloating) R.string.tools_floating_on else R.string.tools_floating),
+                    fontSize = 12.sp
+                )
             }
         )
         if (isFloating) {

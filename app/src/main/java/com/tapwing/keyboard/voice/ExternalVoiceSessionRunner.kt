@@ -6,6 +6,7 @@ import android.content.Context
 import com.tapwing.keyboard.ai.CloudAiClient
 import com.tapwing.keyboard.ai.CloudConsent
 import com.tapwing.keyboard.ai.CloudProviderPolicy
+import com.tapwing.keyboard.ai.IsolatedAiClient
 import com.tapwing.keyboard.ai.LocalInferenceEngine
 import com.tapwing.keyboard.ai.LocalModelSpec
 import com.tapwing.keyboard.data.AiProviderType
@@ -19,7 +20,10 @@ import com.tapwing.keyboard.dictionary.AdaptiveDictionaryStore
 import com.tapwing.keyboard.stt.SttPipelineMode
 import com.tapwing.keyboard.util.runCatchingCancellable
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -150,6 +154,9 @@ internal class ExternalVoiceSessionRunner(
     private val appContext = context.applicationContext
     private val recorderLock = Any()
     private var recorder: WavAudioRecorder? = null
+    private val aiClientLock = Any()
+    private var ownAiScope: CoroutineScope? = null
+    private var ownAiClient: IsolatedAiClient? = null
     private val modelManager = com.tapwing.keyboard.ai.LocalModelManager.getInstance(appContext)
     private val prefsRepo = TapwingPreferencesRepository.getInstance(appContext)
     private val keyStorage = SecureKeyStorage.getInstance(appContext)
@@ -182,6 +189,17 @@ internal class ExternalVoiceSessionRunner(
 
     private fun requireRecorder(): WavAudioRecorder = synchronized(recorderLock) {
         recorder ?: WavAudioRecorder(appContext).also { recorder = it }
+    }
+
+    private fun resolveIsolatedAiClient(): IsolatedAiClient {
+        synchronized(aiClientLock) {
+            ownAiClient?.let { return it }
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            val client = IsolatedAiClient.create(appContext, scope)
+            ownAiScope = scope
+            ownAiClient = client
+            return client
+        }
     }
 
     fun hasReadySpeechEngineSync(
@@ -316,11 +334,13 @@ internal class ExternalVoiceSessionRunner(
 
             when (choice) {
                 is ExternalVoiceEngineChoice.LocalModel -> {
-                    val rawResult = LocalInferenceEngine.transcribeWav(
-                        wavPath = wavFile.absolutePath,
+                    val client = if (VoiceCaptureTranscriber.hasIsolatedAiClient()) null else resolveIsolatedAiClient()
+                    val rawResult = VoiceCaptureTranscriber.transcribeWavRouted(
+                        wavFile = wavFile,
                         spec = choice.spec,
                         modelPath = choice.modelPath,
-                        languageCode = locale
+                        languageCode = locale,
+                        preferredClient = client
                     )
                     // Never fall back to cloud if local transcription fails.
                     rawResult.map { raw ->
@@ -399,6 +419,17 @@ internal class ExternalVoiceSessionRunner(
         activeRecorder?.cancelAndDelete()
         activeRecorder?.close()
         runCatching { leftover?.delete() }
+        val clientToClose: IsolatedAiClient?
+        val scopeToCancel: CoroutineScope?
+        synchronized(aiClientLock) {
+            clientToClose = ownAiClient
+            scopeToCancel = ownAiScope
+            ownAiClient = null
+            ownAiScope = null
+        }
+        clientToClose?.unloadAll()
+        clientToClose?.close()
+        scopeToCancel?.cancel()
         LocalInferenceEngine.unloadAll()
     }
 }

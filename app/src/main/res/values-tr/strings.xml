@@ -605,10 +605,10 @@
     <string name="voice_diag_no_speech_fmt">Konuşma duyulmadı (tepe %1$d). Daha yakından konuşmayı deneyin.</string>
     <string name="voice_error_ms_fmt">Hata (%1$d ms): %2$s</string>
     <string name="voice_mic_test_btn">3sn Mic Testi</string>
-    <string name="voice_tts_running">TTS testi çalıştırılıyor…</string>
+    <string name="voice_tts_running">STT testi başlatılıyor…</string>
     <string name="voice_tts_error_fmt">TTS Hatası: %1$s</string>
     <string name="voice_empty_marker">(boş)</string>
-    <string name="voice_tts_btn">TTS Testi</string>
+    <string name="voice_tts_btn">STT Testi</string>
     <string name="voice_advanced_settings">Gelişmiş ayarlar</string>
     <string name="voice_silence_autostop">Sessizlikte otomatik durdurma</string>
     <string name="voice_silence_autostop_desc">Konuşma duyulduktan sonra bu sessizlikte dikteyi durdur.</string>
@@ -844,4 +844,14 @@
     <string name="err_prompt_too_short">Özel istem çok kısa (en az 10 karakter) veya varsayılan için boş bırakın.</string>
     <string name="err_prompt_too_long">Özel istem çok uzun (en fazla 4.000 karakter).</string>
     <string name="err_prompt_no_words">Özel istem yalnızca noktalama işaretleri veya sayılar değil, okunabilir kelimeler içermelidir.</string>
+    <string name="about_local_and_cloud">Cihazda + Bulut (isteğe bağlı)</string>
+    <string name="tools_floating">Yüzen</string>
+    <string name="tools_floating_on">Yüzen: Açık</string>
+    <string name="summary_autocorrect_off">Otomatik düzeltme kapalı</string>
+    <string name="summary_autocorrect_conservative">Otomatik düzeltme: Hafif</string>
+    <string name="summary_autocorrect_normal">Otomatik düzeltme: Normal</string>
+    <string name="voice_silence_short_off">Kapalı</string>
+    <string name="voice_silence_short_3s">3 s</string>
+    <string name="voice_silence_short_6s">6 s</string>
+    <string name="voice_silence_short_10s">10 s</string>
 </resources>

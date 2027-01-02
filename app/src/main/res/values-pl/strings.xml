@@ -605,10 +605,10 @@
     <string name="voice_diag_no_speech_fmt">Nie wykryto mowy (szczyt %1$d). Spróbuj mówić głośniej.</string>
     <string name="voice_error_ms_fmt">Błąd (%1$d ms): %2$s</string>
     <string name="voice_mic_test_btn">Test mic 3s</string>
-    <string name="voice_tts_running">Uruchamianie testu TTS…</string>
+    <string name="voice_tts_running">Uruchamianie testu STT…</string>
     <string name="voice_tts_error_fmt">Błąd TTS: %1$s</string>
     <string name="voice_empty_marker">(puste)</string>
-    <string name="voice_tts_btn">Test TTS</string>
+    <string name="voice_tts_btn">Test STT</string>
     <string name="voice_advanced_settings">Ustawienia zaawansowane</string>
     <string name="voice_silence_autostop">Automatyczne zatrzymanie przy ciszy</string>
     <string name="voice_silence_autostop_desc">Zatrzymaj dyktowanie po tej ciszy (tylko po wykrytej mowie).</string>
@@ -844,4 +844,14 @@
     <string name="err_prompt_too_short">Własny prompt jest za krótki (minimum 10 znaków) — lub zostaw puste dla domyślnego.</string>
     <string name="err_prompt_too_long">Własny prompt jest za długi (maksymalnie 4000 znaków).</string>
     <string name="err_prompt_no_words">Własny prompt musi zawierać czytelne słowa, a nie tylko znaki interpunkcyjne lub cyfry.</string>
+    <string name="about_local_and_cloud">Na urządzeniu + Chmura (opt-in)</string>
+    <string name="tools_floating">Pływająca</string>
+    <string name="tools_floating_on">Pływająca: Wł.</string>
+    <string name="summary_autocorrect_off">Autokorekta wył.</string>
+    <string name="summary_autocorrect_conservative">Autokorekta: Delikatna</string>
+    <string name="summary_autocorrect_normal">Autokorekta: Normalna</string>
+    <string name="voice_silence_short_off">Wył.</string>
+    <string name="voice_silence_short_3s">3 s</string>
+    <string name="voice_silence_short_6s">6 s</string>
+    <string name="voice_silence_short_10s">10 s</string>
 </resources>

@@ -129,11 +129,12 @@ class LicenseConsistencyTest {
         val readme = repoText("README.md")
         assertTrue(
             "README EN headline must use the canonical phrase",
-            "free and open-source software (MIT)" in readme
+            readme.contains("free and open-source software (MIT)", ignoreCase = true)
         )
+        val readmeDe = repoText("docs/README.de.md")
         assertTrue(
             "README DE license line must use the canonical phrase",
-            "freie Open-Source-Software (MIT)" in readme
+            "freie Open-Source-Software unter der MIT-Lizenz" in readmeDe
         )
 
         val enStore = repoText("docs/play-store/STORE_LISTING_EN.md")

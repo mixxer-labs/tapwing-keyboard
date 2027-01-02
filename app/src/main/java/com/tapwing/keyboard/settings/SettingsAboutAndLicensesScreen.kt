@@ -54,6 +54,13 @@ import com.tapwing.keyboard.data.ZeroPiiDiagnosticReport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+internal fun resolveAboutProcessingResId(prefs: TapwingPrefs): Int =
+    if (prefs.consentedCloudProviders.isNotEmpty()) {
+        R.string.about_local_and_cloud
+    } else {
+        R.string.about_on_device
+    }
+
 @Composable
 internal fun AboutSettingsScreen(
     onOpenImeSystemSettings: () -> Unit,
@@ -115,7 +122,10 @@ internal fun AboutSettingsScreen(
                 AppleGroupedSurface {
                     MinimalValueRow(stringResource(R.string.about_package), BuildConfig.APPLICATION_ID)
                     AppleHairlineDivider(startIndent = 16.dp)
-                    MinimalValueRow(stringResource(R.string.about_processing), stringResource(R.string.about_on_device))
+                    MinimalValueRow(
+                        stringResource(R.string.about_processing),
+                        stringResource(resolveAboutProcessingResId(prefs))
+                    )
                     AppleHairlineDivider(startIndent = 16.dp)
                     MinimalValueRow(
                         stringResource(R.string.about_license),

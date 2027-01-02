@@ -29,6 +29,9 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -179,21 +182,38 @@ internal fun LazyListScope.voiceLangAndSilenceSections(
     item {
         Column {
             AppleSectionHeader(stringResource(R.string.voice_silence_autostop))
-            AppleGroupedSurface {
-                listOf(
-                    Triple(SilenceAutoStop.OFF, R.string.voice_silence_off, R.string.voice_silence_off_desc),
-                    Triple(SilenceAutoStop.SECONDS_3, R.string.voice_silence_3s, R.string.voice_silence_3s_desc),
-                    Triple(SilenceAutoStop.SECONDS_6, R.string.voice_silence_6s, R.string.voice_silence_6s_desc),
-                    Triple(SilenceAutoStop.SECONDS_10, R.string.voice_silence_10s, R.string.voice_silence_10s_desc)
-                ).forEachIndexed { index, (option, titleRes, descRes) ->
-                    if (index > 0) AppleHairlineDivider(startIndent = 16.dp)
-                    SimpleModeRow(
-                        title = stringResource(titleRes),
-                        subtitle = stringResource(descRes),
-                        selected = prefs.voiceSilenceAutoStop == option
-                    ) { onUpdatePrefs { it.copy(voiceSilenceAutoStop = option) } }
+            val silenceOptions = listOf(
+                SilenceAutoStop.OFF to R.string.voice_silence_short_off,
+                SilenceAutoStop.SECONDS_3 to R.string.voice_silence_short_3s,
+                SilenceAutoStop.SECONDS_6 to R.string.voice_silence_short_6s,
+                SilenceAutoStop.SECONDS_10 to R.string.voice_silence_short_10s
+            )
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                silenceOptions.forEachIndexed { index, (option, labelRes) ->
+                    val selected = prefs.voiceSilenceAutoStop == option
+                    SegmentedButton(
+                        selected = selected,
+                        onClick = { onUpdatePrefs { it.copy(voiceSilenceAutoStop = option) } },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = silenceOptions.size),
+                        colors = SegmentedButtonDefaults.colors(
+                            activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        ),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                    ) {
+                        Text(
+                            text = stringResource(labelRes),
+                            fontSize = 13.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
+            AppleSectionFooter(stringResource(R.string.voice_silence_autostop_desc))
         }
     }
 

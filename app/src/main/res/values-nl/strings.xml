@@ -605,10 +605,10 @@
     <string name="voice_diag_no_speech_fmt">Geen spraak gehoord (piek %1$d). Spreek wat luider.</string>
     <string name="voice_error_ms_fmt">Fout (%1$d ms): %2$s</string>
     <string name="voice_mic_test_btn">3s microfoontest</string>
-    <string name="voice_tts_running">TTS-benchmark uitvoeren…</string>
+    <string name="voice_tts_running">STT-benchmark starten…</string>
     <string name="voice_tts_error_fmt">TTS-fout: %1$s</string>
     <string name="voice_empty_marker">(leeg)</string>
-    <string name="voice_tts_btn">TTS-benchmark</string>
+    <string name="voice_tts_btn">STT-benchmark</string>
     <string name="voice_advanced_settings">Geavanceerde instellingen</string>
     <string name="voice_silence_autostop">Automatisch stoppen bij stilte</string>
     <string name="voice_silence_autostop_desc">Dictie stoppen na deze stilte (alleen na gedetecteerde spraak).</string>
@@ -844,4 +844,14 @@
     <string name="err_prompt_too_short">Aangepaste prompt is te kort (minimaal 10 tekens), of laat leeg voor de standaard.</string>
     <string name="err_prompt_too_long">Aangepaste prompt is te lang (maximaal 4.000 tekens).</string>
     <string name="err_prompt_no_words">Aangepaste prompt moet leesbare woorden bevatten, niet alleen leestekens of cijfers.</string>
+    <string name="about_local_and_cloud">Op apparaat + Cloud (opt-in)</string>
+    <string name="tools_floating">Zwevend</string>
+    <string name="tools_floating_on">Zwevend: Aan</string>
+    <string name="summary_autocorrect_off">Autocorrectie uit</string>
+    <string name="summary_autocorrect_conservative">Autocorrectie: Voorzichtig</string>
+    <string name="summary_autocorrect_normal">Autocorrectie: Normaal</string>
+    <string name="voice_silence_short_off">Uit</string>
+    <string name="voice_silence_short_3s">3 s</string>
+    <string name="voice_silence_short_6s">6 s</string>
+    <string name="voice_silence_short_10s">10 s</string>
 </resources>

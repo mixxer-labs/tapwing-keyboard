@@ -605,10 +605,10 @@
     <string name="voice_diag_no_speech_fmt">Aucune voix détectée (pic %1$d). Parlez plus près.</string>
     <string name="voice_error_ms_fmt">Erreur (%1$d ms) : %2$s</string>
     <string name="voice_mic_test_btn">Test micro 3s</string>
-    <string name="voice_tts_running">Exécution du benchmark TTS…</string>
+    <string name="voice_tts_running">Lancement du test STT…</string>
     <string name="voice_tts_error_fmt">Erreur TTS : %1$s</string>
     <string name="voice_empty_marker">(vide)</string>
-    <string name="voice_tts_btn">Benchmark TTS</string>
+    <string name="voice_tts_btn">Test STT</string>
     <string name="voice_advanced_settings">Paramètres avancés</string>
     <string name="voice_silence_autostop">Arrêt automatique au silence</string>
     <string name="voice_silence_autostop_desc">Arrêter la dictée après ce silence (uniquement après une parole détectée).</string>
@@ -844,4 +844,14 @@
     <string name="err_prompt_too_short">Le prompt personnalisé est trop court (10 caractères minimum), ou laissez vide pour le prompt par défaut.</string>
     <string name="err_prompt_too_long">Le prompt personnalisé est trop long (4 000 caractères maximum).</string>
     <string name="err_prompt_no_words">Le prompt personnalisé doit contenir des mots lisibles, pas seulement de la ponctuation ou des chiffres.</string>
+    <string name="about_local_and_cloud">Sur l’appareil + Cloud (opt-in)</string>
+    <string name="tools_floating">Flottant</string>
+    <string name="tools_floating_on">Flottant : Activé</string>
+    <string name="summary_autocorrect_off">Correction auto désactivée</string>
+    <string name="summary_autocorrect_conservative">Correction auto : Douce</string>
+    <string name="summary_autocorrect_normal">Correction auto : Normale</string>
+    <string name="voice_silence_short_off">Off</string>
+    <string name="voice_silence_short_3s">3 s</string>
+    <string name="voice_silence_short_6s">6 s</string>
+    <string name="voice_silence_short_10s">10 s</string>
 </resources>

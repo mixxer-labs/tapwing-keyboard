@@ -605,10 +605,10 @@
     <string name="voice_diag_no_speech_fmt">Nessuna voce rilevata (picco %1$d). Prova a parlare più vicino.</string>
     <string name="voice_error_ms_fmt">Errore (%1$d ms): %2$s</string>
     <string name="voice_mic_test_btn">Test mic 3s</string>
-    <string name="voice_tts_running">Esecuzione benchmark TTS…</string>
+    <string name="voice_tts_running">Avvio benchmark STT…</string>
     <string name="voice_tts_error_fmt">Errore TTS: %1$s</string>
     <string name="voice_empty_marker">(vuoto)</string>
-    <string name="voice_tts_btn">Benchmark TTS</string>
+    <string name="voice_tts_btn">Benchmark STT</string>
     <string name="voice_advanced_settings">Impostazioni avanzate</string>
     <string name="voice_silence_autostop">Arresto automatico per silenzio</string>
     <string name="voice_silence_autostop_desc">Interrompe il dettato dopo questo silenzio (solo dopo parlato rilevato).</string>
@@ -844,4 +844,14 @@
     <string name="err_prompt_too_short">Il prompt personalizzato è troppo corto (almeno 10 caratteri), oppure lascialo vuoto per quello predefinito.</string>
     <string name="err_prompt_too_long">Il prompt personalizzato è troppo lungo (massimo 4.000 caratteri).</string>
     <string name="err_prompt_no_words">Il prompt personalizzato deve contenere parole leggibili, non solo punteggiatura o numeri.</string>
+    <string name="about_local_and_cloud">Sul dispositivo + Cloud (opt-in)</string>
+    <string name="tools_floating">Mobile</string>
+    <string name="tools_floating_on">Mobile: Attiva</string>
+    <string name="summary_autocorrect_off">Correzione auto disattivata</string>
+    <string name="summary_autocorrect_conservative">Correzione auto: Leggera</string>
+    <string name="summary_autocorrect_normal">Correzione auto: Normale</string>
+    <string name="voice_silence_short_off">Off</string>
+    <string name="voice_silence_short_3s">3 s</string>
+    <string name="voice_silence_short_6s">6 s</string>
+    <string name="voice_silence_short_10s">10 s</string>
 </resources>

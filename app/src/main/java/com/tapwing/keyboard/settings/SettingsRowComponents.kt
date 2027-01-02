@@ -392,7 +392,7 @@ internal fun <T> MinimalDropdownRow(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge,
                     color = scheme.onSurface,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 if (!displaySubtitle.isNullOrBlank()) {
@@ -408,7 +408,8 @@ internal fun <T> MinimalDropdownRow(
             }
             Surface(
                 shape = CircleShape,
-                color = scheme.primaryContainer.copy(alpha = 0.72f)
+                color = scheme.primaryContainer.copy(alpha = 0.72f),
+                modifier = Modifier.widthIn(max = 176.dp)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),

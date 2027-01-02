@@ -26,11 +26,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tapwing.keyboard.R
-import com.tapwing.keyboard.ai.LocalInferenceEngine
 import com.tapwing.keyboard.ai.LocalModelSpec
 import com.tapwing.keyboard.data.KeyboardLocales
 import com.tapwing.keyboard.data.TapwingPrefs
 import com.tapwing.keyboard.voice.NaturalVoiceCleaner
+import com.tapwing.keyboard.voice.VoiceCaptureTranscriber
 import com.tapwing.keyboard.voice.VoiceSelfTest
 import com.tapwing.keyboard.voice.WavAudioRecorder
 import kotlinx.coroutines.delay
@@ -93,8 +93,8 @@ internal fun VoiceDiagnosticsBlock(
                         }
                         diagReport = resources.getString(R.string.voice_diag_recognizing)
                         val t0 = System.currentTimeMillis()
-                        val tr = LocalInferenceEngine.transcribeWav(
-                            wavPath = result.file.absolutePath,
+                        val tr = VoiceCaptureTranscriber.transcribeWavRouted(
+                            wavFile = result.file,
                             spec = target.first,
                             modelPath = target.second,
                             languageCode = if (prefs.voiceMultilingualCodeSwitching) null else KeyboardLocales.baseLang(prefs.activeLocale)
@@ -155,8 +155,8 @@ internal fun VoiceDiagnosticsBlock(
                         }
                         val (file, wavInfo) = synth.getOrThrow()
                         val t0 = System.currentTimeMillis()
-                        val tr = LocalInferenceEngine.transcribeWav(
-                            wavPath = file.absolutePath,
+                        val tr = VoiceCaptureTranscriber.transcribeWavRouted(
+                            wavFile = file,
                             spec = target.first,
                             modelPath = target.second,
                             languageCode = KeyboardLocales.baseLang(prefs.activeLocale)

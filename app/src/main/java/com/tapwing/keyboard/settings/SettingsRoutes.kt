@@ -122,6 +122,7 @@ import com.tapwing.keyboard.ai.AiModelCatalog
 import com.tapwing.keyboard.ai.LocalModelCatalog
 import com.tapwing.keyboard.ai.LocalModelManager
 import com.tapwing.keyboard.data.AiProviderType
+import com.tapwing.keyboard.data.AutoCorrectStrength
 import com.tapwing.keyboard.data.DarkModePreference
 import com.tapwing.keyboard.data.KeyboardLocales
 import com.tapwing.keyboard.data.SecureKeyStorage
@@ -272,11 +273,11 @@ internal fun SettingsRoute.liveSummary(
         }
     }
     SettingsRoute.CORRECTIONS -> {
-        val parts = buildList {
-            if (prefs.autoCorrect) add(stringResource(R.string.summary_autocorrect))
-            if (prefs.smartBackspaceUndo || prefs.proactiveUndo) add(stringResource(R.string.summary_undo))
+        when (prefs.autoCorrectStrength) {
+            AutoCorrectStrength.OFF -> stringResource(R.string.summary_autocorrect_off)
+            AutoCorrectStrength.CONSERVATIVE -> stringResource(R.string.summary_autocorrect_conservative)
+            AutoCorrectStrength.NORMAL -> stringResource(R.string.summary_autocorrect_normal)
         }
-        if (parts.isEmpty()) stringResource(R.string.summary_manual) else parts.joinToString(" · ")
     }
     SettingsRoute.GLIDE_TYPING -> {
         stringResource(if (prefs.glideTypingEnabled) R.string.summary_glide_on else R.string.summary_glide_off)

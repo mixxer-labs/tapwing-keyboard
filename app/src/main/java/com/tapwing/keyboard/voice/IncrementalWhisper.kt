@@ -2,7 +2,6 @@
 
 package com.tapwing.keyboard.voice
 
-import com.tapwing.keyboard.ai.LocalInferenceEngine
 import com.tapwing.keyboard.ai.LocalModelSpec
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
@@ -163,7 +162,7 @@ internal class IncrementalWhisper(
     private val worker = scope.async {
         val hotwords = parseHotwords(vocabularyHint)
         val warmRes = if (modelSpec != null) {
-            LocalInferenceEngine.warmSpeechModel(modelSpec, model, language, hotwords = hotwords)
+            VoiceCaptureTranscriber.warmSpeechModelRouted(modelSpec, model, language, hotwords = hotwords)
         } else {
             Result.failure(IllegalStateException("Missing speech model spec"))
         }
@@ -180,8 +179,8 @@ internal class IncrementalWhisper(
                     val prompt = buildContextPrompt(vocabularyHint, combined)
                     val transcribeOnce = suspend {
                         if (modelSpec != null) {
-                            LocalInferenceEngine.transcribeWav(
-                                wavPath = part.absolutePath,
+                            VoiceCaptureTranscriber.transcribeWavRouted(
+                                wavFile = part,
                                 spec = modelSpec,
                                 modelPath = model,
                                 languageCode = language,

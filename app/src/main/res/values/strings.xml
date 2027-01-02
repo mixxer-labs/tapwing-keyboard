@@ -223,6 +223,7 @@
     <string name="about_package">Package</string>
     <string name="about_processing">Processing</string>
     <string name="about_on_device">On-device</string>
+    <string name="about_local_and_cloud">On-device + Cloud (opt-in)</string>
     <string name="about_license">License</string>
     <string name="about_legal_privacy">Legal &amp; Privacy</string>
     <string name="about_enable_system">Enable in system settings</string>
@@ -470,6 +471,11 @@
     <string name="summary_haptics_off">Haptics off</string>
     <string name="summary_mode_auto">Auto</string>
     <string name="summary_autocorrect">Auto-correct</string>
+    <string name="summary_autocorrect_off">Auto-correct off</string>
+    <string name="summary_autocorrect_conservative">Auto-correct: Gentle</string>
+    <string name="summary_autocorrect_normal">Auto-correct: Normal</string>
+    <string name="tools_floating">Floating</string>
+    <string name="tools_floating_on">Floating: On</string>
     <string name="summary_undo">Undo</string>
     <string name="summary_manual">Manual</string>
     <string name="summary_glide_on">On · Spacebar cursor &amp; swipe delete</string>
@@ -620,10 +626,10 @@
     <string name="voice_diag_no_speech_fmt">No speech heard (peak %1$d). Try speaking closer.</string>
     <string name="voice_error_ms_fmt">Error (%1$d ms): %2$s</string>
     <string name="voice_mic_test_btn">3s Mic Test</string>
-    <string name="voice_tts_running">Running TTS benchmark…</string>
-    <string name="voice_tts_error_fmt">TTS Error: %1$s</string>
+    <string name="voice_tts_running">Running STT benchmark…</string>
+    <string name="voice_tts_error_fmt">STT Error: %1$s</string>
     <string name="voice_empty_marker">(empty)</string>
-    <string name="voice_tts_btn">TTS Benchmark</string>
+    <string name="voice_tts_btn">STT Benchmark</string>
     <string name="voice_advanced_settings">Advanced settings</string>
     <string name="voice_silence_autostop">Silence auto-stop</string>
     <string name="voice_silence_autostop_desc">Stop dictation after this much silence (only after speech was heard).</string>
@@ -636,6 +642,10 @@
     <string name="voice_system_recog_title">System speech recognition</string>
     <string name="voice_system_integration_footer">Enable Tapwing Voice Input to dictate without switching keyboards, or pick Tapwing as your Android speech recognizer.</string>
     <string name="voice_silence_off">Off (manual stop only)</string>
+    <string name="voice_silence_short_off">Off</string>
+    <string name="voice_silence_short_3s">3 s</string>
+    <string name="voice_silence_short_6s">6 s</string>
+    <string name="voice_silence_short_10s">10 s</string>
     <string name="voice_silence_3s">3 seconds</string>
     <string name="voice_silence_6s">6 seconds</string>
     <string name="voice_silence_10s">10 seconds</string>
