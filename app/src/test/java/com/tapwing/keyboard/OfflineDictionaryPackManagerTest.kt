@@ -391,7 +391,9 @@ class OfflineDictionaryPackManagerTest {
                 val loaded = manager.getLoadedPack(lang)
                 assertNotNull("Expected bundled fallback pack for $lang", loaded)
                 assertEquals(lang, loaded?.langCode)
-                assertTrue("Expected non-empty bundled fallback pack for $lang", (loaded?.wordFreq?.size ?: 0) >= 20_000)
+                assertNotNull("Expected mmap-backed pack for $lang", loaded?.mappedPack)
+                assertTrue("Expected empty Dalvik wordFreq map for $lang", loaded?.wordFreq?.isEmpty() == true)
+                assertTrue("Expected non-empty bundled fallback pack for $lang", (loaded?.wordCount ?: 0) >= 20_000)
             }
             assertNull("Unsupported locale must return null", manager.getLoadedPack("ja"))
         } finally {

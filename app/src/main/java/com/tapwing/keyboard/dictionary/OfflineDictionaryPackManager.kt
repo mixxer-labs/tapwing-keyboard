@@ -44,6 +44,9 @@ class OfflineDictionaryPackManager(
     private val packsDir: File by lazy {
         File(appContext.noBackupFilesDir ?: appContext.filesDir, "tapwing_dictionaries")
     }
+    private val mmapDir: File by lazy {
+        File(appContext.noBackupFilesDir ?: appContext.filesDir, "tapwing_mmap")
+    }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val activeJobs = ConcurrentHashMap<String, Job>()
     private val cacheLock = Any()
@@ -101,7 +104,7 @@ class OfflineDictionaryPackManager(
                     val file = packFileFor(spec.langCode)
                     if (file.isFile && file.length() > 10_000L) {
                         discoveredInstalled += spec.langCode
-                        val cachedCount = synchronized(cacheLock) { loadedCache[spec.langCode]?.wordFreq?.size }
+                        val cachedCount = synchronized(cacheLock) { countWords(loadedCache[spec.langCode]).takeIf { it > 0 } }
                         val count = cachedCount ?: estimateLines(file)
                         next[spec.langCode] = PackInstallState.Installed(count, file.length())
                     } else {
@@ -160,10 +163,43 @@ class OfflineDictionaryPackManager(
             installedLocales.remove(base)
             null
         } ?: loadBundledStarterPack(base) ?: return null
+        val mmapFile = File(mmapDir, "${base}_v1.twdict")
+        val loadedWithMmap = compactWithMappedBacking(loaded, mmapFile)
         synchronized(cacheLock) {
-            loadedCache[base] = loaded
+            loadedCache[base] = loadedWithMmap
         }
-        return loaded
+        return loadedWithMmap
+    }
+
+    private fun compactWithMappedBacking(raw: LoadedDictionaryPack, mmapFile: File): LoadedDictionaryPack {
+        if (raw.wordFreq.isEmpty()) return raw
+        val existing = MappedDictionaryPack.openOrNull(mmapFile, raw.langCode)
+        val mapped = if (existing != null && existing.entryCount == raw.wordFreq.size) {
+            existing
+        } else {
+            val entries = HashMap<String, Pair<String, Int>>(raw.wordFreq.size)
+            for ((lower, freq) in raw.wordFreq) {
+                entries[lower] = (raw.lowerToCanonical[lower] ?: lower) to freq
+            }
+            if (MappedDictionaryPack.writeAtomically(mmapFile, entries)) {
+                MappedDictionaryPack.openOrNull(mmapFile, raw.langCode)
+            } else {
+                null
+            }
+        } ?: return raw
+        // Release heavy Java HashMaps/Lists now served directly from OS page cache via MappedByteBuffer.
+        return LoadedDictionaryPack(
+            langCode = raw.langCode,
+            wordFreq = emptyMap(),
+            wordsByPrefix2 = emptyMap(),
+            topSwipePool = raw.topSwipePool,
+            symSpell1Deletes = raw.symSpell1Deletes,
+            foldedPrefix2 = raw.foldedPrefix2,
+            swipeBuckets = raw.swipeBuckets,
+            wordsByPrefix3 = emptyMap(),
+            lowerToCanonical = emptyMap(),
+            mappedPack = mapped
+        )
     }
 
     private fun loadBundledStarterPack(base: String): LoadedDictionaryPack? {
@@ -226,7 +262,7 @@ class OfflineDictionaryPackManager(
                 }
                 installedLocales.add(spec.langCode)
                 val loaded = getLoadedPack(spec.langCode)
-                val count = loaded?.wordFreq?.size ?: estimateLines(target)
+                val count = countWords(loaded).takeIf { it > 0 } ?: estimateLines(target)
                 updateState(spec.langCode, PackInstallState.Installed(count, target.length()))
             } catch (ce: CancellationException) {
                 part.delete()
@@ -262,6 +298,8 @@ class OfflineDictionaryPackManager(
         scope.launch {
             val f = packFileFor(base)
             if (f.exists()) f.delete()
+            val mmap = File(mmapDir, "${base}_v1.twdict")
+            if (mmap.exists()) mmap.delete()
             refreshStates()
         }
     }
@@ -348,6 +386,9 @@ class OfflineDictionaryPackManager(
 
     companion object {
         private const val MAX_PACK_BYTES = 10L * 1024L * 1024L
+
+        fun countWords(loaded: LoadedDictionaryPack?): Int =
+            loaded?.mappedPack?.entryCount ?: loaded?.wordFreq?.size ?: 0
         private const val MAX_LOADED_PACKS = 2
         private const val PREFIX2_BUCKET_CAP = 200
         private const val PREFIX3_BUCKET_CAP = 80

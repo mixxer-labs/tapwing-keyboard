@@ -523,7 +523,7 @@ internal object AutoCorrectAndGrammarRules {
                     (stockRank != null && stockRank < 120) || personalScore >= 25
                 )
                 if (word.length == 3 && !inContext && !highConfidenceShortWord) continue
-                val packFreq = offlinePack?.wordFreq?.get(cl) ?: 0
+                val packFreq = offlinePack?.frequencyOf(cl) ?: 0
                 val freqBonus = when {
                     (stockRank != null && stockRank < 450) || packFreq >= 500 || personalScore >= 30 -> 0.28
                     (stockRank != null && stockRank < 1_500) || packFreq >= 100 || personalScore >= 15 -> 0.16

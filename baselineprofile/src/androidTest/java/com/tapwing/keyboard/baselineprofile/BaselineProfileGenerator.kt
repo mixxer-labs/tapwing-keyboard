@@ -40,6 +40,12 @@ class BaselineProfileGenerator {
     @get:Rule
     val baselineProfileRule = BaselineProfileRule()
 
+    private val targetPackage: String
+        get() = InstrumentationRegistry.getArguments()
+            .getString("targetPackage")
+            ?.takeIf { it.isNotBlank() }
+            ?: "com.tapwing.keyboard"
+
     /** Best effort: make Tapwing the active IME so the IME service process
      *  is warm/initialized during profiling. Failure (e.g. shell
      *  restrictions) must not abort profile generation. */
@@ -47,10 +53,10 @@ class BaselineProfileGenerator {
         try {
             val uiAutomation = InstrumentationRegistry.getInstrumentation().uiAutomation
             uiAutomation.executeShellCommand(
-                "ime enable com.tapwing.keyboard/.ime.TapwingInputMethodService"
+                "ime enable $targetPackage/.ime.TapwingInputMethodService"
             )
             uiAutomation.executeShellCommand(
-                "ime set com.tapwing.keyboard/.ime.TapwingInputMethodService"
+                "ime set $targetPackage/.ime.TapwingInputMethodService"
             )
         } catch (ignored: Exception) {
             // Continue with the flows below regardless.
@@ -91,14 +97,14 @@ class BaselineProfileGenerator {
         enableTapwingImeBestEffort()
 
         baselineProfileRule.collect(
-            packageName = "com.tapwing.keyboard",
+            packageName = targetPackage,
             maxIterations = 3,
         ) {
             pressHome()
             startActivityAndWait(
                     Intent().setComponent(
                         ComponentName(
-                            "com.tapwing.keyboard",
+                            targetPackage,
                             "com.tapwing.keyboard.settings.SettingsActivity"
                         )
                     )
@@ -123,7 +129,7 @@ class BaselineProfileGenerator {
         enableTapwingImeBestEffort()
 
         baselineProfileRule.collect(
-            packageName = "com.tapwing.keyboard",
+            packageName = targetPackage,
             maxIterations = 3,
         ) {
             pressHome()
@@ -134,7 +140,7 @@ class BaselineProfileGenerator {
                 startActivityAndWait(
                     Intent().setComponent(
                         ComponentName(
-                            "com.tapwing.keyboard",
+                            targetPackage,
                             "com.tapwing.keyboard.debug.DebugImeTestActivity"
                         )
                     )
@@ -150,7 +156,7 @@ class BaselineProfileGenerator {
 
             // Focus the field: this cold-inflates the IME input view.
             clickIfPresent(device, By.clazz("android.widget.EditText"))
-            device.wait(Until.findObject(By.pkg("com.tapwing.keyboard")), 5_000)
+            device.wait(Until.findObject(By.pkg(targetPackage)), 5_000)
 
             // Rapid typing through real key taps (exercises the typing
             // path, suggestions and autocorrect).

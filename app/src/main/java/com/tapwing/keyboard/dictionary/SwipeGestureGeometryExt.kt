@@ -19,8 +19,12 @@ internal fun SwipeGestureDecoder.resolveSwipeWordCase(
     offlinePack: LoadedDictionaryPack? = null
 ): String {
     val packCanonical = offlinePack
-        ?.takeIf { it.lowerToCanonical.isNotEmpty() }
-        ?.let { pack -> pack.lowerToCanonical[packKeyFor(clean, lower, baseLang, pack)] }
+        ?.takeIf { it.hasCanonicalForms }
+        ?.let { pack ->
+            val key = packKeyFor(clean, lower, baseLang, pack)
+            val resolved = pack.canonicalOf(key)
+            if (resolved != key) resolved else null
+        }
     val stockCanonical = primaryIndex.lowerToCanonical[lower]
     val userCanonical = dictionaryStore?.canonicalMidSentenceCasingFor(clean, locale)
 
@@ -93,7 +97,7 @@ internal fun SwipeGestureDecoder.detectActiveSecondaryLangs(
     fun inPrimary(raw: String, lower: String): Boolean {
         if (primaryIndex.lowerToCanonical.containsKey(lower)) return true
         val pack = offlinePack ?: return false
-        return pack.wordFreq.containsKey(packKeyFor(raw, lower, baseLang, pack))
+        return pack.contains(packKeyFor(raw, lower, baseLang, pack))
     }
 
     val prevInPrimary = prevLower != null && inPrimary(prevTrimmed, prevLower)

@@ -72,18 +72,16 @@ class NeuralSwipeEngineManager(
 
     private fun trieForPack(locale: String, pack: LoadedDictionaryPack?): SwipePrefixTrie? {
         val base = KeyboardLocales.baseLang(locale)
-        val expectedSize = pack?.wordFreq?.size ?: 0
+        val expectedSize = pack?.wordCount ?: 0
         synchronized(lock) {
             val cached = trieCache[base]
             if (cached != null && cached.first == expectedSize) return cached.second
         }
-        val entries: List<Pair<String, Double>> = if (pack != null && pack.wordFreq.isNotEmpty()) {
+        val entries: List<Pair<String, Double>> = if (pack != null && pack.wordCount > 0) {
             // Tuned on disjoint FUTO swipe-5 splits: 80k covers 95.6% EN; 150k covers 91.1% DE
             // (inflected/compound German words benefit strongly from the larger tail).
             val cap = if (base == "de") MAX_TRIE_WORDS_DE else MAX_TRIE_WORDS
-            pack.wordFreq.entries
-                .sortedByDescending { it.value }
-                .take(cap)
+            pack.topEntriesByFrequency(cap)
                 .filterNot { (w, _) -> base == "de" && w.lowercase() in GermanOrthographyRules.PRE_1996_GERMAN_SS_WORDS }
                 .map { (w, freq) -> w to ln1p(freq.toDouble()) }
         } else {
