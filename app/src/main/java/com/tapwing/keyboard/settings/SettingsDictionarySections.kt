@@ -100,8 +100,6 @@ internal fun LazyListScope.dictionaryPacksAndSnippetsSections(
     var newSnippetTrigger by newSnippetTriggerState
     var newSnippetTitle by newSnippetTitleState
     var newSnippetBody by newSnippetBodyState
-    @Suppress("UNUSED_VARIABLE")
-    val _ignoredStatus = statusMessage
     item {
         Column {
             AppleSectionHeader(stringResource(R.string.dict_packs_header))

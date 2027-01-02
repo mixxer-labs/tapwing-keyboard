@@ -863,4 +863,5 @@
     <string name="voice_style_chip_verbatim">Esatto</string>
     <string name="voice_style_chip_concise">Breve</string>
     <string name="clip_format_iban">Formatta IBAN</string>
+    <string name="cd_hide_keyboard">Nascondi tastiera</string>
 </resources>

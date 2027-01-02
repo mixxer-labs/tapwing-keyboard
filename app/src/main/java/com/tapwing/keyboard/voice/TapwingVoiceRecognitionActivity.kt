@@ -42,6 +42,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.tapwing.keyboard.R
+import com.tapwing.keyboard.data.KeyboardLocales
 import com.tapwing.keyboard.data.SilenceAutoStop
 import com.tapwing.keyboard.data.TapwingPreferencesRepository
 import com.tapwing.keyboard.data.TapwingPrefs
@@ -103,6 +105,11 @@ class TapwingVoiceRecognitionActivity : ComponentActivity() {
         setContent {
             val prefsRepo = remember { TapwingPreferencesRepository.getInstance(applicationContext) }
             val prefs by prefsRepo.prefsFlow.collectAsState(initial = TapwingPrefs())
+            val baseCtx = LocalContext.current
+            val localizedCtx = remember(baseCtx, prefs.appUiLocale) {
+                KeyboardLocales.localizedContext(baseCtx, prefs.appUiLocale)
+            }
+            CompositionLocalProvider(LocalContext provides localizedCtx) {
             TapwingTheme(
                 themeMode = prefs.themeMode,
                 darkModePreference = prefs.darkMode,
@@ -137,6 +144,7 @@ class TapwingVoiceRecognitionActivity : ComponentActivity() {
                         finish()
                     }
                 )
+            }
             }
         }
     }

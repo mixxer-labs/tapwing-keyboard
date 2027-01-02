@@ -41,8 +41,8 @@
     <string name="voice_onboarding_creator_tip" formatted="false">Tipp vom Tapwing-Macher: Parakeet Ultra 0.6B + lokale Regeln liefert Deutsch, Englisch und gemischtes Diktieren komplett offline in Top-Qualität.</string>
     <string name="voice_onboarding_privacy">Unter Diktat wählst du, wie Tapwing deine Aufnahme verarbeitet.</string>
     <string name="voice_creator_pick_title">Empfehlung vom Tapwing-Macher</string>
-    <string name="voice_creator_pick_offline">Offline &amp; Privat (Standard): Parakeet Ultra 0.6B (DE + EN + Mischen) + Lokale Regeln — sofort top ohne extra KI-Modell.</string>
-    <string name="voice_creator_pick_cleanup">Optional noch feiner: Nutze deinen eigenen Cloud-API-Schlüssel oder die lokale Schreibhilfe für sehr lange Diktate.</string>
+    <string name="voice_creator_pick_offline">Empfohlener Standard: Schnell, privat und offline diktieren — inkl. Satzzeichen und automatischer Bereinigung, ganz ohne extra KI-Modell.</string>
+    <string name="voice_creator_pick_cleanup">Optional noch feiner: Für lange Mails kannst du ein lokales Textmodell oder deinen eigenen Cloud-Schlüssel ergänzen.</string>
     <string name="voice_creator_pick_dict">Tipp für Namen: Trage eigene Namen und Fachbegriffe im Wörterbuch ein.</string>
     <string name="btn_get_started">Loslegen</string>
     <string name="btn_no_thanks">Nein, danke</string>
@@ -196,7 +196,7 @@
     <string name="edit_down">Runter</string>
     <string name="edit_all">Alles</string>
     <string name="edit_copy">Kopieren</string>
-    <string name="edit_cut">Aussch.</string>
+    <string name="edit_cut">Schnitt</string>
     <string name="edit_paste">Einfügen</string>
     <string name="edit_home">Start</string>
     <string name="edit_redo">Vor</string>
@@ -310,7 +310,7 @@
     <string name="privacy_protection_header">Schutz &amp; Lernmodus</string>
     <string name="privacy_incognito_toggle">Inkognito-Modus (kein Lernen, keine Zwischenablage)</string>
     <string name="privacy_learning_toggle">Wortvorschläge lokal lernen</string>
-    <string name="privacy_protection_footer">Passwort-, Kreditkarten-, OTP-/TAN- und Als-Privat-markierte Felder (No Personalized Learning) werden automatisch ignoriert. Profildaten, Zwischenablage-Verlauf, gelerntes Wörterbuch, Tippstatistik, API-Schlüssel und das Transparenz-Protokoll liegen im geschützten App-Speicher nach dem Entsperren und sind zusätzlich per Android Keystore AES-256-GCM verschlüsselt (StrongBox, sofern unterstützt).</string>
+    <string name="privacy_protection_footer">Passwort-, Kreditkarten-, OTP-/TAN- und als privat markierte Felder (No Personalized Learning) werden automatisch ignoriert. Profildaten, Zwischenablage-Verlauf, gelerntes Wörterbuch, Tippstatistik, API-Schlüssel und das Transparenz-Protokoll liegen im geschützten App-Speicher nach dem Entsperren und sind zusätzlich per Android Keystore AES-256-GCM verschlüsselt (StrongBox, sofern unterstützt).</string>
     <string name="privacy_backup_header">Einstellungen sichern &amp; übertragen</string>
     <string name="privacy_export_json">Einstellungen als JSON exportieren</string>
     <string name="privacy_import_json">Einstellungen aus JSON importieren</string>
@@ -474,7 +474,7 @@
     <string name="tools_floating_on">Schwebend: An</string>
     <string name="summary_undo">Rückgängig</string>
     <string name="summary_manual">Manuell</string>
-    <string name="summary_glide_on">Aktiv · Leertasten-Cursor &amp; Wisch-Löschen</string>
+    <string name="summary_glide_on">Aktiv · Cursor &amp; Wisch-Löschen</string>
     <string name="summary_glide_off">Aus · Leertasten-Cursor aktiv</string>
     <string name="summary_dict_adaptive">Adaptives Lernen · Offline-Pakete</string>
     <string name="summary_dict_personal">Persönliches Wörterbuch</string>
@@ -611,7 +611,7 @@
     <string name="voice_choose_models">Diktat- &amp; Bereinigungsmodelle wählen</string>
     <string name="voice_cloud_no_key_footer">Hinterlege einen API-Schlüssel — oder nutze „Lokal &amp; Ultraschnell“ ohne Schlüssel.</string>
     <string name="voice_cloud_fallback_footer">Bei Verbindungsabbruch übernimmt automatisch dein lokales Offline-Modell.</string>
-    <string name="voice_sherpa_title">Lokale Sprachmodelle (Sherpa-ONNX)</string>
+    <string name="voice_sherpa_title">Offline-Sprachpakete</string>
     <string name="voice_sherpa_curated_note">Zwei kuratierte Offline-Modelle: Parakeet Ultra (DE + EN) und FastConformer DE (kompakt &amp; schnell).</string>
     <string name="voice_diag_header">Tempo- &amp; Bereinigungstest</string>
     <string name="voice_diag_download_first">Lade zuerst oben ein Modell, um lokal zu testen.</string>
@@ -682,7 +682,7 @@
     <string name="voice_audio_llm_note">Multimodales Offline-Sprachverständnis &amp; Bearbeitung (Gemma 4 E2B / E4B, Apache 2.0, ab 6 GB RAM).</string>
     <string name="voice_profiles_header">Schnell-Profile &amp; Empfehlungen</string>
     <string name="voice_profile_recommended_tag">Empfohlen</string>
-    <string name="voice_profile_no_ai_title">Standard ohne KI (Offline)</string>
+    <string name="voice_profile_no_ai_title">Schnell &amp; Lokal (Empfohlen)</string>
     <string name="voice_profile_no_ai_desc">Schnelle lokale Spracherkennung mit sofortiger Regel-Bereinigung – ohne KI, 100 % privat &amp; sparsam.</string>
     <string name="voice_profile_local_ai_title" formatted="false">Reine lokale KI (100 % Offline)</string>
     <string name="voice_profile_local_ai_desc">Lokales Sprachmodell plus herunterladbares On-Device-LLM oder Audio-LLM – kostenlos &amp; ohne API-Key.</string>
@@ -909,4 +909,5 @@
     <string name="voice_style_chip_verbatim">Wörtlich</string>
     <string name="voice_style_chip_concise">Kurz</string>
     <string name="clip_format_iban">IBAN formatieren</string>
+    <string name="cd_hide_keyboard">Tastatur ausblenden</string>
 </resources>

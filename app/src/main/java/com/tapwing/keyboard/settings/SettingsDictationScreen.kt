@@ -517,14 +517,6 @@ internal fun VoiceSettingsScreen(
         } else if (isHybridCloudCleanup) {
             item {
                 AppleGroupedSurface {
-                    if (DistributionCapabilities.CLOUD_ENABLED) {
-                        MinimalActionRow(
-                            stringResource(R.string.voice_open_vault),
-                            MaterialTheme.colorScheme.primary,
-                            onClick = onOpenApiKeys
-                        )
-                        AppleHairlineDivider(startIndent = 16.dp)
-                    }
                     MinimalActionRow(
                         stringResource(R.string.voice_choose_models),
                         MaterialTheme.colorScheme.primary,

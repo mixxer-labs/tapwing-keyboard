@@ -264,13 +264,14 @@ internal fun LocalModelCatalogListContent(
                     val ramToken = "${spec.minRamGb}+ GB RAM"
                     val showRamToken = showTechnicalDetails &&
                         !speedBadge.contains("GB RAM", ignoreCase = true)
-                    val showLicenseToken = spec.licenseName.isNotEmpty() &&
+                    val showLicenseToken = showTechnicalDetails &&
+                        spec.licenseName.isNotEmpty() &&
                         !tag.contains(spec.licenseName.replace('-', ' '), ignoreCase = true) &&
                         !tag.contains(spec.licenseName, ignoreCase = true)
                     val sizeLabel = if (state is ModelInstallState.Installed) {
-                        "${spec.approxSizeMb} MB download"
+                        "~${spec.approxSizeMb} MB Download"
                     } else {
-                        "${spec.approxSizeMb} MB"
+                        "~${spec.approxSizeMb} MB"
                     }
                     val metaText = listOfNotNull(
                         speedBadge.takeIf { it.isNotEmpty() },

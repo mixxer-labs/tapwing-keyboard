@@ -14,7 +14,7 @@
     <string name="autofill_hero_paused_subtitle">Aktiviere die Vorschläge über den Tasten, damit Anmeldedaten direkt in der Tastatur erscheinen.</string>
     <string name="autofill_hero_setup_subtitle">Wähle deinen Passwort-Manager in Android aus, um Logins und Passkeys sicher direkt über den Tasten zu nutzen.</string>
     <string name="autofill_action_choose_provider">Passwort-Manager wählen</string>
-    <string name="autofill_action_system_settings">System-Autofill</string>
+    <string name="autofill_action_system_settings">Autofill</string>
     <string name="autofill_details_toggle">Status &amp; Browser-Hilfe</string>
     <string name="autofill_privacy_chip">Lokal · keine Daten in Tapwing gespeichert</string>
 </resources>

@@ -863,4 +863,5 @@
     <string name="voice_style_chip_verbatim">Exact</string>
     <string name="voice_style_chip_concise">Kort</string>
     <string name="clip_format_iban">IBAN opmaken</string>
+    <string name="cd_hide_keyboard">Toetsenbord verbergen</string>
 </resources>

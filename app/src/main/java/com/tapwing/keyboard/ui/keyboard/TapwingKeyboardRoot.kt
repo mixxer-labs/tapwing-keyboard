@@ -160,8 +160,6 @@ fun TapwingKeyboardRoot(
     voiceCallbacks: VoiceCallbacks,
     panelCallbacks: PanelNavigationCallbacks
 ) {
-    @Suppress("UNUSED_VARIABLE")
-    val unusedHideKeyboard = panelCallbacks.onHideKeyboard
     // Structural voice state only: rms-only emissions are filtered out, so
     // this root (and KeyboardGrid below it) never invalidates at 20 Hz.
     // Raw rmsDb is collected only inside VoiceToolbarRow.
@@ -556,7 +554,8 @@ fun TapwingKeyboardRoot(
                     KeyboardBottomNavBar(
                         hapticEnabled = prefs.hapticFeedback,
                         footerHeight = footerHeight,
-                        onSwitchLanguage = inputCallbacks.onSwitchLanguage
+                        onSwitchLanguage = inputCallbacks.onSwitchLanguage,
+                        onHideKeyboard = panelCallbacks.onHideKeyboard
                     )
                 } else {
                     val subPanelSpacerDp = computeSubPanelFooterSpacerDp(

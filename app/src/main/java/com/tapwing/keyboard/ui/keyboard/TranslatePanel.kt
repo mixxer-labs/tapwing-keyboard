@@ -350,7 +350,7 @@ fun TranslatePanel(
                 shape = RoundedCornerShape(18.dp),
                 color = if (pickerSide == TranslatePickerSide.SOURCE) kbColors.actionSurface else langPillBg,
                 modifier = Modifier
-                    .weight(1f)
+                    .weight(0.85f)
                     .height(34.dp)
                     .clip(RoundedCornerShape(18.dp))
                     .clickable(role = Role.Button) {
@@ -401,7 +401,7 @@ fun TranslatePanel(
                 shape = RoundedCornerShape(18.dp),
                 color = if (pickerSide == TranslatePickerSide.TARGET) kbColors.actionSurface else langPillBg,
                 modifier = Modifier
-                    .weight(1f)
+                    .weight(1.25f)
                     .height(34.dp)
                     .clip(RoundedCornerShape(18.dp))
                     .clickable(role = Role.Button) {

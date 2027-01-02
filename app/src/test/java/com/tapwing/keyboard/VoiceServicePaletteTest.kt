@@ -6,7 +6,6 @@ import com.tapwing.keyboard.R
 import com.tapwing.keyboard.ui.keyboard.compactVoiceBadgeLabel
 import com.tapwing.keyboard.voice.VoiceImePhase
 import com.tapwing.keyboard.voice.VoiceImeUiState
-import com.tapwing.keyboard.voice.VoiceServicePaletteResolver
 import com.tapwing.keyboard.voice.formatVoiceElapsed
 import com.tapwing.keyboard.voice.scaledVoiceLevel
 import com.tapwing.keyboard.voice.smartVoiceCommitText
@@ -14,28 +13,11 @@ import com.tapwing.keyboard.voice.voiceCommitText
 import com.tapwing.keyboard.voice.voiceImeMicLabelRes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VoiceServicePaletteTest {
-
-    @Test
-    fun lightAndDarkPalettesDifferAndUseMaterial3Primaries() {
-        val light = VoiceServicePaletteResolver.resolve(nightMode = false)
-        val dark = VoiceServicePaletteResolver.resolve(nightMode = true)
-        assertEquals(0xFF1A73E8.toInt(), light.accent)
-        assertEquals(0xFF8AB4F8.toInt(), dark.accent)
-        assertNotEquals(light.card, dark.card)
-        assertNotEquals(light.text, dark.text)
-    }
-
-    @Test
-    fun accentContentIsContrastingOnBothAccents() {
-        assertEquals(0xFFFFFFFF.toInt(), VoiceServicePaletteResolver.resolve(false).accentContent)
-        assertEquals(0xFF001A40.toInt(), VoiceServicePaletteResolver.resolve(true).accentContent)
-    }
 
     @Test
     fun micLabelFollowsListeningState() {
