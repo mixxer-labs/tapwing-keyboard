@@ -13,7 +13,7 @@
 
 Tippen in 15 Layouts (inkl. RTL, Kyrillisch und Griechisch), Diktat in drei Absichts-Modi, freie Sprachbearbeitung, Inline-Autofill und Passkeys, Texterkennung aus einem selbst gewählten Bild. Alles läuft auf dem Gerät, ohne Werbung und ohne Telemetrie.
 
-[![Release](https://img.shields.io/github/v/release/mixxer-labs/tapwing-keyboard?style=flat-square&label=release&color=6750A4&logo=github&logoColor=white)](https://github.com/mixxer-labs/tapwing-keyboard/releases) [![CI](https://img.shields.io/github/actions/workflow/status/mixxer-labs/tapwing-keyboard/ci.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/mixxer-labs/tapwing-keyboard/actions/workflows/ci.yml) [![Stars](https://img.shields.io/github/stars/mixxer-labs/tapwing-keyboard?style=flat-square&label=stars&color=307D5D&logo=github&logoColor=white)](https://github.com/mixxer-labs/tapwing-keyboard/stargazers) [![Contributors](https://img.shields.io/github/contributors/mixxer-labs/tapwing-keyboard?style=flat-square&label=contributors&color=6750A4)](https://github.com/mixxer-labs/tapwing-keyboard/graphs/contributors) [![Last commit](https://img.shields.io/github/last-commit/mixxer-labs/tapwing-keyboard?style=flat-square&label=last%20commit&color=307D5D)](https://github.com/mixxer-labs/tapwing-keyboard/commits/main) [![License](https://img.shields.io/github/license/mixxer-labs/tapwing-keyboard?style=flat-square&label=Lizenz&color=307D5D)](../LICENSE) ![Version 2.14.0](https://img.shields.io/badge/Version-2.14.0-6750A4?style=flat-square) ![Android 10+](https://img.shields.io/badge/Android-10%2B-307D5D?style=flat-square&logo=android&logoColor=white) [![Google Play – geschlossener Test](https://img.shields.io/badge/Google%20Play-Geschlossener%20Test-307D5D?style=flat-square&logo=googleplay&logoColor=white)](https://play.google.com/apps/testing/com.tapwing.keyboard)
+[![Release](https://img.shields.io/github/v/release/mixxer-labs/tapwing-keyboard?style=flat-square&label=release&color=6750A4&logo=github&logoColor=white)](https://github.com/mixxer-labs/tapwing-keyboard/releases) [![CI](https://img.shields.io/github/actions/workflow/status/mixxer-labs/tapwing-keyboard/ci.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/mixxer-labs/tapwing-keyboard/actions/workflows/ci.yml) [![Stars](https://img.shields.io/github/stars/mixxer-labs/tapwing-keyboard?style=flat-square&label=stars&color=307D5D&logo=github&logoColor=white)](https://github.com/mixxer-labs/tapwing-keyboard/stargazers) [![Contributors](https://img.shields.io/github/contributors/mixxer-labs/tapwing-keyboard?style=flat-square&label=contributors&color=6750A4)](https://github.com/mixxer-labs/tapwing-keyboard/graphs/contributors) [![Last commit](https://img.shields.io/github/last-commit/mixxer-labs/tapwing-keyboard?style=flat-square&label=last%20commit&color=307D5D)](https://github.com/mixxer-labs/tapwing-keyboard/commits/main) [![License](https://img.shields.io/github/license/mixxer-labs/tapwing-keyboard?style=flat-square&label=Lizenz&color=307D5D)](../LICENSE) ![Version 2.15.0](https://img.shields.io/badge/Version-2.15.0-6750A4?style=flat-square) ![Android 10+](https://img.shields.io/badge/Android-10%2B-307D5D?style=flat-square&logo=android&logoColor=white) [![Google Play – geschlossener Test](https://img.shields.io/badge/Google%20Play-Geschlossener%20Test-307D5D?style=flat-square&logo=googleplay&logoColor=white)](https://play.google.com/apps/testing/com.tapwing.keyboard)
 
 [Website](https://tapwing.pages.dev) · [Google Play](https://play.google.com/apps/testing/com.tapwing.keyboard) · [Releases](https://github.com/mixxer-labs/tapwing-keyboard/releases) · [Screenshots](#screenshots) · [Funktionen](#funktionen) · [Datenschutz](#verarbeitung-und-datenschutz) · [Selbst bauen](#lokal-bauen) · [English](../README.md)
 
@@ -21,18 +21,18 @@ Tippen in 15 Layouts (inkl. RTL, Kyrillisch und Griechisch), Diktat in drei Absi
 
 <a href="https://tapwing.pages.dev"><img src="../docs/screenshots/tapwing-header.jpg" width="100%" alt="Tapwing Keyboard auf dem Gerät: Tastatur mit Wortvorschlägen über einer Notiz-App"></a>
 
-> Tapwing `2.14.0` (`versionCode = 36`) unterstützt Android 10 bis Android 17 (`arm64-v8a`) inklusive verifiziertem 16-KB-ELF-Alignment für Google Play.
+> Tapwing `2.15.0` (`versionCode = 37`) unterstützt Android 10 bis Android 17 (`arm64-v8a`) inklusive verifiziertem 16-KB-ELF-Alignment für Google Play.
 
 <p align="center"><a href="https://tapwing.pages.dev/">▶ Interaktive Demo (Tippen &amp; Diktat) auf der Website ansehen</a></p>
 
 <!-- auto:latest-changes:start -->
 ### Letzte Änderungen
 
-**2.14.0** · 2026-12-30 · [Vollständiges Changelog](../CHANGELOG.md)
+**2.15.0** · 2027-01-02 · [Vollständiges Changelog](../CHANGELOG.md)
 
-- **Geändert:** 3 lokale Modelle statt 19+13 (Spur A, `#567`)
-- **Behoben:** Emoji-Auswahl & Fußzeilen-Abstand (`#565`, `#568`)
-- **Qualität & Bekannte Einschränkungen:** Unit-Tests: `playDebug` **`1.164`** (`1` skip), `fossDebug` **`1.137`** (`3` skip), Kover…
+- **Geändert:** Standalone Voice Studio 2.0 (`#587`)
+- **Behoben:** P0-RAM-Doppelladung & KI-Prozess-Teardown (`#586`, `#589`)
+- **Qualität:** Alle vier Wellen über Pull Requests (`#586`–`#589`) mit vollem `Tapwing CI`, `Unsigned…
 <!-- auto:latest-changes:end -->
 
 ## Warum Tapwing?
@@ -79,7 +79,7 @@ Tippen in 15 Layouts (inkl. RTL, Kyrillisch und Griechisch), Diktat in drei Absi
 
 _Stand: Dezember 2026, bewusst vereinfacht — Hersteller können Funktionen ändern._
 
-### Highlights in `2.14.x`
+### Highlights in `2.15.x`
 - **R8-Release-Stabilität:** Behobene Startup-Crashes in R8-Release-Builds durch explizite ProGuard-Keep-Regeln ([Details in der Architektur-Doku](../docs/ARCHITECTURE.md)).
 - **Absichtsbasiertes Diktat im Benchmark ([Vergleich vs. Google Rambler](../docs/dictation-vs-rambler.md)):** Im deterministischen Benchmark (`scripts/dictation-eval/`) stiegen Entitäten-Erhalt auf **`100 %`** (`98,75 %` vorher), Selbstkorrektur-Auflösung (DE/EN) auf **`100 %`** (`31,25 %` vorher), freie Offline-Sprachbearbeitung auf **`100 %`** (`36,67 %` vorher) und Prompt-Injection-Blockrate auf **`100 %`** (`66,67 %` vorher) bei **`0,41 ms`** p50-Latenz der lokalen Regeln. *(Hinweis: Echte akustische Cloud-WER-Werte sind ohne hinterlegten Nutzer-API-Key in Headless-CI als `SKIPPED_NO_API_KEY_OR_WAV_MANIFEST` markiert.)*
 - **Lokales Audio-LLM & GenAI Prompt:** Commit-gepinnte **Gemma 4 E2B** (`.litertlm`, Apache-2.0) mit exakter Bytegröße und SHA-256-Prüfung, dazu **ML Kit GenAI Prompt API** und **Gemini Transcribe** (`/v1beta/interactions` mit `custom_vocabulary` und automatischem `:generateContent`-Rückfall).

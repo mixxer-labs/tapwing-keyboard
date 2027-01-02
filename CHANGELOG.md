@@ -4,6 +4,21 @@ All notable changes to Tapwing are documented in this file.
 
 ## [Unreleased]
 
+## [2.15.0] — `versionCode = 37` (2027-01-02)
+
+### Geändert
+- **Standalone Voice Studio 2.0 (`#587`):** `directBootAware`, 1-Tap-Aktionsbutton (`Senden`/`Suchen`/`Enter`), Rückgängig-Taste für das letzte Diktat, schnelle Satzzeichenleiste im Ruhezustand, dynamisches Sprach-/Datenschutz-Badge und adaptiver EMA-Stille-Tracker (`VoiceSilenceTracker`). System-Spracherkennung (`TapwingVoiceRecognitionActivity` & `TapwingRecognitionService`) gehärtet und `appUiLocale` sauber angewandt (`#589`).
+- **Offline-Smart-Tokens, Zeitzonen, Voice-Stile & IBAN (`#588`):** `/heute`, `/morgen`, `/gestern`, `/kw`, `/zeit`, `/iso`, `/uuid`, `in N tagen`, Offline-Zeitzonen-Umrechner (inkl. `(+1d)`), 1-Tap-Diktierstil (`Bereinigt`/`Wörtlich`/`Kurz`) samt Sprachbefehlen sowie ISO-13616-Mod-97-IBAN-Prüfung und 1-Tap-Formatierung (alle 9 Sprachen).
+- **Consumer-UX, Barrierefreiheit & Aufräumen (`#586`, `#587`, `#589`):** Verständlichere Diktat-Texte ohne Fachjargon, 3-Tab-Wörterbuch (`Eigene | Kürzel | Gelernt`), Schalter für `Wisch-Löschen (ganzes Wort)`, Stille-Auto-Stop-Segmentsteuerung, Tastatur-Ausblenden-Schaltfläche (`⌄`, Globus mittig ohne Kollision mit MagicOS 11), `Role.Button`-Semantik auf interaktiven Chips und Entfernung von 5 ungenutzten Produktionsdateien samt 2 Dead-Code-Tests.
+
+### Behoben
+- **P0-RAM-Doppelladung & KI-Prozess-Teardown (`#586`, `#589`):** Sämtliche lokalen Sprach-/Audio-LLM-Ladevorgänge und Transkriptionen laufen isoliert über `IsolatedAiClient`; `IsolatedAiService` ruft `stopSelf()` bei `onUnbind()` und nach Idle-Unload auf.
+- **Tipp-Ranking & Layout-Feinschliff (`#586`, `#589`):** Verbessertes Bigram-/Transpositions-Ranking (`"wie ghet"` → `geht`, `"Halll"` → `Hallo`), `0.5.dp`-Trennlinie oben, deutsche `1..0`-Hints ohne Zahlenreihe, abgeschnittene Dropdowns/Übersetzungspills und 3-zeilige Statusmeldung im Voice Studio behoben.
+- **Tests & CI-Stabilität (`#586`, `#588`):** `LicenseConsistencyTest` an `README.md` / `docs/README.de.md` angepasst und `Wave3AuditInnovationsTest` zeitzonen- sowie sommer-/winterzeitunabhängig gemacht.
+
+### Qualität
+- Alle vier Wellen über Pull Requests (`#586`–`#589`) mit vollem `Tapwing CI`, `Unsigned Release AAB & 16 KB ELF Alignment`, `R8 Release Smoke Test (emulator)`, `REUSE Lint` und `DCO Check` abgesichert; SPDX (`509/509` MIT) und Docs-Version-Checks grün.
+
 ## [2.14.0] — `versionCode = 36` (2026-12-30)
 
 ### Geändert

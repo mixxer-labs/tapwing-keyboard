@@ -1,0 +1,6 @@
+Neu in Tapwing 2.15.0:
+• Kein doppeltes Laden lokaler Sprachmodelle mehr; isolierter KI-Dienst beendet sich nach Leerlauf
+• Voice Studio 2.0: 1-Tap-Senden/Rückgängig, Satzzeichenleiste, Diktierstile (Bereinigt/Wörtlich/Kurz) & Sprachbefehle
+• Offline-Smart-Tokens (/heute, /kw, /uuid), Zeitzonen-Umrechner & 1-Tap-IBAN-Formatierung
+• Besseres Tipp-Ranking, Taste zum Ausblenden der Tastatur & einfachere Texte
+• 5 ungenutzte Altdateien entfernt; Barrierefreiheit & System-Diktat gehärtet

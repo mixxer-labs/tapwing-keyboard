@@ -1,6 +1,6 @@
 # Google Play Store Listing — Deutsch (`de-DE`)
 
-> Bereit für Copy & Paste in die Google Play Console (markenrechtlich sauber, innerhalb der Google-Play-Zeichenlimits). Aktuelle Serie: `2.14.x` (Nachfolger von `2.13.x`).
+> Bereit für Copy & Paste in die Google Play Console (markenrechtlich sauber, innerhalb der Google-Play-Zeichenlimits). Aktuelle Serie: `2.15.x` (Nachfolger von `2.14.x`).
 
 ---
 
@@ -51,14 +51,14 @@ LIZENZ & QUELLCODE
 Freie Open-Source-Software (MIT) unter der MIT-Lizenz; Google ML Kit und Google Play services sind proprietär und unterliegen Googles Bedingungen. Quellcode: https://github.com/mixxer-labs/tapwing-keyboard — Name und Logo „Tapwing“ sind Marken und nicht unter der MIT-Lizenz lizenziert (siehe TRADEMARKS.md im Repository).
 ```
 
-## Versionshinweise (`2.14.x` — max. 500 Zeichen)
+## Versionshinweise (`2.15.x` — max. 500 Zeichen)
 ```text
-Neu in Tapwing 2.14.0:
-• Schlank & fokussiert: nur noch 3 lokale Modelle (Parakeet Ultra Standard, FastConformer DE kompakt, Gemma 4 E2B optional); Llamatik/Moonshine/Whisper/GGUF entfernt (-12,4 MiB AAB)
-• Cloud auf Gemini & Groq begrenzt (standardmäßig aus, unter „Erweitert“)
-• Einstellungen auf 20 Schalter (5 Bereiche) & 3 Onboarding-Schritte reduziert
-• Emoji-Auswahl & Fußzeilen-Abstand behoben
-• Einheitliches 3-Feder-Motion-System, System-„Animationen entfernen“ respektiert
+Neu in Tapwing 2.15.0:
+• Kein doppeltes Laden lokaler Sprachmodelle mehr; isolierter KI-Dienst beendet sich nach Leerlauf
+• Voice Studio 2.0: 1-Tap-Senden/Rückgängig, Satzzeichenleiste, Diktierstile (Bereinigt/Wörtlich/Kurz) & Sprachbefehle
+• Offline-Smart-Tokens (/heute, /kw, /uuid), Zeitzonen-Umrechner & 1-Tap-IBAN-Formatierung
+• Besseres Tipp-Ranking, Taste zum Ausblenden der Tastatur & einfachere Texte
+• 5 ungenutzte Altdateien entfernt; Barrierefreiheit & System-Diktat gehärtet
 ```
 
 ## Store-Kategorie & Tags
