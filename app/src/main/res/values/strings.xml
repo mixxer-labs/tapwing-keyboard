@@ -262,7 +262,7 @@
     <string name="theme_lavender">Lavender</string>
     <string name="appearance_colors">Colors</string>
     <string name="appearance_header">Appearance</string>
-    <string name="appearance_dark_system">System auto</string>
+    <string name="appearance_dark_system">System</string>
     <string name="appearance_dark_light">Light</string>
     <string name="appearance_dark_dark">Dark</string>
     <string name="appearance_key_borders">Key borders</string>
@@ -284,7 +284,7 @@
     <string name="clip_ret_never">Never delete</string>
     <string name="clip_auto_delete">Auto-delete after</string>
     <string name="clip_max_clips">Max clips</string>
-    <string name="clip_scan_photo">Scan photo / screenshot (OCR)</string>
+    <string name="clip_scan_photo">Scan text from photo</string>
     <string name="clip_clear_now">Clear history now</string>
     <string name="clip_picker_footer">Photos are read one-by-one via Android Photo Picker without broad storage permission.</string>
     <string name="clip_clear_dialog_title">Clear clipboard history?</string>
@@ -482,7 +482,7 @@
     <string name="summary_glide_off">Off · Spacebar cursor active</string>
     <string name="summary_dict_adaptive">Adaptive learning · Offline packs</string>
     <string name="summary_dict_personal">Personal dictionary</string>
-    <string name="summary_clipboard_on">History on · OCR &amp; screenshots</string>
+    <string name="summary_clipboard_on">History on · Photo text</string>
     <string name="summary_clipboard_off">Off</string>
     <string name="summary_emoji_on_fmt">Suggestions on · Size %1$d</string>
     <string name="summary_emoji_size_fmt">Size %1$d</string>
@@ -765,7 +765,7 @@
     <string name="emoji_search_button">Search</string>
     <string name="emoji_search_title">Search emoji</string>
     <string name="emoji_tab_combos">Combos</string>
-    <string name="emoji_tab_reactions_short">Cards</string>
+    <string name="emoji_tab_reactions_short">Stickers</string>
     <string name="emoji_tab_kaomoji">Kaomoji</string>
     <string name="emoji_tab_symbols">Symbols</string>
     <string name="qb_desc_translate">Translate text inline while typing</string>
@@ -914,4 +914,10 @@
     <string name="voice_style_chip_concise">Short</string>
     <string name="clip_format_iban">Format IBAN</string>
     <string name="cd_hide_keyboard">Hide keyboard</string>
+    <string name="about_foss_mit">Version %1$s • Free and open-source software (MIT)</string>
+    <string name="about_releases_changelog">Releases &amp; changelog</string>
+    <string name="voice_stt_cloud_footer_fmt">Cloud active (%1$s). Private fields and incognito mode always stay offline.</string>
+    <string name="settings_more_details">More details</string>
+    <string name="onboarding_voice_pack_multi_title">Offline Voice (25 languages)</string>
+    <string name="onboarding_voice_pack_compact_title">Compact Offline Voice (German)</string>
 </resources>

@@ -109,7 +109,7 @@ internal fun AboutSettingsScreen(
                 }
                 Text("Tapwing", fontWeight = FontWeight.Bold, fontSize = 22.sp)
                 Text(
-                    "Version ${BuildConfig.VERSION_NAME} • Free and open-source software (MIT)",
+                    text = stringResource(R.string.about_foss_mit, BuildConfig.VERSION_NAME),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp
                 )
@@ -160,7 +160,7 @@ internal fun AboutSettingsScreen(
                     )
                     AppleHairlineDivider(startIndent = 16.dp)
                     MinimalActionRow(
-                        title = "Releases & changelog",
+                        title = stringResource(R.string.about_releases_changelog),
                         textColor = MaterialTheme.colorScheme.primary,
                         onClick = {
                             context.openSettingsLink("https://github.com/mixxer-labs/tapwing-keyboard/releases")

@@ -68,6 +68,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription as semContentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tapwing.keyboard.R
@@ -368,7 +369,7 @@ fun TextEditPanel(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text(
-                                text = "SEL",
+                                text = if (selectionActive) "✓" else "⬚",
                                 color = if (selectionActive) kbColors.actionText else kbColors.keyText,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp
@@ -506,7 +507,13 @@ private fun EditActionTile(
             modifier = Modifier.padding(4.dp)
         ) {
             Icon(icon, contentDescription = null, tint = kbColors.keyText, modifier = Modifier.size(18.dp))
-            Text(label, color = kbColors.keyText, fontSize = 11.sp, maxLines = 1)
+            Text(
+                text = label,
+                color = kbColors.keyText,
+                fontSize = 10.5.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

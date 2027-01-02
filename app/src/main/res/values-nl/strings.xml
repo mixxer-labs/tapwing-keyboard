@@ -246,7 +246,7 @@
     <string name="theme_lavender">Lavendel</string>
     <string name="appearance_colors">Kleuren</string>
     <string name="appearance_header">Uiterlijk</string>
-    <string name="appearance_dark_system">Systeemstandaard</string>
+    <string name="appearance_dark_system">Systeem</string>
     <string name="appearance_dark_light">Licht</string>
     <string name="appearance_dark_dark">Donker</string>
     <string name="appearance_key_borders">Toetsranden</string>
@@ -268,7 +268,7 @@
     <string name="clip_ret_never">Nooit verwijderen</string>
     <string name="clip_auto_delete">Automatisch verwijderen na</string>
     <string name="clip_max_clips">Max. items</string>
-    <string name="clip_scan_photo">Foto / screenshot scannen (OCR)</string>
+    <string name="clip_scan_photo">Tekst uit foto scannen</string>
     <string name="clip_clear_now">Geschiedenis nu wissen</string>
     <string name="clip_picker_footer">Foto\'s worden één voor één gelezen via de Android-fotokiezer zonder brede opslagrechten.</string>
     <string name="clip_clear_dialog_title">Klembordgeschiedenis wissen?</string>
@@ -461,7 +461,7 @@
     <string name="summary_glide_off">Uit · 2D-cursor actief</string>
     <string name="summary_dict_adaptive">Adaptief leren · Offline pakketten</string>
     <string name="summary_dict_personal">Persoonlijk woordenboek</string>
-    <string name="summary_clipboard_on">Geschiedenis aan · OCR en screenshots</string>
+    <string name="summary_clipboard_on">Geschiedenis aan · Fototekst</string>
     <string name="summary_clipboard_off">Uitgeschakeld</string>
     <string name="summary_emoji_on_fmt">Suggesties aan · Grootte %1$d</string>
     <string name="summary_emoji_size_fmt">Grootte %1$d</string>
@@ -741,7 +741,7 @@
     <string name="emoji_search_button">Zoeken</string>
     <string name="emoji_search_title">Emoji zoeken</string>
     <string name="emoji_tab_combos">Combo\'s</string>
-    <string name="emoji_tab_reactions_short">Kaarten</string>
+    <string name="emoji_tab_reactions_short">Stickers</string>
     <string name="emoji_tab_kaomoji">Kaomoji</string>
     <string name="emoji_tab_symbols">Symbolen</string>
     <string name="qb_desc_translate">Tekst direct tijdens het typen vertalen</string>
@@ -864,4 +864,10 @@
     <string name="voice_style_chip_concise">Kort</string>
     <string name="clip_format_iban">IBAN opmaken</string>
     <string name="cd_hide_keyboard">Toetsenbord verbergen</string>
+    <string name="about_foss_mit">Versie %1$s • Vrije en open-source software (MIT)</string>
+    <string name="about_releases_changelog">Versies en wijzigingen</string>
+    <string name="voice_stt_cloud_footer_fmt">Cloud actief (%1$s). Privévelden en incognito blijven altijd offline.</string>
+    <string name="settings_more_details">Meer details</string>
+    <string name="onboarding_voice_pack_multi_title">Offline dicteren (25 talen)</string>
+    <string name="onboarding_voice_pack_compact_title">Compact dicteren (Duits)</string>
 </resources>

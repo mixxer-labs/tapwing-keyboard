@@ -78,12 +78,30 @@ internal data class ToolTileSpec(
     val label: String,
     val icon: ImageVector,
     val active: Boolean = false,
+    val quickBarAction: QuickBarAction? = null,
     val onClick: () -> Unit
 )
 
+internal fun filterToolsNotInQuickBar(
+    items: List<ToolTileSpec>,
+    pinnedActions: List<QuickBarAction>
+): List<ToolTileSpec> {
+    val pinned = pinnedActions.take(5).toSet()
+    val filtered = items.filter { it.quickBarAction == null || it.quickBarAction !in pinned }
+    return filtered.ifEmpty { items }
+}
+
 internal fun <T> partitionToolsIntoPages(items: List<T>, pageSize: Int = 8): List<List<T>> {
     if (items.isEmpty() || pageSize <= 0) return emptyList()
-    return items.chunked(pageSize)
+    val chunks = items.chunked(pageSize)
+    if (chunks.size >= 2 && chunks.last().size <= 2) {
+        // Merge tiny orphan trailing page (1–2 items) cleanly into the previous page when <= pageSize + 2
+        val merged = ArrayList<List<T>>(chunks.size - 1)
+        for (i in 0 until chunks.size - 2) merged += chunks[i]
+        merged += (chunks[chunks.size - 2] + chunks.last())
+        return merged
+    }
+    return chunks
 }
 
 /**
@@ -123,25 +141,26 @@ fun ToolsHubPanel(
         OneHandedMode.LEFT -> stringResource(R.string.qb_short_left)
     }
 
-    val items = listOf(
-        // Page 1 (8 primary tools matching M3 Expressive Tools Hub)
-        ToolTileSpec(stringResource(R.string.qb_short_translate), Icons.Rounded.Translate, onClick = onOpenTranslate),
-        ToolTileSpec(stringResource(R.string.qb_short_settings), Icons.Rounded.Settings, onClick = onOpenSettings),
-        ToolTileSpec(oneHandedLabel, Icons.Rounded.PhoneAndroid, active = prefs.oneHandedMode != OneHandedMode.OFF, onClick = onCycleOneHanded),
-        ToolTileSpec(stringResource(R.string.qb_short_text_edit), Icons.Rounded.OpenWith, onClick = onOpenTextEdit),
-        ToolTileSpec(stringResource(R.string.qb_short_writing), Icons.Rounded.AutoAwesome, onClick = onOpenWritingTools),
-        ToolTileSpec(stringResource(R.string.qb_short_clipboard), Icons.Rounded.ContentPaste, onClick = onOpenClipboard),
-        ToolTileSpec(stringResource(R.string.qb_short_resize), Icons.Rounded.Height, onClick = onOpenResize),
-        ToolTileSpec(stringResource(R.string.qb_short_incognito), Icons.Rounded.VisibilityOff, active = prefs.incognitoMode, onClick = onToggleIncognito),
-        // Page 2 (extended Tapwing power tools)
-        ToolTileSpec(stringResource(R.string.qb_short_snippets), Icons.Rounded.Description, onClick = onOpenSnippets),
+    val allItems = listOf(
+        ToolTileSpec(stringResource(R.string.qb_short_translate), Icons.Rounded.Translate, quickBarAction = QuickBarAction.TRANSLATE, onClick = onOpenTranslate),
+        ToolTileSpec(stringResource(R.string.qb_short_settings), Icons.Rounded.Settings, quickBarAction = QuickBarAction.SETTINGS, onClick = onOpenSettings),
+        ToolTileSpec(oneHandedLabel, Icons.Rounded.PhoneAndroid, active = prefs.oneHandedMode != OneHandedMode.OFF, quickBarAction = QuickBarAction.ONE_HANDED, onClick = onCycleOneHanded),
+        ToolTileSpec(stringResource(R.string.qb_short_text_edit), Icons.Rounded.OpenWith, quickBarAction = QuickBarAction.TEXT_EDIT, onClick = onOpenTextEdit),
+        ToolTileSpec(stringResource(R.string.qb_short_writing), Icons.Rounded.AutoAwesome, quickBarAction = QuickBarAction.WRITING_TOOLS, onClick = onOpenWritingTools),
+        ToolTileSpec(stringResource(R.string.qb_short_clipboard), Icons.Rounded.ContentPaste, quickBarAction = QuickBarAction.CLIPBOARD, onClick = onOpenClipboard),
+        ToolTileSpec(stringResource(R.string.qb_short_resize), Icons.Rounded.Height, quickBarAction = QuickBarAction.RESIZE, onClick = onOpenResize),
+        ToolTileSpec(stringResource(R.string.qb_short_incognito), Icons.Rounded.VisibilityOff, active = prefs.incognitoMode, quickBarAction = QuickBarAction.INCOGNITO, onClick = onToggleIncognito),
+        ToolTileSpec(stringResource(R.string.qb_short_snippets), Icons.Rounded.Description, quickBarAction = QuickBarAction.SNIPPETS, onClick = onOpenSnippets),
         ToolTileSpec(stringResource(R.string.tools_short_voice), Icons.Rounded.Mic, onClick = onStartVoice),
-        ToolTileSpec("Emoji", Icons.Rounded.EmojiEmotions, onClick = onOpenEmoji),
-        ToolTileSpec(stringResource(R.string.qb_short_glass), Icons.Rounded.Smartphone, active = prefs.appleModeEnabled, onClick = onToggleAppleMode),
-        ToolTileSpec(stringResource(R.string.tools_short_lang, prefs.activeLocale.uppercase()), Icons.Rounded.Language, onClick = onSwitchLanguage),
-        ToolTileSpec(stringResource(R.string.btn_undo), Icons.AutoMirrored.Rounded.Undo, onClick = onEditorUndo)
+        ToolTileSpec("Emoji", Icons.Rounded.EmojiEmotions, quickBarAction = QuickBarAction.EMOJI, onClick = onOpenEmoji),
+        ToolTileSpec(stringResource(R.string.qb_short_glass), Icons.Rounded.Smartphone, active = prefs.appleModeEnabled, quickBarAction = QuickBarAction.APPLE_MODE, onClick = onToggleAppleMode),
+        ToolTileSpec(stringResource(R.string.tools_short_lang, prefs.activeLocale.uppercase()), Icons.Rounded.Language, quickBarAction = QuickBarAction.LANGUAGE, onClick = onSwitchLanguage),
+        ToolTileSpec(stringResource(R.string.btn_undo), Icons.AutoMirrored.Rounded.Undo, quickBarAction = QuickBarAction.UNDO, onClick = onEditorUndo)
     )
-    val pages = remember(items) { partitionToolsIntoPages(items, pageSize = 6) }
+    val items = remember(allItems, prefs.quickBarActions) {
+        filterToolsNotInQuickBar(allItems, prefs.quickBarActions)
+    }
+    val pages = remember(items) { partitionToolsIntoPages(items, pageSize = 8) }
     val pagerState = rememberPagerState(pageCount = { pages.size.coerceAtLeast(1) })
 
     Column(

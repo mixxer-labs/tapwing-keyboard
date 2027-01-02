@@ -246,7 +246,7 @@
     <string name="theme_lavender">Lavande</string>
     <string name="appearance_colors">Couleurs</string>
     <string name="appearance_header">Apparence</string>
-    <string name="appearance_dark_system">Système auto</string>
+    <string name="appearance_dark_system">Système</string>
     <string name="appearance_dark_light">Clair</string>
     <string name="appearance_dark_dark">Sombre</string>
     <string name="appearance_key_borders">Bordures des touches</string>
@@ -268,7 +268,7 @@
     <string name="clip_ret_never">Ne jamais supprimer</string>
     <string name="clip_auto_delete">Supprimer automatiquement après</string>
     <string name="clip_max_clips">Max. d\'éléments</string>
-    <string name="clip_scan_photo">Scanner une photo / capture (OCR)</string>
+    <string name="clip_scan_photo">Scanner le texte d’une photo</string>
     <string name="clip_clear_now">Effacer l\'historique maintenant</string>
     <string name="clip_picker_footer">Les photos sont lues une par une via le sélecteur Android sans accès permanent au stockage.</string>
     <string name="clip_clear_dialog_title">Effacer l\'historique ?</string>
@@ -461,7 +461,7 @@
     <string name="summary_glide_off">Désactivé · Curseur 2D actif</string>
     <string name="summary_dict_adaptive">Apprentissage adaptatif · Packs hors ligne</string>
     <string name="summary_dict_personal">Dictionnaire personnel</string>
-    <string name="summary_clipboard_on">Historique activé · OCR et captures</string>
+    <string name="summary_clipboard_on">Historique actif · Texte photo</string>
     <string name="summary_clipboard_off">Désactivé</string>
     <string name="summary_emoji_on_fmt">Suggestions activées · Taille %1$d</string>
     <string name="summary_emoji_size_fmt">Taille %1$d</string>
@@ -741,7 +741,7 @@
     <string name="emoji_search_button">Rechercher</string>
     <string name="emoji_search_title">Rechercher un emoji</string>
     <string name="emoji_tab_combos">Combos</string>
-    <string name="emoji_tab_reactions_short">Cartes</string>
+    <string name="emoji_tab_reactions_short">Stickers</string>
     <string name="emoji_tab_kaomoji">Kaomoji</string>
     <string name="emoji_tab_symbols">Symboles</string>
     <string name="qb_desc_translate">Traduire du texte directement en tapant</string>
@@ -864,4 +864,10 @@
     <string name="voice_style_chip_concise">Court</string>
     <string name="clip_format_iban">Formater IBAN</string>
     <string name="cd_hide_keyboard">Masquer le clavier</string>
+    <string name="about_foss_mit">Version %1$s • Logiciel libre et open source (MIT)</string>
+    <string name="about_releases_changelog">Versions et journal</string>
+    <string name="voice_stt_cloud_footer_fmt">Cloud actif (%1$s). Les champs privés et la navigation privée restent toujours hors ligne.</string>
+    <string name="settings_more_details">Plus de détails</string>
+    <string name="onboarding_voice_pack_multi_title">Dictée hors ligne (25 langues)</string>
+    <string name="onboarding_voice_pack_compact_title">Dictée compacte (allemand)</string>
 </resources>

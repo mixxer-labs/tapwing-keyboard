@@ -439,6 +439,8 @@ fun SuggestionStrip(
                                     suggestions = suggestions.take(3),
                                     hapticEnabled = prefs.hapticFeedback,
                                     isGerman = com.tapwing.keyboard.data.KeyboardLocales.baseLang(prefs.activeLocale) == "de",
+                                    autoCorrectActive = prefs.autoCorrect &&
+                                        prefs.autoCorrectStrength != com.tapwing.keyboard.data.AutoCorrectStrength.OFF,
                                     onSelect = onSelectSuggestion,
                                     onLongPress = onLongPressSuggestion,
                                     onForget = onForgetSuggestion

@@ -246,7 +246,7 @@
     <string name="theme_lavender">Lavanda</string>
     <string name="appearance_colors">Colores</string>
     <string name="appearance_header">Apariencia</string>
-    <string name="appearance_dark_system">Automático del sistema</string>
+    <string name="appearance_dark_system">Sistema</string>
     <string name="appearance_dark_light">Claro</string>
     <string name="appearance_dark_dark">Oscuro</string>
     <string name="appearance_key_borders">Bordes de teclas</string>
@@ -268,7 +268,7 @@
     <string name="clip_ret_never">No eliminar nunca</string>
     <string name="clip_auto_delete">Eliminar automáticamente tras</string>
     <string name="clip_max_clips">Máx. elementos</string>
-    <string name="clip_scan_photo">Escanear foto / captura (OCR)</string>
+    <string name="clip_scan_photo">Escanear texto de foto</string>
     <string name="clip_clear_now">Borrar historial ahora</string>
     <string name="clip_picker_footer">Las fotos se leen una por una mediante el selector del sistema sin permisos amplios de almacenamiento.</string>
     <string name="clip_clear_dialog_title">¿Borrar historial del portapapeles?</string>
@@ -461,7 +461,7 @@
     <string name="summary_glide_off">Desactivado · Cursor 2D activo</string>
     <string name="summary_dict_adaptive">Aprendizaje adaptativo · Paquetes offline</string>
     <string name="summary_dict_personal">Diccionario personal</string>
-    <string name="summary_clipboard_on">Historial activo · OCR y capturas</string>
+    <string name="summary_clipboard_on">Historial activo · Texto en foto</string>
     <string name="summary_clipboard_off">Desactivado</string>
     <string name="summary_emoji_on_fmt">Sugerencias activadas · Tamaño %1$d</string>
     <string name="summary_emoji_size_fmt">Tamaño %1$d</string>
@@ -741,7 +741,7 @@
     <string name="emoji_search_button">Buscar</string>
     <string name="emoji_search_title">Buscar emojis</string>
     <string name="emoji_tab_combos">Combos</string>
-    <string name="emoji_tab_reactions_short">Tarjetas</string>
+    <string name="emoji_tab_reactions_short">Stickers</string>
     <string name="emoji_tab_kaomoji">Kaomoji</string>
     <string name="emoji_tab_symbols">Símbolos</string>
     <string name="qb_desc_translate">Traducir texto directamente al escribir</string>
@@ -864,4 +864,10 @@
     <string name="voice_style_chip_concise">Corto</string>
     <string name="clip_format_iban">Formatear IBAN</string>
     <string name="cd_hide_keyboard">Ocultar teclado</string>
+    <string name="about_foss_mit">Versión %1$s • Software libre y de código abierto (MIT)</string>
+    <string name="about_releases_changelog">Versiones y cambios</string>
+    <string name="voice_stt_cloud_footer_fmt">Nube activa (%1$s). Los campos privados y el modo incógnito permanecen siempre sin conexión.</string>
+    <string name="settings_more_details">Más detalles</string>
+    <string name="onboarding_voice_pack_multi_title">Voz sin conexión (25 idiomas)</string>
+    <string name="onboarding_voice_pack_compact_title">Voz compacta (alemán)</string>
 </resources>

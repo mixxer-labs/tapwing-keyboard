@@ -71,6 +71,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
+internal fun filterDisplayableCustomWords(
+    entries: List<Pair<String, Int>>,
+    stockVocabLower: Set<String>,
+    showStockWords: Boolean
+): List<Pair<String, Int>> {
+    if (showStockWords || stockVocabLower.isEmpty()) return entries
+    return entries.filter { (word, _) ->
+        val lower = word.trim().lowercase()
+        lower.isNotEmpty() && lower !in stockVocabLower
+    }
+}
+
 internal enum class DictionaryTab {
     CUSTOM,
     SHORTCUTS,
@@ -112,7 +124,15 @@ internal fun DictionaryLearningScreen(
     var newSnippetBody by newSnippetBodyState
 
     val stats = remember(effectiveRevision) { dictionaryStore.stats() }
-    val allCustomWords = remember(effectiveRevision) { dictionaryStore.listCustomWords() }
+    val allCustomWordsRaw = remember(effectiveRevision) { dictionaryStore.listCustomWords() }
+    var showStockWordsInCustom by rememberSaveable { mutableStateOf(false) }
+    val primaryStockVocab = remember(prefs.activeLocale) {
+        com.tapwing.keyboard.dictionary.LanguageVocabularies.indexFor(prefs.activeLocale).lowerToCanonical.keys
+    }
+    val allCustomWords = remember(allCustomWordsRaw, primaryStockVocab, showStockWordsInCustom) {
+        filterDisplayableCustomWords(allCustomWordsRaw, primaryStockVocab, showStockWordsInCustom)
+    }
+    var showDictTechnicalStats by rememberSaveable { mutableStateOf(false) }
     val allLearnedWords = remember(effectiveRevision) { dictionaryStore.listTopLearnedWords(200) }
     val allVoiceCorrections = remember(effectiveRevision) { dictionaryStore.listVoiceCorrections() }
     val allRejectedWords = remember(effectiveRevision) { dictionaryStore.listRejectedCorrections() }
@@ -245,8 +265,22 @@ internal fun DictionaryLearningScreen(
                         StatBadge(stringResource(R.string.dict_stat_words), stats.customWordCount.toString())
                         StatBadge(stringResource(R.string.dict_stat_shortcuts), stats.shortcutCount.toString())
                         StatBadge(stringResource(R.string.dict_stat_learned), stats.learnedWordCount.toString())
-                        StatBadge(stringResource(R.string.dict_stat_bigrams), stats.learnedBigramCount.toString())
-                        StatBadge(stringResource(R.string.dict_stat_trigrams), stats.learnedTrigramCount.toString())
+                    }
+                    AppleHairlineDivider(startIndent = 16.dp)
+                    SettingsDisclosure(
+                        title = stringResource(R.string.settings_more_details),
+                        expanded = showDictTechnicalStats
+                    ) { showDictTechnicalStats = !showDictTechnicalStats }
+                    if (showDictTechnicalStats) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            StatBadge(stringResource(R.string.dict_stat_bigrams), stats.learnedBigramCount.toString())
+                            StatBadge(stringResource(R.string.dict_stat_trigrams), stats.learnedTrigramCount.toString())
+                        }
                     }
                 }
                 AppleSectionFooter(stringResource(R.string.dict_stats_footer))

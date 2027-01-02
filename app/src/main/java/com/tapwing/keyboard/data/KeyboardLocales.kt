@@ -422,8 +422,7 @@ object KeyboardLocales {
     fun systemLanguageDisplayName(): String {
         val loc = Locale.getDefault()
         val eng = loc.getDisplayLanguage(Locale.ENGLISH).ifBlank { "English" }
-        val native = loc.getDisplayLanguage(loc).ifBlank { eng }
-        return if (eng.equals(native, ignoreCase = true)) eng else "$native ($eng)"
+        return loc.getDisplayLanguage(loc).ifBlank { eng }
     }
 
     fun localizedContext(base: Context, uiLocalePref: String): Context {

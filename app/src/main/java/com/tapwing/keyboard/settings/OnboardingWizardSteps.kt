@@ -276,7 +276,10 @@ internal fun WizardReadyStep(
                     )
                 }
                 Text(
-                    text = recommended.displayName.substringBefore(" ("),
+                    text = stringResource(
+                        if (recommended.supportsMultilingualCodeSwitching) R.string.onboarding_voice_pack_multi_title
+                        else R.string.onboarding_voice_pack_compact_title
+                    ),
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 16.sp,
                     modifier = Modifier.semantics { heading() }

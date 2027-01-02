@@ -119,6 +119,7 @@ internal fun SuggestionCells(
     suggestions: List<SuggestionChip>,
     hapticEnabled: Boolean,
     isGerman: Boolean = false,
+    autoCorrectActive: Boolean = false,
     onSelect: (SuggestionChip) -> Unit,
     onLongPress: (SuggestionChip) -> Unit = {},
     onForget: (SuggestionChip) -> Unit = {}
@@ -217,6 +218,9 @@ internal fun SuggestionCells(
         return
     }
 
+    val slots = remember(suggestions, autoCorrectActive) {
+        arrangeSuggestionSlots(suggestions, autoCorrectActive)
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -224,7 +228,8 @@ internal fun SuggestionCells(
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        suggestions.forEachIndexed { index, chip ->
+        slots.forEachIndexed { index, slot ->
+            val chip = slot.chip
             if (index > 0) {
                 Box(
                     modifier = Modifier
@@ -234,8 +239,7 @@ internal fun SuggestionCells(
                 )
             }
             val isSpecialPill = chip.isSmartFill || chip.isShortcut || chip.isMath
-            val isStrongCandidate = chip.isCorrection || chip.isGrammarFix || isSpecialPill ||
-                (suggestions.size >= 3 && index == 1)
+            val isStrongCandidate = slot.isPrimaryCenter || chip.isCorrection || chip.isGrammarFix || isSpecialPill
             val label = when {
                 chip.isShortcut -> "⚡ ${chip.text}"
                 chip.isMath -> "🧮 ${chip.text}"
@@ -291,6 +295,17 @@ internal fun SuggestionCells(
                         fontWeight = if (isStrongCandidate) FontWeight.SemiBold else FontWeight.Normal,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (slot.showAutoCommitIndicator) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 2.dp)
+                            .width(22.dp)
+                            .height(2.dp)
+                            .clip(RoundedCornerShape(1.dp))
+                            .background(kbColors.actionSurface.copy(alpha = 0.88f))
                     )
                 }
             }

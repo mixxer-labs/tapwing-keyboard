@@ -70,6 +70,19 @@ import com.tapwing.keyboard.voice.DictationSetupAdvisor
 import com.tapwing.keyboard.voice.TapwingVoiceController
 import kotlinx.coroutines.launch
 
+internal data class DictationPrivacyNotice(
+    val isCloud: Boolean,
+    val providerLabel: String?
+)
+
+internal fun resolveDictationPrivacyFooter(
+    cloudActive: Boolean,
+    providerLabel: String?
+): DictationPrivacyNotice = DictationPrivacyNotice(
+    isCloud = cloudActive,
+    providerLabel = if (cloudActive) providerLabel?.trim()?.takeIf { it.isNotEmpty() } else null
+)
+
 @Composable
 internal fun VoiceSettingsScreen(
     prefs: TapwingPrefs,
@@ -428,7 +441,25 @@ internal fun VoiceSettingsScreen(
                         onClick = { selectSimpleVoiceMode(SimpleVoiceMode.CUSTOM_CLOUD_KEY) }
                     )
                 }
-                AppleSectionFooter(stringResource(R.string.voice_stt_local_footer))
+                val privacyNotice = resolveDictationPrivacyFooter(
+                    cloudActive = simpleVoiceMode == SimpleVoiceMode.CUSTOM_CLOUD_KEY,
+                    providerLabel = when {
+                        isHybridCloudCleanup -> prefs.cleanupProvider.localizedLabel()
+                        useLiveCloud -> "Gemini Live"
+                        simpleSttMode == SimpleSttMode.CLOUD -> prefs.dictationProvider.localizedLabel()
+                        else -> null
+                    }
+                )
+                AppleSectionFooter(
+                    if (privacyNotice.isCloud) {
+                        stringResource(
+                            R.string.voice_stt_cloud_footer_fmt,
+                            privacyNotice.providerLabel ?: "Cloud"
+                        )
+                    } else {
+                        stringResource(R.string.voice_stt_local_footer)
+                    }
+                )
             }
         }
 
