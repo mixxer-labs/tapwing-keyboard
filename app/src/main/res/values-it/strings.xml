@@ -859,4 +859,8 @@
     <string name="dict_tab_shortcuts">Scorciatoie</string>
     <string name="dict_tab_learned">Apprese</string>
     <string name="cd_enter">Invio / Invia</string>
+    <string name="voice_style_chip_natural">Pulito</string>
+    <string name="voice_style_chip_verbatim">Esatto</string>
+    <string name="voice_style_chip_concise">Breve</string>
+    <string name="clip_format_iban">Formatta IBAN</string>
 </resources>

@@ -859,4 +859,8 @@
     <string name="dict_tab_shortcuts">Atalhos</string>
     <string name="dict_tab_learned">Aprendidas</string>
     <string name="cd_enter">Enter / Enviar</string>
+    <string name="voice_style_chip_natural">Limpo</string>
+    <string name="voice_style_chip_verbatim">Exato</string>
+    <string name="voice_style_chip_concise">Curto</string>
+    <string name="clip_format_iban">Formatar IBAN</string>
 </resources>

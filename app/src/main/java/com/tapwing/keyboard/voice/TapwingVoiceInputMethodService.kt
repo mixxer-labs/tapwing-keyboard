@@ -170,6 +170,7 @@ class TapwingVoiceInputMethodService :
                         onToggleCapture = { toggleCapture() },
                         onCancelCapture = { cancelCurrentCapture() },
                         onToggleMultilingual = { toggleMultilingual() },
+                        onCycleVoiceStyle = { cycleVoiceStyle() },
                         onSwitchKeyboard = { switchBackToKeyboard() },
                         onInsertQuickToken = { token -> insertQuickToken(token) },
                         onUndoLastDictation = { undoLastDictation() },
@@ -386,6 +387,27 @@ class TapwingVoiceInputMethodService :
         }
     }
 
+    private fun cycleVoiceStyle() {
+        serviceScope.launch {
+            prefsRepo.update { current ->
+                current.copy(voiceMode = nextVoiceDictationMode(current.voiceMode))
+            }
+        }
+    }
+
+    private fun deleteLastWordBeforeCursor() {
+        val ic = currentInputConnection ?: return
+        val before = runCatching { ic.getTextBeforeCursor(80, 0)?.toString() }.getOrNull().orEmpty()
+        val trimmed = before.trimEnd()
+        if (trimmed.isEmpty()) return
+        val trailingSpaces = before.length - trimmed.length
+        val lastSpace = trimmed.lastIndexOfAny(charArrayOf(' ', '\n', '\t'))
+        val wordLen = if (lastSpace >= 0) trimmed.length - lastSpace - 1 else trimmed.length
+        ic.deleteSurroundingText(wordLen + trailingSpaces, 0)
+        lastCommittedText = null
+        voiceUiState.update { it.copy(canUndo = false) }
+    }
+
     private fun finishCaptureAndCommit() {
         isListening = false
         isProcessing = true
@@ -401,6 +423,25 @@ class TapwingVoiceInputMethodService :
             val result = runner.stopAndTranscribe()
             isProcessing = false
             result.onSuccess { text ->
+                val activeLocale = prefsRepo.prefsFlow.first().activeLocale
+                when (NaturalVoiceCleaner.parseCommandOrClean(text, activeLocale)) {
+                    VoiceCommandResult.SendAction -> {
+                        performEditorAction()
+                        updateUi(phase = VoiceImePhase.IDLE, label = getString(R.string.voice_ime_tap_to_speak), level = 10)
+                        return@onSuccess
+                    }
+                    VoiceCommandResult.UndoLast -> {
+                        undoLastDictation()
+                        updateUi(phase = VoiceImePhase.IDLE, label = getString(R.string.voice_ime_tap_to_speak), level = 10)
+                        return@onSuccess
+                    }
+                    VoiceCommandResult.DeleteLastWord -> {
+                        deleteLastWordBeforeCursor()
+                        updateUi(phase = VoiceImePhase.IDLE, label = getString(R.string.voice_ime_tap_to_speak), level = 10)
+                        return@onSuccess
+                    }
+                    else -> Unit
+                }
                 val ic = currentInputConnection
                 val beforeCursor = runCatching { ic?.getTextBeforeCursor(2, 0) }.getOrNull()
                 val committed = smartVoiceCommitText(

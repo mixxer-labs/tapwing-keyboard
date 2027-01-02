@@ -859,4 +859,8 @@
     <string name="dict_tab_shortcuts">Atajos</string>
     <string name="dict_tab_learned">Aprendidas</string>
     <string name="cd_enter">Intro / Enviar</string>
+    <string name="voice_style_chip_natural">Limpio</string>
+    <string name="voice_style_chip_verbatim">Literal</string>
+    <string name="voice_style_chip_concise">Corto</string>
+    <string name="clip_format_iban">Formatear IBAN</string>
 </resources>

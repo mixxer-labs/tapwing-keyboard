@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import com.tapwing.keyboard.R
 import com.tapwing.keyboard.data.KeyboardLocales
 import com.tapwing.keyboard.data.TapwingPrefs
+import com.tapwing.keyboard.data.VoiceDictationMode
 import com.tapwing.keyboard.ui.keyboard.VoiceWaveform
 import com.tapwing.keyboard.ui.theme.TapwingTheme
 import java.util.Locale
@@ -210,6 +211,20 @@ internal fun smartVoiceCommitText(
     return "$prefix$trimmed$suffix"
 }
 
+internal fun nextVoiceDictationMode(current: VoiceDictationMode): VoiceDictationMode =
+    when (current) {
+        VoiceDictationMode.NATURAL_CLEANUP -> VoiceDictationMode.VERBATIM
+        VoiceDictationMode.VERBATIM -> VoiceDictationMode.CONCISE
+        VoiceDictationMode.CONCISE -> VoiceDictationMode.NATURAL_CLEANUP
+    }
+
+internal fun resolveVoiceStyleChipResId(mode: VoiceDictationMode): Int =
+    when (mode) {
+        VoiceDictationMode.NATURAL_CLEANUP -> R.string.voice_style_chip_natural
+        VoiceDictationMode.VERBATIM -> R.string.voice_style_chip_verbatim
+        VoiceDictationMode.CONCISE -> R.string.voice_style_chip_concise
+    }
+
 @Composable
 internal fun VoiceImeContent(
     state: VoiceImeUiState,
@@ -217,6 +232,7 @@ internal fun VoiceImeContent(
     onToggleCapture: () -> Unit,
     onCancelCapture: () -> Unit,
     onToggleMultilingual: () -> Unit,
+    onCycleVoiceStyle: () -> Unit,
     onSwitchKeyboard: () -> Unit,
     onInsertQuickToken: (String) -> Unit,
     onUndoLastDictation: () -> Unit,
@@ -283,6 +299,20 @@ internal fun VoiceImeContent(
                                             maxLines = 1
                                         )
                                     }
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    modifier = Modifier.clickable(onClick = onCycleVoiceStyle)
+                                ) {
+                                    Text(
+                                        text = stringResource(resolveVoiceStyleChipResId(prefs.voiceMode)),
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    )
                                 }
                                 if (state.phase == VoiceImePhase.LISTENING || state.phase == VoiceImePhase.PROCESSING) {
                                     Text(

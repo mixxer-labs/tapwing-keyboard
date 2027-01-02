@@ -859,4 +859,8 @@
     <string name="dict_tab_shortcuts">Kısayollar</string>
     <string name="dict_tab_learned">Öğrenilen</string>
     <string name="cd_enter">Enter / Gönder</string>
+    <string name="voice_style_chip_natural">Temiz</string>
+    <string name="voice_style_chip_verbatim">Aynen</string>
+    <string name="voice_style_chip_concise">Kısa</string>
+    <string name="clip_format_iban">IBAN biçimle</string>
 </resources>

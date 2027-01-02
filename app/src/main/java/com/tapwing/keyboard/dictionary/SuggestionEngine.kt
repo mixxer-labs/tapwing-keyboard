@@ -192,23 +192,17 @@ object SuggestionEngine {
             results = results
         )
 
-        // 2. Inline Math Evaluator & offline unit converter (e.g. "24*7=" -> "168", "250 km in mi" -> "155,34 mi")
+        // 2. Inline Math, Unit Converter & Offline Smart Tokens
         if (includeMath) {
             val math = InlineMathEvaluator.evaluateTrailingExpression(textBeforeCursor, locale)
-            val unitConversion = if (math == null) {
-                InlineUnitConverter.evaluateTrailingConversion(textBeforeCursor, locale)
-            } else null
-            val resolved = math ?: unitConversion
+            val special = if (math == null) InlineUnitConverter.evaluateTrailingConversion(textBeforeCursor, locale) else null
+            val smartToken = if (math == null && special == null) InlineSmartTokens.evaluateTrailingToken(textBeforeCursor, locale) else null
+            val resolved = math ?: special ?: smartToken
             if (resolved != null) {
                 val chipText = if (resolved.appendEqualsPrefix) "=${resolved.formattedResult}" else resolved.formattedResult
                 val replaceCount = if (resolved.appendEqualsPrefix) 0 else resolved.replaceCharCount
-                results += SuggestionChip(
-                    text = chipText,
-                    isMath = true,
-                    replaceCharCount = replaceCount
-                )
-                // Give unit conversion chips full strip width instead of crowding beside "minute"/"miss".
-                if (unitConversion != null) return results
+                results += SuggestionChip(text = chipText, isMath = true, replaceCharCount = replaceCount)
+                if (special != null || smartToken != null) return results
             }
         }
 
