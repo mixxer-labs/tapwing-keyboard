@@ -14,6 +14,8 @@ import com.tapwing.keyboard.data.TapwingPrefs
 import com.tapwing.keyboard.data.TypingStatsStore
 import com.tapwing.keyboard.data.VoiceEngineTierPreference
 import com.tapwing.keyboard.dictionary.AdaptiveDictionaryStore
+import com.tapwing.keyboard.stt.AppStyleProfile
+import com.tapwing.keyboard.stt.AppStyleProfiles
 import com.tapwing.keyboard.stt.SttGesture
 import com.tapwing.keyboard.ui.keyboard.KeyboardPanelMode
 import com.tapwing.keyboard.undo.UndoReason
@@ -86,7 +88,39 @@ internal class VoiceSessionCoordinator(
     internal var lastRawTranscriptForUndo: String = ""
     internal var lastCleanedTranscriptForSwap: String = ""
     internal var lastSwapIsShowingRaw: Boolean = false
+    internal var sessionStyleOverride: AppStyleProfile? = null
     internal var speechTranslationState: SpeechTranslationSessionState = SpeechTranslationSessionState()
+
+    internal fun effectiveStyleProfile(snapshot: EditorSessionSnapshot, prefs: TapwingPrefs = prefsProvider()): AppStyleProfile {
+        if (snapshot.privateEditor || prefs.incognitoMode || !snapshot.languageToolsAllowed) {
+            return AppStyleProfile.DEFAULT
+        }
+        val category = DictationContextPolicy.classifyField(snapshot)
+        return sessionStyleOverride ?: AppStyleProfiles.fromCategory(category.name)
+    }
+
+    internal fun currentStyleOverrideOrDetected(): AppStyleProfile {
+        return effectiveStyleProfile(editorSnapshotProvider(), prefsProvider())
+    }
+
+    fun cycleStyleProfile() {
+        val snapshot = editorSnapshotProvider()
+        val prefs = prefsProvider()
+        if (snapshot.privateEditor || prefs.incognitoMode || !snapshot.languageToolsAllowed) {
+            sessionStyleOverride = null
+            return
+        }
+        val current = effectiveStyleProfile(snapshot, prefs)
+        val order = listOf(
+            AppStyleProfile.CASUAL_CHAT,
+            AppStyleProfile.FORMAL_EMAIL,
+            AppStyleProfile.NOTES_STRUCTURED,
+            AppStyleProfile.CODE_TECHNICAL,
+            AppStyleProfile.DEFAULT
+        )
+        val next = order[(order.indexOf(current) + 1) % order.size]
+        sessionStyleOverride = next
+    }
 
     internal var voicePrefs: TapwingPrefs? = null
     internal var voiceTierChain: List<ResolvedVoiceTier> = listOf(ResolvedVoiceTier.LOCAL_BASIC)
@@ -392,6 +426,7 @@ internal class VoiceSessionCoordinator(
             activeSessionPlan = null
             activeSessionId = 0L
             activeDirectAudioContext = null
+            sessionStyleOverride = null
             voiceCommitDiffTracker.clear()
         }
         voiceController.cancel(keepRotationResume)

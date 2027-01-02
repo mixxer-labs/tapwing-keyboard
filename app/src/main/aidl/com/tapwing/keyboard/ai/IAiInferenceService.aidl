@@ -79,6 +79,26 @@ interface IAiInferenceService {
         String fieldCategoryName
     );
 
+    /** Starts a real-time streaming Sherpa-ONNX session in the :ai process. */
+    boolean startOnlineStream(
+        long sessionId,
+        String modelId,
+        String modelPath
+    );
+
+    /** Feeds LE 16-bit mono 16 kHz PCM bytes and returns the latest partial transcript. */
+    String feedOnlineAudio(
+        long sessionId,
+        in byte[] pcm16Bytes,
+        int lengthBytes
+    );
+
+    /** Finishes the active streaming session, drains remaining frames, and returns the final text. */
+    String finishOnlineStream(long sessionId);
+
+    /** Cancels and releases the active streaming session without blocking callers. */
+    void cancelOnlineStream(long sessionId);
+
     /** Requests non-blocking unload of the specified model (path or catalog id). */
     void unloadModel(String modelPathOrId);
 

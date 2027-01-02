@@ -178,6 +178,10 @@ class BatteryEfficiencyTest {
                 fieldCategoryName: String?
             ): String = "ok"
 
+            override fun startOnlineStream(sessionId: Long, modelId: String?, modelPath: String?) = true
+            override fun feedOnlineAudio(sessionId: Long, pcm16Bytes: ByteArray?, lengthBytes: Int): String = ""
+            override fun finishOnlineStream(sessionId: Long): String = ""
+            override fun cancelOnlineStream(sessionId: Long) {}
             override fun unloadModel(modelPathOrId: String?) {}
             override fun unloadAll() {
                 unloadAllCalls++

@@ -149,7 +149,7 @@ class VoiceReliabilityAndBenchmarkTest {
         assertEquals(CloudSpeechProvider.GROQ, CloudSpeechProvider.from(AiProviderType.GROQ_API, ""))
         assertEquals(CloudSpeechProvider.GEMINI, CloudSpeechProvider.from(AiProviderType.GEMINI_API, ""))
         assertTrue(LocalModelCatalog.speechModels.all { it.kind.isSpeechModel })
-        assertEquals(2, LocalModelCatalog.speechModels.size)
+        assertEquals(4, LocalModelCatalog.speechModels.size)
         assertEquals(1, LocalModelCatalog.audioLlmModels.size)
 
         assertTrue(WritingToolsEngine.shouldSkipCloudPolish("Hallo wie geht es", "Hallo wie geht es?"))

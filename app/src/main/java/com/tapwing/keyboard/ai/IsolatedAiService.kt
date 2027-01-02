@@ -193,6 +193,34 @@ class IsolatedAiService : Service() {
             ).getOrThrow()
         }
 
+        override fun startOnlineStream(
+            sessionId: Long,
+            modelId: String?,
+            modelPath: String?
+        ): Boolean = executeBlocking {
+            val spec = resolveModelSpec(modelId)
+            val modelFile = resolveModelFile(modelPath)
+            SherpaOnlineStreamingEngine.startSession(sessionId, spec, modelFile).getOrThrow()
+            true
+        }
+
+        override fun feedOnlineAudio(
+            sessionId: Long,
+            pcm16Bytes: ByteArray?,
+            lengthBytes: Int
+        ): String = executeBlocking {
+            val bytes = pcm16Bytes ?: return@executeBlocking ""
+            SherpaOnlineStreamingEngine.feedPcm16(sessionId, bytes, lengthBytes).getOrThrow()
+        }
+
+        override fun finishOnlineStream(sessionId: Long): String = executeBlocking {
+            SherpaOnlineStreamingEngine.finishSession(sessionId).getOrThrow()
+        }
+
+        override fun cancelOnlineStream(sessionId: Long) {
+            SherpaOnlineStreamingEngine.cancelSession(sessionId)
+        }
+
         override fun unloadModel(modelPathOrId: String?) {
             val target = modelPathOrId?.trim().orEmpty()
             if (target.isEmpty()) return

@@ -82,6 +82,10 @@ class IsolatedVoiceRoutingTest {
             fieldCategoryName: String?
         ): String = text.orEmpty()
 
+        override fun startOnlineStream(sessionId: Long, modelId: String?, modelPath: String?): Boolean = true
+        override fun feedOnlineAudio(sessionId: Long, pcm16Bytes: ByteArray?, lengthBytes: Int): String = ""
+        override fun finishOnlineStream(sessionId: Long): String = ""
+        override fun cancelOnlineStream(sessionId: Long) = Unit
         override fun unloadModel(modelPathOrId: String?) = Unit
         override fun unloadAll() = Unit
     }

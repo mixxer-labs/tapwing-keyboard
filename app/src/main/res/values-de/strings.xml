@@ -208,6 +208,7 @@
     <string name="voice_quick_formal">Formell</string>
     <string name="voice_badge_local">Lokal</string>
     <string name="voice_lang_multilingual_on">Mehrsprachiges Diktat aktiv: %1$s</string>
+    <string name="cd_voice_style_pill">Diktat-Stil wechseln</string>
     <string name="voice_lang_single">Einsprachiges Diktat: %1$s</string>
     <string name="tools_short_voice">Diktat</string>
     <string name="tools_short_lang">Sprache (%1$s)</string>
@@ -372,6 +373,12 @@
     <string name="model_sum_gemma4_e2b">Nativer Offline-Audio-zu-Text-Versteher (Gemma 4 E2B): hört Audio direkt inkl. Bereinigung, Korrekturen &amp; Sprachbefehlen ohne Cloud (6+ GB RAM).</string>
     <string name="model_spd_audio_llm_6gb">Audio-LLM · 6+ GB RAM</string>
     <string name="model_tag_rec_audio_llm">Empfohlen Audio-LLM · Apache 2.0</string>
+    <string name="model_sum_kroko_de">Ultra-schnelles Echtzeit-Diktat für Deutsch (55 MB) – zeigt Wörter live beim Sprechen.</string>
+    <string name="model_sum_qwen3_asr">Premium-Modell für flüssiges Deutsch/Englisch-Mischen (Code-Switching) und Dialekte. Nur auf Geräten mit 8+ GB RAM.</string>
+    <string name="model_spd_live_stream">⚡ Live-Stream</string>
+    <string name="model_spd_qwen3_8gb">Pro · 8+ GB RAM</string>
+    <string name="model_tag_live_de">Echtzeit · 55 MB</string>
+    <string name="model_tag_qwen3_mix">DE+EN Mix · Apache 2.0</string>
 
     <string name="glide_header">Glide Typing</string>
     <string name="glide_enable">Glide Typing aktivieren</string>

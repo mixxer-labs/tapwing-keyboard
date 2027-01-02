@@ -212,6 +212,7 @@
     <string name="voice_quick_formal">Formal</string>
     <string name="voice_badge_local">Local</string>
     <string name="voice_lang_multilingual_on">Multilingual dictation on: %1$s</string>
+    <string name="cd_voice_style_pill">Switch dictation style</string>
     <string name="voice_lang_single">Single-language dictation: %1$s</string>
     <string name="tools_short_voice">Voice</string>
     <string name="tools_short_lang">Lang (%1$s)</string>
@@ -376,6 +377,12 @@
     <string name="model_sum_gemma4_e2b">Native offline Audio-LLM (Gemma 4 E2B): understands speech directly with cleanup, self-corrections &amp; voice edits without cloud (6+ GB RAM).</string>
     <string name="model_spd_audio_llm_6gb">Audio-LLM · 6+ GB RAM</string>
     <string name="model_tag_rec_audio_llm">Recommended Audio-LLM · Apache 2.0</string>
+    <string name="model_sum_kroko_de">Ultra-fast real-time German streaming model (55 MB) — displays words live while speaking.</string>
+    <string name="model_sum_qwen3_asr">Premium opt-in model for seamless German/English code-switching and dialects. Best on 8+ GB RAM devices.</string>
+    <string name="model_spd_live_stream">⚡ Live stream</string>
+    <string name="model_spd_qwen3_8gb">Pro · 8+ GB RAM</string>
+    <string name="model_tag_live_de">Real-time · 55 MB</string>
+    <string name="model_tag_qwen3_mix">DE+EN Mix · Apache 2.0</string>
 
     <string name="glide_header">Glide typing</string>
     <string name="glide_enable">Enable glide typing</string>

@@ -394,6 +394,8 @@ internal fun TapwingKeyboardKeysPanelContent(
             onToggleVoiceMinimize = voiceCallbacks.onToggleVoiceMinimize,
             onToggleVoicePause = voiceCallbacks.onToggleVoicePause,
             onToggleVoiceMultilingual = voiceCallbacks.onToggleVoiceMultilingual,
+            activeVoiceStyleProfile = voiceCallbacks.activeVoiceStyleProfile,
+            onCycleVoiceStyleProfile = voiceCallbacks.onCycleVoiceStyleProfile,
             onQuickVoicePolish = voiceCallbacks.onQuickVoicePolish,
             onShowRawTranscript = voiceCallbacks.onShowRawTranscript,
             onDismissVoiceError = voiceCallbacks.onDismissVoiceError,

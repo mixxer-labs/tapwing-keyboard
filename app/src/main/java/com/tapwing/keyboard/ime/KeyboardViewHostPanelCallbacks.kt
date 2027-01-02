@@ -37,6 +37,8 @@ VoiceCallbacks(
     onToggleVoiceMinimize = { bridge.voiceCoordinator.voiceController.toggleMinimized() },
     onToggleVoicePause = { bridge.voiceCoordinator.voiceController.togglePause() },
     onToggleVoiceMultilingual = bridge.voiceCoordinator::toggleMultilingual,
+    activeVoiceStyleProfile = bridge.voiceCoordinator.currentStyleOverrideOrDetected(),
+    onCycleVoiceStyleProfile = bridge.voiceCoordinator::cycleStyleProfile,
     onQuickVoicePolish = bridge.voiceCoordinator::runQuickVoicePolish,
     onShowRawTranscript = bridge.voiceCoordinator::applyRawTranscriptSwap,
     onDismissVoiceError = { bridge.voiceCoordinator.voiceController.clearError() },

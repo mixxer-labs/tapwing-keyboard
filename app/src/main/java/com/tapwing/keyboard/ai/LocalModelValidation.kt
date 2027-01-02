@@ -75,7 +75,9 @@ internal fun hasValidModelHeaderImpl(file: File, kind: LocalModelKind): Boolean 
         val s = String(hdr, Charsets.US_ASCII)
         when (kind) {
             LocalModelKind.LOCAL_AUDIO_LLM -> s == "LITE"
-            LocalModelKind.SHERPA_TRANSDUCER -> false
+            LocalModelKind.SHERPA_TRANSDUCER,
+            LocalModelKind.SHERPA_STREAMING_TRANSDUCER,
+            LocalModelKind.SHERPA_QWEN3_ASR -> false
         }
     }.getOrDefault(false)
 }

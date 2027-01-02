@@ -198,6 +198,7 @@
     <string name="voice_quick_formal">Formel</string>
     <string name="voice_badge_local">Local</string>
     <string name="voice_lang_multilingual_on">Dictée multilingue activée : %1$s</string>
+    <string name="cd_voice_style_pill">Changer le style de dictée</string>
     <string name="voice_lang_single">Dictée monolingue : %1$s</string>
     <string name="tools_short_voice">Voix</string>
     <string name="tools_short_lang">Langue (%1$s)</string>
@@ -360,6 +361,12 @@
     <string name="model_sum_gemma4_e2b">Audio-LLM natif hors ligne (Gemma 4 E2B) : comprend directement la parole avec nettoyage, autocorrections et commandes vocales sans cloud (6+ Go RAM).</string>
     <string name="model_spd_audio_llm_6gb">Audio-LLM · 6+ Go RAM</string>
     <string name="model_tag_rec_audio_llm">Audio-LLM recommandé · Apache 2.0</string>
+    <string name="model_sum_kroko_de">Modèle allemand temps réel ultra-rapide (55 Mo) : affiche les mots en direct pendant la dictée.</string>
+    <string name="model_sum_qwen3_asr">Modèle premium optionnel pour mélanger allemand et anglais naturellement (8+ Go RAM).</string>
+    <string name="model_spd_live_stream">⚡ Direct</string>
+    <string name="model_spd_qwen3_8gb">Pro · 8+ Go RAM</string>
+    <string name="model_tag_live_de">Temps réel · 55 Mo</string>
+    <string name="model_tag_qwen3_mix">DE+EN Mix · Apache 2.0</string>
 
     <string name="glide_header">Saisie gestuelle</string>
     <string name="glide_enable">Activer la saisie gestuelle</string>

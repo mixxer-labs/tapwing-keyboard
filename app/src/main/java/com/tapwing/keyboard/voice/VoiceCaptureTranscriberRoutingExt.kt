@@ -6,7 +6,72 @@ import com.tapwing.keyboard.ai.IsolatedAiClient
 import com.tapwing.keyboard.ai.IsolatedAiOutcome
 import com.tapwing.keyboard.ai.LocalInferenceEngine
 import com.tapwing.keyboard.ai.LocalModelSpec
+import com.tapwing.keyboard.ai.SherpaOnlineStreamingEngine
 import java.io.File
+
+internal suspend fun VoiceCaptureTranscriber.startOnlineStreamRouted(
+    sessionId: Long,
+    spec: LocalModelSpec,
+    modelDir: File,
+    preferredClient: IsolatedAiClient? = null
+): Result<Unit> {
+    val client = preferredClient ?: currentIsolatedAiClient()
+    if (client != null) {
+        return when (val outcome = client.startOnlineStream(sessionId, spec.id, modelDir.absolutePath)) {
+            is IsolatedAiOutcome.Success -> Result.success(Unit)
+            is IsolatedAiOutcome.Fallback -> Result.failure(
+                IllegalStateException(formatIsolatedFallbackInternal("Local streaming start", outcome))
+            )
+        }
+    }
+    return SherpaOnlineStreamingEngine.startSession(sessionId, spec, modelDir)
+}
+
+internal suspend fun VoiceCaptureTranscriber.feedOnlineStreamRouted(
+    sessionId: Long,
+    pcm16Bytes: ByteArray,
+    lengthBytes: Int,
+    preferredClient: IsolatedAiClient? = null
+): Result<String> {
+    val client = preferredClient ?: currentIsolatedAiClient()
+    if (client != null) {
+        return when (val outcome = client.feedOnlineAudio(sessionId, pcm16Bytes, lengthBytes)) {
+            is IsolatedAiOutcome.Success -> Result.success(outcome.value)
+            is IsolatedAiOutcome.Fallback -> Result.failure(
+                IllegalStateException(formatIsolatedFallbackInternal("Local streaming feed", outcome))
+            )
+        }
+    }
+    return SherpaOnlineStreamingEngine.feedPcm16(sessionId, pcm16Bytes, lengthBytes)
+}
+
+internal suspend fun VoiceCaptureTranscriber.finishOnlineStreamRouted(
+    sessionId: Long,
+    preferredClient: IsolatedAiClient? = null
+): Result<String> {
+    val client = preferredClient ?: currentIsolatedAiClient()
+    if (client != null) {
+        return when (val outcome = client.finishOnlineStream(sessionId)) {
+            is IsolatedAiOutcome.Success -> Result.success(outcome.value)
+            is IsolatedAiOutcome.Fallback -> Result.failure(
+                IllegalStateException(formatIsolatedFallbackInternal("Local streaming finish", outcome))
+            )
+        }
+    }
+    return SherpaOnlineStreamingEngine.finishSession(sessionId)
+}
+
+internal fun VoiceCaptureTranscriber.cancelOnlineStreamRouted(
+    sessionId: Long,
+    preferredClient: IsolatedAiClient? = null
+) {
+    val client = preferredClient ?: currentIsolatedAiClient()
+    if (client != null) {
+        client.cancelOnlineStream(sessionId)
+        return
+    }
+    SherpaOnlineStreamingEngine.cancelSession(sessionId)
+}
 
 /**
  * Warms a local speech or Audio-LLM model in `:ai` when an [IsolatedAiClient] is bound.

@@ -70,6 +70,7 @@ internal fun VoiceSessionCoordinator.handleTranscriptImpl(raw: String, alreadyFo
     onCloudBadgeChange(null)
     val snapshot = editorSnapshotProvider()
     val fieldCategory = DictationContextPolicy.classifyField(snapshot)
+    val effectiveStyle = effectiveStyleProfile(snapshot, prefs)
     if (!inputViewActiveProvider()) {
         streamingComposingActive = false
         activeComposingText = ""
@@ -90,7 +91,8 @@ internal fun VoiceSessionCoordinator.handleTranscriptImpl(raw: String, alreadyFo
                     dictionaryStore = dictionaryStoreProvider(),
                     multilingual = prefs.voiceMultilingualCodeSwitching,
                     autoBulletLists = prefs.voiceAutoBulletLists,
-                    dialectProfile = prefs.dialectProfile
+                    dialectProfile = prefs.dialectProfile,
+                    styleProfile = effectiveStyle
                 )
             }
             if (recovered.isNotBlank()) {
@@ -115,7 +117,8 @@ internal fun VoiceSessionCoordinator.handleTranscriptImpl(raw: String, alreadyFo
         dictionaryStore = dictionaryStore.takeUnless { prefs.incognitoMode },
         multilingual = prefs.voiceMultilingualCodeSwitching,
         autoBulletLists = effectiveBullets,
-        dialectProfile = prefs.dialectProfile
+        dialectProfile = prefs.dialectProfile,
+        styleProfile = effectiveStyle
     )
     val generation = voiceEditGeneration
     val appPkg = if (prefs.perAppLearningEnabled) snapshot.packageName else null

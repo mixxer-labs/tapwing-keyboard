@@ -64,6 +64,15 @@ internal fun TapwingVoiceController.finishSessionImpl(clearComposing: Boolean) {
     activeLive = null
     activeIncremental?.cancel()
     activeIncremental = null
+    activeOnlineStreamChannel?.close()
+    activeOnlineStreamChannel = null
+    activeOnlineStreamJob?.cancel()
+    activeOnlineStreamJob = null
+    val pendingStreamId = activeOnlineStreamSessionId
+    activeOnlineStreamSessionId = 0L
+    if (pendingStreamId > 0L) {
+        VoiceCaptureTranscriber.cancelOnlineStreamRouted(pendingStreamId)
+    }
     partialStabilizer.reset()
     mainHandler.removeCallbacksAndMessages(null)
     systemSpeechRunner.resetSegmentBuffers()

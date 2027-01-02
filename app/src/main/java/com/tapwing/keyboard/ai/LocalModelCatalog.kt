@@ -6,13 +6,21 @@ import com.tapwing.keyboard.data.KeyboardLocales
 
 enum class LocalModelKind {
     SHERPA_TRANSDUCER,
+    SHERPA_STREAMING_TRANSDUCER,
+    SHERPA_QWEN3_ASR,
     LOCAL_AUDIO_LLM;
 
     val isSherpa: Boolean
-        get() = this == SHERPA_TRANSDUCER
+        get() = this == SHERPA_TRANSDUCER || this == SHERPA_STREAMING_TRANSDUCER || this == SHERPA_QWEN3_ASR
+
+    val isOfflineSherpa: Boolean
+        get() = this == SHERPA_TRANSDUCER || this == SHERPA_QWEN3_ASR
+
+    val isStreamingSherpa: Boolean
+        get() = this == SHERPA_STREAMING_TRANSDUCER
 
     val isSpeechModel: Boolean
-        get() = this == SHERPA_TRANSDUCER
+        get() = isSherpa
 
     val isLlm: Boolean
         get() = false
@@ -63,6 +71,8 @@ object LocalModelCatalog {
 
     const val ID_PARAKEET_ULTRA = "sherpa-parakeet-ultra-0.6b-int8"
     const val ID_FASTCONFORMER_DE = "sherpa-fastconformer-de-pc-int8"
+    const val ID_STREAMING_KROKO_DE = "sherpa-streaming-kroko-de-2025"
+    const val ID_QWEN3_ASR_06B = "sherpa-qwen3-asr-0.6b-int8"
     const val ID_GEMMA4_E2B = "gemma-4-e2b-it-litertlm"
 
     private val EUROPEAN_25_LANGS = setOf(
@@ -128,6 +138,74 @@ object LocalModelCatalog {
             licenseUrl = "https://creativecommons.org/licenses/by/4.0/",
             attributionNotice = "NVIDIA NeMo FastConformer / k2-fsa Sherpa-ONNX",
             commercialUseNote = "Permitted with attribution (CC-BY-4.0)"
+        ),
+        LocalModelSpec(
+            id = ID_STREAMING_KROKO_DE,
+            kind = LocalModelKind.SHERPA_STREAMING_TRANSDUCER,
+            displayName = "Live-Diktat Deutsch (Kroko Streaming)",
+            fileName = "sherpa-onnx-streaming-zipformer-de-kroko-2025-08-06.tar.bz2",
+            approxSizeMb = 55,
+            minRamGb = 2,
+            downloadUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-de-kroko-2025-08-06.tar.bz2",
+            repoUrl = "https://huggingface.co/Banafo/Kroko-ASR",
+            isRecommended = false,
+            summaryDe = "Ultra-schnelles Echtzeit-Diktat für Deutsch (55 MB) – zeigt Wörter live beim Sprechen.",
+            summaryEn = "Ultra-fast real-time German streaming model (55 MB) — displays words live while speaking.",
+            requiredFiles = listOf("encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt"),
+            supportedLanguages = setOf("de"),
+            speedBadgeDe = "⚡ Live-Stream",
+            speedBadgeEn = "⚡ Live stream",
+            highlightTagDe = "Echtzeit · 55 MB",
+            highlightTagEn = "Real-time · 55 MB",
+            nativePunctuation = false,
+            supportsStreaming = true,
+            streamingModelType = "zipformer2",
+            shortEngineLabel = "Live DE",
+            exactSizeBytes = 57_565_698L,
+            sha256 = "9e27b783c20e67b0d0f13a258c1861fce199917c969d9176a438bee38df64962",
+            licenseName = "Apache-2.0",
+            licenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
+            attributionNotice = "Banafo Kroko-ASR / k2-fsa Sherpa-ONNX",
+            commercialUseNote = "Permitted (Apache-2.0)"
+        ),
+        LocalModelSpec(
+            id = ID_QWEN3_ASR_06B,
+            kind = LocalModelKind.SHERPA_QWEN3_ASR,
+            displayName = "Mehrsprachig Pro (DE + EN Mix)",
+            fileName = "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2",
+            approxSizeMb = 838,
+            minRamGb = 8,
+            downloadUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2",
+            repoUrl = "https://huggingface.co/Qwen/Qwen3-ASR-0.6B",
+            isRecommended = false,
+            summaryDe = "Premium-Modell für flüssiges Deutsch/Englisch-Mischen (Code-Switching) und Dialekte. Nur auf Geräten mit 8+ GB RAM.",
+            summaryEn = "Premium opt-in model for seamless German/English code-switching and dialects. Best on 8+ GB RAM devices.",
+            requiredFiles = listOf(
+                "conv_frontend.onnx",
+                "encoder.int8.onnx",
+                "decoder.int8.onnx",
+                "tokenizer/vocab.json",
+                "tokenizer/tokenizer_config.json",
+                "tokenizer/merges.txt"
+            ),
+            supportedLanguages = setOf(
+                "de", "en", "fr", "es", "it", "pt", "nl", "pl", "tr", "ru", "uk", "ar", "el", "zh", "ja", "ko"
+            ),
+            speedBadgeDe = "Pro · 8+ GB RAM",
+            speedBadgeEn = "Pro · 8+ GB RAM",
+            highlightTagDe = "DE+EN Mix · Apache 2.0",
+            highlightTagEn = "DE+EN Mix · Apache 2.0",
+            nativePunctuation = true,
+            supportsStreaming = false,
+            supportsMultilingualCodeSwitching = true,
+            isFlagshipTier = true,
+            shortEngineLabel = "Qwen3-ASR",
+            exactSizeBytes = 878_702_423L,
+            sha256 = "393f8a14e2f5fb96746aaab342997a40641001fbd5bf9592a080a8329178ee96",
+            licenseName = "Apache-2.0",
+            licenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
+            attributionNotice = "Qwen Team (Alibaba Cloud) / k2-fsa Sherpa-ONNX",
+            commercialUseNote = "Permitted (Apache-2.0)"
         )
     )
 
@@ -380,7 +458,8 @@ object LocalModelCatalog {
         totalRamGb: Int? = null
     ): List<LocalModelSpec> {
         val recommended = recommendedForLocale(locale, multilingual = false, totalRamGb = totalRamGb)
-        val ordered = (listOf(recommended) + speechModels).distinctBy { it.id }
+        val primary = speechModels.filter { it.kind == LocalModelKind.SHERPA_TRANSDUCER }
+        val ordered = (listOf(recommended) + primary).distinctBy { it.id }
         if (totalRamGb != null && totalRamGb >= 2) {
             val ramFitting = ordered.filter { it.minRamGb <= totalRamGb }
             if (ramFitting.isNotEmpty()) return ramFitting

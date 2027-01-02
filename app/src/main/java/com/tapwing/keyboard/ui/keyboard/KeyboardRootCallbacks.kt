@@ -89,6 +89,8 @@ data class VoiceCallbacks(
     val onToggleVoiceMinimize: () -> Unit,
     val onToggleVoicePause: () -> Unit = {},
     val onToggleVoiceMultilingual: () -> Unit = {},
+    val activeVoiceStyleProfile: com.tapwing.keyboard.stt.AppStyleProfile? = null,
+    val onCycleVoiceStyleProfile: (() -> Unit)? = null,
     val onQuickVoicePolish: (WritingAction) -> Unit = {},
     val onShowRawTranscript: () -> Unit = {},
     val onDismissVoiceError: () -> Unit = {},
