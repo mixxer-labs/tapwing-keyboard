@@ -323,16 +323,38 @@ internal fun ColumnScope.ClipboardPanelClipsContent(
                             val cleanedUrl = remember(clip.id, clip.text) {
                                 ClipboardClassifier.stripTrackingParams(clip.text)
                             }
+                            val formattedIban = remember(clip.id, clip.text) {
+                                ClipboardClassifier.formatIbanIfValid(clip.text)
+                            }
                             val entities = remember(clip.id, clip.text) {
                                 ClipboardClassifier.extractEntities(clip.text, maxEntities = 2)
                             }
-                            if (cleanedUrl != null || entities.isNotEmpty()) {
+                            if (cleanedUrl != null || formattedIban != null || entities.isNotEmpty()) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .horizontalScroll(rememberScrollState()),
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
+                                    if (formattedIban != null) {
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = kbColors.actionSurface.copy(alpha = 0.24f),
+                                            modifier = Modifier.clickable {
+                                                if (prefs.hapticFeedback) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                                onPasteRawText(formattedIban, !stayOpenMultiPaste)
+                                            }
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.clip_format_iban),
+                                                color = kbColors.keyText,
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                maxLines = 1,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                                            )
+                                        }
+                                    }
                                     if (cleanedUrl != null) {
                                         Surface(
                                             shape = RoundedCornerShape(8.dp),

@@ -859,4 +859,8 @@
     <string name="dict_tab_shortcuts">Raccourcis</string>
     <string name="dict_tab_learned">Appris</string>
     <string name="cd_enter">Entrée / Envoyer</string>
+    <string name="voice_style_chip_natural">Épuré</string>
+    <string name="voice_style_chip_verbatim">Exact</string>
+    <string name="voice_style_chip_concise">Court</string>
+    <string name="clip_format_iban">Formater IBAN</string>
 </resources>

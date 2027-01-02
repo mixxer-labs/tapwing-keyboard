@@ -909,4 +909,8 @@
     <string name="dict_tab_shortcuts">Shortcuts</string>
     <string name="dict_tab_learned">Learned</string>
     <string name="cd_enter">Enter / Send</string>
+    <string name="voice_style_chip_natural">Clean</string>
+    <string name="voice_style_chip_verbatim">Exact</string>
+    <string name="voice_style_chip_concise">Short</string>
+    <string name="clip_format_iban">Format IBAN</string>
 </resources>

@@ -859,4 +859,8 @@
     <string name="dict_tab_shortcuts">Skróty</string>
     <string name="dict_tab_learned">Nauczone</string>
     <string name="cd_enter">Enter / Wyślij</string>
+    <string name="voice_style_chip_natural">Czysty</string>
+    <string name="voice_style_chip_verbatim">Dosł.</string>
+    <string name="voice_style_chip_concise">Krótki</string>
+    <string name="clip_format_iban">Formatuj IBAN</string>
 </resources>

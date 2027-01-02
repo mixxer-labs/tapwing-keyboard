@@ -3,6 +3,7 @@
 package com.tapwing.keyboard.clipboard
 
 import com.tapwing.keyboard.dictionary.SuggestionEngine
+import java.math.BigInteger
 
 enum class ClipboardCategory {
     TEXT,
@@ -63,6 +64,32 @@ object ClipboardClassifier {
         """(?<![\dA-Za-z])(?:\+|00)?\d[\d\s\-()./]{7,18}\d(?![\dA-Za-z])"""
     )
     private val PLAIN_TEXT_WHITESPACE_REGEX = Regex("""[ \t\r\n]+""")
+    private val IBAN_NORMALIZED_REGEX = Regex("""^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$""")
+    private val IBAN_MOD_97 = BigInteger.valueOf(97L)
+
+    fun isValidIban(text: String): Boolean {
+        val compact = text.trim().replace(" ", "").replace("-", "").uppercase()
+        if (compact.length !in 15..34 || !IBAN_NORMALIZED_REGEX.matches(compact)) return false
+        val rearranged = compact.substring(4) + compact.substring(0, 4)
+        val numeric = buildString(rearranged.length * 2) {
+            for (ch in rearranged) {
+                if (ch in 'A'..'Z') append((ch - 'A') + 10) else append(ch)
+            }
+        }
+        return runCatching { BigInteger(numeric).mod(IBAN_MOD_97) == BigInteger.ONE }.getOrDefault(false)
+    }
+
+    /**
+     * Returns the canonical 4-character grouped IBAN when [text] is a valid ISO 13616 IBAN
+     * and differs from the trimmed input (e.g. ungrouped or lowercase).
+     */
+    fun formatIbanIfValid(text: String): String? {
+        val trimmed = text.trim()
+        if (!isValidIban(trimmed)) return null
+        val compact = trimmed.replace(" ", "").replace("-", "").uppercase()
+        val grouped = compact.chunked(4).joinToString(" ")
+        return if (grouped != trimmed) grouped else null
+    }
 
     fun classify(text: String, isImage: Boolean = false): ClipboardCategory {
         if (isImage) return ClipboardCategory.IMAGE
@@ -82,6 +109,10 @@ object ClipboardClassifier {
 
         if (looksLikeAddress(trimmed)) {
             return ClipboardCategory.ADDRESS
+        }
+
+        if (singleLine && isValidIban(trimmed)) {
+            return ClipboardCategory.CODE
         }
 
         if (singleLine && trimmed.length in 4..24 && SHORT_CODE_REGEX.matches(trimmed) && trimmed.any { it.isDigit() }) {

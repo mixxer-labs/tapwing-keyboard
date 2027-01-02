@@ -859,4 +859,8 @@
     <string name="dict_tab_shortcuts">Snelkopp.</string>
     <string name="dict_tab_learned">Geleerd</string>
     <string name="cd_enter">Enter / Verzenden</string>
+    <string name="voice_style_chip_natural">Netjes</string>
+    <string name="voice_style_chip_verbatim">Exact</string>
+    <string name="voice_style_chip_concise">Kort</string>
+    <string name="clip_format_iban">IBAN opmaken</string>
 </resources>

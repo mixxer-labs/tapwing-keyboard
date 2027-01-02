@@ -905,4 +905,8 @@
     <string name="dict_tab_shortcuts">Kürzel</string>
     <string name="dict_tab_learned">Gelernt</string>
     <string name="cd_enter">Eingabe / Senden</string>
+    <string name="voice_style_chip_natural">Bereinigt</string>
+    <string name="voice_style_chip_verbatim">Wörtlich</string>
+    <string name="voice_style_chip_concise">Kurz</string>
+    <string name="clip_format_iban">IBAN formatieren</string>
 </resources>
