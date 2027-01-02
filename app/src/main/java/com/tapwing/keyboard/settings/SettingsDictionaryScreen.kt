@@ -53,8 +53,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.res.stringResource
 import com.tapwing.keyboard.R
 import com.tapwing.keyboard.data.TapwingPrefs
@@ -66,6 +70,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+
+internal enum class DictionaryTab {
+    CUSTOM,
+    SHORTCUTS,
+    LEARNED
+}
 
 @Composable
 internal fun DictionaryLearningScreen(
@@ -86,6 +96,7 @@ internal fun DictionaryLearningScreen(
     val statusMessageState = remember { mutableStateOf<String?>(null) }
     var statusMessage by statusMessageState
     var searchQuery by remember { mutableStateOf("") }
+    var activeTab by rememberSaveable { mutableStateOf(DictionaryTab.CUSTOM) }
     var showAllCustomWords by remember { mutableStateOf(false) }
     var showAllShortcuts by remember { mutableStateOf(false) }
     val showAllLearnedState = remember { mutableStateOf(false) }
@@ -324,6 +335,37 @@ internal fun DictionaryLearningScreen(
         }
 
         item {
+            val tabs = listOf(
+                DictionaryTab.CUSTOM to "${stringResource(R.string.dict_tab_custom)} (${filteredCustomWords.size})",
+                DictionaryTab.SHORTCUTS to "${stringResource(R.string.dict_tab_shortcuts)} (${filteredShortcuts.size})",
+                DictionaryTab.LEARNED to "${stringResource(R.string.dict_tab_learned)} (${filteredLearnedWords.size})"
+            )
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                tabs.forEachIndexed { index, (tab, label) ->
+                    val selected = activeTab == tab
+                    SegmentedButton(
+                        selected = selected,
+                        onClick = { activeTab = tab },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = tabs.size),
+                        colors = SegmentedButtonDefaults.colors(
+                            activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        ),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                    ) {
+                        Text(
+                            text = label,
+                            fontSize = 12.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+
+        if (activeTab == DictionaryTab.CUSTOM || query.isNotEmpty()) item {
             Column {
                 AppleSectionHeader(stringResource(R.string.dict_custom_words_header))
                 AppleGroupedSurface {
@@ -400,7 +442,7 @@ internal fun DictionaryLearningScreen(
             }
         }
 
-        item {
+        if (activeTab == DictionaryTab.SHORTCUTS || query.isNotEmpty()) item {
             Column {
                 AppleSectionHeader(stringResource(R.string.dict_shortcuts_header))
                 AppleGroupedSurface {
@@ -504,6 +546,7 @@ internal fun DictionaryLearningScreen(
             newSnippetTriggerState = newSnippetTriggerState,
             newSnippetTitleState = newSnippetTitleState,
             newSnippetBodyState = newSnippetBodyState,
+            showLearnedSection = activeTab == DictionaryTab.LEARNED || query.isNotEmpty(),
             onDictionaryChanged = onDictionaryChanged
         )
     }

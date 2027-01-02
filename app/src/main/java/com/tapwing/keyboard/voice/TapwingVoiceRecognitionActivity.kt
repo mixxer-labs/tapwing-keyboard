@@ -14,6 +14,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +29,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CloudUpload
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Button
@@ -49,12 +54,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.tapwing.keyboard.R
+import com.tapwing.keyboard.data.SilenceAutoStop
 import com.tapwing.keyboard.data.TapwingPreferencesRepository
 import com.tapwing.keyboard.data.TapwingPrefs
 import com.tapwing.keyboard.settings.SettingsActivity
@@ -70,6 +78,7 @@ private enum class VoiceActivityPhase {
     PERMISSION_REQUIRED,
     LISTENING,
     PROCESSING,
+    NOTHING_HEARD,
     NO_MODEL,
     ERROR
 }
@@ -182,6 +191,9 @@ private fun VoiceRecognitionSheet(
     val scope = rememberCoroutineScope()
     val prefsRepo = remember(context) { TapwingPreferencesRepository.getInstance(context.applicationContext) }
 
+    val prefs by prefsRepo.prefsFlow.collectAsState(initial = TapwingPrefs())
+    val silenceTracker = remember { VoiceSilenceTracker() }
+
     var phase by remember {
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
@@ -191,19 +203,46 @@ private fun VoiceRecognitionSheet(
     var elapsedSeconds by remember { mutableIntStateOf(0) }
     var errorDetail by remember { mutableStateOf("") }
     var blockedByPrivacy by remember { mutableStateOf(false) }
+    var silenceAutoStop by remember { mutableStateOf(SilenceAutoStop.OFF) }
+
+    suspend fun finishAndSubmit() {
+        if (phase != VoiceActivityPhase.LISTENING) return
+        phase = VoiceActivityPhase.PROCESSING
+        runner.stopAndTranscribe()
+            .onSuccess { text ->
+                if (text.isBlank()) {
+                    phase = VoiceActivityPhase.NOTHING_HEARD
+                } else {
+                    onResult(text)
+                }
+            }
+            .onFailure { err ->
+                errorDetail = err.localizedMessage.orEmpty()
+                if (err is ExternalVoiceNoModelException) {
+                    blockedByPrivacy = err.blockedByPrivacy
+                    phase = VoiceActivityPhase.NO_MODEL
+                } else {
+                    phase = VoiceActivityPhase.ERROR
+                }
+            }
+    }
 
     suspend fun beginCapture() {
         blockedByPrivacy = false
         elapsedSeconds = 0
+        silenceTracker.reset(System.currentTimeMillis())
         phase = VoiceActivityPhase.LISTENING
         runCatchingCancellable {
-            val incognito = runCatchingCancellable { prefsRepo.prefsFlow.first().incognitoMode }
-                .getOrDefault(true)
+            val currentPrefs = runCatchingCancellable { prefsRepo.prefsFlow.first() }
+                .getOrDefault(TapwingPrefs())
+            silenceAutoStop = currentPrefs.voiceSilenceAutoStop
+            val incognito = currentPrefs.incognitoMode
             val started = runner.startListening(
                 languageHint = languageHint,
                 preferOffline = preferOffline || incognito,
                 onReady = {},
                 onRmsDb = { db ->
+                    silenceTracker.observe(db, System.currentTimeMillis())
                     rmsDb = db
                 },
                 onError = { msg ->
@@ -235,11 +274,15 @@ private fun VoiceRecognitionSheet(
         }
     }
 
-    LaunchedEffect(phase) {
+    LaunchedEffect(phase, silenceAutoStop) {
         if (phase != VoiceActivityPhase.LISTENING) return@LaunchedEffect
         while (phase == VoiceActivityPhase.LISTENING) {
             delay(1000L)
             elapsedSeconds += 1
+            if (silenceTracker.shouldAutoStop(System.currentTimeMillis(), silenceAutoStop.timeoutMs)) {
+                finishAndSubmit()
+                break
+            }
         }
     }
 
@@ -250,6 +293,15 @@ private fun VoiceRecognitionSheet(
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.44f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = {
+                    runner.cancel()
+                    onCancel()
+                }
+            )
             .padding(16.dp)
             .navigationBarsPadding(),
         contentAlignment = Alignment.BottomCenter
@@ -258,7 +310,13 @@ private fun VoiceRecognitionSheet(
             shape = RoundedCornerShape(28.dp),
             tonalElevation = 6.dp,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {}
+                )
         ) {
             Column(
                 modifier = Modifier
@@ -267,6 +325,36 @@ private fun VoiceRecognitionSheet(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f)
+                ) {
+                    val isCloud = runner.activeIsCloud
+                    val badgePrefix = if (isCloud) {
+                        runner.activeProviderLabel ?: "Cloud"
+                    } else {
+                        stringResource(R.string.voice_badge_local)
+                    }
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isCloud) Icons.Rounded.CloudUpload else Icons.Rounded.Lock,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Text(
+                            text = "$badgePrefix · ${resolveVoiceLanguageBadge(prefs)}",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            maxLines = 1
+                        )
+                    }
+                }
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.primaryContainer,
@@ -301,6 +389,7 @@ private fun VoiceRecognitionSheet(
                     VoiceActivityPhase.PERMISSION_REQUIRED -> stringResource(R.string.voice_service_perm_needed)
                     VoiceActivityPhase.LISTENING -> stringResource(R.string.voice_service_listening)
                     VoiceActivityPhase.PROCESSING -> stringResource(R.string.voice_service_processing)
+                    VoiceActivityPhase.NOTHING_HEARD -> stringResource(R.string.voice_ime_nothing_heard)
                     VoiceActivityPhase.NO_MODEL -> if (blockedByPrivacy) {
                         "${stringResource(R.string.voice_consumer_processing_footer)} ${stringResource(R.string.voice_service_no_model)}"
                     } else {
@@ -317,7 +406,7 @@ private fun VoiceRecognitionSheet(
                 if (phase == VoiceActivityPhase.LISTENING) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
                     ) {
                         VoiceWaveform(
                             rmsDb = rmsDb,
@@ -327,7 +416,9 @@ private fun VoiceRecognitionSheet(
                         Text(
                             text = formatVoiceElapsed(elapsedSeconds),
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -350,28 +441,7 @@ private fun VoiceRecognitionSheet(
                             }
                         }
                         VoiceActivityPhase.LISTENING -> {
-                            Button(onClick = {
-                                scope.launch {
-                                    phase = VoiceActivityPhase.PROCESSING
-                                    runner.stopAndTranscribe()
-                                        .onSuccess { text ->
-                                            if (text.isBlank()) {
-                                                phase = VoiceActivityPhase.ERROR
-                                            } else {
-                                                onResult(text)
-                                            }
-                                        }
-                                        .onFailure { err ->
-                                            errorDetail = err.localizedMessage.orEmpty()
-                                            if (err is ExternalVoiceNoModelException) {
-                                                blockedByPrivacy = err.blockedByPrivacy
-                                                phase = VoiceActivityPhase.NO_MODEL
-                                            } else {
-                                                phase = VoiceActivityPhase.ERROR
-                                            }
-                                        }
-                                }
-                            }) {
+                            Button(onClick = { scope.launch { finishAndSubmit() } }) {
                                 Text(stringResource(R.string.voice_service_stop_insert))
                             }
                         }
@@ -380,6 +450,7 @@ private fun VoiceRecognitionSheet(
                                 Text(stringResource(R.string.voice_service_open_models))
                             }
                         }
+                        VoiceActivityPhase.NOTHING_HEARD,
                         VoiceActivityPhase.ERROR -> {
                             OutlinedButton(onClick = { scope.launch { beginCapture() } }) {
                                 Text(stringResource(R.string.voice_service_retry))

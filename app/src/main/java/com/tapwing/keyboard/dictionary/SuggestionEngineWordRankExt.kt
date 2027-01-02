@@ -485,20 +485,21 @@ internal fun SuggestionEngine.fillPrefixAndFuzzyCandidates(
         } else 0
         val firstPrefixFreq = if (firstResultLower != null) {
             activeOfflinePack?.frequencyOf(firstResultLower)
-                ?: primaryIndex.frequencyRank[firstResultLower]?.let { (2000 - it * 2).coerceAtLeast(10) }
-                ?: 1
+                ?: primaryIndex.frequencyRank[firstResultLower]?.let { (2000 - it * 2).coerceAtLeast(10) } ?: 1
         } else 0
-        val topFuzzyLower = topFuzzy?.word?.lowercase()
-        val topFuzzyBeatsPrefix = !isKnownInVocab &&
-            topFuzzy != null &&
-            topFuzzy.dist <= 1.25 &&
-            results.isNotEmpty() &&
-            results.none { it.isCorrection } &&
-            (
-                (topFuzzy.bigram > 0 && topFuzzy.bigram > firstPrefixBigram) ||
-                    (topFuzzyLower != null && topFuzzyLower in contextualBoostWords && firstResultLower !in contextualBoostWords) ||
-                    (topFuzzy.freq >= maxOf(firstPrefixFreq * 5, 250) && firstPrefixBigram == 0 && !primaryIndex.lowerToCanonical.containsKey(lower))
-                )
+        val topFuzzyBeatsPrefix = topFuzzy != null && shouldPromoteTopFuzzyOverPrefix(
+            isKnownInVocab = isKnownInVocab,
+            topFuzzyDist = topFuzzy.dist,
+            topFuzzyLower = topFuzzy.word.lowercase(),
+            topFuzzyBigram = topFuzzy.bigram,
+            topFuzzyFreq = topFuzzy.freq,
+            hasExistingCorrection = results.any { it.isCorrection },
+            firstResultLower = firstResultLower,
+            firstPrefixBigram = firstPrefixBigram,
+            firstPrefixFreq = firstPrefixFreq,
+            contextualBoostWords = contextualBoostWords,
+            lowerInPrimaryIndex = primaryIndex.lowerToCanonical.containsKey(lower)
+        )
         val hasStrongPrefixMatch = results.any { chip ->
             val cl = chip.text.lowercase()
             primaryIndex.lowerToCanonical.containsKey(cl) || (activeOfflinePack?.frequencyOf(cl) ?: 0) >= 500
@@ -507,46 +508,15 @@ internal fun SuggestionEngine.fillPrefixAndFuzzyCandidates(
             topFuzzy != null &&
             topFuzzy.dist <= 1.05 &&
             (topFuzzy.freq >= 100 || primaryIndex.lowerToCanonical.containsKey(topFuzzy.word.lowercase()))
-        if (topFuzzyBeatsPrefix && topFuzzy != null) {
-            val adjusted = CandidateRanker.adjustCandidateCase(currentWord, topFuzzy.word, primaryLang, atSentenceStart, dictionaryStore)
-            if (adjusted != currentWord) {
-                results.removeAll { it.text.equals(adjusted, ignoreCase = true) }
-                results.add(
-                    0,
-                    SuggestionChip(
-                        text = adjusted,
-                        isCorrection = allowCorrectionHere,
-                        replaceCharCount = currentWord.length
-                    )
-                )
-                deferredWeakSpaceFix = null
-            }
-        } else if (strongSingleWordBeatsWeakSplit) {
-            val adjusted = CandidateRanker.adjustCandidateCase(currentWord, topFuzzy.word, primaryLang, atSentenceStart, dictionaryStore)
-            if (adjusted != currentWord && results.none { it.text == adjusted }) {
-                results.add(
-                    0,
-                    SuggestionChip(
-                        text = adjusted,
-                        isCorrection = true,
-                        replaceCharCount = currentWord.length
-                    )
-                )
-                deferredWeakSpaceFix = null
-            }
-        } else if (needCorrectionFromFuzzy && topFuzzy != null && results.size >= candidateLimit && strongOverRare && !hasStrongPrefixMatch &&
+        val promoteFuzzyFallback = needCorrectionFromFuzzy && topFuzzy != null && results.size >= candidateLimit && strongOverRare && !hasStrongPrefixMatch &&
             (topFuzzy.dist <= 1.25 && (topFuzzy.freq >= 50 || topFuzzy.bigram > 0 || primaryIndex.lowerToCanonical.containsKey(topFuzzy.word.lowercase())))
-        ) {
+        if (topFuzzy != null && (topFuzzyBeatsPrefix || strongSingleWordBeatsWeakSplit || promoteFuzzyFallback)) {
             val adjusted = CandidateRanker.adjustCandidateCase(currentWord, topFuzzy.word, primaryLang, atSentenceStart, dictionaryStore)
-            if (adjusted != currentWord && results.none { it.text == adjusted }) {
-                results.add(
-                    0,
-                    SuggestionChip(
-                        text = adjusted,
-                        isCorrection = true,
-                        replaceCharCount = currentWord.length
-                    )
-                )
+            val canInsert = adjusted != currentWord && (topFuzzyBeatsPrefix || results.none { it.text == adjusted })
+            if (canInsert) {
+                if (topFuzzyBeatsPrefix) results.removeAll { it.text.equals(adjusted, ignoreCase = true) }
+                val isCorr = if (topFuzzyBeatsPrefix) allowCorrectionHere else true
+                results.add(0, SuggestionChip(text = adjusted, isCorrection = isCorr, replaceCharCount = currentWord.length))
                 deferredWeakSpaceFix = null
             }
         }

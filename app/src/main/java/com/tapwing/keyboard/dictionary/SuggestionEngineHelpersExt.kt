@@ -282,6 +282,27 @@ internal fun SuggestionEngine.weightedKeyboardDistanceImpl(
 internal fun SuggestionEngine.damerauLevenshteinImpl(a: String, b: String): Int =
     CandidateRanker.damerauLevenshtein(a, b)
 
+internal fun shouldPromoteTopFuzzyOverPrefix(
+    isKnownInVocab: Boolean,
+    topFuzzyDist: Double,
+    topFuzzyLower: String,
+    topFuzzyBigram: Int,
+    topFuzzyFreq: Int,
+    hasExistingCorrection: Boolean,
+    firstResultLower: String?,
+    firstPrefixBigram: Int,
+    firstPrefixFreq: Int,
+    contextualBoostWords: Set<String>,
+    lowerInPrimaryIndex: Boolean
+): Boolean {
+    if (isKnownInVocab || topFuzzyDist > 1.25 || firstResultLower == null || hasExistingCorrection) {
+        return false
+    }
+    return (topFuzzyBigram > 0 && topFuzzyBigram > firstPrefixBigram) ||
+        (topFuzzyLower in contextualBoostWords && firstResultLower !in contextualBoostWords) ||
+        (topFuzzyFreq >= maxOf(firstPrefixFreq * 5, 250) && firstPrefixBigram == 0 && !lowerInPrimaryIndex)
+}
+
 /**
  * Computes normalized `[0f..0.75f]` probability weights for likely next characters
  * following [prefix] in [locale] using the bundled local vocabulary index.

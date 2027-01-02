@@ -88,6 +88,11 @@ internal fun GlideTypingScreen(
                         title = stringResource(R.string.glide_enable),
                         checked = prefs.glideTypingEnabled
                     ) { v -> onUpdatePrefs { it.copy(glideTypingEnabled = v) } }
+                    AppleHairlineDivider(startIndent = 16.dp)
+                    MinimalToggleRow(
+                        title = stringResource(R.string.glide_backspace_delete),
+                        checked = prefs.swipeBackspaceDeleteWord
+                    ) { v -> onUpdatePrefs { it.copy(swipeBackspaceDeleteWord = v) } }
                 }
                 AppleSectionFooter(stringResource(R.string.glide_footer))
             }

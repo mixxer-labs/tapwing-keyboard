@@ -39,6 +39,7 @@ class TapwingRecognitionService : RecognitionService() {
     private var screenOffReceiver: BroadcastReceiver? = null
     private var activeJob: Job? = null
     private val speechStarted = AtomicBoolean(false)
+    private val silenceTracker = VoiceSilenceTracker()
 
     override fun onCreate() {
         super.onCreate()
@@ -87,6 +88,7 @@ class TapwingRecognitionService : RecognitionService() {
         activeJob?.cancel()
         runner.cancel()
         speechStarted.set(false)
+        silenceTracker.reset(System.currentTimeMillis())
 
         val languageHint = recognizerIntent?.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE)
         val preferOffline = recognizerIntent?.getBooleanExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false) ?: false
@@ -102,7 +104,7 @@ class TapwingRecognitionService : RecognitionService() {
                         runCatching { cb.readyForSpeech(Bundle()) }
                     },
                     onRmsDb = { rms ->
-                        if (speechStarted.compareAndSet(false, true)) {
+                        if (silenceTracker.observe(rms, System.currentTimeMillis()) && speechStarted.compareAndSet(false, true)) {
                             runCatching { cb.beginningOfSpeech() }
                         }
                         runCatching { cb.rmsChanged(rms) }

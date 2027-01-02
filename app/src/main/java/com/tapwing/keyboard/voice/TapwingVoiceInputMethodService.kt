@@ -10,60 +10,18 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.inputmethodservice.InputMethodService
-import android.text.InputType
+import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Backspace
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CloudUpload
-import androidx.compose.material.icons.rounded.Keyboard
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
@@ -84,8 +42,6 @@ import com.tapwing.keyboard.ime.attachViewTreeOwners
 import com.tapwing.keyboard.ime.isDarkThemeForNavBar
 import com.tapwing.keyboard.settings.SettingsActivity
 import com.tapwing.keyboard.settings.SettingsRoute
-import com.tapwing.keyboard.ui.keyboard.VoiceWaveform
-import com.tapwing.keyboard.ui.theme.TapwingTheme
 import com.tapwing.keyboard.util.runCatchingCancellable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -98,64 +54,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-internal enum class VoiceImePhase {
-    IDLE,
-    LISTENING,
-    PROCESSING,
-    ERROR
-}
-
-internal data class VoiceImeUiState(
-    val isListening: Boolean = false,
-    val phase: VoiceImePhase = if (isListening) VoiceImePhase.LISTENING else VoiceImePhase.IDLE,
-    val status: String = "",
-    val level: Int = 10,
-    val rmsDb: Float = 0f,
-    val elapsedSeconds: Int = 0,
-    val isCloud: Boolean = false,
-    val providerLabel: String? = null
-) {
-    val levelFraction: Float = level.coerceIn(0, 100) / 100f
-    val isProcessing: Boolean get() = phase == VoiceImePhase.PROCESSING
-}
-
-internal fun voiceImeMicLabelRes(isListening: Boolean): Int =
-    if (isListening) R.string.voice_ime_stop_btn else R.string.voice_ime_start_btn
-
-internal fun scaledVoiceLevel(db: Float): Int =
-    (((db + 2f) / 14f) * 100f).toInt().coerceIn(8, 100)
-
-internal fun formatVoiceElapsed(elapsedSeconds: Int): String {
-    val clamped = elapsedSeconds.coerceAtLeast(0)
-    return "%02d:%02d".format(clamped / 60, clamped % 60)
-}
-
-internal fun voiceCommitText(text: String?): String? =
-    if (text.isNullOrBlank()) null else "$text "
-
-internal fun smartVoiceCommitText(
-    text: String?,
-    editorInfo: EditorInfo? = null,
-    textBeforeCursor: CharSequence? = null
-): String? {
-    val trimmed = text?.trim().orEmpty()
-    if (trimmed.isEmpty()) return null
-    val imeAction = (editorInfo?.imeOptions ?: 0) and EditorInfo.IME_MASK_ACTION
-    val inputTypeClass = (editorInfo?.inputType ?: 0) and InputType.TYPE_MASK_CLASS
-    val inputVariation = (editorInfo?.inputType ?: 0) and InputType.TYPE_MASK_VARIATION
-    val isSearchOrUri = imeAction == EditorInfo.IME_ACTION_SEARCH ||
-        imeAction == EditorInfo.IME_ACTION_GO ||
-        inputVariation == InputType.TYPE_TEXT_VARIATION_URI ||
-        inputVariation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS ||
-        inputTypeClass == InputType.TYPE_CLASS_NUMBER
-    val needsLeadingSpace = !textBeforeCursor.isNullOrEmpty() &&
-        !textBeforeCursor.last().isWhitespace() &&
-        !trimmed.first().let { it == '.' || it == ',' || it == '!' || it == '?' || it == ':' || it == ';' }
-    val prefix = if (needsLeadingSpace) " " else ""
-    val suffix = if (isSearchOrUri || trimmed.last().let { it.isWhitespace() }) "" else " "
-    return "$prefix$trimmed$suffix"
-}
 
 /**
  * Standalone auxiliary Voice Input Method ("Tapwing Voice Typing" / "Tapwing Spracheingabe")
@@ -178,6 +76,7 @@ class TapwingVoiceInputMethodService :
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val voiceUiState = MutableStateFlow(VoiceImeUiState())
+    private val silenceTracker = VoiceSilenceTracker()
     private lateinit var runner: ExternalVoiceSessionRunner
     private lateinit var prefsRepo: TapwingPreferencesRepository
     private var screenOffReceiver: BroadcastReceiver? = null
@@ -186,8 +85,7 @@ class TapwingVoiceInputMethodService :
     private var timerJob: Job? = null
     private var isListening = false
     private var isProcessing = false
-    private var speechHeardInSession = false
-    private var lastSpeechTimestampMs = 0L
+    private var lastCommittedText: String? = null
     private var activeSilenceAutoStop: SilenceAutoStop = SilenceAutoStop.OFF
 
     override fun onCreate() {
@@ -238,12 +136,18 @@ class TapwingVoiceInputMethodService :
         if (voiceUiState.value.status.isEmpty()) {
             voiceUiState.value = VoiceImeUiState(
                 phase = VoiceImePhase.IDLE,
-                status = getString(R.string.voice_ime_tap_to_speak)
+                status = getString(R.string.voice_ime_tap_to_speak),
+                editorActionKind = resolveVoiceEditorActionKind(currentInputEditorInfo?.imeOptions ?: 0)
             )
         }
         return ComposeView(this).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            attachViewTreeOwners(this, this@TapwingVoiceInputMethodService, this@TapwingVoiceInputMethodService, this@TapwingVoiceInputMethodService)
+            attachViewTreeOwners(
+                this,
+                this@TapwingVoiceInputMethodService,
+                this@TapwingVoiceInputMethodService,
+                this@TapwingVoiceInputMethodService
+            )
             setContent {
                 val state by voiceUiState.collectAsState()
                 val prefs by prefsRepo.prefsFlow.collectAsState(initial = TapwingPrefs())
@@ -267,7 +171,10 @@ class TapwingVoiceInputMethodService :
                         onCancelCapture = { cancelCurrentCapture() },
                         onToggleMultilingual = { toggleMultilingual() },
                         onSwitchKeyboard = { switchBackToKeyboard() },
-                        onBackspace = { currentInputConnection?.deleteSurroundingText(1, 0) },
+                        onInsertQuickToken = { token -> insertQuickToken(token) },
+                        onUndoLastDictation = { undoLastDictation() },
+                        onPerformEditorAction = { performEditorAction() },
+                        onBackspace = { handleBackspace() },
                         onOpenSettings = { openVoiceSettings() }
                     )
                 }
@@ -279,6 +186,7 @@ class TapwingVoiceInputMethodService :
         super.onStartInputView(info, restarting)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+        lastCommittedText = null
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             startCapture()
         } else {
@@ -341,6 +249,45 @@ class TapwingVoiceInputMethodService :
         updateUi(phase = VoiceImePhase.IDLE, label = getString(R.string.voice_ime_tap_to_speak), level = 10)
     }
 
+    private fun insertQuickToken(token: String) {
+        currentInputConnection?.commitText(token, 1)
+        lastCommittedText = null
+        voiceUiState.update { it.copy(canUndo = false) }
+    }
+
+    private fun handleBackspace() {
+        currentInputConnection?.deleteSurroundingText(1, 0)
+        lastCommittedText = null
+        voiceUiState.update { it.copy(canUndo = false) }
+    }
+
+    private fun undoLastDictation() {
+        val committed = lastCommittedText ?: return
+        val ic = currentInputConnection ?: return
+        val before = runCatching { ic.getTextBeforeCursor(committed.length, 0) }.getOrNull()
+        if (canUndoCommittedDictation(committed, before)) {
+            ic.deleteSurroundingText(committed.length, 0)
+        }
+        lastCommittedText = null
+        voiceUiState.update { it.copy(canUndo = false) }
+    }
+
+    private fun performEditorAction() {
+        val ic = currentInputConnection ?: return
+        val action = (currentInputEditorInfo?.imeOptions ?: 0) and EditorInfo.IME_MASK_ACTION
+        val handled = if (action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
+            ic.performEditorAction(action)
+        } else {
+            false
+        }
+        if (!handled) {
+            ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+            ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
+        }
+        lastCommittedText = null
+        voiceUiState.update { it.copy(canUndo = false) }
+    }
+
     private fun startCapture() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             updateUi(phase = VoiceImePhase.ERROR, label = getString(R.string.voice_service_perm_needed), level = 10)
@@ -351,8 +298,7 @@ class TapwingVoiceInputMethodService :
         stopAndCancelCapture()
         isListening = true
         isProcessing = false
-        speechHeardInSession = false
-        lastSpeechTimestampMs = System.currentTimeMillis()
+        silenceTracker.reset(System.currentTimeMillis())
         updateUi(phase = VoiceImePhase.LISTENING, label = getString(R.string.voice_service_listening), level = 20, elapsedSeconds = 0)
         startElapsedTimer()
 
@@ -380,10 +326,7 @@ class TapwingVoiceInputMethodService :
                         }
                     },
                     onRmsDb = { db ->
-                        if (db > 2.5f) {
-                            speechHeardInSession = true
-                            lastSpeechTimestampMs = System.currentTimeMillis()
-                        }
+                        silenceTracker.observe(db, System.currentTimeMillis())
                         voiceUiState.update { it.copy(level = scaledVoiceLevel(db), rmsDb = db) }
                     },
                     onError = { msg ->
@@ -425,13 +368,9 @@ class TapwingVoiceInputMethodService :
                 if (!isListening) break
                 seconds += 1
                 voiceUiState.update { it.copy(elapsedSeconds = seconds) }
-                val timeoutMs = activeSilenceAutoStop.timeoutMs
-                if (timeoutMs > 0L && speechHeardInSession) {
-                    val silentMs = System.currentTimeMillis() - lastSpeechTimestampMs
-                    if (silentMs >= timeoutMs) {
-                        finishCaptureAndCommit()
-                        break
-                    }
+                if (silenceTracker.shouldAutoStop(System.currentTimeMillis(), activeSilenceAutoStop.timeoutMs)) {
+                    finishCaptureAndCommit()
+                    break
                 }
             }
         }
@@ -471,8 +410,10 @@ class TapwingVoiceInputMethodService :
                 )
                 if (committed != null) {
                     ic?.commitText(committed, 1)
+                    lastCommittedText = committed
                     updateUi(phase = VoiceImePhase.IDLE, label = getString(R.string.voice_ime_tap_to_speak), level = 10)
                 } else {
+                    lastCommittedText = null
                     updateUi(phase = VoiceImePhase.IDLE, label = getString(R.string.voice_ime_nothing_heard), level = 10)
                 }
             }.onFailure { err ->
@@ -520,7 +461,9 @@ class TapwingVoiceInputMethodService :
             rmsDb = if (phase == VoiceImePhase.LISTENING) voiceUiState.value.rmsDb else 0f,
             elapsedSeconds = elapsedSeconds,
             isCloud = ::runner.isInitialized && runner.activeIsCloud,
-            providerLabel = if (::runner.isInitialized) runner.activeProviderLabel else null
+            providerLabel = if (::runner.isInitialized) runner.activeProviderLabel else null,
+            canUndo = lastCommittedText != null,
+            editorActionKind = resolveVoiceEditorActionKind(currentInputEditorInfo?.imeOptions ?: 0)
         )
     }
 
@@ -545,203 +488,6 @@ class TapwingVoiceInputMethodService :
             startActivity(intent)
         } catch (_: Exception) {
             // Settings activity unavailable.
-        }
-    }
-}
-
-@Composable
-private fun VoiceImeContent(
-    state: VoiceImeUiState,
-    prefs: TapwingPrefs,
-    onToggleCapture: () -> Unit,
-    onCancelCapture: () -> Unit,
-    onToggleMultilingual: () -> Unit,
-    onSwitchKeyboard: () -> Unit,
-    onBackspace: () -> Unit,
-    onOpenSettings: () -> Unit
-) {
-    TapwingTheme(
-        themeMode = prefs.themeMode,
-        darkModePreference = prefs.darkMode,
-        appleModeEnabled = prefs.appleModeEnabled,
-        highContrast = prefs.highContrastKeys
-    ) {
-        val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        val langLabel = if (prefs.voiceMultilingualCodeSwitching) {
-            "DE+EN"
-        } else {
-            KeyboardLocales.baseLang(prefs.activeLocale).uppercase()
-        }
-        Surface(color = MaterialTheme.colorScheme.background) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 18.dp + navBarBottom)
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Surface(
-                                    shape = RoundedCornerShape(999.dp),
-                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
-                                    modifier = Modifier.clickable(onClick = onToggleMultilingual)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = if (state.isCloud) Icons.Rounded.CloudUpload else Icons.Rounded.Lock,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                            modifier = Modifier.size(12.dp)
-                                        )
-                                        val badgePrefix = if (state.isCloud) {
-                                            state.providerLabel ?: "Cloud"
-                                        } else {
-                                            stringResource(R.string.voice_badge_local)
-                                        }
-                                        Text(
-                                            text = "$badgePrefix · $langLabel",
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                            maxLines = 1
-                                        )
-                                    }
-                                }
-                                if (state.phase == VoiceImePhase.LISTENING || state.phase == VoiceImePhase.PROCESSING) {
-                                    Text(
-                                        text = formatVoiceElapsed(state.elapsedSeconds),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Spacer(modifier = Modifier.weight(1f))
-                                TextButton(onClick = onSwitchKeyboard) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Keyboard,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(stringResource(R.string.voice_ime_switch_keyboard))
-                                }
-                            }
-
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                VoiceWaveform(
-                                    rmsDb = state.rmsDb,
-                                    isListening = state.phase == VoiceImePhase.LISTENING,
-                                    allowAnimation = !prefs.incognitoMode || state.phase == VoiceImePhase.LISTENING
-                                )
-                                Text(
-                                    text = state.status,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Medium,
-                                    color = if (state.phase == VoiceImePhase.ERROR) {
-                                        MaterialTheme.colorScheme.error
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                if (state.phase == VoiceImePhase.LISTENING || state.phase == VoiceImePhase.PROCESSING) {
-                                    FilledTonalIconButton(
-                                        onClick = onCancelCapture,
-                                        shape = CircleShape,
-                                        modifier = Modifier.size(48.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Close,
-                                            contentDescription = stringResource(R.string.btn_cancel)
-                                        )
-                                    }
-                                }
-                                Button(
-                                    onClick = onToggleCapture,
-                                    enabled = !state.isProcessing,
-                                    shape = RoundedCornerShape(999.dp),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(48.dp)
-                                ) {
-                                    when (state.phase) {
-                                        VoiceImePhase.PROCESSING -> {
-                                            CircularProgressIndicator(
-                                                modifier = Modifier.size(18.dp),
-                                                strokeWidth = 2.dp,
-                                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                                            )
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            Text(stringResource(R.string.voice_service_processing))
-                                        }
-                                        VoiceImePhase.LISTENING -> {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Stop,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            Text(stringResource(voiceImeMicLabelRes(true)))
-                                        }
-                                        else -> {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Mic,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            Text(stringResource(voiceImeMicLabelRes(false)))
-                                        }
-                                    }
-                                }
-                                IconButton(onClick = onBackspace, modifier = Modifier.size(44.dp)) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Rounded.Backspace,
-                                        contentDescription = stringResource(R.string.cd_delete),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                IconButton(onClick = onOpenSettings, modifier = Modifier.size(44.dp)) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Settings,
-                                        contentDescription = stringResource(R.string.settings_title),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 }
