@@ -1,0 +1,6 @@
+New in Tapwing 2.15.0:
+• Eliminated duplicate local speech model loads; isolated AI service stops itself when idle
+• Voice Studio 2.0: 1-tap send/undo, punctuation bar, dictation styles (Natural/Verbatim/Concise) & voice commands
+• Offline smart tokens (/today, /week, /uuid), timezone converter & 1-tap IBAN formatting
+• Better typo ranking, hide-keyboard chevron, clearer non-technical copy & 3-tab dictionary
+• Removed 5 unused legacy files; hardened accessibility & system voice overlay

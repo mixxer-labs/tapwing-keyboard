@@ -1,6 +1,6 @@
 # Google Play Store Listing — English (`en-US`)
 
-> Ready for copy & paste into Google Play Console (trademark-clean and within Play Store character limits). Current series: `2.14.x` (succeeding `2.13.x`).
+> Ready for copy & paste into Google Play Console (trademark-clean and within Play Store character limits). Current series: `2.15.x` (succeeding `2.14.x`).
 
 ---
 
@@ -51,14 +51,14 @@ LICENSE & SOURCE CODE
 Free and open-source software (MIT), with a MIT Section 7 additional permission for Google ML Kit / Google Play services libraries. Source code: https://github.com/mixxer-labs/tapwing-keyboard — The name and logo "Tapwing" are trademarks and are not licensed under the MIT license (see TRADEMARKS.md in the repository).
 ```
 
-## Release Notes (`2.14.x` — max 500 chars)
+## Release Notes (`2.15.x` — max 500 chars)
 ```text
-New in Tapwing 2.14.0:
-• Leaner & focused: 3 local models only (Parakeet Ultra default, FastConformer DE compact, Gemma 4 E2B optional); Llamatik/Moonshine/Whisper/GGUF removed (-12.4 MiB AAB)
-• Cloud trimmed to Gemini & Groq only (off by default, under Advanced)
-• Settings minimized to 20 toggles (5 sections) & 3-step onboarding
-• Fixed emoji browse panel & bottom-left system globe overlap
-• Unified 3-spring motion system; respects Android "Remove animations"
+New in Tapwing 2.15.0:
+• Eliminated duplicate local speech model loads; isolated AI service stops itself when idle
+• Voice Studio 2.0: 1-tap send/undo, punctuation bar, dictation styles (Natural/Verbatim/Concise) & voice commands
+• Offline smart tokens (/today, /week, /uuid), timezone converter & 1-tap IBAN formatting
+• Better typo ranking, hide-keyboard chevron, clearer non-technical copy & 3-tab dictionary
+• Removed 5 unused legacy files; hardened accessibility & system voice overlay
 ```
 
 ## Category & Tags
